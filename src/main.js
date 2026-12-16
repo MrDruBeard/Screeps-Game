@@ -1,8 +1,27 @@
+const spawner = require('spawner');
+
+const roles = {
+  harvester: require('role.harvester'),
+  upgrader: require('role.upgrader'),
+  builder: require('role.builder'),
+};
+
 module.exports.loop = function () {
+  // Clear memory of dead creeps
   for (const name in Memory.creeps) {
     if (!Game.creeps[name]) delete Memory.creeps[name];
   }
-  if (Game.time % 10 === 0) {
-    console.log('Deployed code is running. Tick:', Game.time);
+
+  // Run the spawn manager for each owned room
+  for (const roomName in Game.rooms) {
+    const room = Game.rooms[roomName];
+    if (room.controller && room.controller.my) spawner.run(room);
+  }
+
+  // Run every creep's role
+  for (const name in Game.creeps) {
+    const creep = Game.creeps[name];
+    const role = roles[creep.memory.role];
+    if (role) role.run(creep);
   }
 };
