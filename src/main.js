@@ -1,5 +1,6 @@
 const planner = require('planner');
 const spawner = require('spawner');
+const reporter = require('reporter');
 
 const roles = {
   harvester: require('role.harvester'),
@@ -30,4 +31,5 @@ module.exports.loop = function () {
     const role = roles[creep.memory.role];
     if (role) role.run(creep);
   }
+    reporter.run();
 };
