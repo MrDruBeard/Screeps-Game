@@ -24,8 +24,8 @@ module.exports = {
     // In priority order
     const wanted = [
       { role: 'harvester', count: sourceCount * 2 },
-      { role: 'upgrader', count: 2 },
-      { role: 'builder', count: siteCount > 0 ? 1 : 0 },
+      { role: 'upgrader', count: 2 },      
+      { role: 'builder', count: siteCount === 0 ? 0 : siteCount > 5 ? 2 : 1 },
     ];
 
     const harvesters = countRole(room, 'harvester');
