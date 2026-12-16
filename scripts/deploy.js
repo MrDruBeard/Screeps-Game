@@ -1,0 +1,28 @@
+const fs = require('fs');
+const path = require('path');
+const { ScreepsAPI } = require('screeps-api');
+
+const BRANCH = process.env.SCREEPS_BRANCH || 'default';
+const token = process.env.SCREEPS_TOKEN;
+if (!token) {
+  console.error('Missing SCREEPS_TOKEN');
+  process.exit(1);
+}
+
+const srcDir = path.join(__dirname, '..', 'src');
+const modules = {};
+for (const file of fs.readdirSync(srcDir)) {
+  if (file.endsWith('.js')) {
+    modules[path.basename(file, '.js')] = fs.readFileSync(path.join(srcDir, file), 'utf8');
+  }
+}
+
+(async () => {
+  const api = new ScreepsAPI({ token, protocol: 'https', hostname: 'screeps.com', port: 443, path: '/' });
+  const res = await api.code.set(BRANCH, modules);
+  console.log('Uploaded modules:', Object.keys(modules).join(', '));
+  console.log('Response:', JSON.stringify(res));
+})().catch(err => {
+  console.error('Deploy failed:', err.message || err);
+  process.exit(1);
+});
