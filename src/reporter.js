@@ -1,7 +1,7 @@
 const utils = require('utils');
 
 const E = RESOURCE_ENERGY;
-const REPORT_INTERVAL = 10;  // ticks between periodic reports
+const REPORT_INTERVAL = 100;  // ticks between periodic reports
 const ALERT_INTERVAL = 5;     // how often alert conditions are checked
 const ALERT_COOLDOWN = 50;    // minimum ticks between repeats of the same alert
 
