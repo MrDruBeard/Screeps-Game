@@ -5,6 +5,8 @@ const roles = {
   harvester: require('role.harvester'),
   upgrader: require('role.upgrader'),
   builder: require('role.builder'),
+  miner: require('role.miner'),
+  hauler: require('role.hauler'),
 };
 
 module.exports.loop = function () {
