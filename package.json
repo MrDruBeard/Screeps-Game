@@ -1,0 +1,8 @@
+{
+  "name": "screeps-game",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "screeps-api": "^1.16.1"
+  }
+}
