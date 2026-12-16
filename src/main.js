@@ -1,3 +1,4 @@
+const planner = require('planner');
 const spawner = require('spawner');
 
 const roles = {
@@ -12,10 +13,13 @@ module.exports.loop = function () {
     if (!Game.creeps[name]) delete Memory.creeps[name];
   }
 
-  // Run the spawn manager for each owned room
+  // Per-room management
   for (const roomName in Game.rooms) {
     const room = Game.rooms[roomName];
-    if (room.controller && room.controller.my) spawner.run(room);
+    if (room.controller && room.controller.my) {
+      planner.run(room);
+      spawner.run(room);
+    }
   }
 
   // Run every creep's role
