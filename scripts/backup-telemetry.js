@@ -101,6 +101,15 @@ function buildSummary(memory, capturedAt, compressed) {
       .sort((a, b) => b.hits - a.hits).slice(0, 100);
     return {
       room: name,
+      layout: roomMemory.layout && typeof roomMemory.layout === 'object' ? {
+        tick: roomMemory.layout.tick || null,
+        controller: roomMemory.layout.controller || null,
+        structures: Array.isArray(roomMemory.layout.structures) ? roomMemory.layout.structures.slice(0, 500) : [],
+        sources: Array.isArray(roomMemory.layout.sources) ? roomMemory.layout.sources.slice(0, 10) : [],
+        minerals: Array.isArray(roomMemory.layout.minerals) ? roomMemory.layout.minerals.slice(0, 5) : [],
+        sites: Array.isArray(roomMemory.layout.sites) ? roomMemory.layout.sites.slice(0, 100) : [],
+        creeps: Array.isArray(roomMemory.layout.creeps) ? roomMemory.layout.creeps.slice(0, 100) : [],
+      } : null,
       economySampleCount: samples.length,
       firstSampleTick: samples.length ? samples[0].tick : null,
       latestSampleTick: latest ? latest.tick : null,
