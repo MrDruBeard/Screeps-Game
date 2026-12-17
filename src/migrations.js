@@ -1,25 +1,40 @@
 // Versioned, non-destructive Memory migrations.
-// Bump CURRENT_VERSION and add a migration when the persisted Memory schema changes.
-const CURRENT_VERSION = 1;
+// To change the persisted schema, append one function to MIGRATIONS.
+// Migration N transforms schema N-1 into schema N. Never edit old migrations
+// after they have shipped; add a new migration instead.
+const MIGRATIONS = [
+  function migrateToVersion1(memory) {
+    // Establish required roots without replacing any existing game data.
+    if (!memory.creeps || typeof memory.creeps !== 'object' || Array.isArray(memory.creeps)) {
+      memory.creeps = {};
+    }
+    if (!memory.rooms || typeof memory.rooms !== 'object' || Array.isArray(memory.rooms)) {
+      memory.rooms = {};
+    }
+  },
+];
+
+const CURRENT_VERSION = MIGRATIONS.length;
 
 function run() {
   if (typeof Memory === 'undefined' || !Memory || typeof Memory !== 'object') return;
 
-  const storedVersion = Number.isInteger(Memory.__schemaVersion)
+  const storedVersion = Number.isInteger(Memory.__schemaVersion) && Memory.__schemaVersion >= 0
     ? Memory.__schemaVersion
     : 0;
 
   if (storedVersion > CURRENT_VERSION) {
-    console.log('[Memory] Stored schema version is newer than this code; leaving it unchanged.');
+    console.log('[Memory] Stored schema version ' + storedVersion +
+      ' is newer than this code (' + CURRENT_VERSION + '); no migration was run.');
     return;
   }
 
-  if (storedVersion < 1) {
-    // Establish required top-level containers without replacing existing data.
-    if (!Memory.creeps || typeof Memory.creeps !== 'object') Memory.creeps = {};
-    if (!Memory.rooms || typeof Memory.rooms !== 'object') Memory.rooms = {};
-    Memory.__schemaVersion = 1;
-    console.log('[Memory] Migrated schema to version 1. Existing data preserved.');
+  for (let nextVersion = storedVersion + 1; nextVersion <= CURRENT_VERSION; nextVersion++) {
+    // Only mark a version after its migration completes successfully. If it
+    // throws, the game loop stops and the same migration can safely be retried.
+    MIGRATIONS[nextVersion - 1](Memory);
+    Memory.__schemaVersion = nextVersion;
+    console.log('[Memory] Migrated schema to version ' + nextVersion + '.');
   }
 }
 
