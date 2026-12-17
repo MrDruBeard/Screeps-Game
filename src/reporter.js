@@ -75,15 +75,6 @@ function roomReport(room) {
   const containered = sources.length > 0 && sources.every(s => srcContainers.some(sc => sc.pos.inRangeTo(s.pos, 1)));
   lines.push('  Economy mode: ' + (containered ? 'miners + haulers' : 'generalists (waiting on source containers)'));
 
-  const dist = room.memory.dist || {};
-  let needCarry = 'n/a';
-  if (sources.length > 0 && sources.every(s => dist[s.id] !== undefined)) {
-    needCarry = sources.reduce((sum, s) => sum + Math.ceil(dist[s.id] * 0.4) + 1, 0);
-  }
-  const haveCarry = _.filter(Game.creeps, cr => cr.memory.home === room.name && cr.memory.role === 'hauler')
-    .reduce((sum, h) => sum + h.body.filter(p => p.type === CARRY).length, 0);
-  lines.push('    Miners ' + (counts.miner || 0) + '/' + sources.length + ' | Hauler CARRY parts ' + haveCarry + '/' + needCarry);
-
   srcContainers.forEach(sc => lines.push('    Source container ' + fmtContainer(sc)));
   const cc = utils.controllerContainer(room);
   lines.push('    Controller container: ' + (cc ? fmtContainer(cc) : 'none yet'));
