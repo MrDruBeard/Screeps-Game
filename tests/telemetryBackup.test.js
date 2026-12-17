@@ -16,6 +16,18 @@ test('decodes Screeps gzipped Memory responses', () => {
   assert.deepEqual(result.compressed, compressed);
 });
 
+test('fetches Memory from the configured shard1 world', async () => {
+  let requestedUrl;
+  let requestedOptions;
+  await telemetry.fetchMemory('test-token', async (url, options) => {
+    requestedUrl = url;
+    requestedOptions = options;
+    return { ok: true, json: async () => ({ data: 'gz:test' }) };
+  });
+  assert.equal(requestedUrl, 'https://screeps.com/api/user/memory?shard=shard1');
+  assert.equal(requestedOptions.headers['X-Token'], 'test-token');
+});
+
 test('reports safe diagnostics for unexpected Memory responses', () => {
   assert.throws(
     () => telemetry.decodeMemoryResponse({ error: 'invalid token' }),
