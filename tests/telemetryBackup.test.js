@@ -16,8 +16,19 @@ test('decodes Screeps gzipped Memory responses', () => {
   assert.deepEqual(result.compressed, compressed);
 });
 
-test('rejects malformed Memory responses', () => {
-  assert.throws(() => telemetry.decodeMemoryResponse({ data: 'not-gzip' }), /expected gz:/);
+test('reports safe diagnostics for unexpected Memory responses', () => {
+  assert.throws(
+    () => telemetry.decodeMemoryResponse({ error: 'invalid token' }),
+    /Screeps API returned an error: invalid token/
+  );
+  assert.throws(
+    () => telemetry.decodeMemoryResponse({ data: 'not-gzip-secret-payload' }),
+    /response.data did not start with gz:/
+  );
+  assert.throws(
+    () => telemetry.decodeMemoryResponse({ message: 'unexpected', privateValue: 'do-not-print' }),
+    error => error.message.includes('fields: message, privateValue')
+  );
   assert.throws(() => telemetry.decodeMemoryResponse({ data: 'gz:not-valid-base64' }));
 });
 
