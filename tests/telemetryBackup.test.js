@@ -66,7 +66,9 @@ test('summary extracts room economy history without exposing creep names', () =>
       W1N1: {
         economy: { samples: [{ tick: 100, sourceEnergy: 3000, sourceContainerEnergy: 500,
           droppedEnergy: 0, spawnEnergyAvailable: 300, spawnEnergyCapacity: 800,
-          creeps: { total: 4, workParts: 10, carryParts: 8, spawning: 1, nearReplacement: 0 } }] },
+          creeps: { total: 4, workParts: 10, carryParts: 8, spawning: 1, nearReplacement: 0 },
+          performance: { cpuUsed: 5, cpuLimit: 20, cpuBucket: 8000, memoryBytes: 60000 } },
+          { tick: 200, performance: { cpuUsed: 7, cpuLimit: 20, cpuBucket: 6000, memoryBytes: 70000 } }] },
         economicPolicy: { state: 'balanced growth', lastChangedTick: 80 },
       },
     },
@@ -76,6 +78,9 @@ test('summary extracts room economy history without exposing creep names', () =>
   assert.equal(summary.creepMemoryCount, 1);
   assert.equal(summary.rooms[0].latestSampleTick, 100);
   assert.equal(summary.rooms[0].economicState, 'balanced growth');
+  assert.equal(summary.rooms[0].performance.averageCpuUsed, 6);
+  assert.equal(summary.rooms[0].performance.minimumCpuBucket, 6000);
+  assert.equal(summary.rooms[0].performance.maximumMemoryBytes, 70000);
   assert.equal(JSON.stringify(summary).includes('secretCreepName'), false);
 });
 
