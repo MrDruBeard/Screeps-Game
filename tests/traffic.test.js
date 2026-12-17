@@ -14,12 +14,21 @@ function loadTraffic(game, extra = {}) {
     FIND_SOURCES: 1,
     FIND_MINERALS: 2,
     FIND_STRUCTURES: 3,
+    FIND_CONSTRUCTION_SITES: 6,
     LOOK_STRUCTURES: 4,
     LOOK_CONSTRUCTION_SITES: 5,
     TERRAIN_MASK_WALL: 1,
     STRUCTURE_ROAD: 'road',
     STRUCTURE_CONTAINER: 'container',
     STRUCTURE_RAMPART: 'rampart',
+    STRUCTURE_SPAWN: 'spawn',
+    STRUCTURE_EXTENSION: 'extension',
+    STRUCTURE_STORAGE: 'storage',
+    STRUCTURE_TOWER: 'tower',
+    STRUCTURE_LINK: 'link',
+    STRUCTURE_TERMINAL: 'terminal',
+    STRUCTURE_ROAD: 'road',
+    OK: 0,
     _: { some: (items, fn) => items.some(fn) },
     ...extra,
   };
@@ -91,7 +100,7 @@ test('road candidates exclude walls, existing roads, and stationary miner work t
   const room = makeRoom();
   room.find = type => type === 1 || type === 2 ? [] : [];
   room.lookForAt = (look, x, y) => {
-    if (look === 4 && x === 12 && y === 10) return [{ structureType: 'road' }];
+    if (look === 4 && ((x === 12 && y === 10) || (x === 10 && y === 10))) return [{ structureType: 'road' }];
     return [];
   };
   const miner = {
@@ -144,4 +153,59 @@ test('heatmap draws observed movement counts as room visuals', () => {
   assert.equal(drawn.circles.length, 2);
   assert.equal(drawn.texts.length, 2);
   assert.equal(drawn.circles[1].style.fill, '#ff453a');
+});
+
+
+test('adaptive road builder creates at most two connected road sites per interval and records them', () => {
+  const room = makeRoom();
+  const sites = [];
+  room.find = type => type === 1 || type === 2 ? [] : type === 6 ? sites : [];
+  room.lookForAt = (look, x, y) => {
+    if (look === 4 && [10, 12, 14, 16].indexOf(x) !== -1 && y === 10) {
+      return [{ structureType: 'road' }];
+    }
+    return [];
+  };
+  room.createConstructionSite = (x, y, type) => {
+    sites.push({ x, y, structureType: type });
+    game.constructionSites['site' + sites.length] = sites[sites.length - 1];
+    return 0;
+  };
+  const game = {
+    time: 100,
+    rooms: { W1N1: room },
+    creeps: {},
+    constructionSites: {},
+  };
+  const traffic = loadTraffic(game);
+  room.memory.traffic = {
+    totalMoves: 100,
+    lastDecay: 100,
+    lastCandidateReport: 0,
+    lastBuildInterval: -1,
+    roadBuilds: [],
+    tiles: {
+      '11:10': { hits: 30, lastSeen: 100 },
+      '13:10': { hits: 25, lastSeen: 100 },
+      '15:10': { hits: 20, lastSeen: 100 },
+    },
+  };
+
+  assert.equal(traffic.buildAdaptiveRoads(room), 2);
+  assert.equal(sites.length, 2);
+  assert.equal(room.memory.traffic.roadBuilds.length, 2);
+  assert.equal(traffic.buildAdaptiveRoads(room), 0);
+});
+
+test('adaptive road builder respects the per-room pending construction-site cap', () => {
+  const room = makeRoom();
+  room.find = type => type === 1 || type === 2 ? [] : type === 6 ? [{}, {}, {}, {}, {}] : [];
+  const game = { time: 100, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
+  const traffic = loadTraffic(game);
+  room.memory.traffic = {
+    totalMoves: 100, lastDecay: 100, lastCandidateReport: 0,
+    lastBuildInterval: -1, roadBuilds: [],
+    tiles: { '11:10': { hits: 30, lastSeen: 100 } },
+  };
+  assert.equal(traffic.buildAdaptiveRoads(room), 0);
 });
