@@ -19,7 +19,7 @@ function loadMain(stubs, game, memory) {
   return module.exports;
 }
 
-test('main loop runs adaptive roads and keeps the planner fallback conditional', () => {
+test('main loop keeps traffic road candidates report-only and planner fallback conditional', () => {
   const calls = [];
   const stubs = {
     planner: { run: (room, options) => calls.push(['planner', room.name, options.skipFallbackRoads]) },
@@ -31,7 +31,7 @@ test('main loop runs adaptive roads and keeps the planner fallback conditional',
       run() {},
       hasRoadCandidates: () => true,
       drawHeatmap: room => calls.push(['heatmap', room.name]),
-      planAdaptiveRoads: () => calls.push(['adaptive-roads']),
+      getRoadCandidates: () => [],
       reportCandidates() {},
     },
     'role.harvester': { run: creep => calls.push(['harvester', creep.name]) },
@@ -40,9 +40,10 @@ test('main loop runs adaptive roads and keeps the planner fallback conditional',
     'role.miner': { run() {} },
     'role.hauler': { run() {} },
   };
-  const ownedRoom = { name: 'W1N1', controller: { my: true } };
+  const ownedRoom = { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } };
   const neutralRoom = { name: 'W2N2', controller: { my: false } };
   const game = {
+    time: 1000,
     rooms: { W1N1: ownedRoom, W2N2: neutralRoom },
     creeps: { alive: { name: 'alive', memory: { role: 'harvester' } } },
   };
@@ -53,7 +54,6 @@ test('main loop runs adaptive roads and keeps the planner fallback conditional',
   assert.deepEqual(calls, [
     ['heatmap', 'W1N1'],
     ['planner', 'W1N1', true],
-    ['adaptive-roads'],
     ['economy', 'W1N1'],
     ['economic-policy', 'W1N1'],
     ['spawner', 'W1N1'],
@@ -70,14 +70,14 @@ test('main loop falls back to original road planner when adaptive candidates are
     economy: { run() {} },
     economicPolicy: { run() {} },
     reporter: { run() {} },
-    traffic: { run() {}, hasRoadCandidates: () => false, planAdaptiveRoads() {}, reportCandidates() {}, drawHeatmap() {} },
+    traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], reportCandidates() {}, drawHeatmap() {} },
     'role.harvester': { run() {} },
     'role.upgrader': { run() {} },
     'role.builder': { run() {} },
     'role.miner': { run() {} },
     'role.hauler': { run() {} },
   };
-  loadMain(stubs, { rooms: { W1N1: { name: 'W1N1', controller: { my: true } } }, creeps: {} },
+  loadMain(stubs, { time: 1000, rooms: { W1N1: { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } } }, creeps: {} },
     { creeps: {} }).loop();
   assert.equal(calls[0], false);
 });
