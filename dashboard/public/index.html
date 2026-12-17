@@ -144,6 +144,35 @@ main{max-width:1500px;padding:24px 28px 64px}
 .map-dot.road{background:#aebfc1;border:1px solid #82999b}.map-dot.structure{background:#398b9b}.map-dot.source{background:#52a66e;border-radius:50%}.map-dot.controller{background:#7658b5;transform:rotate(45deg)}.map-dot.site{background:#fff8e8;border:1px dashed #d28a35;border-radius:50%}.map-dot.creep{background:#263f59;border-radius:50%}.map-dot.mineral{background:#b47bc4;transform:rotate(45deg)}
 .map-disclaimer{padding:7px 17px 0;color:#8998a8;font-size:9px}
 @media(max-width:560px){.colony-map-wrap{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}.colony-map-head{padding-left:12px;padding-right:12px}.colony-map-legend{padding-left:12px;padding-right:12px;gap:7px 10px}.map-disclaimer{padding-left:12px;padding-right:12px}}
+
+/* Clean Modern showcase-inspired isometric colony map */
+.iso-map-wrap{background:#10263b;border-color:#263d55}
+.iso-map-wrap .colony-map-head{color:#e4edf6}
+.iso-map-wrap .colony-map-head .map-dim{color:#9eb3c7}
+.iso-map-wrap .colony-map-head b{color:#fff}
+.iso-map{aspect-ratio:500/320;max-height:none;background:#10263b;filter:drop-shadow(0 4px 10px #10263b22)}
+.iso-map .iso-tile{stroke:#c3c89a;stroke-opacity:.17;stroke-width:.34}
+.iso-map .iso-tile.tone-1{fill:#9eb77c;fill-opacity:.16}
+.iso-map .iso-tile.tone-2{fill:#d4c18a;fill-opacity:.12}
+.iso-map .iso-tile.tone-3{fill:#567d59;fill-opacity:.12}
+.iso-map .iso-tile.tone-4{fill:#e1d39d;fill-opacity:.09}
+.iso-map .iso-shrub{opacity:.88}
+.iso-map .iso-road{filter:drop-shadow(0 1px 1px #243e3266)}
+.iso-map .iso-building{filter:drop-shadow(0 1.1px 1.2px #172f3566)}
+.iso-map .iso-source{filter:drop-shadow(0 1px 1px #193a3266)}
+.iso-map .iso-mineral{fill:#c9a6d9;stroke:#f3e7f7;stroke-width:.8;filter:drop-shadow(0 1px 1px #24394a88)}
+.iso-map .iso-controller{filter:drop-shadow(0 1px 1px #25344b88)}
+.iso-map .iso-site{filter:drop-shadow(0 1px 1px #25344b66)}
+.iso-map .iso-creep{filter:drop-shadow(0 1px 1px #183b3777)}
+.iso-map-wrap .colony-map-legend{color:#c0d0df}
+.iso-map-wrap .map-disclaimer{color:#91a8bd}
+.iso-map-wrap .map-dot.road{background:#b9b9a3;border-color:#899b87}
+.iso-map-wrap .map-dot.structure{background:#d69b37}
+.iso-map-wrap .map-dot.source{background:#78a65e}
+.iso-map-wrap .map-dot.controller{background:#806cc0}
+.iso-map-wrap .map-dot.creep{background:#398b9b}
+.iso-map-wrap .map-dot.mineral{background:#c9a6d9}
+
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="mark">⌁</div><div><div class="eyebrow">Shard 1 · Operations</div><h1>SCREEPS / TELEMETRY</h1></div></div><div class="actions"><span class="status"><i class="dot"></i><span id="connection">Connecting to backup archive…</span></span><button class="btn" id="refresh">↻ Refresh</button></div></header>
@@ -229,32 +258,32 @@ function renderNorthStar(){
 function renderRoomMap(layout){
  if(!layout||!Array.isArray(layout.structures)||!Array.isArray(layout.sources))return '<div class="map-empty">Room map telemetry not in this archive yet. It will appear after the bot records a layout and the next backup captures it.</div>';
  const valid=p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<50&&p.y>=0&&p.y<50;
- const xy=p=>(p.x*10+5)+','+(p.y*10+5);
+ const pt=p=>({x:250+(p.x-p.y)*5,y:42+(p.x+p.y)*2.5});
+ const pos=p=>{const q=pt(p);return q.x.toFixed(1)+','+q.y.toFixed(1)};
  const structures=layout.structures.filter(valid),roads=structures.filter(s=>s.type==='road'),others=structures.filter(s=>s.type!=='road');
  const glyph={spawn:'S',extension:'E',tower:'T',storage:'ST',terminal:'TE',link:'L',container:'C',lab:'LB',factory:'F',observer:'O',powerSpawn:'P',nuker:'N',constructedWall:'W',rampart:'R',keeperLair:'K',extractor:'EX'};
- const colors={spawn:'#2675b8',extension:'#398b9b',tower:'#b94f5b',storage:'#8262b5',terminal:'#9870b8',link:'#397fa8',container:'#a87832',lab:'#27856e',factory:'#536b83',observer:'#64748b',powerSpawn:'#9a6b32',nuker:'#8b536d',constructedWall:'#64748b',rampart:'#b28b3c',keeperLair:'#9b5a3e',extractor:'#4c8790'};
- const grid=[];
- for(let i=0;i<=50;i++){const n=i*10;grid.push('<path d="M'+n+' 0V500 M0 '+n+'H500" class="map-gridline '+(i%5===0?'major':'')+'"/>')}
- const roadsSvg=roads.map(p=>'<g class="map-road"><rect x="'+(p.x*10+.7)+'" y="'+(p.y*10+.7)+'" width="8.6" height="8.6" rx="2.1"/><path d="M'+(p.x*10+2.3)+' '+(p.y*10+5)+'h5.4"/></g>').join('');
- const structureSvg=others.map(p=>{const label=glyph[p.type]||'?';const color=colors[p.type]||'#64748b';return '<g class="map-structure" aria-label="'+escapeHtml(p.type||'Structure')+'"><rect x="'+(p.x*10+1.15)+'" y="'+(p.y*10+1.15)+'" width="7.7" height="7.7" rx="2" fill="'+color+'"/><rect x="'+(p.x*10+2)+'" y="'+(p.y*10+2)+'" width="6" height="6" rx="1.2" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".55"/><text x="'+(p.x*10+5)+'" y="'+(p.y*10+(label.length>1?5.95:6.5))+'" font-size="'+(label.length>1?2.8:5)+'" text-anchor="middle" fill="#fff" font-weight="800">'+label+'</text></g>'}).join('');
- const sourceSvg=(layout.sources||[]).filter(valid).map(p=>'<g class="map-source"><circle cx="'+xy(p)+'" r="4.15"/><circle cx="'+xy(p)+'" r="1.35"/></g>').join('');
- const mineralSvg=(layout.minerals||[]).filter(valid).map(p=>'<path class="map-mineral" d="M'+(p.x*10+5)+' '+(p.y*10+.8)+' L'+(p.x*10+9.2)+' '+(p.y*10+5)+' L'+(p.x*10+5)+' '+(p.y*10+9.2)+' L'+(p.x*10+.8)+' '+(p.y*10+5)+'Z"/>').join('');
- const controller=valid(layout.controller)?'<g class="map-controller"><path d="M'+(layout.controller.x*10+5)+' '+(layout.controller.y*10+.5)+' L'+(layout.controller.x*10+9.5)+' '+(layout.controller.y*10+5)+' L'+(layout.controller.x*10+5)+' '+(layout.controller.y*10+9.5)+' L'+(layout.controller.x*10+.5)+' '+(layout.controller.y*10+5)+'Z"/><circle cx="'+xy(layout.controller)+'" r="1.1"/></g>':'';
- const sites=(layout.sites||[]).filter(valid).map(p=>'<g class="map-site"><circle cx="'+xy(p)+'" r="3.7"/><circle cx="'+xy(p)+'" r="1.1"/></g>').join('');
- const creepColors={harvester:'#d69a38',miner:'#d69a38',hauler:'#398b9b',builder:'#b47a42',upgrader:'#7658b5',repairer:'#4f9a79',claimer:'#c06b78',scout:'#647f9d'};
- const creepSprite=p=>{
-  const role=String(p.role||'creep').toLowerCase(),accent=creepColors[role]||'#647f9d',label=escapeHtml(role);
-  let gear='';
-  if(role==='harvester'||role==='miner')gear='<path d="M7.1 4.5L8.8 2.7M7.8 2.5l1.3.2-.2 1.3" fill="none" stroke="#6d7782" stroke-width=".75" stroke-linecap="round"/>';
-  else if(role==='hauler')gear='<rect x="6.4" y="4.8" width="2.1" height="2.7" rx=".55" fill="#d8a45b" stroke="#805b32" stroke-width=".35"/>';
-  else if(role==='builder'||role==='repairer')gear='<path d="M7.1 4.8l1.5-1.1M7.7 3.3l1.1 1.1" fill="none" stroke="#d8a45b" stroke-width=".8" stroke-linecap="round"/>';
-  else if(role==='upgrader')gear='<path d="M7 5.1l1.7-.5v2L7 7.1z" fill="#f1d88b" stroke="#8d713b" stroke-width=".3"/>';
-  else if(role==='claimer')gear='<path d="M7.1 4.8l1.5-1.5M7.2 3.1l1.4.1-.1 1.4" fill="none" stroke="#d9e6f5" stroke-width=".7"/>';
-  else gear='<path d="M7.1 5.2l1.4-.8v2l-1.4-.1z" fill="#dbe7f2"/>';
-  return '<g class="map-creep-sprite" transform="translate('+(p.x*10)+' '+(p.y*10)+')" role="img" aria-label="'+label+' unit"><title>'+label+' · ('+p.x+', '+p.y+')</title><ellipse cx="5" cy="9.1" rx="3.1" ry=".55" fill="#30465a" opacity=".22"/><path d="M3.7 7.5L3.2 9M6.3 7.5L6.8 9" stroke="#344b62" stroke-width="1.05" stroke-linecap="round"/><path d="M3.1 5.2Q2.2 6.2 3.4 7.3L4.1 6.8M6.9 5.2Q7.8 6.2 6.6 7.3L5.9 6.8" fill="#e7b98f" stroke="#765f50" stroke-width=".35"/><path d="M3.5 4.7Q5 4 6.5 4.7L6.8 7.3Q5 8.1 3.2 7.3Z" fill="'+accent+'" stroke="#fff" stroke-width=".38"/><path d="M3.35 3.1Q3.5 1.25 5 1.25Q6.5 1.25 6.65 3.1L6.35 4.1H3.65Z" fill="#f0c49b" stroke="#765f50" stroke-width=".35"/><path d="M3.25 2.75Q3.45 1.05 5 1.05Q6.55 1.05 6.75 2.75L6.35 2.45H3.65Z" fill="'+accent+'" stroke="#fff" stroke-width=".35"/><circle cx="4.35" cy="3.15" r=".22" fill="#344b62"/><circle cx="5.65" cy="3.15" r=".22" fill="#344b62"/>'+gear+'</g>';
- };
- const creeps=(layout.creeps||[]).filter(valid).map(creepSprite).join('');
- return '<div class="colony-map-wrap"><div class="colony-map-head"><strong><span class="map-live-dot"></span> ROOM GRID <span class="map-dim">50 × 50</span></strong><span>Memory tick <b>'+fmt(layout.tick)+'</b></span></div><svg class="colony-map" viewBox="0 0 500 500" role="img" aria-label="Telemetry-based room layout map showing recorded structures, roads, sources, controller, construction sites and creeps">'+grid.join('')+roadsSvg+structureSvg+sourceSvg+mineralSvg+controller+sites+creeps+'</svg><div class="colony-map-legend"><span class="map-key"><i class="map-dot road"></i>Road</span><span class="map-key"><i class="map-dot structure"></i>Structure</span><span class="map-key"><i class="map-dot source"></i>Source</span><span class="map-key"><i class="map-dot controller"></i>Controller</span><span class="map-key"><i class="map-dot site"></i>Construction</span><span class="map-key"><i class="map-dot creep"></i>Creep units</span><span class="map-key"><i class="map-dot mineral"></i>Mineral</span></div><div class="map-disclaimer">Positions reflect recorded Memory telemetry; background tiles are neutral and do not represent terrain.</div></div>';
+ const colors={spawn:'#d69b37',extension:'#e2b94e',tower:'#c56d52',storage:'#6c8fbb',terminal:'#6b80ad',link:'#4b9a9c',container:'#b88b50',lab:'#8c79bd',factory:'#71869b',observer:'#7895a0',powerSpawn:'#bd8750',nuker:'#a56d8b',constructedWall:'#77868b',rampart:'#b5a05a',keeperLair:'#9b705b',extractor:'#4c9b94'};
+ const diamond=(x,y,w,h)=>'M'+x+' '+(y-h)+'L'+(x+w)+' '+y+'L'+x+' '+(y+h)+'L'+(x-w)+' '+y+'Z';
+ const terrain=[];
+ for(let y=0;y<50;y++)for(let x=0;x<50;x++){
+  const q=pt({x,y}),v=(x*17+y*31+x*y*7)%19;
+  if(v===0||v===7)terrain.push('<g class="iso-shrub" transform="translate('+q.x.toFixed(1)+' '+(q.y-1.5).toFixed(1)+')"><ellipse cx="0" cy="1.8" rx="2.7" ry="1.2" fill="#173d32" opacity=".18"/><circle cx="-.9" cy="0" r="1.8" fill="#477c4e"/><circle cx=".9" cy="-.4" r="1.55" fill="#5f9456"/><circle cx=".2" cy="-1.1" r="1.25" fill="#78a65e"/></g>');
+ }
+ const tiles=[];
+ for(let y=0;y<50;y++)for(let x=0;x<50;x++){
+  const q=pt({x,y}),tone=(x*13+y*7)%5;
+  tiles.push('<path class="iso-tile tone-'+tone+'" d="'+diamond(q.x,q.y,5,2.5)+'"/>');
+ }
+ const roadSvg=roads.map(p=>{const q=pt(p);return '<g class="iso-road" transform="translate('+q.x+' '+q.y+')"><path d="'+diamond(0,0,4.7,2.35)+'" fill="#b9b9a3" stroke="#899b87" stroke-width=".65"/><path d="M-2.4 0H2.4" stroke="#e8e3c9" stroke-width=".65" stroke-linecap="round"/></g>'}).join('');
+ const structureSvg=others.map(p=>{const q=pt(p),c=colors[p.type]||'#788b91',label=glyph[p.type]||'?',h=label.length>1?2.15:3.1;return '<g class="iso-building" transform="translate('+q.x+' '+(q.y-1.8)+')" role="img" aria-label="'+escapeHtml(p.type||'Structure')+' at '+p.x+', '+p.y+'"><title>'+escapeHtml(p.type||'Structure')+' · ('+p.x+', '+p.y+')</title><path d="M-4 1.2L0 3.2L4 1.2L0 -.8Z" fill="#243e3a" opacity=".25"/><path d="M-3.35 -1.4L0 .35L3.35 -1.4L0 -3.1Z" fill="'+c+'" stroke="#f3e5bd" stroke-width=".55"/><path d="M-3.35 -1.4V1.5L0 3.2V.35Z" fill="'+c+'" filter="brightness(.78)"/><path d="M0 .35V3.2L3.35 1.5V-1.4Z" fill="'+c+'" filter="brightness(.62)"/><path d="M-1.35 -2.1L0 -2.85L1.35 -2.1V-.5H-1.35Z" fill="#f5e8c5" opacity=".8"/><text x="0" y="'+h+'" text-anchor="middle" font-size="'+(label.length>1?2.2:2.8)+'" font-weight="900" fill="#203b3c" stroke="#f8edce" stroke-width=".35" paint-order="stroke">'+label+'</text></g>'}).join('');
+ const sourceSvg=(layout.sources||[]).filter(valid).map(p=>{const q=pt(p);return '<g class="iso-source" transform="translate('+q.x+' '+q.y+')"><ellipse cx="0" cy="1.7" rx="3.8" ry="1.7" fill="#294a38" opacity=".22"/><path d="M-3 0L-1.2 -3.1L1.6 -2.6L3.1 .2L.4 2.3L-2.4 1.6Z" fill="#6d9d58" stroke="#d8e6ae" stroke-width=".55"/><path d="M-1.2 -2.4L.5 -1.7L1.2 .3L-.8 1.1Z" fill="#b7d58a"/></g>'}).join('');
+ const mineralSvg=(layout.minerals||[]).filter(valid).map(p=>{const q=pt(p);return '<path class="iso-mineral" d="M'+q.x+' '+(q.y-3.4)+'l2.8 3.3l-2.8 3.1l-2.8-3.1Z"/>'}).join('');
+ const controller=valid(layout.controller)?(()=>{const q=pt(layout.controller);return '<g class="iso-controller" transform="translate('+q.x+' '+q.y+')"><path d="M0 -4.2L4.2 0L0 4.2L-4.2 0Z" fill="#806cc0" stroke="#eee4c9" stroke-width=".7"/><circle r="1.15" fill="#f9edc7"/></g>'})():'';
+ const sites=(layout.sites||[]).filter(valid).map(p=>{const q=pt(p);return '<g class="iso-site" transform="translate('+q.x+' '+q.y+')"><path d="'+diamond(0,0,3.6,1.8)+'" fill="#f7d78b" fill-opacity=".35" stroke="#d28b3c" stroke-width=".85" stroke-dasharray="1.2 .8"/></g>'}).join('');
+ const roleColors={harvester:'#d69a38',miner:'#d69a38',hauler:'#398b9b',builder:'#b47a42',upgrader:'#7658b5',repairer:'#4f9a79',claimer:'#c06b78',scout:'#647f9d'};
+ const creeps=(layout.creeps||[]).filter(valid).map(p=>{const q=pt(p),c=roleColors[String(p.role||'').toLowerCase()]||'#647f9d',role=escapeHtml(String(p.role||'creep'));return '<g class="iso-creep" transform="translate('+q.x+' '+(q.y-2.5)+')" role="img" aria-label="'+role+' unit at '+p.x+', '+p.y+'"><title>'+role+' · ('+p.x+', '+p.y+')</title><ellipse cy="4.3" rx="2.5" ry="1.1" fill="#183b37" opacity=".3"/><path d="M-1.8 1.3L-2.1 3.7M1.8 1.3L2.1 3.7" stroke="#344b62" stroke-width=".8" stroke-linecap="round"/><path d="M-2.15 -.1Q-2.8 1.1 -1.6 1.8H1.6Q2.8 1.1 2.15 -.1Z" fill="'+c+'" stroke="#fff0d1" stroke-width=".45"/><circle cy="-1.45" r="1.75" fill="#efc49b" stroke="#795e4c" stroke-width=".4"/><path d="M-1.85 -1.7Q-1.6 -3.8 0 -3.55Q1.7 -3.8 1.85 -1.7L1.1 -2.3H-1.1Z" fill="'+c+'" stroke="#fff0d1" stroke-width=".4"/><circle cx="-.62" cy="-1.35" r=".19" fill="#354a54"/><circle cx=".62" cy="-1.35" r=".19" fill="#354a54"/></g>'}).join('');
+ const border='<path class="iso-map-edge" d="M250 42L498 166.5L250 291L2 166.5Z"/>';
+ return '<div class="colony-map-wrap iso-map-wrap"><div class="colony-map-head"><strong><span class="map-live-dot"></span> COLONY VIEW <span class="map-dim">50 × 50</span></strong><span>Memory tick <b>'+fmt(layout.tick)+'</b></span></div><svg class="colony-map iso-map" viewBox="0 0 500 320" role="img" aria-label="Illustrated isometric colony map showing recorded structures, roads, sources, controller, construction sites and creeps"><defs><linearGradient id="iso-ground" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9bb77d"/><stop offset=".55" stop-color="#829f6b"/><stop offset="1" stop-color="#647f5c"/></linearGradient><linearGradient id="iso-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17334b"/><stop offset="1" stop-color="#0c2034"/></linearGradient></defs><rect width="500" height="320" rx="9" fill="url(#iso-frame)"/><path d="M250 42L498 166.5L250 291L2 166.5Z" fill="url(#iso-ground)" stroke="#d1c69d" stroke-width="2"/>'+tiles.join('')+terrain.join('')+border+roadSvg+sourceSvg+mineralSvg+sites+structureSvg+controller+creeps+'</svg><div class="colony-map-legend"><span class="map-key"><i class="map-dot road"></i>Road</span><span class="map-key"><i class="map-dot structure"></i>Structure</span><span class="map-key"><i class="map-dot source"></i>Source</span><span class="map-key"><i class="map-dot controller"></i>Controller</span><span class="map-key"><i class="map-dot site"></i>Construction</span><span class="map-key"><i class="map-dot creep"></i>Creeps</span><span class="map-key"><i class="map-dot mineral"></i>Mineral</span></div><div class="map-disclaimer">Illustrated isometric styling; markers use recorded coordinates. Ground details are decorative, not terrain telemetry.</div></div>';
 }
 function renderCommandOverview(s,rooms){
  const warnings=rooms.reduce((n,r)=>{const h=r.health||{};return n+(typeof h.ticksToDowngrade==='number'&&h.ticksToDowngrade<4000?1:0)+(typeof h.spawnEnergyRatio==='number'&&h.spawnEnergyRatio<.35?1:0)+(h.sourceContainerCapacity>0&&h.sourceContainerEnergy/h.sourceContainerCapacity>.9?1:0)+((h.droppedEnergy||0)>=100?1:0)+(h.economicState==='emergency recovery'?1:0)},0);
