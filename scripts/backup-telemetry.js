@@ -65,7 +65,10 @@ function decryptSnapshot(encrypted, key) {
 }
 
 function buildSummary(memory, capturedAt, compressed) {
-  const rooms = Object.entries(memory.rooms || {}).map(([name, roomMemory]) => {
+  const rooms = Object.entries(memory.rooms || {}).filter(([, roomMemory]) => {
+    const samples = roomMemory && roomMemory.economy && roomMemory.economy.samples;
+    return Array.isArray(samples) && samples.length > 0;
+  }).map(([name, roomMemory]) => {
     const economy = roomMemory && roomMemory.economy || {};
     const samples = Array.isArray(economy.samples) ? economy.samples : [];
     const latest = samples.length ? samples[samples.length - 1] : null;
