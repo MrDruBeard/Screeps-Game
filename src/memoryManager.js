@@ -52,7 +52,7 @@ function run(force) {
   const state = Memory.__memoryManager || (Memory.__memoryManager = {
     version: 1, lastCheckTick: 0, lastBytes: 0, lastPruned: 0, lastAction: 'initialized',
   });
-  if (!force && Game.time - (state.lastCheckTick || 0) < CHECK_INTERVAL) return state;
+  if (!force && state.lastCheckTick && Game.time - state.lastCheckTick < CHECK_INTERVAL) return state;
 
   state.lastCheckTick = Game.time;
   let bytes = sizeBytes(Memory);
