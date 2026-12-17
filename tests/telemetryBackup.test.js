@@ -94,7 +94,7 @@ test('summary exports bounded room layout coordinates without creep names', () =
       structures: [{ x: 10, y: 12, type: 'road' }, { x: 11, y: 12, type: 'spawn' }],
       sources: [{ x: 5, y: 8 }], minerals: [{ x: 40, y: 40 }],
       sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
-      creeps: [{ x: 13, y: 12, role: 'hauler' }],
+      creeps: [{ x: 13, y: 12, role: 'hauler', name: 'private-name' }],
     },
     economy: { samples: [{ tick: 900 }] },
   } } };
@@ -104,7 +104,7 @@ test('summary exports bounded room layout coordinates without creep names', () =
     structures: [{ x: 10, y: 12, type: 'road' }, { x: 11, y: 12, type: 'spawn' }],
     sources: [{ x: 5, y: 8 }], minerals: [{ x: 40, y: 40 }],
     sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
-    creeps: [{ x: 13, y: 12, role: 'hauler', name: 'private-name' }],
+    creeps: [{ x: 13, y: 12, role: 'hauler' }],
   });
   assert.equal(JSON.stringify(summary).includes('private-name'), false);
 });
