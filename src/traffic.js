@@ -264,11 +264,12 @@ function getConstructionSiteCounts(room) {
   return { globalSites, roomSites, roomRoadSites };
 }
 
-function hasConstructionCapacity(room) {
+function hasConstructionCapacity(room, additionalSites) {
   const counts = getConstructionSiteCounts(room);
-  return counts.globalSites < GLOBAL_SITE_LIMIT - GLOBAL_SITE_RESERVE &&
-    counts.roomSites < ROOM_SITE_LIMIT - ROOM_SITE_RESERVE &&
-    counts.roomRoadSites < MAX_PENDING_ROAD_SITES;
+  const pending = additionalSites || 0;
+  return counts.globalSites + pending < GLOBAL_SITE_LIMIT - GLOBAL_SITE_RESERVE &&
+    counts.roomSites + pending < ROOM_SITE_LIMIT - ROOM_SITE_RESERVE &&
+    counts.roomRoadSites + pending < MAX_PENDING_ROAD_SITES;
 }
 
 function recordRoadSite(room, candidate) {
@@ -338,7 +339,7 @@ function planAdaptiveRoads(room) {
 
   let built = 0;
   for (const candidate of candidates) {
-    if (built >= MAX_ROADS_PER_INTERVAL || !hasConstructionCapacity(room)) break;
+    if (built >= MAX_ROADS_PER_INTERVAL || !hasConstructionCapacity(room, built)) break;
     const result = room.createConstructionSite(candidate.x, candidate.y, STRUCTURE_ROAD);
     if (result === OK) {
       recordBuiltRoad(room, candidate);
