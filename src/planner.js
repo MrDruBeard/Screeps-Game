@@ -32,7 +32,6 @@ function roadCostMatrix(roomName) {
 
 const PATH_OPTS = { plainCost: 2, swampCost: 5, maxRooms: 1, roomCallback: roadCostMatrix };
 
-// The last tile of the route from the spawn to a target (the tile closest to the spawn within range)
 function routeEnd(spawn, target, range) {
   const res = PathFinder.search(spawn.pos, { pos: target.pos, range }, PATH_OPTS);
   if (res.incomplete || res.path.length === 0) return null;
@@ -46,10 +45,9 @@ function hasContainerNear(pos, range) {
   );
 }
 
-// Can an extension go on this tile?
 function isBuildable(room, terrain, keepClear, x, y) {
   if (x < 3 || x > 46 || y < 3 || y > 46) return false;
-  if (terrain.get(x, y) !== 0) return false; // plains only
+  if (terrain.get(x, y) !== 0) return false;
   for (const o of keepClear) {
     if (chebyshev(o.pos, { x, y }) <= 2) return false;
   }
@@ -81,7 +79,6 @@ function planControllerContainer(room, spawn) {
   return 0;
 }
 
-// Place up to `count` extensions in checkerboard rings around the spawn
 function planExtensions(room, spawn, count) {
   const terrain = room.getTerrain();
   const keepClear = [].concat(
@@ -107,7 +104,6 @@ function planExtensions(room, spawn, count) {
   return placed;
 }
 
-// Place road sites from the spawn to each source and the controller
 function planRoads(room, spawn) {
   const mem = room.memory.planner;
   if (mem.roadsDoneAt && Game.time - mem.roadsDoneAt < ROAD_RECHECK) return;
@@ -136,7 +132,7 @@ function planRoads(room, spawn) {
 }
 
 module.exports = {
-  run(room) {
+  run(room, options) {
     if (!room.controller || !room.controller.my) return;
 
     room.memory.planner = room.memory.planner || {};
@@ -153,12 +149,10 @@ module.exports = {
     const sites = room.find(FIND_CONSTRUCTION_SITES);
     const slots = MAX_PENDING_SITES - sites.length;
 
-    // 1. Containers at sources (these unlock the miner/hauler economy)
     if (rcl >= CONTAINER_MIN_RCL && slots > 0) {
       if (planSourceContainers(room, spawn) > 0) return;
     }
 
-    // 2. Extensions
     const allowed = CONTROLLER_STRUCTURES[STRUCTURE_EXTENSION][rcl] || 0;
     const built = room.find(FIND_MY_STRUCTURES, {
       filter: s => s.structureType === STRUCTURE_EXTENSION,
@@ -171,12 +165,11 @@ module.exports = {
       return;
     }
 
-    // 3. Container at the controller
     if (rcl >= CONTAINER_MIN_RCL && slots > 0) {
       if (planControllerContainer(room, spawn) > 0) return;
     }
 
-    // 4. Existing strategic routes
-    if (rcl >= ROAD_MIN_RCL) planRoads(room, spawn);
+    // Keep the original spawn-to-source/controller planner as a fallback until traffic has useful candidates.
+    if (rcl >= ROAD_MIN_RCL && !(options && options.skipFallbackRoads)) planRoads(room, spawn);
   },
 };
