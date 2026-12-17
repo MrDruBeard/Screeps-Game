@@ -87,6 +87,28 @@ test('summary extracts room economy history without exposing creep names', () =>
   assert.equal(JSON.stringify(summary).includes('secretCreepName'), false);
 });
 
+test('summary exports bounded room layout coordinates without creep names', () => {
+  const memory = { rooms: { W1N1: {
+    layout: {
+      tick: 900, controller: { x: 25, y: 25 },
+      structures: [{ x: 10, y: 12, type: 'road' }, { x: 11, y: 12, type: 'spawn' }],
+      sources: [{ x: 5, y: 8 }], minerals: [{ x: 40, y: 40 }],
+      sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
+      creeps: [{ x: 13, y: 12, role: 'hauler', name: 'private-name' }],
+    },
+    economy: { samples: [{ tick: 900 }] },
+  } } };
+  const summary = telemetry.buildSummary(memory, '2026-12-17T00:00:00.000Z', Buffer.from('gzip'));
+  assert.deepEqual(summary.rooms[0].layout, {
+    tick: 900, controller: { x: 25, y: 25 },
+    structures: [{ x: 10, y: 12, type: 'road' }, { x: 11, y: 12, type: 'spawn' }],
+    sources: [{ x: 5, y: 8 }], minerals: [{ x: 40, y: 40 }],
+    sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
+    creeps: [{ x: 13, y: 12, role: 'hauler', name: 'private-name' }],
+  });
+  assert.equal(JSON.stringify(summary).includes('private-name'), false);
+});
+
 test('backup writes an encrypted full archive and a readable summary', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'screeps-telemetry-'));
   const key = crypto.randomBytes(32);
