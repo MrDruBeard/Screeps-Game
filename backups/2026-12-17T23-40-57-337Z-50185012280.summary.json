@@ -1,0 +1,1451 @@
+{
+  "schemaVersion": 2,
+  "capturedAt": "2026-12-17T23:40:57.337Z",
+  "archiveFormat": "SCT1 (AES-256-GCM encrypted Screeps gzip Memory payload)",
+  "compressedMemoryBytes": 16040,
+  "compressedMemorySha256": "f667475a4ac0fabf51870fb7a14d660569a1c39465de7aed1dbacf3e0e5a31a2",
+  "roomCount": 1,
+  "creepMemoryCount": 6,
+  "flagCount": 0,
+  "rooms": [
+    {
+      "room": "W9S31",
+      "layout": {
+        "tick": 75610302,
+        "controller": {
+          "x": 31,
+          "y": 10
+        },
+        "structures": [
+          {
+            "x": 36,
+            "y": 2,
+            "type": "terminalNode",
+            "hits": 2000000,
+            "hitsMax": 2000000
+          },
+          {
+            "x": 9,
+            "y": 7,
+            "type": "container",
+            "hits": 60000,
+            "hitsMax": 250000
+          },
+          {
+            "x": 39,
+            "y": 26,
+            "type": "container",
+            "hits": 75000,
+            "hitsMax": 250000
+          },
+          {
+            "x": 29,
+            "y": 12,
+            "type": "container",
+            "hits": 150000,
+            "hitsMax": 250000
+          },
+          {
+            "x": 21,
+            "y": 17,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 20,
+            "y": 17,
+            "type": "road",
+            "hits": 4000,
+            "hitsMax": 5000
+          },
+          {
+            "x": 19,
+            "y": 16,
+            "type": "road",
+            "hits": 4000,
+            "hitsMax": 5000
+          },
+          {
+            "x": 18,
+            "y": 15,
+            "type": "road",
+            "hits": 3900,
+            "hitsMax": 5000
+          },
+          {
+            "x": 17,
+            "y": 14,
+            "type": "road",
+            "hits": 3900,
+            "hitsMax": 5000
+          },
+          {
+            "x": 16,
+            "y": 14,
+            "type": "road",
+            "hits": 3900,
+            "hitsMax": 5000
+          },
+          {
+            "x": 24,
+            "y": 20,
+            "type": "road",
+            "hits": 4100,
+            "hitsMax": 5000
+          },
+          {
+            "x": 23,
+            "y": 19,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 25,
+            "y": 21,
+            "type": "road",
+            "hits": 4100,
+            "hitsMax": 5000
+          },
+          {
+            "x": 26,
+            "y": 22,
+            "type": "road",
+            "hits": 4100,
+            "hitsMax": 5000
+          },
+          {
+            "x": 27,
+            "y": 23,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 28,
+            "y": 24,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 29,
+            "y": 24,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 30,
+            "y": 25,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 31,
+            "y": 26,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 15,
+            "y": 14,
+            "type": "road",
+            "hits": 4000,
+            "hitsMax": 5000
+          },
+          {
+            "x": 32,
+            "y": 26,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 14,
+            "y": 13,
+            "type": "road",
+            "hits": 4000,
+            "hitsMax": 5000
+          },
+          {
+            "x": 33,
+            "y": 26,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 13,
+            "y": 12,
+            "type": "road",
+            "hits": 4000,
+            "hitsMax": 5000
+          },
+          {
+            "x": 12,
+            "y": 11,
+            "type": "road",
+            "hits": 4100,
+            "hitsMax": 5000
+          },
+          {
+            "x": 23,
+            "y": 17,
+            "type": "road",
+            "hits": 4300,
+            "hitsMax": 5000
+          },
+          {
+            "x": 24,
+            "y": 17,
+            "type": "road",
+            "hits": 4100,
+            "hitsMax": 5000
+          },
+          {
+            "x": 25,
+            "y": 16,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 11,
+            "y": 10,
+            "type": "road",
+            "hits": 4100,
+            "hitsMax": 5000
+          },
+          {
+            "x": 27,
+            "y": 15,
+            "type": "road",
+            "hits": 4100,
+            "hitsMax": 5000
+          },
+          {
+            "x": 28,
+            "y": 14,
+            "type": "road",
+            "hits": 4100,
+            "hitsMax": 5000
+          },
+          {
+            "x": 29,
+            "y": 13,
+            "type": "road",
+            "hits": 4500,
+            "hitsMax": 5000
+          },
+          {
+            "x": 26,
+            "y": 16,
+            "type": "road",
+            "hits": 4100,
+            "hitsMax": 5000
+          },
+          {
+            "x": 34,
+            "y": 27,
+            "type": "road",
+            "hits": 21500,
+            "hitsMax": 25000
+          },
+          {
+            "x": 35,
+            "y": 28,
+            "type": "road",
+            "hits": 4300,
+            "hitsMax": 5000
+          },
+          {
+            "x": 36,
+            "y": 27,
+            "type": "road",
+            "hits": 4300,
+            "hitsMax": 5000
+          },
+          {
+            "x": 10,
+            "y": 9,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000
+          },
+          {
+            "x": 9,
+            "y": 9,
+            "type": "road",
+            "hits": 4300,
+            "hitsMax": 5000
+          },
+          {
+            "x": 37,
+            "y": 26,
+            "type": "road",
+            "hits": 4400,
+            "hitsMax": 5000
+          },
+          {
+            "x": 8,
+            "y": 8,
+            "type": "road",
+            "hits": 4600,
+            "hitsMax": 5000
+          },
+          {
+            "x": 38,
+            "y": 26,
+            "type": "road",
+            "hits": 4700,
+            "hitsMax": 5000
+          },
+          {
+            "x": 22,
+            "y": 17,
+            "type": "road",
+            "hits": 4700,
+            "hitsMax": 5000
+          },
+          {
+            "x": 29,
+            "y": 14,
+            "type": "road",
+            "hits": 4900,
+            "hitsMax": 5000
+          },
+          {
+            "x": 23,
+            "y": 18,
+            "type": "road",
+            "hits": 4800,
+            "hitsMax": 5000
+          },
+          {
+            "x": 27,
+            "y": 13,
+            "type": "road",
+            "hits": 4900,
+            "hitsMax": 5000
+          },
+          {
+            "x": 31,
+            "y": 10,
+            "type": "controller",
+            "hits": null,
+            "hitsMax": null
+          },
+          {
+            "x": 22,
+            "y": 18,
+            "type": "spawn",
+            "hits": 5000,
+            "hitsMax": 5000
+          },
+          {
+            "x": 20,
+            "y": 16,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          },
+          {
+            "x": 22,
+            "y": 16,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          },
+          {
+            "x": 22,
+            "y": 20,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          },
+          {
+            "x": 24,
+            "y": 16,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          },
+          {
+            "x": 24,
+            "y": 18,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          },
+          {
+            "x": 21,
+            "y": 15,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          },
+          {
+            "x": 23,
+            "y": 21,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          },
+          {
+            "x": 25,
+            "y": 17,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          },
+          {
+            "x": 19,
+            "y": 15,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          },
+          {
+            "x": 19,
+            "y": 21,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000
+          }
+        ],
+        "sources": [
+          {
+            "x": 9,
+            "y": 6
+          },
+          {
+            "x": 40,
+            "y": 25
+          }
+        ],
+        "minerals": [
+          {
+            "x": 18,
+            "y": 36
+          }
+        ],
+        "sites": [],
+        "creeps": [
+          {
+            "x": 28,
+            "y": 12,
+            "role": "upgrader"
+          },
+          {
+            "x": 9,
+            "y": 7,
+            "role": "miner"
+          },
+          {
+            "x": 39,
+            "y": 26,
+            "role": "miner"
+          },
+          {
+            "x": 8,
+            "y": 8,
+            "role": "hauler"
+          },
+          {
+            "x": 16,
+            "y": 14,
+            "role": "hauler"
+          },
+          {
+            "x": 29,
+            "y": 13,
+            "role": "upgrader"
+          }
+        ]
+      },
+      "economySampleCount": 23,
+      "firstSampleTick": 75608963,
+      "latestSampleTick": 75610302,
+      "sourceEnergy": 4520,
+      "sourceContainerEnergy": 4000,
+      "sourceContainerCapacity": 4000,
+      "droppedEnergy": 3105,
+      "spawnEnergyAvailable": 800,
+      "spawnEnergyCapacity": 800,
+      "workforce": {
+        "total": 6,
+        "roles": {
+          "upgrader": 2,
+          "miner": 2,
+          "hauler": 2
+        },
+        "workParts": 18,
+        "carryParts": 24,
+        "spawning": 0,
+        "nearReplacement": 0
+      },
+      "workforceDemand": {
+        "miners": {
+          "requiredWorkPerSource": 5,
+          "sources": [
+            {
+              "id": "5982fdb4b097071b4adbfba6",
+              "hasContainer": true,
+              "requiredWork": 5,
+              "activeWork": 5,
+              "spawningWork": 0,
+              "nearReplacementWork": 0,
+              "totalWork": 5,
+              "activeMiners": 1,
+              "spawningMiners": 0,
+              "nearReplacementMiners": 0,
+              "workGap": 0
+            },
+            {
+              "id": "5982fdb4b097071b4adbfba8",
+              "hasContainer": true,
+              "requiredWork": 5,
+              "activeWork": 5,
+              "spawningWork": 0,
+              "nearReplacementWork": 0,
+              "totalWork": 5,
+              "activeMiners": 1,
+              "spawningMiners": 0,
+              "nearReplacementMiners": 0,
+              "workGap": 0
+            }
+          ],
+          "unassignedMiners": 0
+        },
+        "haulers": {
+          "requiredCarry": 15,
+          "requiredCarryBySource": [
+            {
+              "id": "5982fdb4b097071b4adbfba6",
+              "distance": 15,
+              "requiredCarry": 7
+            },
+            {
+              "id": "5982fdb4b097071b4adbfba8",
+              "distance": 17,
+              "requiredCarry": 8
+            }
+          ],
+          "activeCarry": 16,
+          "spawningCarry": 0,
+          "nearReplacementCarry": 0,
+          "totalCarry": 16,
+          "carryGap": 0,
+          "unmeasuredSources": 0
+        }
+      },
+      "controller": {
+        "level": 3,
+        "ticksToDowngrade": 19980,
+        "progress": 23914,
+        "progressTotal": 135000
+      },
+      "health": {
+        "ticksToDowngrade": 19980,
+        "spawnEnergyRatio": 1,
+        "sourceContainerEnergy": 4000,
+        "sourceContainerCapacity": 4000,
+        "droppedEnergy": 3105,
+        "economicState": "balanced growth"
+      },
+      "traffic": {
+        "totalMoves": 3588,
+        "trackedTiles": 127,
+        "tiles": [
+          {
+            "x": 14,
+            "y": 13,
+            "hits": 111
+          },
+          {
+            "x": 18,
+            "y": 15,
+            "hits": 111
+          },
+          {
+            "x": 17,
+            "y": 14,
+            "hits": 110
+          },
+          {
+            "x": 15,
+            "y": 14,
+            "hits": 110
+          },
+          {
+            "x": 12,
+            "y": 11,
+            "hits": 110
+          },
+          {
+            "x": 16,
+            "y": 14,
+            "hits": 109
+          },
+          {
+            "x": 13,
+            "y": 12,
+            "hits": 108
+          },
+          {
+            "x": 11,
+            "y": 10,
+            "hits": 106
+          },
+          {
+            "x": 10,
+            "y": 9,
+            "hits": 103
+          },
+          {
+            "x": 9,
+            "y": 9,
+            "hits": 102
+          },
+          {
+            "x": 22,
+            "y": 17,
+            "hits": 100
+          },
+          {
+            "x": 19,
+            "y": 16,
+            "hits": 100
+          },
+          {
+            "x": 26,
+            "y": 16,
+            "hits": 97
+          },
+          {
+            "x": 28,
+            "y": 14,
+            "hits": 97
+          },
+          {
+            "x": 27,
+            "y": 15,
+            "hits": 96
+          },
+          {
+            "x": 24,
+            "y": 17,
+            "hits": 95
+          },
+          {
+            "x": 20,
+            "y": 17,
+            "hits": 87
+          },
+          {
+            "x": 25,
+            "y": 16,
+            "hits": 86
+          },
+          {
+            "x": 21,
+            "y": 17,
+            "hits": 74
+          },
+          {
+            "x": 24,
+            "y": 20,
+            "hits": 68
+          },
+          {
+            "x": 23,
+            "y": 17,
+            "hits": 66
+          },
+          {
+            "x": 23,
+            "y": 18,
+            "hits": 65
+          },
+          {
+            "x": 29,
+            "y": 24,
+            "hits": 57
+          },
+          {
+            "x": 30,
+            "y": 25,
+            "hits": 57
+          },
+          {
+            "x": 31,
+            "y": 26,
+            "hits": 56
+          },
+          {
+            "x": 32,
+            "y": 26,
+            "hits": 56
+          },
+          {
+            "x": 27,
+            "y": 23,
+            "hits": 55
+          },
+          {
+            "x": 34,
+            "y": 27,
+            "hits": 55
+          },
+          {
+            "x": 35,
+            "y": 28,
+            "hits": 55
+          },
+          {
+            "x": 23,
+            "y": 19,
+            "hits": 55
+          },
+          {
+            "x": 28,
+            "y": 24,
+            "hits": 54
+          },
+          {
+            "x": 33,
+            "y": 26,
+            "hits": 54
+          },
+          {
+            "x": 8,
+            "y": 8,
+            "hits": 53
+          },
+          {
+            "x": 36,
+            "y": 27,
+            "hits": 53
+          },
+          {
+            "x": 25,
+            "y": 21,
+            "hits": 52
+          },
+          {
+            "x": 26,
+            "y": 22,
+            "hits": 51
+          },
+          {
+            "x": 27,
+            "y": 13,
+            "hits": 51
+          },
+          {
+            "x": 37,
+            "y": 26,
+            "hits": 51
+          },
+          {
+            "x": 38,
+            "y": 26,
+            "hits": 28
+          },
+          {
+            "x": 27,
+            "y": 12,
+            "hits": 27
+          },
+          {
+            "x": 29,
+            "y": 14,
+            "hits": 27
+          },
+          {
+            "x": 24,
+            "y": 19,
+            "hits": 18
+          },
+          {
+            "x": 24,
+            "y": 21,
+            "hits": 18
+          },
+          {
+            "x": 19,
+            "y": 14,
+            "hits": 17
+          },
+          {
+            "x": 26,
+            "y": 17,
+            "hits": 17
+          },
+          {
+            "x": 25,
+            "y": 18,
+            "hits": 17
+          },
+          {
+            "x": 21,
+            "y": 16,
+            "hits": 15
+          },
+          {
+            "x": 23,
+            "y": 22,
+            "hits": 15
+          },
+          {
+            "x": 30,
+            "y": 14,
+            "hits": 13
+          },
+          {
+            "x": 28,
+            "y": 15,
+            "hits": 13
+          },
+          {
+            "x": 27,
+            "y": 11,
+            "hits": 12
+          },
+          {
+            "x": 22,
+            "y": 23,
+            "hits": 12
+          },
+          {
+            "x": 21,
+            "y": 23,
+            "hits": 12
+          },
+          {
+            "x": 28,
+            "y": 12,
+            "hits": 12
+          },
+          {
+            "x": 20,
+            "y": 15,
+            "hits": 11
+          },
+          {
+            "x": 31,
+            "y": 13,
+            "hits": 11
+          },
+          {
+            "x": 28,
+            "y": 11,
+            "hits": 11
+          },
+          {
+            "x": 27,
+            "y": 16,
+            "hits": 11
+          },
+          {
+            "x": 29,
+            "y": 13,
+            "hits": 11
+          },
+          {
+            "x": 13,
+            "y": 13,
+            "hits": 10
+          },
+          {
+            "x": 23,
+            "y": 16,
+            "hits": 10
+          },
+          {
+            "x": 28,
+            "y": 10,
+            "hits": 9
+          },
+          {
+            "x": 22,
+            "y": 19,
+            "hits": 7
+          },
+          {
+            "x": 21,
+            "y": 18,
+            "hits": 7
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "hits": 7
+          },
+          {
+            "x": 30,
+            "y": 13,
+            "hits": 7
+          },
+          {
+            "x": 22,
+            "y": 22,
+            "hits": 7
+          },
+          {
+            "x": 28,
+            "y": 13,
+            "hits": 7
+          },
+          {
+            "x": 29,
+            "y": 10,
+            "hits": 6
+          },
+          {
+            "x": 20,
+            "y": 14,
+            "hits": 6
+          },
+          {
+            "x": 30,
+            "y": 12,
+            "hits": 6
+          },
+          {
+            "x": 12,
+            "y": 12,
+            "hits": 6
+          },
+          {
+            "x": 22,
+            "y": 15,
+            "hits": 6
+          },
+          {
+            "x": 11,
+            "y": 11,
+            "hits": 5
+          },
+          {
+            "x": 25,
+            "y": 19,
+            "hits": 5
+          },
+          {
+            "x": 28,
+            "y": 16,
+            "hits": 5
+          },
+          {
+            "x": 20,
+            "y": 23,
+            "hits": 5
+          },
+          {
+            "x": 20,
+            "y": 22,
+            "hits": 5
+          },
+          {
+            "x": 18,
+            "y": 14,
+            "hits": 4
+          },
+          {
+            "x": 25,
+            "y": 11,
+            "hits": 4
+          },
+          {
+            "x": 24,
+            "y": 11,
+            "hits": 4
+          },
+          {
+            "x": 23,
+            "y": 11,
+            "hits": 4
+          },
+          {
+            "x": 22,
+            "y": 12,
+            "hits": 4
+          },
+          {
+            "x": 21,
+            "y": 13,
+            "hits": 4
+          },
+          {
+            "x": 26,
+            "y": 11,
+            "hits": 4
+          },
+          {
+            "x": 17,
+            "y": 15,
+            "hits": 4
+          },
+          {
+            "x": 14,
+            "y": 14,
+            "hits": 4
+          },
+          {
+            "x": 29,
+            "y": 15,
+            "hits": 4
+          },
+          {
+            "x": 24,
+            "y": 22,
+            "hits": 4
+          },
+          {
+            "x": 23,
+            "y": 23,
+            "hits": 4
+          },
+          {
+            "x": 29,
+            "y": 11,
+            "hits": 3
+          },
+          {
+            "x": 27,
+            "y": 10,
+            "hits": 3
+          },
+          {
+            "x": 36,
+            "y": 28,
+            "hits": 3
+          },
+          {
+            "x": 37,
+            "y": 27,
+            "hits": 3
+          },
+          {
+            "x": 21,
+            "y": 19,
+            "hits": 3
+          },
+          {
+            "x": 26,
+            "y": 18,
+            "hits": 3
+          },
+          {
+            "x": 27,
+            "y": 17,
+            "hits": 3
+          },
+          {
+            "x": 16,
+            "y": 13,
+            "hits": 3
+          },
+          {
+            "x": 15,
+            "y": 13,
+            "hits": 3
+          },
+          {
+            "x": 25,
+            "y": 20,
+            "hits": 3
+          }
+        ],
+        "candidates": [],
+        "candidateSampleTick": 75609928
+      },
+      "decisions": [
+        {
+          "tick": 75609563,
+          "type": "spawn",
+          "summary": "Spawned hauler (16 parts, 800 energy)"
+        },
+        {
+          "tick": 75609786,
+          "type": "spawn",
+          "summary": "Spawned hauler (16 parts, 800 energy)"
+        },
+        {
+          "tick": 75610052,
+          "type": "spawn",
+          "summary": "Spawned upgrader (12 parts, 800 energy)"
+        }
+      ],
+      "economyHistory": [
+        {
+          "tick": 75608963,
+          "sourceEnergy": 3270,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2588,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 140,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75608973,
+          "sourceEnergy": 3070,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2348,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 140,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75608983,
+          "sourceEnergy": 2870,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2505,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 140,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75608993,
+          "sourceEnergy": 2670,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2665,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 140,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609014,
+          "sourceEnergy": 2550,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2701,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 540,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609024,
+          "sourceEnergy": 2350,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2861,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 340,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609034,
+          "sourceEnergy": 4790,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2621,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 140,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609044,
+          "sourceEnergy": 4590,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2381,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 140,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609054,
+          "sourceEnergy": 4390,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2541,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 140,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609064,
+          "sourceEnergy": 4190,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2701,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 540,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609074,
+          "sourceEnergy": 3990,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2861,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 540,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609084,
+          "sourceEnergy": 3790,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2621,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 340,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609197,
+          "sourceEnergy": 2850,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2710,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 140,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609297,
+          "sourceEnergy": 3290,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2411,
+          "spawnEnergyAvailable": 416,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 266,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 340,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609428,
+          "sourceEnergy": 4410,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2423,
+          "spawnEnergyAvailable": 218,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 99,
+            "extension": 119,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609563,
+          "sourceEnergy": 4970,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2594,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609663,
+          "sourceEnergy": 5240,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2474,
+          "spawnEnergyAvailable": 431,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 281,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609769,
+          "sourceEnergy": 3680,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2410,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 14,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609869,
+          "sourceEnergy": 3840,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2520,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75609985,
+          "sourceEnergy": 4770,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 3007,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 221,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75610097,
+          "sourceEnergy": 2910,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2850,
+          "spawnEnergyAvailable": 413,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 263,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 621,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75610197,
+          "sourceEnergy": 3370,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2945,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 234,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 75610302,
+          "sourceEnergy": 4520,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 3105,
+          "spawnEnergyAvailable": 800,
+          "spawnEnergyCapacity": 800,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 500,
+            "tower": 0,
+            "controllerContainer": 434,
+            "storage": 0
+          }
+        }
+      ],
+      "performance": {
+        "latest": {
+          "cpuUsed": 8.032885899999997,
+          "cpuLimit": 50,
+          "cpuBucket": 10000,
+          "memoryBytes": 69559
+        },
+        "averageCpuUsed": 6.25,
+        "minimumCpuBucket": 10000,
+        "maximumMemoryBytes": 69559,
+        "samples": 11
+      },
+      "economicState": "balanced growth",
+      "economicReasons": [
+        "Core energy indicators do not show a sustained shortage or clear surplus"
+      ],
+      "lastPolicyChangeTick": 75608384
+    }
+  ]
+}
