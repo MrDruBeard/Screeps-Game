@@ -76,7 +76,8 @@ test('summary extracts room economy history without exposing creep names', () =>
   const summary = telemetry.buildSummary(memory, '2026-12-17T00:00:00.000Z', Buffer.from('gzip'));
   assert.equal(summary.roomCount, 1);
   assert.equal(summary.creepMemoryCount, 1);
-  assert.equal(summary.rooms[0].latestSampleTick, 100);
+  assert.equal(summary.rooms[0].firstSampleTick, 100);
+  assert.equal(summary.rooms[0].latestSampleTick, 200);
   assert.equal(summary.rooms[0].economicState, 'balanced growth');
   assert.equal(summary.rooms[0].performance.averageCpuUsed, 6);
   assert.equal(summary.rooms[0].performance.minimumCpuBucket, 6000);
