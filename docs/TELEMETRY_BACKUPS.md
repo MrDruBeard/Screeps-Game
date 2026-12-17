@@ -2,24 +2,37 @@
 
 This project uses scheduled GitHub Actions rather than an always-on collector.
 
-## What is collected
+## Schedule and collection window
 
-Every six hours, the workflow requests the complete Screeps Memory object through the authenticated read-only Memory endpoint. Screeps returns a gzip-compressed JSON payload.
+The workflow requests the complete Screeps Memory object from shard1 once per hour, at 17 minutes past the hour (UTC). GitHub Actions scheduled workflows can start later than their nominal time, and a scheduled run can occasionally be delayed or missed. Manual workflow dispatch remains available.
+
+In-game economy observations are sampled every 100 ticks and retain the latest 250 samples per owned room. At normal tick speed this represents about 25,000 ticks, or roughly 6.9 hours. The backup therefore preserves a rolling window that overlaps the hourly snapshots. This is a bounded history, not a guarantee that every tick or every event is recorded.
+
+Each economy sample includes:
+- Source energy, source-container energy/capacity, dropped energy, spawn energy, and stored energy by structure category.
+- Workforce totals, roles, WORK/CARRY parts, spawning creeps, and near-replacement creeps.
+- CPU used at sampling time, CPU limit, CPU bucket, and serialized Memory size.
+
+The room report exposes the latest performance sample, average sampled CPU use, minimum sampled CPU bucket, and maximum sampled Memory size across the retained window.
+
+## What is archived
 
 The workflow stores:
 - An encrypted copy of the complete compressed Memory payload.
-- A readable summary of room economy samples and economic-policy state.
+- A readable summary of room economy history and economic-policy state.
+- Latest and rolling performance measurements where available.
 - Capture timestamp, archive format, compressed size, and SHA-256 digest.
 
 The summary deliberately avoids creep names and other per-creep Memory details. The encrypted archive preserves the complete Memory object for later recovery or deeper analysis.
 
 ## Important limitations
 
-This is periodic backup, not continuous telemetry:
+This is periodic backup plus bounded in-game telemetry, not continuous external monitoring:
 - GitHub scheduled workflows may start later than their nominal schedule.
-- Console output and CPU WebSocket events are not available as historical REST snapshots, so this workflow does not claim to archive every console message or every tick of CPU data.
+- Console output and CPU WebSocket events are not available as historical REST snapshots, so the workflow does not claim to archive every console message or every tick of CPU data.
+- CPU, bucket, and Memory size are sampled every 100 ticks; short spikes between samples can be missed.
+- Memory size is measured when the economy sample is taken and includes the global serialized Memory object.
 - The backup captures the Memory state at the time of each successful run. It cannot reconstruct events that happened between snapshots and were not retained in Memory.
-- The bot's existing rolling economy history remains bounded by its in-game sampling configuration.
 
 ## Storage and privacy
 
