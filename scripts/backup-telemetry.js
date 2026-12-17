@@ -108,7 +108,7 @@ function buildSummary(memory, capturedAt, compressed) {
         sources: Array.isArray(roomMemory.layout.sources) ? roomMemory.layout.sources.slice(0, 10) : [],
         minerals: Array.isArray(roomMemory.layout.minerals) ? roomMemory.layout.minerals.slice(0, 5) : [],
         sites: Array.isArray(roomMemory.layout.sites) ? roomMemory.layout.sites.slice(0, 100) : [],
-        creeps: Array.isArray(roomMemory.layout.creeps) ? roomMemory.layout.creeps.slice(0, 100) : [],
+        creeps: Array.isArray(roomMemory.layout.creeps) ? roomMemory.layout.creeps.slice(0, 100).map(creep => ({ x: creep.x, y: creep.y, role: creep.role || 'unassigned' })) : [],
       } : null,
       economySampleCount: samples.length,
       firstSampleTick: samples.length ? samples[0].tick : null,
