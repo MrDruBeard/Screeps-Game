@@ -12,21 +12,20 @@ test('initial migration creates required roots and preserves existing data', () 
   const existingCreep = { role: 'hauler', home: 'W1N1' };
   const memory = { rooms: { W1N1: existingRoom }, creeps: { Hauler1: existingCreep }, custom: 'keep' };
   const migrations = loadMigrations(memory);
-
   migrations.run();
-
-  assert.equal(memory.__schemaVersion, 1);
+  assert.equal(memory.__schemaVersion, migrations.CURRENT_VERSION);
   assert.equal(memory.rooms.W1N1, existingRoom);
   assert.equal(memory.creeps.Hauler1, existingCreep);
   assert.equal(memory.custom, 'keep');
 });
 
-test('migration initializes missing root containers', () => {
-  const memory = {};
-  loadMigrations(memory).run();
+test('migration initializes missing or malformed root containers', () => {
+  const memory = { rooms: [], creeps: null };
+  const migrations = loadMigrations(memory);
+  migrations.run();
   assert.deepEqual(memory.creeps, {});
   assert.deepEqual(memory.rooms, {});
-  assert.equal(memory.__schemaVersion, 1);
+  assert.equal(memory.__schemaVersion, migrations.CURRENT_VERSION);
 });
 
 test('migration is idempotent and does not downgrade newer schemas', () => {
@@ -34,8 +33,7 @@ test('migration is idempotent and does not downgrade newer schemas', () => {
   const migrations = loadMigrations(memory);
   migrations.run();
   assert.deepEqual(memory.rooms.W1N1, { marker: true });
-
-  memory.__schemaVersion = 7;
+  memory.__schemaVersion = migrations.CURRENT_VERSION + 5;
   migrations.run();
-  assert.equal(memory.__schemaVersion, 7);
+  assert.equal(memory.__schemaVersion, migrations.CURRENT_VERSION + 5);
 });
