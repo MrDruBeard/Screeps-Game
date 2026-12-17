@@ -72,19 +72,10 @@ function run() {
   }
 }
 
-function isWorkTile(room, x, y) {
-  if (room.find(FIND_SOURCES).some(s => s.pos.x === x && s.pos.y === y)) return true;
-  if (room.find(FIND_MINERALS).some(s => s.pos.x === x && s.pos.y === y)) return true;
-  if (room.controller && room.controller.pos.x === x && room.controller.pos.y === y) return true;
-  return _.some(Game.creeps, c =>
-    c.room.name === room.name && c.memory.role === 'miner' && c.pos.x === x && c.pos.y === y
-  );
-}
-
-function isRoadEligible(room, x, y) {
+function isRoadEligible(room, x, y, workTiles, terrain) {
   if (x <= 0 || x >= 49 || y <= 0 || y >= 49) return false;
-  if (room.getTerrain().get(x, y) === TERRAIN_MASK_WALL) return false;
-  if (isWorkTile(room, x, y)) return false;
+  if (terrain.get(x, y) === TERRAIN_MASK_WALL) return false;
+  if (workTiles[x + ':' + y]) return false;
 
   const structures = room.lookForAt(LOOK_STRUCTURES, x, y);
   if (structures.some(s =>
@@ -114,6 +105,18 @@ function getRoadCandidates(room, limit) {
   const candidates = [];
   if (mem.totalMoves < MIN_TILE_HITS) return candidates;
 
+  // Build the protected work-tile set once, rather than rescanning the room for every tile.
+  const workTiles = {};
+  const mark = pos => { workTiles[pos.x + ':' + pos.y] = true; };
+  room.find(FIND_SOURCES).forEach(s => mark(s.pos));
+  room.find(FIND_MINERALS).forEach(s => mark(s.pos));
+  if (room.controller) mark(room.controller.pos);
+  for (const name in Game.creeps) {
+    const creep = Game.creeps[name];
+    if (creep.room.name === room.name && creep.memory.role === 'miner') mark(creep.pos);
+  }
+  const terrain = room.getTerrain();
+
   for (const key in mem.tiles) {
     const parts = key.split(':');
     const x = Number(parts[0]);
@@ -121,7 +124,7 @@ function getRoadCandidates(room, limit) {
     const tile = mem.tiles[key];
     const share = tile.hits / mem.totalMoves;
     if (tile.hits < MIN_TILE_HITS || share < MIN_TRAFFIC_SHARE) continue;
-    if (!isRoadEligible(room, x, y)) continue;
+    if (!isRoadEligible(room, x, y, workTiles, terrain)) continue;
     candidates.push({ x, y, hits: Math.round(tile.hits), share });
   }
 
