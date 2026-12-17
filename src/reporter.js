@@ -174,7 +174,7 @@ module.exports = {
   run() {
     state.cpuSum += Game.cpu.getUsed();
     state.cpuTicks++;
-    if (Game.time % LAYOUT_INTERVAL === 0) myRooms().forEach(captureRoomLayout);
+    myRooms().forEach(captureRoomLayout);
     if (Game.time % ALERT_INTERVAL === 0) checkAlerts();
     if (Game.time % REPORT_INTERVAL === 0) printReport();
   },
