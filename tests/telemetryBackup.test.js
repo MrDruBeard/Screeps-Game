@@ -1,0 +1,78 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const zlib = require('node:zlib');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const telemetry = require('../scripts/backup-telemetry');
+
+test('decodes Screeps gzipped Memory responses', () => {
+  const memory = { rooms: { W1N1: { economy: { samples: [{ tick: 250 }] } } } };
+  const compressed = zlib.gzipSync(Buffer.from(JSON.stringify(memory)));
+  const result = telemetry.decodeMemoryResponse({ data: 'gz:' + compressed.toString('base64') });
+  assert.deepEqual(result.memory, memory);
+  assert.deepEqual(result.compressed, compressed);
+});
+
+test('rejects malformed Memory responses', () => {
+  assert.throws(() => telemetry.decodeMemoryResponse({ data: 'not-gzip' }), /expected gz:/);
+  assert.throws(() => telemetry.decodeMemoryResponse({ data: 'gz:not-valid-base64' }));
+});
+
+test('AES-256-GCM snapshot encryption round-trips and authenticates data', () => {
+  const key = crypto.randomBytes(32);
+  const payload = Buffer.from('full Screeps Memory archive');
+  const encrypted = telemetry.encryptSnapshot(payload, key);
+  assert.deepEqual(telemetry.decryptSnapshot(encrypted, key), payload);
+  assert.throws(() => telemetry.decryptSnapshot(encrypted, crypto.randomBytes(32)));
+});
+
+test('accepts only 32-byte hex or base64 encryption keys', () => {
+  const key = crypto.randomBytes(32);
+  assert.deepEqual(telemetry.parseEncryptionKey(key.toString('hex')), key);
+  assert.deepEqual(telemetry.parseEncryptionKey(key.toString('base64')), key);
+  assert.throws(() => telemetry.parseEncryptionKey('too-short'), /32-byte key/);
+});
+
+test('summary extracts room economy history without exposing creep names', () => {
+  const memory = {
+    creeps: { secretCreepName: {} },
+    rooms: {
+      W1N1: {
+        economy: { samples: [{ tick: 100, sourceEnergy: 3000, sourceContainerEnergy: 500,
+          droppedEnergy: 0, spawnEnergyAvailable: 300, spawnEnergyCapacity: 800,
+          creeps: { total: 4, workParts: 10, carryParts: 8, spawning: 1, nearReplacement: 0 } }] },
+        economicPolicy: { state: 'balanced growth', lastChangedTick: 80 },
+      },
+    },
+  };
+  const summary = telemetry.buildSummary(memory, '2026-12-17T00:00:00.000Z', Buffer.from('gzip'));
+  assert.equal(summary.roomCount, 1);
+  assert.equal(summary.creepMemoryCount, 1);
+  assert.equal(summary.rooms[0].latestSampleTick, 100);
+  assert.equal(summary.rooms[0].economicState, 'balanced growth');
+  assert.equal(JSON.stringify(summary).includes('secretCreepName'), false);
+});
+
+test('backup writes an encrypted full archive and a readable summary', async () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'screeps-telemetry-'));
+  const key = crypto.randomBytes(32);
+  const memory = { rooms: { W1N1: { economicPolicy: { state: 'balanced growth' } } } };
+  const compressed = zlib.gzipSync(Buffer.from(JSON.stringify(memory)));
+  const result = await telemetry.runBackup({
+    token: 'test-token',
+    key,
+    payload: { data: 'gz:' + compressed.toString('base64') },
+    capturedAt: '2026-12-17T12:00:00.000Z',
+    outputDir: temp,
+  });
+  const archivePath = path.join(temp, result.archiveName);
+  const summaryPath = path.join(temp, result.summaryName);
+  assert.equal(fs.existsSync(archivePath), true);
+  assert.equal(fs.existsSync(summaryPath), true);
+  const restored = zlib.gunzipSync(telemetry.decryptSnapshot(fs.readFileSync(archivePath), key));
+  assert.deepEqual(JSON.parse(restored.toString('utf8')), memory);
+  fs.rmSync(temp, { recursive: true, force: true });
+});
