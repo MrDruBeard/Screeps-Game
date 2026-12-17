@@ -21,7 +21,7 @@ const context = {
 vm.runInNewContext(source, context, { filename });
 const economy = moduleObject.exports;
 
-function sample(tick, containerEnergy, droppedEnergy, structureEnergy) {
+function sample(tick, containerEnergy, droppedEnergy, structureEnergy, performance) {
   return {
     tick,
     sourceCount: 2,
@@ -42,17 +42,23 @@ function sample(tick, containerEnergy, droppedEnergy, structureEnergy) {
       nearReplacement: 0,
       total: 3,
     },
+    performance: performance || { cpuUsed: 4, cpuLimit: 20, cpuBucket: 9000, memoryBytes: 50000 },
   };
 }
+
+test('economy sampling is configured for a bounded multi-hour window', () => {
+  assert.equal(economy.constants.SAMPLE_INTERVAL, 100);
+  assert.equal(economy.constants.MAX_SAMPLES, 250);
+});
 
 test('sample history is bounded to the configured maximum', () => {
   const memory = { samples: [] };
   for (let tick = 0; tick < economy.constants.MAX_SAMPLES + 3; tick++) {
-    economy.appendSample(memory, sample(tick * 10, tick * 100, 0, {}));
+    economy.appendSample(memory, sample(tick * 100, tick * 100, 0, {}));
   }
   assert.equal(memory.samples.length, economy.constants.MAX_SAMPLES);
-  assert.equal(memory.samples[0].tick, 30);
-  assert.equal(memory.lastSampleTick, 140);
+  assert.equal(memory.samples[0].tick, 300);
+  assert.equal(memory.lastSampleTick, 25200);
   assert.equal(memory.version, 1);
 });
 
@@ -90,6 +96,25 @@ test('summary reports container drawdown and only positive net replenishment', (
     controllerContainer: 0,
     storage: 0,
   }));
+});
+
+test('summary reports latest and rolling performance measurements', () => {
+  const memory = {
+    samples: [
+      sample(100, 300, 0, {}, { cpuUsed: 4, cpuLimit: 20, cpuBucket: 9000, memoryBytes: 50000 }),
+      sample(200, 400, 0, {}, { cpuUsed: 6, cpuLimit: 20, cpuBucket: 7000, memoryBytes: 60000 }),
+    ],
+  };
+  const performance = economy.summarize(memory).performance;
+  assert.equal(performance.averageCpuUsed, 5);
+  assert.equal(performance.minimumCpuBucket, 7000);
+  assert.equal(performance.maximumMemoryBytes, 60000);
+  assert.equal(performance.latest.cpuUsed, 6);
+});
+
+test('summary remains compatible with legacy samples without performance data', () => {
+  const result = economy.summarize({ samples: [sample(10, 100, 0, {})] });
+  assert.equal(result.performance, null);
 });
 
 test('summary safely handles a missing or empty history', () => {
