@@ -1,6 +1,7 @@
 const planner = require('planner');
 const spawner = require('spawner');
 const reporter = require('reporter');
+const traffic = require('traffic');
 
 const roles = {
   harvester: require('role.harvester'),
@@ -15,6 +16,9 @@ module.exports.loop = function () {
   for (const name in Memory.creeps) {
     if (!Game.creeps[name]) delete Memory.creeps[name];
   }
+
+  // Observe movement before role logic runs for this tick.
+  traffic.run();
 
   // Per-room management
   for (const roomName in Game.rooms) {
@@ -31,5 +35,5 @@ module.exports.loop = function () {
     const role = roles[creep.memory.role];
     if (role) role.run(creep);
   }
-    reporter.run();
+  reporter.run();
 };
