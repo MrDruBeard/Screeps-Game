@@ -21,9 +21,10 @@ module.exports.loop = function () {
   for (const roomName in Game.rooms) {
     const room = Game.rooms[roomName];
     if (room.controller && room.controller.my) {
-      // Adaptive traffic roads take priority; the original planner remains the fallback.
-      const adaptiveRoadsActive = traffic.planAdaptiveRoads(room);
-      planner.run(room, { skipFallbackRoads: adaptiveRoadsActive });
+      // Preserve the planner's container/extension priorities before adaptive roads use spare site capacity.
+      const adaptiveRoadsAvailable = traffic.hasRoadCandidates(room);
+      planner.run(room, { skipFallbackRoads: adaptiveRoadsAvailable });
+      traffic.planAdaptiveRoads(room);
       traffic.reportCandidates(room);
       traffic.drawHeatmap(room);
       spawner.run(room);
