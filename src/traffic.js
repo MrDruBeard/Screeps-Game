@@ -153,9 +153,12 @@ function drawHeatmap(room) {
 
 function getSummary(room) {
   const mem = getMemory(room);
+  const roadMem = getRoadMemory(room);
   return {
     moves: Math.round(mem.totalMoves),
     trackedTiles: Object.keys(mem.tiles).length,
+    roadSitesRecorded: roadMem.totalBuilt,
+    roadsConfirmed: roadMem.built.filter(record => record.roadExists).length,
   };
 }
 
