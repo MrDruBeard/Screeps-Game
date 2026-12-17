@@ -40,15 +40,86 @@ main{max-width:1500px;padding-top:24px}
 @media(max-width:900px){.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-status{grid-template-columns:1fr}}
 @media(max-width:560px){main{padding:14px 11px 34px}.hero h2{font-size:23px}.roadmap-grid{grid-template-columns:1fr}.quick-grid{gap:8px}.quick-link{padding:11px}.tabs{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}}
 
+
+/* Clean modern colony overview */
+:root{color-scheme:light;--bg:#f3f6fa;--panel:#fff;--panel2:#f8fafc;--line:#e1e8f0;--muted:#64748b;--text:#172b45;--cyan:#287f91;--blue:#3976c6;--amber:#a86a18;--red:#bf4c55;--green:#26845a}
+body{background:#f3f6fa;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1500px;padding:24px 28px 64px}
+.top{border-bottom:1px solid var(--line);padding-bottom:18px}
+.mark{background:#e8f2f5;border-color:#c7dce3;color:#287f91;box-shadow:none}
+.eyebrow{color:#287f91}
+.brand h1{color:#172b45}
+.status{color:#64748b}
+.btn,.select{background:#fff;color:#172b45;border-color:#d9e2ec}
+.tabs{background:#f3f6faee;border-color:var(--line)}
+.tab{color:#64748b}
+.tab.active{background:#fff;color:#287f91;border-color:var(--line);box-shadow:inset 0 2px 0 #287f91}
+.card,.section{background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px #19324b08;border-radius:14px}
+.card{transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.card:hover{transform:translateY(-1px);border-color:#b8cadb;box-shadow:0 6px 18px #19324b0d}
+.section{padding:20px}
+.metric-label{color:#64748b}
+.metric{color:#172b45}
+.sub,.note,.section-head small{color:#718096}
+.section h3{color:#203650}
+.pill{background:#e7f5ed;color:#24734f}
+.pill.warn{background:#fff3df;color:#9a6418}
+.pill.info{background:#eaf2ff;color:#386bb1}
+.pill.pending{background:#fff3df;color:#9a6418}
+.pill.off{background:#fcebed;color:#a84752}
+.quick-link{background:#f8fafc;border-color:#e1e8f0;color:#203650}
+.quick-link:hover{background:#f0f6fb;border-color:#b8cadb}
+.progress-track{background:#e7edf3}
+.progress-fill{background:linear-gradient(90deg,#4b9ba7,#63b58c)}
+.roadmap-card,.room{background:#f8fafc;border-color:#e1e8f0}
+.status-row,.roadmap-item{border-color:#e8edf3}
+.chart .gridline{stroke:#e4ebf2}
+.chart text{fill:#718096}
+.chart .line{stroke:#287f91}
+.heatmap{border-color:#d9e2ec}
+.colony-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:12px 2px 18px}
+.colony-heading h2{font-size:30px;letter-spacing:-.045em;margin:2px 0 0;color:#172b45}
+.colony-heading p{color:#64748b;margin:6px 0 0}
+.snapshot-stamp{font-size:11px;color:#64748b;background:#fff;border:1px solid var(--line);padding:8px 11px;border-radius:9px;white-space:nowrap}
+.colony-summary{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+.colony-section{margin-bottom:16px}
+.colony-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.colony-card{border:1px solid #e1e8f0;border-radius:12px;padding:17px;background:linear-gradient(145deg,#fff,#fbfcfe);min-width:0}
+.colony-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.colony-name{font-size:19px;font-weight:750;letter-spacing:-.035em;color:#172b45}
+.colony-meta{font-size:11px;color:#718096;margin-top:3px}
+.colony-state{font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;padding:5px 8px;border-radius:20px;background:#eaf2ff;color:#386bb1;white-space:nowrap}
+.colony-state.good{background:#e7f5ed;color:#24734f}.colony-state.warn{background:#fff3df;color:#9a6418}.colony-state.alert{background:#fcebed;color:#a84752}
+.colony-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.colony-stat{background:#f5f8fb;border-radius:9px;padding:10px;min-width:0}
+.colony-stat span{display:block;color:#718096;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.colony-stat strong{display:block;color:#203650;font-size:17px;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.colony-bars{display:grid;gap:10px}
+.colony-bar-label{display:flex;justify-content:space-between;gap:10px;color:#64748b;font-size:11px;margin-bottom:5px}
+.colony-bar{height:7px;background:#e7edf3;border-radius:20px;overflow:hidden}
+.colony-bar>i{display:block;height:100%;border-radius:20px;background:#4b9ba7}
+.colony-roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+.role-chip{background:#eef3f8;color:#52657b;border-radius:7px;padding:4px 7px;font-size:10px}
+.colony-note{font-size:10px;color:#8794a5;margin-top:12px}
+.overview-lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.text-link{border:0;background:transparent;color:#287f91;padding:12px 0 0;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+@media(max-width:900px){.colony-grid{grid-template-columns:1fr}.overview-lower{grid-template-columns:1fr}}
+@media(max-width:560px){main{padding:14px 11px 36px}.colony-heading{align-items:flex-start;flex-direction:column;gap:8px}.colony-heading h2{font-size:24px}.colony-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.colony-summary .card:last-child{grid-column:span 2}.colony-stats{gap:6px}.colony-stat{padding:8px}.colony-stat strong{font-size:15px}.section{padding:14px}}
+
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="mark">⌁</div><div><div class="eyebrow">Shard 1 · Operations</div><h1>SCREEPS / TELEMETRY</h1></div></div><div class="actions"><span class="status"><i class="dot"></i><span id="connection">Connecting to backup archive…</span></span><button class="btn" id="refresh">↻ Refresh</button></div></header>
 <div class="hero"><div><h2>Command overview</h2><p>Hourly Memory snapshots · Economy telemetry · Performance history</p></div><div class="sub" id="updated">Waiting for data</div></div>
 <nav class="tabs" aria-label="Dashboard sections"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="northstar">North Star</button><button class="tab" data-tab="performance">Performance</button><button class="tab" data-tab="economy">Room economy</button><button class="tab" data-tab="history">Backup history</button><button class="tab" data-tab="health">Room health</button><button class="tab" data-tab="workforce">Workforce</button><button class="tab" data-tab="traffic">Traffic</button><button class="tab" data-tab="decisions">Decisions</button><button class="tab" data-tab="flow">Energy flow</button></nav>
-<section class="panel active" id="overview"><div class="grid" id="overviewMetrics"><div class="loading">Loading backup summaries…</div></div><div class="two"><div class="section"><div class="section-head"><h3>Recent backup activity</h3><small>Latest captures</small></div><div id="recentBackups"></div></div><div class="section"><div class="section-head"><h3>Telemetry coverage</h3><small>Rooms with samples</small></div><div id="coverage"></div></div></div><div class="section"><div class="section-head"><h3>Rooms with active telemetry</h3><small>Latest snapshot</small></div><div class="room-grid" id="activeRooms"></div></div>
-<div class="section"><div class="section-head"><h3>Project pulse</h3><small>Live telemetry signals · latest archive</small></div><div class="grid" id="projectPulse"></div></div>
-<div class="section"><div class="section-head"><h3>Explore the dashboard</h3><small>Jump to detailed views</small></div><div class="quick-grid" id="dashboardLinks"></div></div>
-<div class="overview-status"><div class="section"><div class="section-head"><h3>North Star progress</h3><small id="northStarOverviewCount"></small></div><div id="northStarOverview"></div></div><div class="section"><div class="section-head"><h3>Latest room signals</h3><small>Sampled diagnostics, not live alerts</small></div><div id="overviewSignals"></div></div></div></section>
+<section class="panel active" id="overview">
+<div class="colony-heading"><div><div class="eyebrow">Shard 1 · Colony status</div><h2>Your colonies</h2><p>Room-by-room operating picture from the latest archived Screeps Memory snapshot.</p></div><div class="snapshot-stamp" id="colonySnapshot">Waiting for telemetry</div></div>
+<div class="grid colony-summary" id="overviewMetrics"><div class="loading">Loading colony telemetry…</div></div>
+<div class="section colony-section"><div class="section-head"><div><h3>Colony overview</h3><small>Owned rooms with sampled economy data</small></div><span class="pill info" id="colonyRoomCount"></span></div><div class="colony-grid" id="colonyRooms"></div></div>
+<div class="two"><div class="section"><div class="section-head"><h3>Recent backup activity</h3><small>Latest captures</small></div><div id="recentBackups"></div></div><div class="section"><div class="section-head"><h3>Telemetry coverage</h3><small>Rooms with samples</small></div><div id="coverage"></div></div></div>
+<div class="overview-lower"><div class="section"><div class="section-head"><h3>Colony signals</h3><small>Sampled diagnostics · not live alerts</small></div><div id="overviewSignals"></div></div><div class="section"><div class="section-head"><h3>Development North Star</h3><small id="northStarOverviewCount"></small></div><div id="northStarOverview"></div><button class="text-link" data-go-tab="northstar">View development roadmap →</button></div></div>
+<div class="section"><div class="section-head"><h3>Colony telemetry at a glance</h3><small>Aggregate signals across sampled rooms</small></div><div class="grid" id="projectPulse"></div></div>
+<div class="section"><div class="section-head"><h3>Explore detailed views</h3><small>More operational detail</small></div><div class="quick-grid" id="dashboardLinks"></div></div>
+</section>
 <section class="panel" id="northstar"><div class="section"><div class="section-head"><div><h3>Development North Star</h3><small>Roadmap status based on the current implementation snapshot</small></div><span class="pill info" id="northStarOverall"></span></div><div id="northStarSummary"></div></div><div class="section"><div class="section-head"><h3>Milestone checklist</h3><small>Completed · In progress · Planned</small></div><div class="roadmap-grid" id="northStarMilestones"></div></div><div class="section"><div class="section-head"><h3>Cross-cutting engineering</h3><small>Reliability and safety foundations</small></div><div id="northStarEngineering"></div></div><p class="note">This is a curated dashboard view of docs/DEVELOPMENT_NORTH_STAR.md, not an automatic parser. Statuses are updated alongside the roadmap when implementation is verified. “Completed” applies only to the individual checklist item, not necessarily its whole milestone.</p></section>
 <section class="panel" id="performance"><div class="grid" id="performanceMetrics"></div><div class="section"><div class="section-head"><h3>CPU usage across backups</h3><div class="controls"><label class="muted" for="perfRoom">Room</label><select class="select" id="perfRoom"></select></div></div><div id="cpuChart"></div></div><div class="two"><div class="section"><div class="section-head"><h3>CPU bucket history</h3><small>Minimum is the warning signal</small></div><div id="bucketChart"></div></div><div class="section"><div class="section-head"><h3>Serialized Memory</h3><small>Bytes at sample time</small></div><div id="memoryChart"></div></div></div><p class="note">CPU and Memory readings are available only when included in the room's sampled performance object. Older backups may not contain these fields.</p></section>
 <section class="panel" id="economy"><div class="section"><div class="section-head"><h3>Room selection</h3><div class="controls"><label class="muted" for="econRoom">Room</label><select class="select" id="econRoom"></select></div></div><div class="grid" id="economyMetrics"></div></div><div class="two"><div class="section"><div class="section-head"><h3>Spawn energy</h3><small>Across hourly snapshots</small></div><div id="spawnChart"></div></div><div class="section"><div class="section-head"><h3>Energy available by source</h3><small>Across hourly snapshots</small></div><div id="sourceChart"></div></div></div><div class="section"><div class="section-head"><h3>Workforce snapshot</h3><small>Latest selected room data</small></div><div id="workforce"></div></div></section>
@@ -120,11 +191,22 @@ function renderNorthStar(){
 function renderCommandOverview(s,rooms){
  const warnings=rooms.reduce((n,r)=>{const h=r.health||{};return n+(typeof h.ticksToDowngrade==='number'&&h.ticksToDowngrade<4000?1:0)+(typeof h.spawnEnergyRatio==='number'&&h.spawnEnergyRatio<.35?1:0)+(h.sourceContainerCapacity>0&&h.sourceContainerEnergy/h.sourceContainerCapacity>.9?1:0)+((h.droppedEnergy||0)>=100?1:0)+(h.economicState==='emergency recovery'?1:0)},0);
  const moves=rooms.reduce((n,r)=>n+(r.traffic?.totalMoves||0),0),candidates=rooms.reduce((n,r)=>n+(r.traffic?.candidates?.length||0),0),creeps=rooms.reduce((n,r)=>n+(r.workforce?.total||0),0),decisions=rooms.reduce((n,r)=>n+(r.decisions?.length||0),0);
- $('projectPulse').innerHTML=metric('Creeps',fmt(creeps),'Across sampled owned rooms')+metric('Traffic moves',fmt(moves),'Recorded movement observations')+metric('Road candidates',fmt(candidates),'Dry-run candidates only')+metric('Decision events',fmt(decisions),'Retained recent events');
- $('overviewSignals').innerHTML='<div class="status-row"><span>Sampled room warnings</span><strong>'+fmt(warnings)+'</strong></div><div class="status-row"><span>Emergency policy rooms</span><strong>'+fmt(rooms.filter(r=>r.economicState==='emergency recovery').length)+'</strong></div><div class="status-row"><span>Rooms with traffic data</span><strong>'+fmt(rooms.filter(r=>(r.traffic?.totalMoves||0)>0).length)+'</strong></div><div class="status-row"><span>Rooms with workforce demand</span><strong>'+fmt(rooms.filter(r=>r.workforceDemand).length)+'</strong></div><p class="note">All signals are derived from the latest archived summary and may lag the live game by up to the backup interval.</p>';
+ const totalEnergy=rooms.reduce((n,r)=>n+(r.spawnEnergyAvailable||0),0),totalCapacity=rooms.reduce((n,r)=>n+(r.spawnEnergyCapacity||0),0);
+ $('colonySnapshot').textContent='Snapshot · '+date(s.capturedAt);
+ $('colonyRoomCount').textContent=rooms.length+' '+(rooms.length===1?'colony':'colonies');
+ $('overviewMetrics').innerHTML=metric('Owned colonies',fmt(rooms.length),'Rooms with sampled economy data')+metric('Active workforce',fmt(creeps),'Creeps assigned to owned rooms')+metric('Spawn energy',fmt(totalEnergy)+' / '+fmt(totalCapacity),'Available energy across sampled rooms');
+ $('colonyRooms').innerHTML=rooms.length?rooms.map(r=>{
+  const w=r.workforce||{},roles=Object.entries(w.roles||{}).filter(([,count])=>count>0),controller=r.controller||{},ratio=typeof r.spawnEnergyCapacity==='number'&&r.spawnEnergyCapacity>0?Math.max(0,Math.min(100,100*r.spawnEnergyAvailable/r.spawnEnergyCapacity)):null,containerRatio=typeof r.sourceContainerCapacity==='number'&&r.sourceContainerCapacity>0?Math.max(0,Math.min(100,100*r.sourceContainerEnergy/r.sourceContainerCapacity)):null;
+  const warning=(r.health?.economicState==='emergency recovery'||(typeof r.health?.ticksToDowngrade==='number'&&r.health.ticksToDowngrade<4000))?'alert':(ratio!==null&&ratio<35?'warn':'good');
+  const state=r.economicState||'No policy classification';
+  return '<article class="colony-card"><div class="colony-card-head"><div><div class="colony-name">'+escapeHtml(r.room)+'</div><div class="colony-meta">'+(controller.level?'Controller level '+fmt(controller.level):'Controller level not in snapshot')+' · '+fmt(r.economySampleCount)+' economy samples</div></div><span class="colony-state '+warning+'">'+escapeHtml(state)+'</span></div><div class="colony-stats"><div class="colony-stat"><span>Workforce</span><strong>'+fmt(w.total)+'</strong></div><div class="colony-stat"><span>Source reserve</span><strong>'+fmt(r.sourceEnergy)+'</strong></div><div class="colony-stat"><span>Dropped energy</span><strong>'+fmt(r.droppedEnergy)+'</strong></div></div><div class="colony-bars">'+(ratio===null?'':'<div><div class="colony-bar-label"><span>Spawn energy</span><strong>'+fmt(r.spawnEnergyAvailable)+' / '+fmt(r.spawnEnergyCapacity)+'</strong></div><div class="colony-bar"><i style="width:'+ratio+'%"></i></div></div>')+(containerRatio===null?'':'<div><div class="colony-bar-label"><span>Source container stock</span><strong>'+fmt(r.sourceContainerEnergy)+' / '+fmt(r.sourceContainerCapacity)+'</strong></div><div class="colony-bar"><i style="width:'+containerRatio+'%"></i></div></div>')+'</div><div class="colony-roles">'+(roles.length?roles.map(([role,count])=>'<span class="role-chip">'+escapeHtml(role)+' · '+fmt(count)+'</span>').join(''):'<span class="role-chip">Role breakdown unavailable</span>')+'</div><div class="colony-note">Latest room sample · tick '+fmt(r.latestSampleTick)+' · archived '+date(s.capturedAt)+'</div></article>';
+ }).join(''):'<div class="empty">No owned rooms have economy samples in this backup yet.</div>';
+ $('projectPulse').innerHTML=metric('Traffic moves',fmt(moves),'Recorded movement observations')+metric('Road candidates',fmt(candidates),'Dry-run candidates only')+metric('Decision events',fmt(decisions),'Retained recent events')+metric('Room warnings',fmt(warnings),'Derived from sampled conditions');
+ $('overviewSignals').innerHTML='<div class="status-row"><span>Sampled room warnings</span><strong>'+fmt(warnings)+'</strong></div><div class="status-row"><span>Emergency policy rooms</span><strong>'+fmt(rooms.filter(r=>r.economicState==='emergency recovery').length)+'</strong></div><div class="status-row"><span>Rooms with traffic data</span><strong>'+fmt(rooms.filter(r=>(r.traffic?.totalMoves||0)>0).length)+'</strong></div><div class="status-row"><span>Rooms with workforce demand</span><strong>'+fmt(rooms.filter(r=>r.workforceDemand).length)+'</strong></div><p class="note">All signals come from the latest archived summary and may lag the live game by the backup interval.</p>';
  const links=[['performance','Performance','CPU, bucket and Memory trends'],['economy','Room economy','Energy stocks and workforce'],['health','Room health','Warnings and recovery states'],['workforce','Workforce','Role capacity and estimated demand'],['traffic','Traffic','Movement heatmap and road candidates'],['decisions','Decisions','Recent AI decision history'],['history','Backup history','Snapshot archive and comparisons']];
  $('dashboardLinks').innerHTML=links.map(x=>'<button class="quick-link" data-go-tab="'+x[0]+'"><strong>'+x[1]+'</strong><span>'+x[2]+'</span></button>').join('');
 }
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 
 function metric(label,value,sub=''){return '<div class="card"><div class="metric-label">'+label+'</div><div class="metric">'+value+'</div><div class="sub">'+sub+'</div></div>'}
 function chart(target,points,label,unit=''){
@@ -144,7 +226,7 @@ function render(){
  $('overviewMetrics').innerHTML=metric('Latest backup',date(s.capturedAt),'Most recent successful snapshot')+metric('Owned rooms',fmt(active.length),'Rooms with an owned controller')+metric('Active telemetry',fmt(active.length),'Rooms with economy samples')+metric('Compressed Memory',fmt(s.compressedMemoryBytes,' B'),'Archive payload size');
  $('recentBackups').innerHTML='<div class="table-wrap"><table><thead><tr><th>Captured</th><th>Rooms</th><th>Archive</th></tr></thead><tbody>'+backups.slice(-6).reverse().map(b=>'<tr><td>'+date(b.summary.capturedAt)+'</td><td>'+fmt(ownedRooms(b.summary).length)+'</td><td><span class="pill">'+(b.archiveAvailable?'Encrypted':'Summary only')+'</span></td></tr>').join('')+'</tbody></table></div>';
  $('coverage').innerHTML=metric('Owned rooms',fmt(active.length),'Rooms with a controller you own')+metric('Samples in latest room',fmt(Math.max(0,...active.map(r=>r.economySampleCount))),'Maximum per-room sample count');
- $('activeRooms').innerHTML=active.length?active.map(r=>'<div class="room"><strong>'+r.room+'</strong><span>'+fmt(r.economySampleCount)+' samples · '+(r.economicState||'No policy state')+'</span><br><span>Spawn energy: '+fmt(r.spawnEnergyAvailable)+' / '+fmt(r.spawnEnergyCapacity)+'</span></div>').join(''):'<div class="empty">No rooms have economy samples in this snapshot yet.</div>';
+ 
  $('performanceMetrics').innerHTML=metric('Latest sampled CPU',fmt(cpu[0],''),'First room with a performance sample')+metric('Average CPU',fmt(perf[0]?.averageCpuUsed),'Rolling sample average')+metric('Minimum bucket',fmt(perf[0]?.minimumCpuBucket),'Across retained samples')+metric('Maximum Memory',fmt(perf[0]?.maximumMemoryBytes,' B'),'Across retained samples');
  renderNorthStar();renderCommandOverview(s,active);const rooms=allRooms();fillSelect('perfRoom',rooms);fillSelect('econRoom',rooms);fillSelect('workRoom',rooms);fillSelect('trafficRoom',rooms);fillSelect('flowRoom',rooms);
  renderPerformance();renderEconomy();renderAnalytics();
