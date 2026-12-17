@@ -42,7 +42,7 @@ function sample(tick, containerEnergy, droppedEnergy, structureEnergy, performan
       nearReplacement: 0,
       total: 3,
     },
-    performance: performance || { cpuUsed: 4, cpuLimit: 20, cpuBucket: 9000, memoryBytes: 50000 },
+    performance: performance === undefined ? { cpuUsed: 4, cpuLimit: 20, cpuBucket: 9000, memoryBytes: 50000 } : performance,
   };
 }
 
@@ -113,7 +113,7 @@ test('summary reports latest and rolling performance measurements', () => {
 });
 
 test('summary remains compatible with legacy samples without performance data', () => {
-  const result = economy.summarize({ samples: [sample(10, 100, 0, {})] });
+  const result = economy.summarize({ samples: [sample(10, 100, 0, {}, null)] });
   assert.equal(result.performance, null);
 });
 
