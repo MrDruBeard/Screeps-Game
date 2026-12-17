@@ -69,7 +69,7 @@ test('summary identifies source containers filling and dropped energy accumulati
   assert.equal(result.sourceContainerDelta, 400);
   assert.equal(result.sourceContainerTrend, 'filling');
   assert.equal(result.droppedEnergyDelta, 140);
-  assert.equal(result.droppedEnergyTrend, 'filling');
+  assert.equal(result.droppedEnergyTrend, 'accumulating');
   assert.equal(result.creeps.roles.miner, 2);
 });
 
@@ -82,7 +82,7 @@ test('summary reports container drawdown and only positive net replenishment', (
   };
   const result = economy.summarize(memory);
   assert.equal(result.sourceContainerTrend, 'emptying');
-  assert.equal(result.droppedEnergyTrend, 'emptying');
+  assert.equal(result.droppedEnergyTrend, 'clearing');
   assert.equal(JSON.stringify(result.netReplenishment), JSON.stringify({
     spawn: 0,
     extension: 150,
