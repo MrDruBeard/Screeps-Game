@@ -319,6 +319,10 @@ function reportRoadResults(room) {
 }
 
 // Returns true when adaptive traffic candidates are available; this suppresses only fallback road placement.
+function hasRoadCandidates(room) {
+  return getRoadCandidates(room, 1).length > 0;
+}
+
 function planAdaptiveRoads(room) {
   if (!ownedRoom(room)) return false;
   sampleBuiltRoads(room);
@@ -365,5 +369,5 @@ function reportCandidates(room) {
 
 module.exports = {
   run, getSummary, getRoadCandidates, reportCandidates, drawHeatmap,
-  planAdaptiveRoads, getRoadMemory,
+  planAdaptiveRoads, hasRoadCandidates, getRoadMemory,
 };
