@@ -33,7 +33,7 @@ function makeCreep(name, role, sourceId, body, options) {
   }, options || {});
 }
 
-function source(id, x) {
+function makeSource(id, x) {
   return { id, pos: { x, y: 10, inRangeTo(pos) { return Math.abs(this.x - pos.x) <= 1; } } };
 }
 
@@ -47,7 +47,7 @@ test('miner demand is calculated per source and distinguishes spawning and repla
   const room = {
     name: 'W1N1',
     memory: { dist: { s1: 10, s2: 20 } },
-    find: type => type === 'sources' ? [source('s1', 10), source('s2', 20)] : [],
+    find: type => type === 'sources' ? [makeSource('s1', 10), makeSource('s1', 20)] : [],
   };
   const result = demand.getSummary(room);
   assert.equal(result.miners.sources[0].requiredWork, 5);
@@ -67,7 +67,7 @@ test('hauler demand stays unknown when any source route distance is missing', ()
   const room = {
     name: 'W1N1',
     memory: { dist: { s1: 10 } },
-    find: type => type === 'sources' ? [source('s1', 10), source('s2', 20)] : [],
+    find: type => type === 'sources' ? [makeSource('s1', 10), makeSource('s1', 20)] : [],
   };
   const result = demand.getSummary(room);
   assert.equal(result.haulers.requiredCarry, null);
@@ -86,7 +86,7 @@ test('demand ignores creeps assigned to another home room and excludes destroyed
   const room = {
     name: 'W1N1',
     memory: { dist: { s1: 5 } },
-    find: type => type === 'sources' ? [source('s1', 10)] : [],
+    find: type => type === 'sources' ? [makeSource('s1', 10)] : [],
   };
   const result = demand.getSummary(room);
   assert.equal(result.miners.sources[0].activeWork, 1);
