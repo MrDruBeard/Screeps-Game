@@ -83,13 +83,13 @@ test('summary reports container drawdown and only positive net replenishment', (
   const result = economy.summarize(memory);
   assert.equal(result.sourceContainerTrend, 'emptying');
   assert.equal(result.droppedEnergyTrend, 'emptying');
-  assert.deepEqual(result.netReplenishment, {
+  assert.equal(JSON.stringify(result.netReplenishment), JSON.stringify({
     spawn: 0,
     extension: 150,
     tower: 50,
     controllerContainer: 0,
     storage: 0,
-  });
+  }));
 });
 
 test('summary safely handles a missing or empty history', () => {
