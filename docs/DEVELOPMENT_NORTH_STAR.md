@@ -54,17 +54,138 @@ This document is the long-term direction for the project. It is a roadmap, not a
 
 ## Milestone 2 — Demand-driven economy and spawning
 
-**Goal:** Produce the creeps the room needs, in the roles and quantities it needs, at the time they are useful.
+**Goal:** Produce the creeps the room needs, in the roles and quantities it needs, at the time they are useful. Move from mostly fixed role targets toward a measured, predictive system that supports balanced growth with a modest bias toward room progression.
 
-- Measure source output, container fill levels, dropped energy, spawn energy availability, and delivery demand.
-- Calculate miner and hauler requirements from source count, route distance, throughput, and available energy.
-- Detect whether energy is accumulating at sources or whether consumers are starved.
-- Allocate builders according to active construction demand.
-- Allocate upgraders according to controller needs and available surplus.
-- Prioritize emergency recovery when the room cannot reliably refill its spawn.
-- Add spawn queue priorities and avoid unnecessary churn or duplicate role assignments.
+**Operating policy:** In normal conditions, maintain a sustainable mining and delivery economy while investing available surplus in construction and controller progression. When the economy is under pressure, reduce nonessential growth roles rather than allowing the room to stall. During a genuine recovery emergency, temporarily prioritize restoring reliable energy production and delivery.
 
-**Milestone exit criteria:** Population decisions respond to measured shortages/surpluses; the room recovers from common economic stalls; tests cover role demand and spawn priorities.
+### 2.1 Economic observation and baseline metrics
+
+Build a bounded picture of the room's energy economy before making spawning decisions depend on it.
+
+- [ ] Track energy production and collection by source, using short rolling windows rather than single-tick snapshots.
+- [ ] Track source-container energy levels and whether each container is generally filling, stable, or being emptied.
+- [ ] Track dropped energy and identify persistent accumulation as a possible harvesting or hauling shortfall.
+- [ ] Track energy delivered to spawns, extensions, towers, controller containers, and storage where observable.
+- [ ] Track spawn energy availability, energy capacity, time spent unable to spawn, and whether energy is available but not being collected or delivered.
+- [ ] Track active creep counts, relevant body-part capacity, spawning creeps, and creeps approaching replacement time.
+- [ ] Keep per-room observations sparse, bounded, and cheap to update; define decay/rolling-window behaviour and safe defaults for missing history.
+- [ ] Report the difference between observed conditions and inferred demand so decisions can be diagnosed.
+
+**Design note:** A single full container or empty spawn is not enough to infer a long-term shortage. Prefer trends over a sampling window, and distinguish temporary fluctuations from persistent imbalance.
+
+### 2.2 Room economic state and operating policy
+
+Classify the room's current economic condition and use it to select a spawning policy.
+
+- [ ] Define understandable room states such as setup/transition, constrained, balanced growth, surplus, and emergency recovery.
+- [ ] Use measured production, source-container trends, spawn energy, delivery demand, and available workforce to classify the state.
+- [ ] Make balanced growth the normal policy: preserve a reliable core economy while leaning toward useful construction and controller progression when resources permit.
+- [ ] Define essential economic capacity separately from growth capacity. Mining and energy delivery should be protected before adding optional builders or excess upgraders.
+- [ ] Allow the system to reduce growth-role demand when energy is constrained, while retaining a sensible minimum workforce where possible.
+- [ ] Add hysteresis or minimum state durations so small fluctuations do not cause repeated switching between policies.
+- [ ] Make thresholds configurable and tune them from reports rather than treating initial values as universal.
+
+### 2.3 Source and miner demand
+
+Estimate mining demand per source instead of relying only on a room-wide miner count.
+
+- [ ] Determine whether each source has a usable container and a valid stationary mining position before requesting a dedicated miner.
+- [ ] Estimate source output and the WORK capacity needed to harvest it, respecting source regeneration and Screeps harvest mechanics.
+- [ ] Account for the miner assigned to each source, its active WORK parts, spawning state, and remaining lifetime.
+- [ ] Avoid duplicate miner requests for a source that already has a suitable miner or a replacement in progress.
+- [ ] Size miner bodies according to room energy capacity and the useful work capacity the source can support.
+- [ ] Preserve the generalist-harvester transition while source infrastructure is incomplete.
+- [ ] Detect under-mining separately from hauling shortages; a full source container usually points to a different problem than an empty one.
+
+### 2.4 Hauler and energy-delivery demand
+
+Calculate hauling demand from observed source output and transport requirements, not only a fixed formula based on path distance.
+
+- [ ] Estimate the energy throughput that must be moved from each source to its consumers.
+- [ ] Use route distance as an initial travel-cost estimate, then incorporate observed container fill trends and delivery results.
+- [ ] Estimate required CARRY capacity for the round trip, including the time spent collecting and delivering.
+- [ ] Compare required capacity with the active CARRY capacity of haulers assigned to the room; account for spawning and near-death replacements.
+- [ ] Detect source containers that persistently fill, dropped energy that persists, and critical consumers that remain empty.
+- [ ] Detect excess hauling capacity through persistently empty source containers, idle haulers, or low utilization.
+- [ ] Avoid overreacting to one source-container snapshot; use sustained evidence before adding or removing capacity.
+- [ ] Keep detailed pickup reservation and multi-hauler target coordination as a later Logistics milestone unless a minimal change is required to make demand measurements reliable.
+
+### 2.5 Builder demand and construction priorities
+
+Assign builders according to useful remaining work and room capacity, rather than construction-site count alone.
+
+- [ ] Estimate remaining construction workload across active sites, using progress remaining and required energy.
+- [ ] Prioritize strategically useful sites, including essential infrastructure and planned room development; avoid treating every site as equally urgent.
+- [ ] Consider whether builders can obtain energy and reach sites efficiently.
+- [ ] Estimate how many builders can be usefully employed without starving mining, hauling, spawning, or upgrading.
+- [ ] Reduce builder demand when construction workload is small, blocked, or beyond the room's current economic capacity.
+- [ ] Increase builder demand when substantial prioritized work exists and the room has sufficient energy throughput.
+- [ ] Prevent builder population from remaining high after construction demand disappears; builders can transition to useful fallback work where appropriate.
+
+### 2.6 Upgrader demand and controller progression
+
+Balance controller progression, downgrade safety, and the value of investing energy elsewhere.
+
+- [ ] Consider controller level, progress to the next level, downgrade timer, and the room's current economic state.
+- [ ] Estimate energy available for upgrading after essential mining, hauling, spawn, and defence needs are covered.
+- [ ] Lean toward faster controller progression when the economy has reliable surplus, without allowing growth to destabilize energy delivery.
+- [ ] Increase upgrade priority when downgrade risk becomes meaningful, even if normal growth demand is low.
+- [ ] Account for controller-container energy and other available energy sources without treating one storage threshold as the sole signal.
+- [ ] Reduce upgrader demand when the room is constrained, while retaining enough capacity to avoid preventable downgrade.
+- [ ] Reassess demand as the room approaches a new RCL and structure limits or new infrastructure opportunities change.
+
+### 2.7 Emergency recovery and controlled role reduction
+
+Recover from common economic stalls without permanently overreacting to short-lived shortages.
+
+- [ ] Detect conditions such as an empty or persistently underfilled spawn, no effective energy-delivery workforce, missing source coverage, or a prolonged source-to-consumer imbalance.
+- [ ] Identify the likely cause before selecting a recovery response: insufficient harvesting, insufficient hauling, lost miners, or temporary energy shortage.
+- [ ] Temporarily reduce builder and discretionary upgrader demand when the room needs to restore its core economy.
+- [ ] Maintain minimum role coverage where practical; allow a stronger emergency override when the room is genuinely unable to recover under normal priorities.
+- [ ] Give recovery creeps suitable affordable bodies so the room can restart production instead of waiting indefinitely for an ideal body.
+- [ ] Use recovery priorities to avoid spawning several redundant emergency creeps for the same shortage.
+- [ ] Exit recovery gradually when delivery and production indicators recover; use hysteresis to prevent oscillation.
+- [ ] Report the trigger, suspected cause, selected recovery action, and the evidence that recovery has succeeded.
+
+### 2.8 Spawn scheduling, body sizing, and replacement planning
+
+Make spawn decisions as a prioritized plan rather than a sequence of unrelated role checks.
+
+- [ ] Represent role requests with priority, requested capacity, reason, and urgency.
+- [ ] Prioritize emergency recovery and essential economy first, followed by the normal balanced-growth allocation of builders and upgraders.
+- [ ] Account for creeps already spawning, active creeps, and replacements already requested before creating another request.
+- [ ] Predict replacement needs from creep lifetime and spawn time so essential roles are replaced before a service gap occurs.
+- [ ] Avoid unnecessary churn by retaining useful existing creeps and not replacing them simply because a newly calculated ideal body is larger.
+- [ ] Select body sizes using room energy capacity, currently available energy, role usefulness, and spawn time.
+- [ ] Decide when to wait for a stronger body versus spawning a smaller useful body immediately; emergency recovery should favour timely, affordable capacity.
+- [ ] Ensure one spawn's decisions remain deterministic and explainable, with a clear fallback when a requested body cannot be built.
+- [ ] Keep the design compatible with rooms that have multiple spawns in future, without requiring multi-spawn optimization in the first implementation.
+
+### 2.9 Decision reporting and outcome measurement
+
+Make population decisions understandable and measure whether they improve the room.
+
+- [ ] Report each room's economic state and the key observations that produced it.
+- [ ] Report estimated demand versus active capacity for miners, haulers, builders, and upgraders.
+- [ ] Report spawn requests, priorities, reasons, body cost, and whether a request was delayed or unaffordable.
+- [ ] Track persistent warning signals such as full source containers, dropped energy, spawn starvation, and controller downgrade risk.
+- [ ] Compare economic indicators before and after population changes over useful sampling windows.
+- [ ] Track CPU and Memory overhead introduced by economic observations and demand calculations.
+- [ ] Treat correlations as evidence, not proof: for example, fewer full containers do not by themselves prove that overall room efficiency improved.
+
+### 2.10 Tests and validation
+
+- [ ] Test economic-state classification against constrained, balanced, surplus, and recovery scenarios.
+- [ ] Test miner demand per source, including missing containers, spawning miners, and near-death replacements.
+- [ ] Test hauler demand using different source outputs, route distances, container trends, and existing CARRY capacity.
+- [ ] Test builder demand using workload, site priority, and constrained energy availability.
+- [ ] Test upgrader demand using surplus, controller progression, and downgrade risk.
+- [ ] Test spawn priorities, body affordability, replacement timing, duplicate-request prevention, and emergency overrides.
+- [ ] Test hysteresis and recovery exit conditions to prevent role oscillation.
+- [ ] Keep tests deterministic with mocked game state; validate CPU/Memory costs in live rooms after deployment.
+
+**Milestone exit criteria:** The room's population responds to sustained measured demand rather than fixed role counts; essential mining and delivery remain reliable during normal growth; builders and upgraders use surplus productively with a slight progression bias; common economic stalls trigger targeted recovery; spawning avoids duplicate requests and unnecessary churn; reports explain decisions and outcomes; tests cover demand calculations, priorities, and recovery behaviour.
+
 
 ---
 
@@ -138,10 +259,13 @@ This document is the long-term direction for the project. It is a roadmap, not a
 
 ## Next implementation sequence
 
-1. Review adaptive road candidates and build records in live rooms.
-2. Add direct travel-time/fatigue observations to measure whether roads help.
-3. Begin demand-driven spawning from measured source throughput, container fill, spawn energy, and delivery demand.
-4. Add tests for role demand, spawn priority, and emergency recovery.
+1. Continue reviewing adaptive road candidates, completed roads, and build records in live rooms; confirm construction remains conservative and useful.
+2. Improve road-benefit measurement with direct travel-time/fatigue observations where practical; treat traffic changes as a proxy until then.
+3. Begin Milestone 2 with bounded economic observation and baseline reporting before changing spawn behaviour.
+4. Add deterministic tests for economic-state classification and per-source miner/hauler demand.
+5. Implement demand calculations in a report-only/dry-run mode and compare requested capacity with live room conditions.
+6. Introduce prioritized spawning, body sizing, replacement planning, and controlled builder/upgrader allocation in small validated steps.
+7. Add and validate emergency recovery behaviour, then measure whether the room maintains balanced growth with a modest bias toward progression.
 
 ## North-star outcome
 
