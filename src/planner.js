@@ -176,7 +176,7 @@ module.exports = {
       if (planControllerContainer(room, spawn) > 0) return;
     }
 
-    // 4. Roads
+    // 4. Existing strategic routes
     if (rcl >= ROAD_MIN_RCL) planRoads(room, spawn);
   },
 };
