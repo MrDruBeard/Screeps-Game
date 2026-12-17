@@ -24,7 +24,9 @@ module.exports.loop = function () {
     const room = Game.rooms[roomName];
     if (room.controller && room.controller.my) {
       traffic.drawHeatmap(room);
-      planner.run(room);
+      const trafficCandidatesAvailable = traffic.hasRoadCandidates(room);
+      // Traffic-scored road candidates are report-only until separately approved.
+      planner.run(room, { skipFallbackRoads: trafficCandidatesAvailable });
       traffic.reportCandidates(room);
       // Keep a bounded, periodic candidate snapshot for the external dashboard.
       const trafficMemory = room.memory.traffic;
