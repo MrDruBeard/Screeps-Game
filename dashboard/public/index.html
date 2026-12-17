@@ -22,7 +22,8 @@ main{max-width:1440px;margin:auto;padding:28px 24px 60px}.top{display:flex;align
 const $=id=>document.getElementById(id);let backups=[];
 const fmt=(v,unit='')=>v==null?'—':Number(v).toLocaleString()+unit;
 const date=v=>v?new Date(v).toLocaleString():'—';
-const allRooms=()=>[...new Set(backups.flatMap(b=>(b.summary.rooms||[]).map(r=>r.room)))].sort();
+const ownedRooms=s=>(s?.rooms||[]).filter(r=>r.economySampleCount>0);
+const allRooms=()=>[...new Set(backups.flatMap(b=>ownedRooms(b.summary).map(r=>r.room)))].sort();
 const roomHistory=name=>backups.map(b=>({at:b.summary.capturedAt,room:(b.summary.rooms||[]).find(r=>r.room===name)})).filter(x=>x.room);
 const latest=()=>backups.length?backups[backups.length-1].summary:null;
 const activeRooms=s=>(s?.rooms||[]).filter(r=>r.economySampleCount>0);
@@ -41,15 +42,15 @@ function fillSelect(id,rooms){const el=$(id),old=el.value;el.innerHTML=rooms.map
 function render(){
  const s=latest();if(!s)return;
  const active=activeRooms(s),perf=active.map(r=>r.performance).filter(Boolean),cpu=perf.map(p=>p.latest?.cpuUsed).filter(Number.isFinite),mem=perf.map(p=>p.latest?.memoryBytes).filter(Number.isFinite),bucket=perf.map(p=>p.latest?.cpuBucket).filter(Number.isFinite);
- $('overviewMetrics').innerHTML=metric('Latest backup',date(s.capturedAt),'Most recent successful snapshot')+metric('Rooms captured',fmt(s.roomCount),'Rooms represented in Memory')+metric('Active telemetry',fmt(active.length),'Rooms with economy samples')+metric('Compressed Memory',fmt(s.compressedMemoryBytes,' B'),'Archive payload size');
- $('recentBackups').innerHTML='<div class="table-wrap"><table><thead><tr><th>Captured</th><th>Rooms</th><th>Archive</th></tr></thead><tbody>'+backups.slice(-6).reverse().map(b=>'<tr><td>'+date(b.summary.capturedAt)+'</td><td>'+fmt(b.summary.roomCount)+'</td><td><span class="pill">'+(b.archiveAvailable?'Encrypted':'Summary only')+'</span></td></tr>').join('')+'</tbody></table></div>';
- $('coverage').innerHTML=metric('Sampled rooms',fmt(active.length),'of '+fmt(s.roomCount)+' captured')+metric('Samples in latest room',fmt(Math.max(0,...active.map(r=>r.economySampleCount))),'Maximum per-room sample count');
+ $('overviewMetrics').innerHTML=metric('Latest backup',date(s.capturedAt),'Most recent successful snapshot')+metric('Owned rooms',fmt(active.length),'Rooms with an owned controller')+metric('Active telemetry',fmt(active.length),'Rooms with economy samples')+metric('Compressed Memory',fmt(s.compressedMemoryBytes,' B'),'Archive payload size');
+ $('recentBackups').innerHTML='<div class="table-wrap"><table><thead><tr><th>Captured</th><th>Rooms</th><th>Archive</th></tr></thead><tbody>'+backups.slice(-6).reverse().map(b=>'<tr><td>'+date(b.summary.capturedAt)+'</td><td>'+fmt(ownedRooms(b.summary).length)+'</td><td><span class="pill">'+(b.archiveAvailable?'Encrypted':'Summary only')+'</span></td></tr>').join('')+'</tbody></table></div>';
+ $('coverage').innerHTML=metric('Owned rooms',fmt(active.length),'Rooms with a controller you own')+metric('Samples in latest room',fmt(Math.max(0,...active.map(r=>r.economySampleCount))),'Maximum per-room sample count');
  $('activeRooms').innerHTML=active.length?active.map(r=>'<div class="room"><strong>'+r.room+'</strong><span>'+fmt(r.economySampleCount)+' samples · '+(r.economicState||'No policy state')+'</span><br><span>Spawn energy: '+fmt(r.spawnEnergyAvailable)+' / '+fmt(r.spawnEnergyCapacity)+'</span></div>').join(''):'<div class="empty">No rooms have economy samples in this snapshot yet.</div>';
  $('performanceMetrics').innerHTML=metric('Latest sampled CPU',fmt(cpu[0],''),'First room with a performance sample')+metric('Average CPU',fmt(perf[0]?.averageCpuUsed),'Rolling sample average')+metric('Minimum bucket',fmt(perf[0]?.minimumCpuBucket),'Across retained samples')+metric('Maximum Memory',fmt(perf[0]?.maximumMemoryBytes,' B'),'Across retained samples');
  const rooms=allRooms();fillSelect('perfRoom',rooms);fillSelect('econRoom',rooms);
  renderPerformance();renderEconomy();
  $('historyCount').textContent=backups.length+' snapshots loaded';
- $('historyTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>Rooms</th><th>Creep memory entries</th><th>Compressed size</th><th>Encrypted archive</th><th>File</th></tr></thead><tbody>'+backups.slice().reverse().map(b=>'<tr><td>'+date(b.summary.capturedAt)+'</td><td>'+fmt(b.summary.roomCount)+'</td><td>'+fmt(b.summary.creepMemoryCount)+'</td><td>'+fmt(b.summary.compressedMemoryBytes,' B')+'</td><td><span class="pill '+(b.archiveAvailable?'':'warn')+'">'+(b.archiveAvailable?'Available':'Missing')+'</span></td><td>'+b.file+'</td></tr>').join('')+'</tbody></table></div>';
+ $('historyTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>Rooms</th><th>Creep memory entries</th><th>Compressed size</th><th>Encrypted archive</th><th>File</th></tr></thead><tbody>'+backups.slice().reverse().map(b=>'<tr><td>'+date(b.summary.capturedAt)+'</td><td>'+fmt(ownedRooms(b.summary).length)+'</td><td>'+fmt(b.summary.creepMemoryCount)+'</td><td>'+fmt(b.summary.compressedMemoryBytes,' B')+'</td><td><span class="pill '+(b.archiveAvailable?'':'warn')+'">'+(b.archiveAvailable?'Available':'Missing')+'</span></td><td>'+b.file+'</td></tr>').join('')+'</tbody></table></div>';
  const pair=backups.slice(-2);$('comparison').innerHTML=pair.length<2?'<div class="empty">A second backup is needed for comparison.</div>':compare(pair[0].summary,pair[1].summary);
 }
 function renderPerformance(){const room=$('perfRoom').value,history=roomHistory(room);chart('cpuChart',history.map(x=>({at:x.at,value:x.room.performance?.latest?.cpuUsed})),'CPU used');chart('bucketChart',history.map(x=>({at:x.at,value:x.room.performance?.latest?.cpuBucket})),'CPU bucket');chart('memoryChart',history.map(x=>({at:x.at,value:x.room.performance?.latest?.memoryBytes})),'Memory bytes',' B')}
