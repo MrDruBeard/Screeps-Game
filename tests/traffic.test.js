@@ -161,7 +161,7 @@ test('adaptive construction respects per-interval, global, room, and pending-roa
 
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 2);
-  assert.equal(room.memory.adaptiveRoads.totalBuilt, 2);
+  assert.equal(room.memory.adaptiveRoads.totalSites, 2);
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 2);
 
@@ -195,7 +195,7 @@ test('adaptive road construction records build details and later outcome samples
   traffic.planAdaptiveRoads(room);
   const record = room.memory.adaptiveRoads.built[0];
   assert.equal(record.trafficBefore, 30);
-  assert.equal(record.builtAt, 1000);
+  assert.equal(record.siteCreatedAt, 1000);
   assert.equal(record.sampledAt, 0);
 
   room.sites.length = 0;
@@ -204,7 +204,8 @@ test('adaptive road construction records build details and later outcome samples
   game.time = 6000;
   traffic.planAdaptiveRoads(room);
   assert.equal(record.trafficAfter, 18);
-  assert.equal(record.roadExists, true);
+  assert.equal(record.roadExistsAtSample, true);
+  assert.equal(record.completedAt, 6000);
   assert.equal(record.roadHits, 4500);
 });
 
