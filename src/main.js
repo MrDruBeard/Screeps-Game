@@ -5,6 +5,7 @@ const traffic = require('traffic');
 const economy = require('economy');
 const economicPolicy = require('economicPolicy');
 const migrations = require('migrations');
+const memoryManager = require('memoryManager');
 
 const roles = {
   harvester: require('role.harvester'),
@@ -17,6 +18,8 @@ const roles = {
 module.exports.loop = function () {
   // Runs on the first tick after a code/global reset; migrations are version-gated.
   migrations.run();
+  // Trim only bounded historical telemetry; never clear live AI state or latest layouts.
+  memoryManager.run();
 
   for (const name in Memory.creeps) {
     if (!Game.creeps[name]) delete Memory.creeps[name];
