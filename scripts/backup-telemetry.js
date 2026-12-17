@@ -1,0 +1,158 @@
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const zlib = require('node:zlib');
+
+const API_URL = 'https://screeps.com/api/user/memory';
+const FORMAT_MAGIC = Buffer.from('SCT1');
+const IV_BYTES = 12;
+const TAG_BYTES = 16;
+
+function decodeMemoryResponse(payload) {
+  if (!payload || typeof payload.data !== 'string' || !payload.data.startsWith('gz:')) {
+    throw new Error('Screeps Memory response did not contain the expected gz: payload');
+  }
+  const compressed = Buffer.from(payload.data.slice(3), 'base64');
+  if (compressed.length === 0) throw new Error('Screeps Memory response was empty');
+  const json = zlib.gunzipSync(compressed).toString('utf8');
+  return { compressed, memory: JSON.parse(json) };
+}
+
+function parseEncryptionKey(value) {
+  if (!value) throw new Error('Missing TELEMETRY_ENCRYPTION_KEY secret');
+  const key = /^[a-f0-9]{64}$/i.test(value) ? Buffer.from(value, 'hex') : Buffer.from(value, 'base64');
+  if (key.length !== 32) {
+    throw new Error('TELEMETRY_ENCRYPTION_KEY must be a 32-byte key encoded as 64 hex characters or base64');
+  }
+  return key;
+}
+
+function encryptSnapshot(compressed, key, iv = crypto.randomBytes(IV_BYTES)) {
+  if (!Buffer.isBuffer(compressed)) throw new TypeError('Snapshot payload must be a Buffer');
+  if (!Buffer.isBuffer(key) || key.length !== 32) throw new Error('AES-256-GCM requires a 32-byte key');
+  if (!Buffer.isBuffer(iv) || iv.length !== IV_BYTES) throw new Error('AES-GCM IV must be 12 bytes');
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ciphertext = Buffer.concat([cipher.update(compressed), cipher.final()]);
+  return Buffer.concat([FORMAT_MAGIC, iv, cipher.getAuthTag(), ciphertext]);
+}
+
+function decryptSnapshot(encrypted, key) {
+  if (!Buffer.isBuffer(encrypted) || encrypted.length < FORMAT_MAGIC.length + IV_BYTES + TAG_BYTES ||
+      !encrypted.subarray(0, FORMAT_MAGIC.length).equals(FORMAT_MAGIC)) {
+    throw new Error('Invalid telemetry archive format');
+  }
+  const ivStart = FORMAT_MAGIC.length;
+  const tagStart = ivStart + IV_BYTES;
+  const dataStart = tagStart + TAG_BYTES;
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, encrypted.subarray(ivStart, tagStart));
+  decipher.setAuthTag(encrypted.subarray(tagStart, dataStart));
+  return Buffer.concat([decipher.update(encrypted.subarray(dataStart)), decipher.final()]);
+}
+
+function buildSummary(memory, capturedAt, compressed) {
+  const rooms = Object.entries(memory.rooms || {}).map(([name, roomMemory]) => {
+    const economy = roomMemory && roomMemory.economy || {};
+    const samples = Array.isArray(economy.samples) ? economy.samples : [];
+    const latest = samples.length ? samples[samples.length - 1] : null;
+    const policy = roomMemory && roomMemory.economicPolicy || {};
+    return {
+      room: name,
+      economySampleCount: samples.length,
+      firstSampleTick: samples.length ? samples[0].tick : null,
+      latestSampleTick: latest ? latest.tick : null,
+      sourceEnergy: latest ? latest.sourceEnergy : null,
+      sourceContainerEnergy: latest ? latest.sourceContainerEnergy : null,
+      droppedEnergy: latest ? latest.droppedEnergy : null,
+      spawnEnergyAvailable: latest ? latest.spawnEnergyAvailable : null,
+      spawnEnergyCapacity: latest ? latest.spawnEnergyCapacity : null,
+      workforce: latest && latest.creeps ? {
+        total: latest.creeps.total,
+        workParts: latest.creeps.workParts,
+        carryParts: latest.creeps.carryParts,
+        spawning: latest.creeps.spawning,
+        nearReplacement: latest.creeps.nearReplacement,
+      } : null,
+      economicState: policy.state || null,
+      lastPolicyChangeTick: policy.lastChangedTick || null,
+    };
+  }).sort((a, b) => a.room.localeCompare(b.room));
+
+  return {
+    schemaVersion: 1,
+    capturedAt,
+    archiveFormat: 'SCT1 (AES-256-GCM encrypted Screeps gzip Memory payload)',
+    compressedMemoryBytes: compressed.length,
+    compressedMemorySha256: crypto.createHash('sha256').update(compressed).digest('hex'),
+    roomCount: rooms.length,
+    creepMemoryCount: Object.keys(memory.creeps || {}).length,
+    flagCount: Object.keys(memory.flags || {}).length,
+    rooms,
+  };
+}
+
+async function fetchMemory(token, fetchImpl = fetch) {
+  const response = await fetchImpl(API_URL, {
+    method: 'GET',
+    headers: { 'X-Token': token, Accept: 'application/json' },
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) {
+    const retry = response.headers && response.headers.get('retry-after');
+    throw new Error('Screeps Memory request failed with HTTP ' + response.status +
+      (retry ? ' (Retry-After: ' + retry + ')' : ''));
+  }
+  return response.json();
+}
+
+async function runBackup(options = {}) {
+  const token = options.token || process.env.SCREEPS_TOKEN;
+  if (!token) throw new Error('Missing SCREEPS_TOKEN secret');
+  const key = options.key || parseEncryptionKey(process.env.TELEMETRY_ENCRYPTION_KEY);
+  const payload = options.payload || await fetchMemory(token, options.fetchImpl);
+  const decoded = decodeMemoryResponse(payload);
+  const capturedAt = options.capturedAt || new Date().toISOString();
+  const summary = buildSummary(decoded.memory, capturedAt, decoded.compressed);
+  const encrypted = encryptSnapshot(decoded.compressed, key);
+  const outputDir = options.outputDir || process.env.TELEMETRY_OUTPUT_DIR || path.join(process.cwd(), 'telemetry-export');
+  const stamp = capturedAt.replace(/[:.]/g, '-');
+  const runId = process.env.GITHUB_RUN_ID || 'manual';
+  fs.mkdirSync(outputDir, { recursive: true });
+  const archiveName = stamp + '-' + runId + '.json.gz.enc';
+  const summaryName = stamp + '-' + runId + '.summary.json';
+  fs.writeFileSync(path.join(outputDir, archiveName), encrypted);
+  fs.writeFileSync(path.join(outputDir, summaryName), JSON.stringify(summary, null, 2) + '\n');
+  return { archiveName, summaryName, summary };
+}
+
+async function runDecrypt(inputPath, outputPath) {
+  const key = parseEncryptionKey(process.env.TELEMETRY_ENCRYPTION_KEY);
+  const compressed = decryptSnapshot(fs.readFileSync(inputPath), key);
+  const json = zlib.gunzipSync(compressed);
+  JSON.parse(json.toString('utf8'));
+  fs.writeFileSync(outputPath, json);
+}
+
+async function main(argv) {
+  if (argv[0] === '--decrypt') {
+    if (!argv[1] || !argv[2]) throw new Error('Usage: node scripts/backup-telemetry.js --decrypt <archive> <output.json>');
+    await runDecrypt(argv[1], argv[2]);
+    console.log('Decrypted Memory snapshot to', argv[2]);
+    return;
+  }
+  const result = await runBackup();
+  console.log('Backed up Screeps Memory:', result.archiveName);
+  console.log('Wrote summary:', result.summaryName);
+  console.log('Rooms:', result.summary.roomCount, '| creep memory entries:', result.summary.creepMemoryCount);
+}
+
+if (require.main === module) {
+  main(process.argv.slice(2)).catch(error => {
+    console.error('Telemetry backup failed:', error.message || error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = {
+  decodeMemoryResponse, parseEncryptionKey, encryptSnapshot, decryptSnapshot,
+  buildSummary, fetchMemory, runBackup, runDecrypt,
+};
