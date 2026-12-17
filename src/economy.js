@@ -1,4 +1,5 @@
 const utils = require('utils');
+const workforceDemand = require('workforceDemand');
 
 const SAMPLE_INTERVAL = 100;
 const MAX_SAMPLES = 250;
@@ -31,7 +32,6 @@ function creepMetrics(room) {
   let carryParts = 0;
   let spawning = 0;
   let nearReplacement = 0;
-
   for (const creep of creeps) {
     workParts += creep.body.filter(part => part.type === WORK).length;
     carryParts += creep.body.filter(part => part.type === CARRY).length;
@@ -56,7 +56,6 @@ function snapshot(room) {
   const dropped = room.find(FIND_DROPPED_RESOURCES)
     .filter(resource => resource.resourceType === E)
     .reduce((sum, resource) => sum + resource.amount, 0);
-
   return {
     tick: Game.time,
     sourceCount: sources.length,
@@ -68,6 +67,13 @@ function snapshot(room) {
     spawnEnergyCapacity: room.energyCapacityAvailable,
     structureEnergy: structureEnergy(room),
     creeps: creepMetrics(room),
+    workforceDemand: workforceDemand.getSummary(room),
+    controller: room.controller ? {
+      level: room.controller.level,
+      ticksToDowngrade: room.controller.ticksToDowngrade,
+      progress: room.controller.progress,
+      progressTotal: room.controller.progressTotal,
+    } : null,
     performance: performanceMetrics(),
   };
 }
@@ -75,9 +81,7 @@ function snapshot(room) {
 function appendSample(memory, sample) {
   memory.samples = Array.isArray(memory.samples) ? memory.samples : [];
   memory.samples.push(sample);
-  if (memory.samples.length > MAX_SAMPLES) {
-    memory.samples.splice(0, memory.samples.length - MAX_SAMPLES);
-  }
+  if (memory.samples.length > MAX_SAMPLES) memory.samples.splice(0, memory.samples.length - MAX_SAMPLES);
   memory.version = 1;
   memory.lastSampleTick = sample.tick;
   return memory;
@@ -108,7 +112,6 @@ function summarizePerformance(samples) {
 function summarize(memory) {
   const samples = memory && Array.isArray(memory.samples) ? memory.samples : [];
   if (samples.length === 0) return null;
-
   const first = samples[0];
   const latest = samples[samples.length - 1];
   const previous = samples.length > 1 ? samples[samples.length - 2] : null;
@@ -116,12 +119,10 @@ function summarize(memory) {
   const droppedDelta = latest.droppedEnergy - first.droppedEnergy;
   const netReplenishment = {};
   const categories = ['spawn', 'extension', 'tower', 'controllerContainer', 'storage'];
-
   for (const category of categories) {
     const before = previous ? previous.structureEnergy[category] : latest.structureEnergy[category];
     netReplenishment[category] = Math.max(0, latest.structureEnergy[category] - before);
   }
-
   return {
     samples: samples.length,
     windowTicks: latest.tick - first.tick,
@@ -139,6 +140,8 @@ function summarize(memory) {
     spawnEnergyCapacity: latest.spawnEnergyCapacity,
     netReplenishment,
     creeps: latest.creeps,
+    workforceDemand: latest.workforceDemand || null,
+    controller: latest.controller || null,
     performance: summarizePerformance(samples),
   };
 }
@@ -149,9 +152,7 @@ module.exports = {
     if (memory.lastSampleTick !== undefined && Game.time - memory.lastSampleTick < SAMPLE_INTERVAL) return;
     appendSample(memory, snapshot(room));
   },
-  getSummary(room) {
-    return summarize(room.memory.economy);
-  },
+  getSummary(room) { return summarize(room.memory.economy); },
   appendSample,
   summarize,
   constants: { SAMPLE_INTERVAL, MAX_SAMPLES, TREND_THRESHOLD },

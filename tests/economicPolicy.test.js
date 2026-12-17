@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const filename = path.join(__dirname, '..', 'src', 'economicPolicy.js');
 const source = fs.readFileSync(filename, 'utf8');
 const moduleObject = { exports: {} };
-vm.runInNewContext(source, { module: moduleObject, exports: moduleObject.exports }, { filename });
+vm.runInNewContext(source, { module: moduleObject, exports: moduleObject.exports, require(name) { if (name === 'diagnostics') return { record() {} }; throw new Error('Unexpected module: ' + name); } }, { filename });
 const policy = moduleObject.exports;
 
 function stats(overrides) {

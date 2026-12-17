@@ -15,6 +15,7 @@ const context = {
     if (name === 'utils') {
       return { sourceContainers: () => [], controllerContainer: () => null };
     }
+    if (name === 'workforceDemand') return { getSummary: () => null };
     throw new Error('Unexpected module: ' + name);
   },
 };

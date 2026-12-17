@@ -1,3 +1,4 @@
+const diagnostics = require('diagnostics');
 const EVALUATION_INTERVAL = 10;
 const CONFIRMATIONS_TO_SWITCH = 2;
 const EMERGENCY = 'emergency recovery';
@@ -6,7 +7,6 @@ const SETUP = 'setup/transition';
 function classify(stats) {
   if (!stats || !stats.sourceCount) return { state: SETUP, reasons: ['No usable economic sample or room sources yet'] };
   if (!stats.sourceContainerCapacity) return { state: SETUP, reasons: ['Source-container infrastructure is not established'] };
-
   const reasons = [];
   const spawnCapacity = Math.max(1, stats.spawnEnergyCapacity || 0);
   const spawnRatio = (stats.spawnEnergyAvailable || 0) / spawnCapacity;
@@ -14,10 +14,8 @@ function classify(stats) {
   const deliveryCreeps = (roles.harvester || 0) + (roles.miner || 0) + (roles.hauler || 0);
   const structureEnergy = stats.structureEnergy || {};
   const reserves = (structureEnergy.controllerContainer || 0) + (structureEnergy.storage || 0);
-
   if (spawnRatio <= 0.1 && (deliveryCreeps === 0 ||
-      stats.sourceContainerTrend === 'emptying' ||
-      stats.droppedEnergyTrend === 'accumulating')) {
+      stats.sourceContainerTrend === 'emptying' || stats.droppedEnergyTrend === 'accumulating')) {
     reasons.push('Spawn energy is critically low and delivery indicators show a recovery risk');
     if (deliveryCreeps === 0) reasons.push('No active harvesting or hauling workforce is recorded');
     return { state: EMERGENCY, reasons };
@@ -34,7 +32,6 @@ function classify(stats) {
   reasons.push('Core energy indicators do not show a sustained shortage or clear surplus');
   return { state: 'balanced growth', reasons };
 }
-
 function transition(current, candidate, pending) {
   if (!current || candidate.state === EMERGENCY || candidate.state === SETUP) {
     return { state: candidate.state, candidate: null, candidateCount: 0, changed: current !== candidate.state };
@@ -46,36 +43,27 @@ function transition(current, candidate, pending) {
   }
   return { state: current, candidate: { state: candidate.state, count }, candidateCount: count, changed: false };
 }
-
 function run(room, economy) {
   const memory = room.memory.economicPolicy || (room.memory.economicPolicy = {});
   const economyMemory = room.memory.economy;
   const sampleTick = economyMemory && economyMemory.lastSampleTick;
   if (sampleTick === undefined || memory.lastEvaluationTick === sampleTick ||
       Game.time - sampleTick > EVALUATION_INTERVAL) return;
-
   const result = classify(economy.getSummary(room));
-  const next = transition(memory.state, result, memory.candidate);
+  const previous = memory.state;
+  const next = transition(previous, result, memory.candidate);
   memory.state = next.state;
   memory.candidate = next.candidate;
   memory.lastEvaluationTick = sampleTick;
   memory.reasons = result.reasons;
   memory.lastChangedTick = next.changed ? sampleTick : memory.lastChangedTick;
   memory.version = 1;
+  if (next.changed) diagnostics.record(room, 'policy', 'Economic state changed to ' + next.state + ': ' + result.reasons.join('; '));
 }
-
 function getSummary(room) {
   const memory = room.memory.economicPolicy;
   if (!memory || !memory.state) return null;
-  return {
-    state: memory.state,
-    reasons: memory.reasons || [],
-    candidate: memory.candidate ? memory.candidate.state : null,
-    lastChangedTick: memory.lastChangedTick,
-  };
+  return { state: memory.state, reasons: memory.reasons || [],
+    candidate: memory.candidate ? memory.candidate.state : null, lastChangedTick: memory.lastChangedTick };
 }
-
-module.exports = {
-  run, classify, transition, getSummary,
-  constants: { EVALUATION_INTERVAL, CONFIRMATIONS_TO_SWITCH },
-};
+module.exports = { run, classify, transition, getSummary, constants: { EVALUATION_INTERVAL, CONFIRMATIONS_TO_SWITCH } };

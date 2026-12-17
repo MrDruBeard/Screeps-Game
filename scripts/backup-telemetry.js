@@ -82,6 +82,23 @@ function buildSummary(memory, capturedAt, compressed) {
     const memorySizes = performanceSamples.filter(performance => typeof performance.memoryBytes === 'number')
       .map(performance => performance.memoryBytes);
     const policy = roomMemory && roomMemory.economicPolicy || {};
+    const trafficMemory = roomMemory && roomMemory.traffic || {};
+    const diagnostics = roomMemory && roomMemory.diagnostics || {};
+    const history = samples.slice(-50).map(sample => ({
+      tick: sample.tick,
+      sourceEnergy: sample.sourceEnergy,
+      sourceContainerEnergy: sample.sourceContainerEnergy,
+      droppedEnergy: sample.droppedEnergy,
+      spawnEnergyAvailable: sample.spawnEnergyAvailable,
+      spawnEnergyCapacity: sample.spawnEnergyCapacity,
+      structureEnergy: sample.structureEnergy || null,
+    }));
+    const tiles = Object.entries(trafficMemory.tiles || {})
+      .map(([key, tile]) => {
+        const parts = key.split(':').map(Number);
+        return { x: parts[0], y: parts[1], hits: Math.round(tile.hits || 0) };
+      })
+      .sort((a, b) => b.hits - a.hits).slice(0, 100);
     return {
       room: name,
       economySampleCount: samples.length,
@@ -89,16 +106,39 @@ function buildSummary(memory, capturedAt, compressed) {
       latestSampleTick: latest ? latest.tick : null,
       sourceEnergy: latest ? latest.sourceEnergy : null,
       sourceContainerEnergy: latest ? latest.sourceContainerEnergy : null,
+      sourceContainerCapacity: latest ? latest.sourceContainerCapacity : null,
       droppedEnergy: latest ? latest.droppedEnergy : null,
       spawnEnergyAvailable: latest ? latest.spawnEnergyAvailable : null,
       spawnEnergyCapacity: latest ? latest.spawnEnergyCapacity : null,
       workforce: latest && latest.creeps ? {
         total: latest.creeps.total,
+        roles: latest.creeps.roles || {},
         workParts: latest.creeps.workParts,
         carryParts: latest.creeps.carryParts,
         spawning: latest.creeps.spawning,
         nearReplacement: latest.creeps.nearReplacement,
       } : null,
+      workforceDemand: latest ? latest.workforceDemand || null : null,
+      controller: latest ? latest.controller || null : null,
+      health: latest ? {
+        ticksToDowngrade: latest.controller && latest.controller.ticksToDowngrade,
+        spawnEnergyRatio: latest.spawnEnergyCapacity
+          ? latest.spawnEnergyAvailable / latest.spawnEnergyCapacity : null,
+        sourceContainerEnergy: latest.sourceContainerEnergy,
+        sourceContainerCapacity: latest.sourceContainerCapacity,
+        droppedEnergy: latest.droppedEnergy,
+        economicState: policy.state || null,
+      } : null,
+      traffic: {
+        totalMoves: Math.round(trafficMemory.totalMoves || 0),
+        trackedTiles: Object.keys(trafficMemory.tiles || {}).length,
+        tiles,
+        candidates: Array.isArray(trafficMemory.dashboardCandidates)
+          ? trafficMemory.dashboardCandidates.slice(0, 10) : [],
+        candidateSampleTick: trafficMemory.lastDashboardSnapshot || null,
+      },
+      decisions: Array.isArray(diagnostics.events) ? diagnostics.events.slice(-40) : [],
+      economyHistory: history,
       performance: latest && latest.performance ? {
         latest: latest.performance,
         averageCpuUsed,
@@ -107,12 +147,13 @@ function buildSummary(memory, capturedAt, compressed) {
         samples: performanceSamples.length,
       } : null,
       economicState: policy.state || null,
+      economicReasons: policy.reasons || [],
       lastPolicyChangeTick: policy.lastChangedTick || null,
     };
   }).sort((a, b) => a.room.localeCompare(b.room));
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     capturedAt,
     archiveFormat: 'SCT1 (AES-256-GCM encrypted Screeps gzip Memory payload)',
     compressedMemoryBytes: compressed.length,
@@ -123,7 +164,6 @@ function buildSummary(memory, capturedAt, compressed) {
     rooms,
   };
 }
-
 async function fetchMemory(token, fetchImpl = fetch) {
   const response = await fetchImpl(API_URL, {
     method: 'GET',
