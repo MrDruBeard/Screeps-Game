@@ -19,13 +19,13 @@ main{max-width:1440px;margin:auto;padding:28px 24px 60px}.top{display:flex;align
 <section class="panel" id="history"><div class="section"><div class="section-head"><h3>Backup archive</h3><small id="historyCount"></small></div><div class="table-wrap" id="historyTable"></div></div><div class="section"><div class="section-head"><h3>Latest snapshot comparison</h3><small>Newest vs previous available backup</small></div><div class="table-wrap" id="comparison"></div></div></section>
 <section class="panel" id="health"><div class="grid" id="healthMetrics"></div><div class="section"><div class="section-head"><h3>Room warnings</h3><small>Derived from latest sampled conditions</small></div><div id="healthTable"></div></div></section>
 <section class="panel" id="workforce"><div class="section"><div class="section-head"><h3>Room selection</h3><div class="controls"><label class="muted" for="workRoom">Room</label><select class="select" id="workRoom"></select></div></div><div class="grid" id="workforceMetrics"></div><div id="workforceTable"></div></div></section>
-<section class="panel" id="traffic"><div class="section"><div class="section-head"><h3>Movement heatmap</h3><div class="controls"><label class="muted" for="trafficRoom">Room</label><select class="select" id="trafficRoom"></select></div></div><canvas class="heatmap" id="trafficCanvas" width="500" height="500"></canvas><p class="note" id="trafficNote">Tile intensity is based on recorded creep movement, not stationary occupancy.</p></div><div class="section"><div class="section-head"><h3>Road candidates</h3><small>Dry-run only · no sites placed</small></div><div id="roadCandidates"></div></div></section>
+<section class="panel" id="traffic"><div class="section"><div class="section-head"><h3>Movement heatmap</h3><div class="controls"><label class="muted" for="trafficRoom">Room</label><select class="select" id="trafficRoom"></select></div></div><canvas class="heatmap" id="trafficCanvas" width="500" height="500"></canvas><p class="note" id="trafficNote">Tile intensity is based on recorded creep movement, not stationary occupancy.</p></div><div class="section"><div class="section-head"><h3>Road candidates</h3><small>Dry-run only · candidate sites are not placed</small></div><div id="roadCandidates"></div></div></section>
 <section class="panel" id="decisions"><div class="section"><div class="section-head"><h3>Recent AI decisions</h3><small>Bounded event history from Screeps Memory</small></div><div id="decisionTable"></div></div></section>
 <section class="panel" id="flow"><div class="section"><div class="section-head"><h3>Energy stores over time</h3><div class="controls"><label class="muted" for="flowRoom">Room</label><select class="select" id="flowRoom"></select></div></div><div id="flowChart"></div><p class="note">These are sampled stock levels and net changes between samples, not exact harvested, carried, or delivered totals. Short-lived changes between 100-tick samples may be missed.</p></div><div class="section"><div class="section-head"><h3>Net stock changes</h3><small>First vs latest retained sample</small></div><div id="flowTable"></div></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);let backups=[];
-const fmt=(v,unit='')=>v==null?'—':Number(v).toLocaleString()+unit;
+const fmt=(v,unit='')=>v==null?'—':Number(v).toLocaleString()+unit;const timeLabel=v=>typeof v==='number'?'Tick '+fmt(v):date(v);
 const date=v=>v?new Date(v).toLocaleString():'—';
 const ownedRooms=s=>(s?.rooms||[]).filter(r=>r.economySampleCount>0);
 const allRooms=()=>[...new Set(backups.flatMap(b=>ownedRooms(b.summary).map(r=>r.room)))].sort();
@@ -40,8 +40,8 @@ function chart(target,points,label,unit=''){
  const x=i=>left+i*(w-left-right)/(valid.length-1),y=v=>top+(max-v)*(h-top-bottom)/range;
  const pts=valid.map((p,i)=>x(i)+','+y(p.value)).join(' ');
  const ticks=[0,.5,1].map(t=>{const v=min+(max-min)*t,yy=y(v);return '<line class="gridline" x1="'+left+'" x2="'+(w-right)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(left-8)+'" y="'+(yy+4)+'" text-anchor="end">'+fmt(Math.round(v))+ '</text>'}).join('');
- const labels=[valid[0],valid[Math.floor((valid.length-1)/2)],valid[valid.length-1]].map((p,i)=>'<text x="'+[left,(left+w-right)/2,w-right][i]+'" y="'+(h-7)+'" text-anchor="'+['start','middle','end'][i]+'">'+new Date(p.at).toLocaleDateString()+'</text>').join('');
- $(target).innerHTML='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+' chart">'+ticks+'<polyline class="line" points="'+pts+'"/>'+valid.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.value)+'" r="3" fill="#59d5d0"><title>'+date(p.at)+': '+fmt(p.value,unit)+'</title></circle>').join('')+labels+'</svg>';
+ const labels=[valid[0],valid[Math.floor((valid.length-1)/2)],valid[valid.length-1]].map((p,i)=>'<text x="'+[left,(left+w-right)/2,w-right][i]+'" y="'+(h-7)+'" text-anchor="'+['start','middle','end'][i]+'">'+timeLabel(p.at)+'</text>').join('');
+ $(target).innerHTML='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+' chart">'+ticks+'<polyline class="line" points="'+pts+'"/>'+valid.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.value)+'" r="3" fill="#59d5d0"><title>'+timeLabel(p.at)+': '+fmt(p.value,unit)+'</title></circle>').join('')+labels+'</svg>';
 }
 function fillSelect(id,rooms){const el=$(id),old=el.value;el.innerHTML=rooms.map(r=>'<option value="'+r+'">'+r+'</option>').join('');if(rooms.includes(old))el.value=old}
 function render(){
@@ -95,7 +95,7 @@ function renderAnalytics(){
  const decisions=(latestRoom($('workRoom').value)?.decisions||[]).slice().reverse();
  $('decisionTable').innerHTML=decisions.length?'<div class="table-wrap"><table><thead><tr><th>Tick</th><th>Type</th><th>Decision / reason</th></tr></thead><tbody>'+decisions.map(e=>'<tr><td>'+fmt(e.tick)+'</td><td><span class="pill">'+e.type+'</span></td><td>'+e.summary+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No recorded decisions yet. Spawn and economic-policy events will appear as they occur.</div>';
  const flowRoom=$('flowRoom').value,fr=latestRoom(flowRoom),hist=fr?.economyHistory||[];
- chart('flowChart',hist.map(x=>({at:new Date((x.tick||0)*1000),value:totalStored(x)})),'Stored energy');
+ chart('flowChart',hist.map(x=>({at:x.tick,value:totalStored(x)})),'Stored energy');
  if(hist.length>=2){const first=hist[0],last=hist[hist.length-1],rows=[
   ['Source containers',first.sourceContainerEnergy,last.sourceContainerEnergy],
   ['Dropped energy',first.droppedEnergy,last.droppedEnergy],
