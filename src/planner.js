@@ -1,3 +1,5 @@
+const traffic = require('traffic');
+
 const MAX_PENDING_SITES = 5;
 const MAX_PENDING_ROAD_SITES = 10;
 const RUN_INTERVAL = 25;
@@ -176,7 +178,10 @@ module.exports = {
       if (planControllerContainer(room, spawn) > 0) return;
     }
 
-    // 4. Roads
+    // 4. Existing strategic routes
     if (rcl >= ROAD_MIN_RCL) planRoads(room, spawn);
+
+    // 5. Observe high-traffic roadless tiles (dry-run; construction is not enabled yet).
+    traffic.reportCandidates(room);
   },
 };
