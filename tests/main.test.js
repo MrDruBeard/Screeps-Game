@@ -24,6 +24,7 @@ test('main loop runs adaptive roads and keeps the planner fallback conditional',
   const stubs = {
     planner: { run: (room, options) => calls.push(['planner', room.name, options.skipFallbackRoads]) },
     spawner: { run: room => calls.push(['spawner', room.name]) },
+    economy: { run: room => calls.push(['economy', room.name]) },
     reporter: { run: () => calls.push(['reporter']) },
     traffic: {
       run() {},
@@ -51,6 +52,7 @@ test('main loop runs adaptive roads and keeps the planner fallback conditional',
   assert.deepEqual(calls, [
     ['planner', 'W1N1', true],
     ['adaptive-roads'],
+    ['economy', 'W1N1'],
     ['spawner', 'W1N1'],
     ['harvester', 'alive'],
     ['reporter'],
@@ -62,6 +64,7 @@ test('main loop falls back to original road planner when adaptive candidates are
   const stubs = {
     planner: { run: (room, options) => calls.push(options.skipFallbackRoads) },
     spawner: { run() {} },
+    economy: { run() {} },
     reporter: { run() {} },
     traffic: { run() {}, hasRoadCandidates: () => false, planAdaptiveRoads() {}, reportCandidates() {}, drawHeatmap() {} },
     'role.harvester': { run() {} },
