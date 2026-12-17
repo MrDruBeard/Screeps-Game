@@ -1,3 +1,5 @@
+global.RESOURCE_ENERGY = 'energy';
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const economy = require('../src/economy');
