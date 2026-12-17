@@ -1,8 +1,25 @@
-global.RESOURCE_ENERGY = 'energy';
-
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const economy = require('../src/economy');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const filename = path.join(__dirname, '..', 'src', 'economy.js');
+const source = fs.readFileSync(filename, 'utf8');
+const moduleObject = { exports: {} };
+const context = {
+  module: moduleObject,
+  exports: moduleObject.exports,
+  RESOURCE_ENERGY: 'energy',
+  require(name) {
+    if (name === 'utils') {
+      return { sourceContainers: () => [], controllerContainer: () => null };
+    }
+    throw new Error('Unexpected module: ' + name);
+  },
+};
+vm.runInNewContext(source, context, { filename });
+const economy = moduleObject.exports;
 
 function sample(tick, containerEnergy, droppedEnergy, structureEnergy) {
   return {
