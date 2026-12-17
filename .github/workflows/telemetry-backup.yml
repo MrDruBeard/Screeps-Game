@@ -1,0 +1,58 @@
+name: Backup Screeps Memory
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screeps-telemetry-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out bot source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: source
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch and encrypt Screeps Memory
+        working-directory: source
+        run: node scripts/backup-telemetry.js
+        env:
+          SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
+          TELEMETRY_ENCRYPTION_KEY: ${{ secrets.TELEMETRY_ENCRYPTION_KEY }}
+          TELEMETRY_OUTPUT_DIR: ${{ runner.temp }}/telemetry-export
+
+      - name: Check out telemetry archive branch
+        uses: actions/checkout@v4
+        with:
+          ref: telemetry-data
+          path: archive
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit encrypted snapshot and readable summary
+        working-directory: archive
+        run: |
+          mkdir -p backups
+          cp -R "${{ runner.temp }}/telemetry-export/." backups/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backups
+          if git diff --cached --quiet; then
+            echo "No telemetry changes to commit."
+          else
+            git commit -m "Backup Screeps Memory telemetry"
+            git push origin HEAD:telemetry-data
+          fi
