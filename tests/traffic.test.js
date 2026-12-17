@@ -113,6 +113,6 @@ test('road candidates exclude walls, existing roads, and stationary miner work t
     },
   };
   const candidates = traffic.getRoadCandidates(room, 5);
-  assert.deepEqual(candidates.map(c => c.x + ':' + c.y), ['11:10']);
+  assert.equal(candidates.map(c => c.x + ':' + c.y).join(','), '11:10');
   assert.equal(mem.totalMoves, 100);
 });
