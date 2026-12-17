@@ -188,7 +188,7 @@ test('adaptive construction respects per-interval, global, room, and pending-roa
 test('adaptive builder reserves capacity for sites created earlier in the same tick', () => {
   const room = makeRoom();
   room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
-  for (let i = 0; i < 4; i++) room.sites.push({ structureType: 'road' });
+  for (let i = 0; i < 4; i++) room.sites.push({ structureType: 'road', pos: { x: i + 1, y: 1 } });
   seedTraffic(room, { '19:20': 30, '20:19': 25, '21:20': 20 });
   const game = { time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
   const traffic = loadTraffic(game);
