@@ -67,7 +67,7 @@ test('hauler demand stays unknown when any source route distance is missing', ()
   const room = {
     name: 'W1N1',
     memory: { dist: { s1: 10 } },
-    find: type => type === 'sources' ? [makeSource('s1', 10), makeSource('s1', 20)] : [],
+    find: type => type === 'sources' ? [makeSource('s1', 10), makeSource('s2', 20)] : [],
   };
   const result = demand.getSummary(room);
   assert.equal(result.haulers.requiredCarry, null);
