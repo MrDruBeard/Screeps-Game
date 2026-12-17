@@ -271,7 +271,7 @@ function hasConstructionCapacity(room) {
     counts.roomRoadSites < MAX_PENDING_ROAD_SITES;
 }
 
-function recordBuiltRoad(room, candidate) {
+function recordRoadSite(room, candidate) {
   const mem = getRoadMemory(room);
   mem.built.push({
     x: candidate.x,
@@ -313,7 +313,7 @@ function reportRoadResults(room) {
   const pending = mem.built.filter(record => !record.sampledAt).length;
   const sampled = mem.built.filter(record => record.sampledAt);
   const completed = mem.built.filter(record => !!record.completedAt).length;
-  console.log(room.name + ' adaptive roads: ' + mem.totalBuilt + ' built total, ' +
+  console.log(room.name + ' adaptive roads: ' + mem.totalSitesPlaced + ' road sites placed, ' +
     pending + ' awaiting 5k-tick sample, ' + completed + ' confirmed completed. ' +
     'Traffic-before/after is a proxy, not a travel-time measurement.');
 }
