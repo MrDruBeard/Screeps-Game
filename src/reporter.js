@@ -63,6 +63,14 @@ function roomReport(room) {
     lines.push('    Workforce: ' + economyStats.creeps.total + ' creeps, ' + economyStats.creeps.workParts +
       ' WORK, ' + economyStats.creeps.carryParts + ' CARRY, ' + economyStats.creeps.spawning +
       ' spawning, ' + economyStats.creeps.nearReplacement + ' near replacement');
+    if (economyStats.performance) {
+      const perf = economyStats.performance;
+      lines.push('    Performance (' + perf.samples + ' samples): CPU latest ' + perf.latest.cpuUsed.toFixed(2) +
+        '/' + perf.latest.cpuLimit + ', average ' + perf.averageCpuUsed +
+        ' | bucket latest ' + perf.latest.cpuBucket + ', minimum ' + perf.minimumCpuBucket +
+        ' | Memory latest ' + (perf.latest.memoryBytes === null ? 'n/a' : (perf.latest.memoryBytes / 1024).toFixed(1) + ' KB') +
+        ', maximum ' + (perf.maximumMemoryBytes === null ? 'n/a' : (perf.maximumMemoryBytes / 1024).toFixed(1) + ' KB'));
+    }
   }
 
   const trafficStats = traffic.getSummary(room);

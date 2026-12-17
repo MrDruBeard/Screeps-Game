@@ -69,6 +69,15 @@ function buildSummary(memory, capturedAt, compressed) {
     const economy = roomMemory && roomMemory.economy || {};
     const samples = Array.isArray(economy.samples) ? economy.samples : [];
     const latest = samples.length ? samples[samples.length - 1] : null;
+    const performanceSamples = samples.map(sample => sample.performance)
+      .filter(performance => performance && typeof performance.cpuUsed === 'number');
+    const averageCpuUsed = performanceSamples.length
+      ? Number((performanceSamples.reduce((sum, performance) => sum + performance.cpuUsed, 0) / performanceSamples.length).toFixed(2))
+      : null;
+    const buckets = performanceSamples.filter(performance => typeof performance.cpuBucket === 'number')
+      .map(performance => performance.cpuBucket);
+    const memorySizes = performanceSamples.filter(performance => typeof performance.memoryBytes === 'number')
+      .map(performance => performance.memoryBytes);
     const policy = roomMemory && roomMemory.economicPolicy || {};
     return {
       room: name,
@@ -86,6 +95,13 @@ function buildSummary(memory, capturedAt, compressed) {
         carryParts: latest.creeps.carryParts,
         spawning: latest.creeps.spawning,
         nearReplacement: latest.creeps.nearReplacement,
+      } : null,
+      performance: latest && latest.performance ? {
+        latest: latest.performance,
+        averageCpuUsed,
+        minimumCpuBucket: buckets.length ? Math.min.apply(null, buckets) : null,
+        maximumMemoryBytes: memorySizes.length ? Math.max.apply(null, memorySizes) : null,
+        samples: performanceSamples.length,
       } : null,
       economicState: policy.state || null,
       lastPolicyChangeTick: policy.lastChangedTick || null,
