@@ -6,12 +6,15 @@ const MIN_TILE_HITS = 8;
 const MIN_TRAFFIC_SHARE = 0.01;
 const REPORT_INTERVAL = 500;
 
-// Adaptive construction is intentionally slower and more conservative than the fallback planner.
-const ROAD_BUILD_INTERVAL = 100;
+const ROAD_PLAN_INTERVAL = 500;
 const MAX_ROADS_PER_INTERVAL = 2;
-const MAX_PENDING_ROOM_SITES = 5;
-const MAX_GLOBAL_SITES = 90; // Keep a reserve below Screeps' global construction-site ceiling.
-const MAX_ROAD_BUILD_RECORDS = 100;
+const MAX_PENDING_ROAD_SITES = 5;
+const GLOBAL_SITE_LIMIT = 100;
+const ROOM_SITE_LIMIT = 10;
+const GLOBAL_SITE_RESERVE = 5;
+const ROOM_SITE_RESERVE = 2;
+const ROAD_OUTCOME_SAMPLE_AGE = 5000;
+const MAX_ROAD_RECORDS = 50;
 
 function ownedRoom(room) {
   return room && room.controller && room.controller.my;
@@ -23,14 +26,25 @@ function getMemory(room) {
     totalMoves: 0,
     lastDecay: Game.time,
     lastCandidateReport: 0,
-    lastBuildInterval: -1,
-    roadBuilds: [],
   };
   const mem = room.memory.traffic;
   mem.tiles = mem.tiles || {};
   mem.totalMoves = Number(mem.totalMoves) || 0;
   mem.lastDecay = Number(mem.lastDecay) || Game.time;
-  mem.roadBuilds = mem.roadBuilds || [];
+  return mem;
+}
+
+function getRoadMemory(room) {
+  room.memory.adaptiveRoads = room.memory.adaptiveRoads || {
+    lastRun: 0,
+    built: [],
+    totalBuilt: 0,
+    lastReport: 0,
+  };
+  const mem = room.memory.adaptiveRoads;
+  mem.built = Array.isArray(mem.built) ? mem.built : [];
+  mem.totalBuilt = Number(mem.totalBuilt) || 0;
+  mem.lastRun = Number(mem.lastRun) || 0;
   return mem;
 }
 
@@ -100,37 +114,6 @@ function isRoadEligible(room, x, y, workTiles, terrain) {
   return true;
 }
 
-function connectivityScore(room, x, y) {
-  let roadNeighbors = 0;
-  let usefulNeighbors = 0;
-  const usefulTypes = [
-    STRUCTURE_SPAWN, STRUCTURE_EXTENSION, STRUCTURE_CONTAINER,
-    STRUCTURE_STORAGE, STRUCTURE_TOWER, STRUCTURE_LINK, STRUCTURE_TERMINAL,
-  ];
-  for (let dx = -1; dx <= 1; dx++) {
-    for (let dy = -1; dy <= 1; dy++) {
-      if (dx === 0 && dy === 0) continue;
-      const nx = x + dx;
-      const ny = y + dy;
-      if (nx < 0 || nx > 49 || ny < 0 || ny > 49) continue;
-      const structures = room.lookForAt(LOOK_STRUCTURES, nx, ny);
-      structures.forEach(s => {
-        if (s.structureType === STRUCTURE_ROAD) roadNeighbors++;
-        else if (usefulTypes.indexOf(s.structureType) !== -1) usefulNeighbors++;
-      });
-      const sites = room.lookForAt(LOOK_CONSTRUCTION_SITES, nx, ny);
-      sites.forEach(s => {
-        if (s.structureType === STRUCTURE_ROAD) roadNeighbors++;
-        else if (usefulTypes.indexOf(s.structureType) !== -1) usefulNeighbors++;
-      });
-    }
-  }
-  // Require a real connection point; don't pave isolated high-traffic tiles.
-  if (roadNeighbors === 0 && usefulNeighbors === 0) return 0;
-  return roadNeighbors * 10 + usefulNeighbors * 5;
-}
-
-// Draw the stored movement counts directly over the Screeps room map.
 function drawHeatmap(room) {
   if (!ownedRoom(room) || typeof RoomVisual === 'undefined') return;
   const mem = getMemory(room);
@@ -173,27 +156,76 @@ function getSummary(room) {
   return {
     moves: Math.round(mem.totalMoves),
     trackedTiles: Object.keys(mem.tiles).length,
-    roadsBuilt: mem.roadBuilds.length,
   };
 }
 
-// Scores only repeatedly travelled, buildable tiles that touch an existing road or useful infrastructure.
+function getProtectedWorkTiles(room) {
+  const workTiles = {};
+  const mark = pos => { if (pos) workTiles[pos.x + ':' + pos.y] = true; };
+  room.find(FIND_SOURCES).forEach(source => {
+    mark(source.pos);
+    const containers = source.pos.findInRange(FIND_STRUCTURES, 1, {
+      filter: structure => structure.structureType === STRUCTURE_CONTAINER,
+    });
+    containers.forEach(container => mark(container.pos));
+  });
+  room.find(FIND_MINERALS).forEach(mineral => mark(mineral.pos));
+  if (room.controller) mark(room.controller.pos);
+  for (const name in Game.creeps) {
+    const creep = Game.creeps[name];
+    if (creep.room && creep.room.name === room.name && creep.memory.role === 'miner') {
+      mark(creep.pos);
+    }
+  }
+  return workTiles;
+}
+
+function getInfrastructure(room) {
+  const structures = room.find(FIND_STRUCTURES);
+  const roads = structures.filter(s => s.structureType === STRUCTURE_ROAD);
+  const anchors = structures.filter(s =>
+    s.structureType === STRUCTURE_SPAWN ||
+    s.structureType === STRUCTURE_EXTENSION ||
+    s.structureType === STRUCTURE_TOWER ||
+    s.structureType === STRUCTURE_STORAGE ||
+    s.structureType === STRUCTURE_TERMINAL ||
+    s.structureType === STRUCTURE_LINK ||
+    s.structureType === STRUCTURE_CONTAINER
+  );
+  return { roads, anchors };
+}
+
+function scoreConnectivity(x, y, infrastructure) {
+  let adjacentRoad = false;
+  let adjacentAnchor = false;
+  let nearAnchor = false;
+  for (const road of infrastructure.roads) {
+    const range = Math.max(Math.abs(road.pos.x - x), Math.abs(road.pos.y - y));
+    if (range <= 1) adjacentRoad = true;
+  }
+  for (const anchor of infrastructure.anchors) {
+    const range = Math.max(Math.abs(anchor.pos.x - x), Math.abs(anchor.pos.y - y));
+    if (range <= 1) adjacentAnchor = true;
+    else if (range <= 2) nearAnchor = true;
+  }
+  return {
+    connected: adjacentRoad || adjacentAnchor,
+    score: (adjacentRoad ? 100 : 0) + (adjacentAnchor ? 60 : 0) + (nearAnchor ? 15 : 0),
+    adjacentRoad,
+    adjacentAnchor,
+  };
+}
+
+// Dry-run candidate scoring. Only repeatedly travelled, buildable, useful-connected tiles qualify.
 function getRoadCandidates(room, limit) {
   if (!ownedRoom(room)) return [];
   const mem = getMemory(room);
   const candidates = [];
   if (mem.totalMoves < MIN_TILE_HITS) return candidates;
 
-  const workTiles = {};
-  const mark = pos => { workTiles[pos.x + ':' + pos.y] = true; };
-  room.find(FIND_SOURCES).forEach(s => mark(s.pos));
-  room.find(FIND_MINERALS).forEach(s => mark(s.pos));
-  if (room.controller) mark(room.controller.pos);
-  for (const name in Game.creeps) {
-    const creep = Game.creeps[name];
-    if (creep.room && creep.room.name === room.name && creep.memory.role === 'miner') mark(creep.pos);
-  }
+  const workTiles = getProtectedWorkTiles(room);
   const terrain = room.getTerrain();
+  const infrastructure = getInfrastructure(room);
 
   for (const key in mem.tiles) {
     const parts = key.split(':');
@@ -203,16 +235,109 @@ function getRoadCandidates(room, limit) {
     const share = tile.hits / mem.totalMoves;
     if (tile.hits < MIN_TILE_HITS || share < MIN_TRAFFIC_SHARE) continue;
     if (!isRoadEligible(room, x, y, workTiles, terrain)) continue;
-    const connectivity = connectivityScore(room, x, y);
-    if (connectivity === 0) continue;
+
+    const connection = scoreConnectivity(x, y, infrastructure);
+    if (!connection.connected) continue;
+    const score = Math.round(tile.hits * 10 + connection.score);
     candidates.push({
-      x, y, hits: Math.round(tile.hits), share, connectivity,
-      score: tile.hits + connectivity,
+      x, y, hits: Math.round(tile.hits), share, score,
+      adjacentRoad: connection.adjacentRoad,
+      adjacentInfrastructure: connection.adjacentAnchor,
     });
   }
 
   candidates.sort((a, b) => b.score - a.score || b.hits - a.hits);
   return candidates.slice(0, limit || 5);
+}
+
+function getConstructionSiteCounts(room) {
+  const globalSites = Game.constructionSites
+    ? Object.keys(Game.constructionSites).length
+    : Object.keys(Game.rooms).reduce((sum, roomName) =>
+      sum + Game.rooms[roomName].find(FIND_CONSTRUCTION_SITES).length, 0);
+  const roomSites = room.find(FIND_CONSTRUCTION_SITES).length;
+  const roomRoadSites = room.find(FIND_CONSTRUCTION_SITES)
+    .filter(site => site.structureType === STRUCTURE_ROAD).length;
+  return { globalSites, roomSites, roomRoadSites };
+}
+
+function hasConstructionCapacity(room) {
+  const counts = getConstructionSiteCounts(room);
+  return counts.globalSites < GLOBAL_SITE_LIMIT - GLOBAL_SITE_RESERVE &&
+    counts.roomSites < ROOM_SITE_LIMIT - ROOM_SITE_RESERVE &&
+    counts.roomRoadSites < MAX_PENDING_ROAD_SITES;
+}
+
+function recordBuiltRoad(room, candidate) {
+  const mem = getRoadMemory(room);
+  mem.built.push({
+    x: candidate.x,
+    y: candidate.y,
+    builtAt: Game.time,
+    trafficBefore: candidate.hits,
+    shareBefore: candidate.share,
+    score: candidate.score,
+    sampledAt: 0,
+    trafficAfter: null,
+    roadHits: null,
+  });
+  if (mem.built.length > MAX_ROAD_RECORDS) mem.built.splice(0, mem.built.length - MAX_ROAD_RECORDS);
+  mem.totalBuilt++;
+}
+
+function sampleBuiltRoads(room) {
+  const mem = getRoadMemory(room);
+  for (const record of mem.built) {
+    if (record.sampledAt || Game.time - record.builtAt < ROAD_OUTCOME_SAMPLE_AGE) continue;
+    const structures = room.lookForAt(LOOK_STRUCTURES, record.x, record.y);
+    const road = structures.find(s => s.structureType === STRUCTURE_ROAD);
+    record.trafficAfter = Math.round((getMemory(room).tiles[record.x + ':' + record.y] || { hits: 0 }).hits);
+    record.roadExists = !!road;
+    record.roadHits = road ? road.hits : 0;
+    record.roadHitsMax = road ? road.hitsMax : 0;
+    record.sampledAt = Game.time;
+  }
+}
+
+function reportRoadResults(room) {
+  const mem = getRoadMemory(room);
+  if (Game.time - mem.lastReport < REPORT_INTERVAL) return;
+  mem.lastReport = Game.time;
+  const pending = mem.built.filter(record => !record.sampledAt).length;
+  const sampled = mem.built.filter(record => record.sampledAt);
+  const intact = sampled.filter(record => record.roadExists).length;
+  console.log(room.name + ' adaptive roads: ' + mem.totalBuilt + ' built total, ' +
+    pending + ' awaiting 5k-tick sample, ' + intact + '/' + sampled.length +
+    ' sampled roads still present. Traffic-before/after is recorded as a proxy, not a travel-time measurement.');
+}
+
+// Returns true when adaptive traffic candidates are available; this suppresses only fallback road placement.
+function planAdaptiveRoads(room) {
+  if (!ownedRoom(room)) return false;
+  sampleBuiltRoads(room);
+  const candidates = getRoadCandidates(room, 10);
+  if (candidates.length === 0) return false;
+
+  const mem = getRoadMemory(room);
+  if (Game.time - mem.lastRun < ROAD_PLAN_INTERVAL) return true;
+  mem.lastRun = Game.time;
+
+  let built = 0;
+  for (const candidate of candidates) {
+    if (built >= MAX_ROADS_PER_INTERVAL || !hasConstructionCapacity(room)) break;
+    const result = room.createConstructionSite(candidate.x, candidate.y, STRUCTURE_ROAD);
+    if (result === OK) {
+      recordBuiltRoad(room, candidate);
+      built++;
+    }
+  }
+  if (built > 0) {
+    console.log(room.name + ' adaptive roads: created ' + built + ' site(s) from ' +
+      candidates.length + ' eligible candidate(s); cap ' + MAX_ROADS_PER_INTERVAL + '/' +
+      ROAD_PLAN_INTERVAL + ' ticks.');
+  }
+  reportRoadResults(room);
+  return true;
 }
 
 function reportCandidates(room) {
@@ -222,49 +347,13 @@ function reportCandidates(room) {
   const candidates = getRoadCandidates(room, 3);
   if (candidates.length === 0) return;
   const summary = candidates.map(c =>
-    c.x + ',' + c.y + ' (' + c.hits + ' moves, ' + (c.share * 100).toFixed(1) + '%, score ' + Math.round(c.score) + ')'
+    c.x + ',' + c.y + ' (' + c.hits + ' moves, ' + (c.share * 100).toFixed(1) +
+    '%, score ' + c.score + ')'
   ).join('; ');
   console.log(room.name + ' traffic road candidates: ' + summary);
 }
 
-function buildAdaptiveRoads(room) {
-  if (!ownedRoom(room)) return 0;
-  const interval = Math.floor(Game.time / ROAD_BUILD_INTERVAL);
-  const mem = getMemory(room);
-  if (mem.lastBuildInterval === interval) return 0;
-  mem.lastBuildInterval = interval;
-
-  const roomSites = room.find(FIND_CONSTRUCTION_SITES).length;
-  const globalSites = Game.constructionSites ? Object.keys(Game.constructionSites).length : roomSites;
-  if (roomSites >= MAX_PENDING_ROOM_SITES || globalSites >= MAX_GLOBAL_SITES) return 0;
-
-  const candidates = getRoadCandidates(room, MAX_ROADS_PER_INTERVAL);
-  let built = 0;
-  for (const candidate of candidates) {
-    if (built >= MAX_ROADS_PER_INTERVAL) break;
-    if (room.find(FIND_CONSTRUCTION_SITES).length >= MAX_PENDING_ROOM_SITES) break;
-    const currentGlobalSites = Game.constructionSites ? Object.keys(Game.constructionSites).length : room.find(FIND_CONSTRUCTION_SITES).length;
-    if (currentGlobalSites >= MAX_GLOBAL_SITES) break;
-
-    const result = room.createConstructionSite(candidate.x, candidate.y, STRUCTURE_ROAD);
-    if (result === OK) {
-      built++;
-      mem.roadBuilds.push({
-        x: candidate.x,
-        y: candidate.y,
-        tick: Game.time,
-        traffic: candidate.hits,
-        share: Number(candidate.share.toFixed(4)),
-        score: Math.round(candidate.score),
-      });
-      if (mem.roadBuilds.length > MAX_ROAD_BUILD_RECORDS) mem.roadBuilds.shift();
-      console.log(room.name + ' adaptive road site at ' + candidate.x + ',' + candidate.y +
-        ' (' + candidate.hits + ' moves, score ' + Math.round(candidate.score) + ')');
-    }
-  }
-  return built;
-}
-
 module.exports = {
-  run, getSummary, getRoadCandidates, reportCandidates, drawHeatmap, buildAdaptiveRoads,
+  run, getSummary, getRoadCandidates, reportCandidates, drawHeatmap,
+  planAdaptiveRoads, getRoadMemory,
 };
