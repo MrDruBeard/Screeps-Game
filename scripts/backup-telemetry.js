@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 
-const API_URL = 'https://screeps.com/api/user/memory';
+const SHARD = 'shard1';
+const API_URL = 'https://screeps.com/api/user/memory?shard=' + SHARD;
 const FORMAT_MAGIC = Buffer.from('SCT1');
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
