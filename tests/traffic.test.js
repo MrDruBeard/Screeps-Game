@@ -53,8 +53,8 @@ function makeRoom(name = 'W1N1') {
     },
     getTerrain() { return { get: () => 0 }; },
     lookForAt(look, x, y) {
-      if (look === 5) return structures.filter(s => s.pos.x === x && s.pos.y === y);
-      if (look === 6) return sites.filter(s => s.pos.x === x && s.pos.y === y);
+      if (look === 5) return structures.filter(s => s.pos && s.pos.x === x && s.pos.y === y);
+      if (look === 6) return sites.filter(s => s.pos && s.pos.x === x && s.pos.y === y);
       return [];
     },
     createConstructionSite(x, y, structureType) {
