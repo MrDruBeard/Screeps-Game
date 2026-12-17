@@ -90,6 +90,46 @@ function isRoadEligible(room, x, y, workTiles, terrain) {
   return true;
 }
 
+// Draw the stored movement counts directly over the Screeps room map.
+// This is an in-game visual overlay; it does not create structures or sites.
+function drawHeatmap(room) {
+  if (!ownedRoom(room) || typeof RoomVisual === 'undefined') return;
+  const mem = getMemory(room);
+  const keys = Object.keys(mem.tiles);
+  if (keys.length === 0) return;
+
+  let maxHits = 0;
+  for (const key of keys) maxHits = Math.max(maxHits, mem.tiles[key].hits);
+  if (maxHits <= 0) return;
+
+  const visual = new RoomVisual(room.name);
+  for (const key of keys) {
+    const parts = key.split(':');
+    const x = Number(parts[0]);
+    const y = Number(parts[1]);
+    const hits = mem.tiles[key].hits;
+    const intensity = Math.min(1, hits / maxHits);
+    // Green = lighter traffic, yellow = medium, red = busiest.
+    const color = intensity >= 0.66 ? '#ff453a' : intensity >= 0.33 ? '#ffd60a' : '#30d158';
+    visual.circle(x, y, {
+      radius: 0.28 + intensity * 0.22,
+      fill: color,
+      opacity: 0.18 + intensity * 0.52,
+      stroke: color,
+      strokeWidth: 0.05,
+    });
+    if (hits >= 8) {
+      visual.text(String(Math.round(hits)), x, y + 0.12, {
+        color: '#ffffff',
+        font: 0.35,
+        opacity: 0.9,
+        stroke: '#000000',
+        strokeWidth: 0.08,
+      });
+    }
+  }
+}
+
 function getSummary(room) {
   const mem = getMemory(room);
   return {
@@ -144,4 +184,4 @@ function reportCandidates(room) {
   console.log(room.name + ' traffic road candidates [DRY RUN]: ' + summary);
 }
 
-module.exports = { run, getSummary, getRoadCandidates, reportCandidates };
+module.exports = { run, getSummary, getRoadCandidates, reportCandidates, drawHeatmap };

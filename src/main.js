@@ -26,6 +26,7 @@ module.exports.loop = function () {
     if (room.controller && room.controller.my) {
       planner.run(room);
       traffic.reportCandidates(room);
+      traffic.drawHeatmap(room);
       spawner.run(room);
     }
   }
