@@ -12,26 +12,25 @@ const roles = {
 };
 
 module.exports.loop = function () {
-  // Clear memory of dead creeps
   for (const name in Memory.creeps) {
     if (!Game.creeps[name]) delete Memory.creeps[name];
   }
 
-  // Observe movement before role logic runs for this tick.
   traffic.run();
 
-  // Per-room management
   for (const roomName in Game.rooms) {
     const room = Game.rooms[roomName];
     if (room.controller && room.controller.my) {
-      planner.run(room);
+      // Preserve the planner's container/extension priorities before adaptive roads use spare site capacity.
+      const adaptiveRoadsAvailable = traffic.hasRoadCandidates(room);
+      planner.run(room, { skipFallbackRoads: adaptiveRoadsAvailable });
+      traffic.planAdaptiveRoads(room);
       traffic.reportCandidates(room);
       traffic.drawHeatmap(room);
       spawner.run(room);
     }
   }
 
-  // Run every creep's role
   for (const name in Game.creeps) {
     const creep = Game.creeps[name];
     const role = roles[creep.memory.role];

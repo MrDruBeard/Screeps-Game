@@ -41,7 +41,9 @@ function roomReport(room) {
   lines.push('  Creeps: ' + roster);
 
   const trafficStats = traffic.getSummary(room);
-  lines.push('  Traffic: ' + trafficStats.moves + ' recent moves across ' + trafficStats.trackedTiles + ' tracked tile(s)');
+  lines.push('  Traffic: ' + trafficStats.moves + ' recent moves across ' + trafficStats.trackedTiles + ' tracked tile(s)' +
+    ' | adaptive road sites placed ' + trafficStats.roadSitesRecorded +
+    ' | completed ' + trafficStats.roadsCompleted);
 
   const sources = room.find(FIND_SOURCES);
   const srcContainers = utils.sourceContainers(room);

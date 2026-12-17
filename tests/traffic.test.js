@@ -14,12 +14,20 @@ function loadTraffic(game, extra = {}) {
     FIND_SOURCES: 1,
     FIND_MINERALS: 2,
     FIND_STRUCTURES: 3,
-    LOOK_STRUCTURES: 4,
-    LOOK_CONSTRUCTION_SITES: 5,
+    FIND_CONSTRUCTION_SITES: 4,
+    LOOK_STRUCTURES: 5,
+    LOOK_CONSTRUCTION_SITES: 6,
     TERRAIN_MASK_WALL: 1,
     STRUCTURE_ROAD: 'road',
     STRUCTURE_CONTAINER: 'container',
     STRUCTURE_RAMPART: 'rampart',
+    STRUCTURE_SPAWN: 'spawn',
+    STRUCTURE_EXTENSION: 'extension',
+    STRUCTURE_TOWER: 'tower',
+    STRUCTURE_STORAGE: 'storage',
+    STRUCTURE_TERMINAL: 'terminal',
+    STRUCTURE_LINK: 'link',
+    OK: 0,
     _: { some: (items, fn) => items.some(fn) },
     ...extra,
   };
@@ -29,30 +37,52 @@ function loadTraffic(game, extra = {}) {
 }
 
 function makeRoom(name = 'W1N1') {
-  return {
+  const structures = [];
+  const sites = [];
+  const room = {
     name,
     controller: { my: true, pos: { x: 25, y: 25 } },
     memory: {},
+    structures,
+    sites,
     find(type) {
       if (type === 1 || type === 2) return [];
+      if (type === 3) return structures;
+      if (type === 4) return sites;
       return [];
     },
     getTerrain() { return { get: () => 0 }; },
-    lookForAt() { return []; },
+    lookForAt(look, x, y) {
+      if (look === 5) return structures.filter(s => s.pos && s.pos.x === x && s.pos.y === y);
+      if (look === 6) return sites.filter(s => s.pos && s.pos.x === x && s.pos.y === y);
+      return [];
+    },
+    createConstructionSite(x, y, structureType) {
+      if (typeof x === 'object') { structureType = y; y = x.y; x = x.x; }
+      sites.push({ pos: { x, y }, structureType });
+      return 0;
+    },
+  };
+  return room;
+}
+
+function seedTraffic(room, tiles, totalMoves = 100) {
+  room.memory.traffic = {
+    totalMoves,
+    lastDecay: 1,
+    lastCandidateReport: 1,
+    tiles: Object.fromEntries(Object.entries(tiles).map(([key, hits]) =>
+      [key, { hits, lastSeen: 1 }]))
   };
 }
 
 test('traffic counts movement onto a tile, not stationary ticks', () => {
   const room = makeRoom();
-  const creep = {
-    pos: { roomName: room.name, x: 10, y: 10 },
-    room,
-    memory: {},
-  };
+  const creep = { pos: { roomName: room.name, x: 10, y: 10 }, room, memory: {} };
   const game = { time: 1, rooms: { W1N1: room }, creeps: { c1: creep } };
   const traffic = loadTraffic(game);
 
-  traffic.run(); // First observation establishes a baseline.
+  traffic.run();
   assert.equal(room.memory.traffic.totalMoves, 0);
   assert.equal(Object.keys(room.memory.traffic.tiles).length, 0);
 
@@ -87,48 +117,113 @@ test('traffic decays old observations and keeps stored tile count bounded', () =
   assert.ok(room.memory.traffic.totalMoves < before);
 });
 
-test('road candidates exclude walls, existing roads, and stationary miner work tiles', () => {
+test('road candidates require repeated movement, valid tiles, and infrastructure connectivity', () => {
   const room = makeRoom();
-  room.find = type => type === 1 || type === 2 ? [] : [];
-  room.lookForAt = (look, x, y) => {
-    if (look === 4 && x === 12 && y === 10) return [{ structureType: 'road' }];
-    return [];
-  };
-  const miner = {
-    room,
-    pos: { roomName: room.name, x: 13, y: 10 },
-    memory: { role: 'miner' },
-  };
-  const game = { time: 1, rooms: { W1N1: room }, creeps: { miner } };
-  const traffic = loadTraffic(game);
-  const mem = room.memory.traffic = {
-    totalMoves: 100,
-    lastDecay: 1,
-    lastCandidateReport: 1,
-    tiles: {
-      '11:10': { hits: 30, lastSeen: 1 },
-      '12:10': { hits: 25, lastSeen: 1 },
-      '13:10': { hits: 20, lastSeen: 1 },
-      '14:10': { hits: 1, lastSeen: 1 },
-    },
-  };
-  const candidates = traffic.getRoadCandidates(room, 5);
-  assert.equal(candidates.map(c => c.x + ':' + c.y).join(','), '11:10');
-  assert.equal(mem.totalMoves, 100);
+  room.structures.push(
+    { structureType: 'road', pos: { x: 10, y: 10 } },
+    { structureType: 'spawn', pos: { x: 20, y: 20 } }
+  );
+  seedTraffic(room, {
+    '11:10': 30, // adjacent to existing road
+    '19:20': 25, // adjacent to spawn
+    '12:10': 20, // no direct useful connection
+    '13:10': 7,  // below minimum
+    '21:20': 10, // adjacent to spawn
+  });
+  const traffic = loadTraffic({ time: 1, rooms: { W1N1: room }, creeps: {} });
+  const candidates = traffic.getRoadCandidates(room, 10);
+  assert.equal(candidates.map(c => c.x + ':' + c.y).sort().join(','), '11:10,19:20,21:20');
 });
 
+test('road candidates protect miner work tiles and reject walls, occupied tiles, and sites', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  room.getTerrain = () => ({ get: (x, y) => x === 21 && y === 20 ? 1 : 0 });
+  room.sites.push({ structureType: 'extension', pos: { x: 22, y: 20 } });
+  room.structures.push({ structureType: 'extension', pos: { x: 23, y: 20 } });
+  const miner = {
+    room, pos: { roomName: room.name, x: 24, y: 20 }, memory: { role: 'miner' },
+  };
+  seedTraffic(room, {
+    '21:20': 30, '22:20': 25, '23:20': 20, '24:20': 15, '19:20': 12,
+  });
+  const traffic = loadTraffic({ time: 1, rooms: { W1N1: room }, creeps: { miner } });
+  const candidates = traffic.getRoadCandidates(room, 10);
+  assert.equal(candidates.map(c => c.x + ':' + c.y).join(','), '19:20');
+});
+
+test('adaptive construction respects per-interval, global, room, and pending-road limits', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  seedTraffic(room, { '19:20': 30, '20:19': 25, '21:20': 20, '20:21': 15 });
+  const game = { time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 2);
+  assert.equal(room.memory.adaptiveRoads.totalSites, 2);
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 2);
+
+  game.time = 1500;
+  room.sites.length = 0;
+  game.constructionSites = Object.fromEntries(Array.from({ length: 95 }, (_, i) => ['s' + i, {}]));
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 0);
+
+  game.time = 2000;
+  game.constructionSites = {};
+  room.sites.length = 8;
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 8); // room-wide reserve is preserved
+
+  game.time = 2500;
+  room.sites.length = 0;
+  for (let i = 0; i < 5; i++) room.sites.push({ structureType: 'road', pos: { x: i + 1, y: 1 } });
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 5); // pending adaptive-road cap
+
+});
+
+test('adaptive builder reserves capacity for sites created earlier in the same tick', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  for (let i = 0; i < 4; i++) room.sites.push({ structureType: 'road', pos: { x: i + 1, y: 1 } });
+  seedTraffic(room, { '19:20': 30, '20:19': 25, '21:20': 20 });
+  const game = { time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 5);
+});
+
+test('adaptive road construction records build details and later outcome samples', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  seedTraffic(room, { '19:20': 30 });
+  const game = { time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
+  const traffic = loadTraffic(game);
+
+  traffic.planAdaptiveRoads(room);
+  const record = room.memory.adaptiveRoads.built[0];
+  assert.equal(record.trafficBefore, 30);
+  assert.equal(record.siteCreatedAt, 1000);
+  assert.equal(record.sampledAt, 0);
+
+  room.sites.length = 0;
+  room.structures.push({ structureType: 'road', pos: { x: 19, y: 20 }, hits: 4500, hitsMax: 5000 });
+  room.memory.traffic.tiles['19:20'].hits = 18;
+  game.time = 6000;
+  traffic.planAdaptiveRoads(room);
+  assert.equal(record.trafficAfter, 18);
+  assert.equal(record.roadExistsAtSample, true);
+  assert.equal(record.completedAt, 6000);
+  assert.equal(record.roadHits, 4500);
+});
 
 test('heatmap draws observed movement counts as room visuals', () => {
   const room = makeRoom();
-  room.memory.traffic = {
-    totalMoves: 20,
-    lastDecay: 1,
-    lastCandidateReport: 1,
-    tiles: {
-      '10:10': { hits: 8, lastSeen: 1 },
-      '11:10': { hits: 20, lastSeen: 1 },
-    },
-  };
+  seedTraffic(room, { '10:10': 8, '11:10': 20 }, 20);
   const drawn = { circles: [], texts: [] };
   class FakeRoomVisual {
     constructor(name) { this.name = name; }
@@ -139,7 +234,6 @@ test('heatmap draws observed movement counts as room visuals', () => {
     { time: 1, rooms: { W1N1: room }, creeps: {} },
     { RoomVisual: FakeRoomVisual }
   );
-
   traffic.drawHeatmap(room);
   assert.equal(drawn.circles.length, 2);
   assert.equal(drawn.texts.length, 2);

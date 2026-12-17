@@ -21,42 +21,32 @@ This document is the long-term direction for the project. It is a roadmap, not a
 
 ### 1.1 Traffic observation
 
-Create a dedicated traffic module that records movement observations per room and tile.
-
-- Detect actual movement by comparing each creep's current position with its previous recorded position.
-- Count a visit when a creep moves onto a tile; do not count every tick a stationary creep occupies its work tile.
-- Track sparse tile data rather than allocating a full 2,500-tile map unnecessarily.
-- Use a rolling window or decay so obsolete routes gradually lose priority.
-- Keep Memory bounded: cap stored tiles, prune stale/low-value entries, and sample/aggregate efficiently.
-- Separate owned-room movement from remote-room observations when remote operations exist.
+- [x] Record actual movement by comparing each creep's current position with its previous recorded position.
+- [x] Count a visit when a creep moves onto a tile; stationary work ticks are not counted.
+- [x] Store sparse per-room data with decay and a hard tile cap.
+- [x] Report traffic summaries.
 
 ### 1.2 Traffic heatmap and candidate scoring
 
-For each tile, derive useful signals such as:
-
-- Recent movement visits.
-- Share of room movement observations.
-- Number of distinct creeps using the tile, where practical.
-- Whether it already has a road or road construction site.
-- Terrain and construction eligibility.
-- Whether the tile is a stationary work position or otherwise unsuitable.
-
-A configurable initial rule could require a minimum observation count and a minimum share of recent movement before considering a road. Thresholds must be tuned from real room reports rather than treated as universal constants.
-
-**Important distinction:** High traffic is not automatically congestion. Roads reduce movement fatigue; they do not allow two creeps to occupy the same tile. Later, we should separately investigate congestion and bottlenecks using signals such as repeated blocked moves, crowded work positions, and route alternatives.
+- [x] Draw a RoomVisual heatmap.
+- [x] Score repeated-traffic candidates using movement share, terrain, structures, work positions, and connectivity.
+- [x] Keep candidate reporting available for diagnosis.
 
 ### 1.3 Safe road construction
 
-- Build only on valid road locations and avoid conflicting structures/sites.
-- Respect construction-site caps and prioritize the best candidates.
-- Prefer useful connections to existing road networks and important destinations.
-- Avoid building roads under stationary miners or on tiles that should remain clear for work.
-- Re-evaluate periodically rather than rebuilding the same routes every tick.
-- Keep the current spawn-to-source/controller route planning as a fallback while traffic data accumulates.
+- [x] Build only on eligible, repeatedly travelled tiles.
+- [x] Protect source/container and current miner work positions.
+- [x] Respect global/per-room construction-site headroom and pending-road limits.
+- [x] Limit new road sites per planning interval.
+- [x] Prefer tiles connected to existing roads or useful infrastructure.
+- [x] Preserve the original spawn-to-source/controller road planner as a fallback when adaptive candidates are unavailable.
+- [x] Record build-time traffic, build tick, and later road/traffic outcome samples.
 
 ### 1.4 Validate the benefit
 
-Report traffic observations, candidate tiles, roads proposed/built, and CPU/Memory cost. Compare energy delivery and travel performance before and after road changes. Do not assume that more roads are always better.
+- [ ] Review live candidate quality and construction outcomes.
+- [ ] Compare road build records, traffic samples, road condition, and CPU/Memory reports.
+- [ ] Treat traffic counts as a proxy; add direct travel-time/fatigue metrics before claiming performance gains.
 
 **Milestone exit criteria:** Traffic data remains bounded; the planner proposes sensible candidates; construction limits are respected; tests cover scoring/pruning/eligibility; observed performance is neutral or improved.
 
@@ -140,31 +130,18 @@ Report traffic observations, candidate tiles, roads proposed/built, and CPU/Memo
 
 ## Cross-cutting engineering work
 
-These activities support every milestone:
+- [x] Keep validation workflow and automated tests running before deployment.
+- [ ] Expand tests for roles, spawning, planner decisions, memory migration, and recovery.
+- [ ] Track CPU and Memory budgets for new systems.
+- [ ] Keep persistent Memory schemas versioned and migration-safe.
+- [ ] Add decision and outcome reporting across systems.
 
-- Expand automated tests for roles, spawning, planner decisions, memory migration, and recovery.
-- Keep a validation workflow on pull requests and require validation before deployment.
-- Add CPU and Memory budgets to new systems.
-- Make persistent Memory schemas versioned and migration-safe.
-- Keep runtime caches in the global heap where appropriate, but never rely on them surviving a global reset.
-- Add reports for decisions and outcomes, not just raw counts.
-- Keep the code modular, extracting systems gradually rather than rewriting the bot all at once.
+## Next implementation sequence
 
-## Immediate implementation sequence
-
-1. Create `traffic.js` with movement-only observations and bounded, decaying per-room data.
-2. Add tests for movement detection, aggregation, decay/pruning, and Memory bounds.
-3. Add traffic summary output to the reporter.
-4. Add road candidate scoring in a dry-run/report-only mode.
-5. Review actual heatmap summaries and tune thresholds.
-6. Enable construction of the highest-value eligible road candidates behind conservative caps.
-7. Measure the result before moving on to demand-driven spawning.
-
-## Decision record: traffic-based road idea
-
-The project will use **movement frequency on roadless tiles** as a signal for new roads. The initial design intentionally counts a creep when it changes position, rather than counting its presence on every tick. This avoids falsely ranking a miner's stationary container tile as a busy travel corridor.
-
-The percentage threshold should be calculated against recent movement observations in that room, with a minimum absolute visit count as a noise filter. Both thresholds should be configurable and tuned from reports. Traffic is one input to road priority, not the only input: construction eligibility, connectivity, terrain, work positions, and existing roads also matter.
+1. Review adaptive road candidates and build records in live rooms.
+2. Add direct travel-time/fatigue observations to measure whether roads help.
+3. Begin demand-driven spawning from measured source throughput, container fill, spawn energy, and delivery demand.
+4. Add tests for role demand, spawn priority, and emergency recovery.
 
 ## North-star outcome
 
