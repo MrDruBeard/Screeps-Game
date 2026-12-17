@@ -58,6 +58,7 @@ test('main loop falls back to original road planner when adaptive candidates are
   const calls = [];
   const stubs = {
     migrations: migrationStub(calls),
+    memoryManager: { run: () => calls.push(['memory-manager']) },
     planner: { run: (room, options) => calls.push(['planner', options.skipFallbackRoads]) },
     spawner: { run() {} }, economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
     traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], reportCandidates() {}, drawHeatmap() {} },
