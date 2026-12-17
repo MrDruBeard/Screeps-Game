@@ -3,6 +3,7 @@ const spawner = require('spawner');
 const reporter = require('reporter');
 const traffic = require('traffic');
 const economy = require('economy');
+const economicPolicy = require('economicPolicy');
 
 const roles = {
   harvester: require('role.harvester'),
@@ -29,6 +30,7 @@ module.exports.loop = function () {
       traffic.reportCandidates(room);
       traffic.drawHeatmap(room);
       economy.run(room);
+      economicPolicy.run(room, economy);
       spawner.run(room);
     }
   }
