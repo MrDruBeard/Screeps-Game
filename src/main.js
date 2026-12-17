@@ -25,6 +25,7 @@ module.exports.loop = function () {
     const room = Game.rooms[roomName];
     if (room.controller && room.controller.my) {
       planner.run(room);
+      traffic.reportCandidates(room);
       spawner.run(room);
     }
   }
