@@ -8,9 +8,23 @@ const FORMAT_MAGIC = Buffer.from('SCT1');
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
 
+function describeUnexpectedMemoryResponse(payload) {
+  if (payload && typeof payload === 'object' && typeof payload.error === 'string') {
+    return 'Screeps API returned an error: ' + payload.error.slice(0, 200);
+  }
+  if (payload && typeof payload === 'object' && typeof payload.data === 'string') {
+    const prefix = payload.data.slice(0, 16).replace(/[\\r\\n\\t]/g, ' ');
+    return 'response.data did not start with gz: (value prefix: ' + JSON.stringify(prefix) + ')';
+  }
+  if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+    return 'unexpected response object; fields: ' + Object.keys(payload).slice(0, 12).join(', ');
+  }
+  return 'unexpected response type: ' + (payload === null ? 'null' : Array.isArray(payload) ? 'array' : typeof payload);
+}
+
 function decodeMemoryResponse(payload) {
   if (!payload || typeof payload.data !== 'string' || !payload.data.startsWith('gz:')) {
-    throw new Error('Screeps Memory response did not contain the expected gz: payload');
+    throw new Error('Screeps Memory response was not in the expected format: ' + describeUnexpectedMemoryResponse(payload));
   }
   const compressed = Buffer.from(payload.data.slice(3), 'base64');
   if (compressed.length === 0) throw new Error('Screeps Memory response was empty');
