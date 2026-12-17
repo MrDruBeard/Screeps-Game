@@ -63,6 +63,7 @@ test('summary extracts room economy history without exposing creep names', () =>
   const memory = {
     creeps: { secretCreepName: {} },
     rooms: {
+      W9N9: { economicPolicy: { state: 'stale memory only' } },
       W1N1: {
         economy: { samples: [{ tick: 100, sourceEnergy: 3000, sourceContainerEnergy: 500,
           droppedEnergy: 0, spawnEnergyAvailable: 300, spawnEnergyCapacity: 800,
@@ -75,6 +76,7 @@ test('summary extracts room economy history without exposing creep names', () =>
   };
   const summary = telemetry.buildSummary(memory, '2026-12-17T00:00:00.000Z', Buffer.from('gzip'));
   assert.equal(summary.roomCount, 1);
+  assert.deepEqual(summary.rooms.map(room => room.room), ['W1N1']);
   assert.equal(summary.creepMemoryCount, 1);
   assert.equal(summary.rooms[0].firstSampleTick, 100);
   assert.equal(summary.rooms[0].latestSampleTick, 200);
