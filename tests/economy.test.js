@@ -49,7 +49,7 @@ function sample(tick, containerEnergy, droppedEnergy, structureEnergy, performan
 
 test('economy sampling is configured for a bounded multi-hour window', () => {
   assert.equal(economy.constants.SAMPLE_INTERVAL, 100);
-  assert.equal(economy.constants.MAX_SAMPLES, 250);
+  assert.equal(economy.constants.MAX_SAMPLES, 60);
 });
 
 test('sample history is bounded to the configured maximum', () => {
@@ -59,7 +59,7 @@ test('sample history is bounded to the configured maximum', () => {
   }
   assert.equal(memory.samples.length, economy.constants.MAX_SAMPLES);
   assert.equal(memory.samples[0].tick, 300);
-  assert.equal(memory.lastSampleTick, 25200);
+  assert.equal(memory.lastSampleTick, 6200);
   assert.equal(memory.version, 1);
 });
 

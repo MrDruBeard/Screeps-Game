@@ -25,6 +25,7 @@ test('main loop runs migrations before other bot systems and keeps road candidat
   const calls = [];
   const stubs = {
     migrations: migrationStub(calls),
+    memoryManager: { run: () => calls.push(['memory-manager']) },
     planner: { run: (room, options) => calls.push(['planner', room.name, options.skipFallbackRoads]) },
     spawner: { run: room => calls.push(['spawner', room.name]) },
     economy: { run: room => calls.push(['economy', room.name]) },
@@ -47,7 +48,7 @@ test('main loop runs migrations before other bot systems and keeps road candidat
   loadMain(stubs, game, memory).loop();
   assert.deepEqual(Object.keys(memory.creeps), ['alive']);
   assert.deepEqual(calls, [
-    ['migrations'], ['heatmap', 'W1N1'], ['planner', 'W1N1', true],
+    ['migrations'], ['memory-manager'], ['heatmap', 'W1N1'], ['planner', 'W1N1', true],
     ['economy', 'W1N1'], ['economic-policy', 'W1N1'], ['spawner', 'W1N1'],
     ['harvester', 'alive'], ['reporter'],
   ]);
@@ -57,6 +58,7 @@ test('main loop falls back to original road planner when adaptive candidates are
   const calls = [];
   const stubs = {
     migrations: migrationStub(calls),
+    memoryManager: { run: () => calls.push(['memory-manager']) },
     planner: { run: (room, options) => calls.push(['planner', options.skipFallbackRoads]) },
     spawner: { run() {} }, economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
     traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], reportCandidates() {}, drawHeatmap() {} },
@@ -64,5 +66,5 @@ test('main loop falls back to original road planner when adaptive candidates are
     'role.miner': { run() {} }, 'role.hauler': { run() {} },
   };
   loadMain(stubs, { time: 1000, rooms: { W1N1: { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } } }, creeps: {} }, { creeps: {} }).loop();
-  assert.deepEqual(calls, [['migrations'], ['planner', false]]);
+  assert.deepEqual(calls, [['migrations'], ['memory-manager'], ['planner', false]]);
 });
