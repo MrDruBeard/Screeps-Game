@@ -16,6 +16,33 @@ const BUCKET_WARN = 3000;
 global.__reporter = global.__reporter || { cpuSum: 0, cpuTicks: 0, alerts: {} };
 const state = global.__reporter;
 
+const LAYOUT_INTERVAL = 100;
+
+function captureRoomLayout(room) {
+  const memory = room.memory;
+  if (memory.layout && Game.time - (memory.layout.tick || 0) < LAYOUT_INTERVAL) return;
+  const position = object => ({ x: object.pos.x, y: object.pos.y });
+  const structures = room.find(FIND_STRUCTURES).map(object => ({
+    x: object.pos.x, y: object.pos.y, type: object.structureType,
+    hits: typeof object.hits === 'number' ? object.hits : null,
+    hitsMax: typeof object.hitsMax === 'number' ? object.hitsMax : null,
+  })).slice(0, 500);
+  const sources = room.find(FIND_SOURCES).map(object => position(object));
+  const minerals = room.find(FIND_MINERALS).map(object => position(object));
+  const sites = room.find(FIND_CONSTRUCTION_SITES).map(object => ({
+    x: object.pos.x, y: object.pos.y, type: object.structureType,
+    progress: object.progress, progressTotal: object.progressTotal,
+  })).slice(0, 100);
+  const creeps = room.find(FIND_MY_CREEPS).map(object => ({
+    x: object.pos.x, y: object.pos.y, role: object.memory.role || 'unassigned',
+  })).slice(0, 100);
+  memory.layout = {
+    tick: Game.time,
+    controller: room.controller ? position(room.controller) : null,
+    structures, sources, minerals, sites, creeps,
+  };
+}
+
 function myRooms() {
   return _.filter(Game.rooms, r => r.controller && r.controller.my);
 }
@@ -147,6 +174,7 @@ module.exports = {
   run() {
     state.cpuSum += Game.cpu.getUsed();
     state.cpuTicks++;
+    if (Game.time % LAYOUT_INTERVAL === 0) myRooms().forEach(captureRoomLayout);
     if (Game.time % ALERT_INTERVAL === 0) checkAlerts();
     if (Game.time % REPORT_INTERVAL === 0) printReport();
   },
