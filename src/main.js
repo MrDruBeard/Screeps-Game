@@ -23,12 +23,13 @@ module.exports.loop = function () {
   for (const roomName in Game.rooms) {
     const room = Game.rooms[roomName];
     if (room.controller && room.controller.my) {
+      // Draw first so planner/adaptive-road work cannot prevent the visual from being refreshed.
+      traffic.drawHeatmap(room);
       // Preserve the planner's container/extension priorities before adaptive roads use spare site capacity.
       const adaptiveRoadsAvailable = traffic.hasRoadCandidates(room);
       planner.run(room, { skipFallbackRoads: adaptiveRoadsAvailable });
       traffic.planAdaptiveRoads(room);
       traffic.reportCandidates(room);
-      traffic.drawHeatmap(room);
       economy.run(room);
       economicPolicy.run(room, economy);
       spawner.run(room);

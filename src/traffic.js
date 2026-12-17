@@ -118,7 +118,17 @@ function drawHeatmap(room) {
   if (!ownedRoom(room) || typeof RoomVisual === 'undefined') return;
   const mem = getMemory(room);
   const keys = Object.keys(mem.tiles);
-  if (keys.length === 0) return;
+  if (keys.length === 0) {
+    // Keep a visible diagnostic so an empty data set is distinguishable from a missing visual.
+    const visual = new RoomVisual(room.name);
+    visual.text('Traffic: collecting movement data', 1, 1, {
+      color: '#ffffff',
+      font: 0.7,
+      align: 'left',
+      opacity: 0.9,
+    });
+    return;
+  }
 
   let maxHits = 0;
   for (const key of keys) maxHits = Math.max(maxHits, mem.tiles[key].hits);
