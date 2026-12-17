@@ -42,7 +42,8 @@ function roomReport(room) {
 
   const trafficStats = traffic.getSummary(room);
   lines.push('  Traffic: ' + trafficStats.moves + ' recent moves across ' + trafficStats.trackedTiles + ' tracked tile(s)' +
-    ' | adaptive road sites recorded ' + trafficStats.roadsBuilt);
+    ' | adaptive road sites recorded ' + trafficStats.roadSitesRecorded +
+    ' | completed ' + trafficStats.roadsCompleted);
 
   const sources = room.find(FIND_SOURCES);
   const srcContainers = utils.sourceContainers(room);
