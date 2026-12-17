@@ -73,9 +73,9 @@ function appendSample(memory, sample) {
   return memory;
 }
 
-function trend(delta) {
-  if (delta > TREND_THRESHOLD) return 'filling';
-  if (delta < -TREND_THRESHOLD) return 'emptying';
+function trend(delta, increasing, decreasing) {
+  if (delta > TREND_THRESHOLD) return increasing;
+  if (delta < -TREND_THRESHOLD) return decreasing;
   return 'stable';
 }
 
@@ -104,10 +104,10 @@ function summarize(memory) {
     sourceContainerEnergy: latest.sourceContainerEnergy,
     sourceContainerCapacity: latest.sourceContainerCapacity,
     sourceContainerDelta: containerDelta,
-    sourceContainerTrend: trend(containerDelta),
+    sourceContainerTrend: trend(containerDelta, 'filling', 'emptying'),
     droppedEnergy: latest.droppedEnergy,
     droppedEnergyDelta: droppedDelta,
-    droppedEnergyTrend: trend(droppedDelta),
+    droppedEnergyTrend: trend(droppedDelta, 'accumulating', 'clearing'),
     spawnEnergyAvailable: latest.spawnEnergyAvailable,
     spawnEnergyCapacity: latest.spawnEnergyCapacity,
     netReplenishment,
