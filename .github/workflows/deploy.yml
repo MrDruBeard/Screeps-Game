@@ -8,8 +8,7 @@ on:
 permissions:
   contents: write
 
-# Share this lock with telemetry-backup.yml so an hourly backup cannot overlap
-# a deployment snapshot. Neither workflow cancels the other.
+# Serialize deployment snapshots with the hourly backup workflow.
 concurrency:
   group: screeps-telemetry-backup
   cancel-in-progress: false
@@ -25,9 +24,19 @@ jobs:
       - run: npm install
       - run: npm run validate
 
-      # Capture the live Memory immediately before changing the running code.
-      # This uses the same encrypted archive format as the hourly backup.
-      - name: Fetch and encrypt pre-deployment Screeps Memory
+      - name: Deploy code to Screeps
+        id: deploy
+        run: node scripts/deploy.js
+        env:
+          SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
+
+      - name: Wait for 25 Screeps game ticks
+        run: node scripts/wait-for-game-ticks.js
+        env:
+          SCREEPS_START_TICK: ${{ steps.deploy.outputs.start_tick }}
+          SCREEPS_TICKS_TO_WAIT: 25
+
+      - name: Fetch and encrypt post-deployment Screeps Memory
         run: node scripts/backup-telemetry.js
         env:
           SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
@@ -41,7 +50,7 @@ jobs:
           path: archive
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Commit pre-deployment snapshot
+      - name: Commit post-deployment snapshot
         working-directory: archive
         run: |
           mkdir -p backups
@@ -52,12 +61,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No telemetry changes to commit."
           else
-            git commit -m "Pre-deployment Screeps Memory snapshot"
+            git commit -m "Post-deployment Screeps Memory snapshot"
             git push origin HEAD:telemetry-data
           fi
-
-      # Deployment only runs after the encrypted snapshot has been archived.
-      - name: Deploy code to Screeps
-        run: node scripts/deploy.js
-        env:
-          SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
