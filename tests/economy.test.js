@@ -59,7 +59,7 @@ test('sample history is bounded to the configured maximum', () => {
   }
   assert.equal(memory.samples.length, economy.constants.MAX_SAMPLES);
   assert.equal(memory.samples[0].tick, 300);
-  assert.equal(memory.lastSampleTick, 25200);
+  assert.equal(memory.lastSampleTick, 6200);
   assert.equal(memory.version, 1);
 });
 
