@@ -179,7 +179,7 @@ test('adaptive construction respects per-interval, global, room, and pending-roa
 
   game.time = 2500;
   room.sites.length = 0;
-  for (let i = 0; i < 5; i++) room.sites.push({ structureType: 'road' });
+  for (let i = 0; i < 5; i++) room.sites.push({ structureType: 'road', pos: { x: i + 1, y: 1 } });
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 5); // pending adaptive-road cap
 
