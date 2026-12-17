@@ -239,3 +239,22 @@ test('heatmap draws observed movement counts as room visuals', () => {
   assert.equal(drawn.texts.length, 2);
   assert.equal(drawn.circles[1].style.fill, '#ff453a');
 });
+
+
+test('heatmap shows a collecting indicator when no movement has been recorded yet', () => {
+  const room = makeRoom();
+  const drawn = { circles: [], texts: [] };
+  class FakeRoomVisual {
+    constructor(name) { this.name = name; }
+    circle(x, y, style) { drawn.circles.push({ x, y, style }); }
+    text(value, x, y, style) { drawn.texts.push({ value, x, y, style }); }
+  }
+  const traffic = loadTraffic(
+    { time: 1, rooms: { W1N1: room }, creeps: {} },
+    { RoomVisual: FakeRoomVisual }
+  );
+  traffic.drawHeatmap(room);
+  assert.equal(drawn.circles.length, 0);
+  assert.equal(drawn.texts.length, 1);
+  assert.equal(drawn.texts[0].value, 'Traffic: collecting movement data');
+});
