@@ -316,7 +316,10 @@ function planAdaptiveRoads(room) {
   if (!ownedRoom(room)) return false;
   sampleBuiltRoads(room);
   const candidates = getRoadCandidates(room, 10);
-  if (candidates.length === 0) return false;
+  if (candidates.length === 0) {
+    reportRoadResults(room);
+    return false;
+  }
 
   const mem = getRoadMemory(room);
   if (Game.time - mem.lastRun < ROAD_PLAN_INTERVAL) return true;
