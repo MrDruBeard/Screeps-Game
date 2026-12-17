@@ -53,7 +53,8 @@ test('traffic counts movement onto a tile, not stationary ticks', () => {
   const traffic = loadTraffic(game);
 
   traffic.run(); // First observation establishes a baseline.
-  assert.equal(room.memory.traffic, undefined);
+  assert.equal(room.memory.traffic.totalMoves, 0);
+  assert.equal(Object.keys(room.memory.traffic.tiles).length, 0);
 
   creep.pos = { roomName: room.name, x: 11, y: 10 };
   game.time++;
