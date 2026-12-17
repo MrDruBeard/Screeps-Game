@@ -314,7 +314,7 @@ function reportRoadResults(room) {
   const pending = mem.built.filter(record => !record.sampledAt).length;
   const sampled = mem.built.filter(record => record.sampledAt);
   const completed = mem.built.filter(record => !!record.completedAt).length;
-  console.log(room.name + ' adaptive roads: ' + mem.totalSitesPlaced + ' road sites placed, ' +
+  console.log(room.name + ' adaptive roads: ' + mem.totalSites + ' road sites placed, ' +
     pending + ' awaiting 5k-tick sample, ' + completed + ' confirmed completed. ' +
     'Traffic-before/after is a proxy, not a travel-time measurement.');
 }
@@ -342,7 +342,7 @@ function planAdaptiveRoads(room) {
     if (built >= MAX_ROADS_PER_INTERVAL || !hasConstructionCapacity(room, built)) break;
     const result = room.createConstructionSite(candidate.x, candidate.y, STRUCTURE_ROAD);
     if (result === OK) {
-      recordBuiltRoad(room, candidate);
+      recordRoadSite(room, candidate);
       built++;
     }
   }
