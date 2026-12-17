@@ -132,13 +132,13 @@ test('road candidates require repeated movement, valid tiles, and infrastructure
   });
   const traffic = loadTraffic({ time: 1, rooms: { W1N1: room }, creeps: {} });
   const candidates = traffic.getRoadCandidates(room, 10);
-  assert.deepEqual(candidates.map(c => c.x + ':' + c.y).sort(), ['11:10', '19:20', '21:20']);
+  assert.equal(candidates.map(c => c.x + ':' + c.y).sort().join(','), '11:10,19:20,21:20');
 });
 
 test('road candidates protect miner work tiles and reject walls, occupied tiles, and sites', () => {
   const room = makeRoom();
   room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
-  room.getTerrain = { get: (x, y) => x === 21 && y === 20 ? 1 : 0 };
+  room.getTerrain = () => ({ get: (x, y) => x === 21 && y === 20 ? 1 : 0 });
   room.sites.push({ structureType: 'extension', pos: { x: 22, y: 20 } });
   room.structures.push({ structureType: 'extension', pos: { x: 23, y: 20 } });
   const miner = {
@@ -149,7 +149,7 @@ test('road candidates protect miner work tiles and reject walls, occupied tiles,
   });
   const traffic = loadTraffic({ time: 1, rooms: { W1N1: room }, creeps: { miner } });
   const candidates = traffic.getRoadCandidates(room, 10);
-  assert.deepEqual(candidates.map(c => c.x + ':' + c.y), ['19:20']);
+  assert.equal(candidates.map(c => c.x + ':' + c.y).join(','), '19:20');
 });
 
 test('adaptive construction respects per-interval, global, room, and pending-road limits', () => {
@@ -170,6 +170,19 @@ test('adaptive construction respects per-interval, global, room, and pending-roa
   game.constructionSites = Object.fromEntries(Array.from({ length: 95 }, (_, i) => ['s' + i, {}]));
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 0);
+
+  game.time = 2000;
+  game.constructionSites = {};
+  room.sites.length = 8;
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 8); // room-wide reserve is preserved
+
+  game.time = 2500;
+  room.sites.length = 0;
+  for (let i = 0; i < 5; i++) room.sites.push({ structureType: 'road' });
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 5); // pending adaptive-road cap
+
 });
 
 test('adaptive road construction records build details and later outcome samples', () => {
