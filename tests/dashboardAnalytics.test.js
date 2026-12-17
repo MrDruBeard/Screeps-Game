@@ -1,0 +1,39 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const telemetry = require('../scripts/backup-telemetry');
+
+test('dashboard summary exports bounded health, workforce, traffic, decisions and energy history', () => {
+  const memory = {
+    rooms: {
+      W1N1: {
+        economy: { samples: [{
+          tick: 500, sourceCount: 2, sourceEnergy: 2500,
+          sourceContainerEnergy: 900, sourceContainerCapacity: 2000,
+          droppedEnergy: 100, spawnEnergyAvailable: 200, spawnEnergyCapacity: 800,
+          structureEnergy: { spawn: 100, extension: 50, tower: 0, controllerContainer: 200, storage: 500 },
+          creeps: { total: 3, roles: { miner: 2, hauler: 1 }, workParts: 10, carryParts: 8, spawning: 1, nearReplacement: 0 },
+          workforceDemand: { miners: { sources: [{ id: 'source-1', requiredWork: 5, activeWork: 5 }] }, haulers: { requiredCarry: 8, activeCarry: 8 } },
+          controller: { level: 3, ticksToDowngrade: 20000 },
+          performance: { cpuUsed: 4, cpuLimit: 20, cpuBucket: 8000, memoryBytes: 50000 },
+        }] },
+        traffic: {
+          totalMoves: 30, lastDashboardSnapshot: 450,
+          tiles: { '10:11': { hits: 20 }, '12:13': { hits: 10 } },
+          dashboardCandidates: [{ x: 10, y: 11, hits: 20, share: 0.6, score: 260 }],
+        },
+        diagnostics: { events: [{ tick: 480, type: 'spawn', summary: 'Spawned hauler' }] },
+      },
+    },
+  };
+  const summary = telemetry.buildSummary(memory, '2026-12-17T12:00:00.000Z', Buffer.from('compressed'));
+  const room = summary.rooms[0];
+  assert.equal(summary.schemaVersion, 2);
+  assert.equal(room.health.ticksToDowngrade, 20000);
+  assert.equal(room.workforceDemand.haulers.requiredCarry, 8);
+  assert.equal(room.traffic.totalMoves, 30);
+  assert.equal(room.traffic.tiles.length, 2);
+  assert.equal(room.traffic.candidates[0].score, 260);
+  assert.equal(room.decisions[0].type, 'spawn');
+  assert.equal(room.economyHistory[0].tick, 500);
+  assert.equal(JSON.stringify(summary).includes('source-1'), true);
+});
