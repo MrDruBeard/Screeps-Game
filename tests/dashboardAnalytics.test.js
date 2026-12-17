@@ -37,3 +37,12 @@ test('dashboard summary exports bounded health, workforce, traffic, decisions an
   assert.equal(room.economyHistory[0].tick, 500);
   assert.equal(JSON.stringify(summary).includes('source-1'), true);
 });
+
+test('dashboard client script parses as JavaScript', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+  assert.equal(scripts.length, 1);
+  assert.doesNotThrow(() => new Function(scripts[0][1]));
+});
