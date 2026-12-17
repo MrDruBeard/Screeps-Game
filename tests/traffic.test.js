@@ -116,3 +116,32 @@ test('road candidates exclude walls, existing roads, and stationary miner work t
   assert.equal(candidates.map(c => c.x + ':' + c.y).join(','), '11:10');
   assert.equal(mem.totalMoves, 100);
 });
+
+
+test('heatmap draws observed movement counts as room visuals', () => {
+  const room = makeRoom();
+  room.memory.traffic = {
+    totalMoves: 20,
+    lastDecay: 1,
+    lastCandidateReport: 1,
+    tiles: {
+      '10:10': { hits: 8, lastSeen: 1 },
+      '11:10': { hits: 20, lastSeen: 1 },
+    },
+  };
+  const drawn = { circles: [], texts: [] };
+  class FakeRoomVisual {
+    constructor(name) { this.name = name; }
+    circle(x, y, style) { drawn.circles.push({ x, y, style }); }
+    text(value, x, y, style) { drawn.texts.push({ value, x, y, style }); }
+  }
+  const traffic = loadTraffic(
+    { time: 1, rooms: { W1N1: room }, creeps: {} },
+    { RoomVisual: FakeRoomVisual }
+  );
+
+  traffic.drawHeatmap(room);
+  assert.equal(drawn.circles.length, 2);
+  assert.equal(drawn.texts.length, 2);
+  assert.equal(drawn.circles[1].style.fill, '#ff453a');
+});
