@@ -2,6 +2,7 @@ const planner = require('planner');
 const spawner = require('spawner');
 const reporter = require('reporter');
 const traffic = require('traffic');
+const economy = require('economy');
 
 const roles = {
   harvester: require('role.harvester'),
@@ -27,6 +28,7 @@ module.exports.loop = function () {
       traffic.planAdaptiveRoads(room);
       traffic.reportCandidates(room);
       traffic.drawHeatmap(room);
+      economy.run(room);
       spawner.run(room);
     }
   }
