@@ -28,7 +28,7 @@ test('main loop removes dead creep memory and runs owned-room managers', () => {
     planner: { run: room => calls.push(['planner', room.name]) },
     spawner: { run: room => calls.push(['spawner', room.name]) },
     reporter: { run: () => calls.push(['reporter']) },
-    traffic: { run() {}, reportCandidates() {}, getSummary() { return { moves: 0, trackedTiles: 0 }; } },
+    traffic: { run() {}, reportCandidates() {}, drawHeatmap() {}, getSummary() { return { moves: 0, trackedTiles: 0 }; } },
     'role.harvester': { run: creep => calls.push(['harvester', creep.name]) },
     'role.upgrader': { run: () => calls.push(['upgrader']) },
     'role.builder': { run: () => calls.push(['builder']) },
