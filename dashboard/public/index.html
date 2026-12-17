@@ -145,34 +145,31 @@ main{max-width:1500px;padding:24px 28px 64px}
 .map-disclaimer{padding:7px 17px 0;color:#8998a8;font-size:9px}
 @media(max-width:560px){.colony-map-wrap{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}.colony-map-head{padding-left:12px;padding-right:12px}.colony-map-legend{padding-left:12px;padding-right:12px;gap:7px 10px}.map-disclaimer{padding-left:12px;padding-right:12px}}
 
-/* Clean Modern showcase-inspired isometric colony map */
+/* Zoomed, telemetry-only isometric colony map */
 .iso-map-wrap{background:#10263b;border-color:#263d55}
 .iso-map-wrap .colony-map-head{color:#e4edf6}
-.iso-map-wrap .colony-map-head .map-dim{color:#9eb3c7}
+.iso-map-wrap .colony-map-head .map-dim{color:#a9bfd1}
 .iso-map-wrap .colony-map-head b{color:#fff}
-.iso-map{aspect-ratio:500/320;max-height:none;background:#10263b;filter:drop-shadow(0 4px 10px #10263b22)}
-.iso-map .iso-tile{stroke:#c3c89a;stroke-opacity:.17;stroke-width:.34}
-.iso-map .iso-tile.tone-1{fill:#9eb77c;fill-opacity:.16}
-.iso-map .iso-tile.tone-2{fill:#d4c18a;fill-opacity:.12}
-.iso-map .iso-tile.tone-3{fill:#567d59;fill-opacity:.12}
-.iso-map .iso-tile.tone-4{fill:#e1d39d;fill-opacity:.09}
-.iso-map .iso-shrub{opacity:.88}
-.iso-map .iso-road{filter:drop-shadow(0 1px 1px #243e3266)}
-.iso-map .iso-building{filter:drop-shadow(0 1.1px 1.2px #172f3566)}
+.iso-map{aspect-ratio:500/320;max-height:none;background:#10263b}
+.iso-map .iso-tile{fill:#8da978;fill-opacity:.19;stroke:#d2d9b2;stroke-opacity:.32;stroke-width:.55}
+.iso-map .iso-map-edge{fill:none;stroke:#e0d6ae;stroke-width:1.2;stroke-dasharray:3 2;opacity:.65}
+.iso-map .iso-road{filter:drop-shadow(0 1px 1px #172e3766)}
+.iso-map .iso-building{filter:drop-shadow(0 1.4px 1.4px #172f3588)}
+.iso-map .iso-defence{filter:drop-shadow(0 1px 1px #172f3588)}
 .iso-map .iso-source{filter:drop-shadow(0 1px 1px #193a3266)}
-.iso-map .iso-mineral{fill:#c9a6d9;stroke:#f3e7f7;stroke-width:.8;filter:drop-shadow(0 1px 1px #24394a88)}
+.iso-map .iso-mineral{fill:#c9a6d9;stroke:#f3e7f7;stroke-width:1;filter:drop-shadow(0 1px 1px #24394a88)}
 .iso-map .iso-controller{filter:drop-shadow(0 1px 1px #25344b88)}
 .iso-map .iso-site{filter:drop-shadow(0 1px 1px #25344b66)}
 .iso-map .iso-creep{filter:drop-shadow(0 1px 1px #183b3777)}
 .iso-map-wrap .colony-map-legend{color:#c0d0df}
-.iso-map-wrap .map-disclaimer{color:#91a8bd}
-.iso-map-wrap .map-dot.road{background:#b9b9a3;border-color:#899b87}
+.iso-map-wrap .map-disclaimer{color:#a2b5c7}
+.iso-map-wrap .map-dot.road{background:#c5bda2;border-color:#817e6e}
 .iso-map-wrap .map-dot.structure{background:#d69b37}
 .iso-map-wrap .map-dot.source{background:#78a65e}
 .iso-map-wrap .map-dot.controller{background:#806cc0}
 .iso-map-wrap .map-dot.creep{background:#398b9b}
 .iso-map-wrap .map-dot.mineral{background:#c9a6d9}
-
+.iso-map-wrap .map-dot.wall{background:#8b969a;border:1px solid #d0b66c}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="mark">⌁</div><div><div class="eyebrow">Shard 1 · Operations</div><h1>SCREEPS / TELEMETRY</h1></div></div><div class="actions"><span class="status"><i class="dot"></i><span id="connection">Connecting to backup archive…</span></span><button class="btn" id="refresh">↻ Refresh</button></div></header>
@@ -258,32 +255,50 @@ function renderNorthStar(){
 function renderRoomMap(layout){
  if(!layout||!Array.isArray(layout.structures)||!Array.isArray(layout.sources))return '<div class="map-empty">Room map telemetry not in this archive yet. It will appear after the bot records a layout and the next backup captures it.</div>';
  const valid=p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<50&&p.y>=0&&p.y<50;
- const pt=p=>({x:250+(p.x-p.y)*5,y:42+(p.x+p.y)*2.5});
- const pos=p=>{const q=pt(p);return q.x.toFixed(1)+','+q.y.toFixed(1)};
  const structures=layout.structures.filter(valid),roads=structures.filter(s=>s.type==='road'),others=structures.filter(s=>s.type!=='road');
+ const sources=(layout.sources||[]).filter(valid),minerals=(layout.minerals||[]).filter(valid),sites=(layout.sites||[]).filter(valid),creepData=(layout.creeps||[]).filter(valid);
+ const controller=valid(layout.controller)?layout.controller:null;
+ const known=[...structures,...sources,...minerals,...sites,...creepData,...(controller?[controller]:[])];
+ if(!known.length)return '<div class="map-empty">No positioned room objects have been recorded in this snapshot yet.</div>';
+ const minX=Math.min(...known.map(p=>p.x)),maxX=Math.max(...known.map(p=>p.x));
+ const minY=Math.min(...known.map(p=>p.y)),maxY=Math.max(...known.map(p=>p.y));
+ // Fit the bounding box of observed tiles to the map frame. No unobserved room area is implied.
+ const raw=(x,y)=>({x:(x-y)*5,y:(x+y)*2.5});
+ const corners=[];
+ for(const x of [minX-.5,maxX+.5])for(const y of [minY-.5,maxY+.5])corners.push(raw(x,y));
+ const loX=Math.min(...corners.map(p=>p.x)),hiX=Math.max(...corners.map(p=>p.x));
+ const loY=Math.min(...corners.map(p=>p.y)),hiY=Math.max(...corners.map(p=>p.y));
+ const scale=Math.min(468/Math.max(1,hiX-loX),288/Math.max(1,hiY-loY));
+ const midX=(loX+hiX)/2,midY=(loY+hiY)/2;
+ const pt=p=>{const q=raw(p.x,p.y);return {x:250+(q.x-midX)*scale,y:160+(q.y-midY)*scale}};
+ const pos=p=>{const q=pt(p);return q.x.toFixed(2)+','+q.y.toFixed(2)};
+ const diamond=(x,y,w,h)=>'M'+x+' '+(y-h)+'L'+(x+w)+' '+y+'L'+x+' '+(y+h)+'L'+(x-w)+' '+y+'Z';
+ const tileW=5*scale,tileH=2.5*scale;
+ const tiles=[];
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+  const q=pt({x,y});
+  tiles.push('<path class="iso-tile" d="'+diamond(q.x,q.y,tileW,tileH)+'"/>');
+ }
+ const roadSvg=roads.map(p=>{const q=pt(p),w=Math.max(2.2,4.65*scale),h=Math.max(1.1,2.32*scale);return '<g class="iso-road" transform="translate('+q.x.toFixed(2)+' '+q.y.toFixed(2)+')"><path d="'+diamond(0,0,w,h)+'" fill="#c5bda2" stroke="#817e6e" stroke-width="'+Math.max(.7,.9*scale)+'"/><path d="M'+(-w*.48)+' 0H'+(w*.48)+'" stroke="#f4ead0" stroke-width="'+Math.max(.7,1.1*scale)+'" stroke-linecap="round"/></g>'}).join('');
  const glyph={spawn:'S',extension:'E',tower:'T',storage:'ST',terminal:'TE',link:'L',container:'C',lab:'LB',factory:'F',observer:'O',powerSpawn:'P',nuker:'N',constructedWall:'W',rampart:'R',keeperLair:'K',extractor:'EX'};
  const colors={spawn:'#d69b37',extension:'#e2b94e',tower:'#c56d52',storage:'#6c8fbb',terminal:'#6b80ad',link:'#4b9a9c',container:'#b88b50',lab:'#8c79bd',factory:'#71869b',observer:'#7895a0',powerSpawn:'#bd8750',nuker:'#a56d8b',constructedWall:'#77868b',rampart:'#b5a05a',keeperLair:'#9b705b',extractor:'#4c9b94'};
- const diamond=(x,y,w,h)=>'M'+x+' '+(y-h)+'L'+(x+w)+' '+y+'L'+x+' '+(y+h)+'L'+(x-w)+' '+y+'Z';
- const terrain=[];
- for(let y=0;y<50;y++)for(let x=0;x<50;x++){
-  const q=pt({x,y}),v=(x*17+y*31+x*y*7)%19;
-  if(v===0||v===7)terrain.push('<g class="iso-shrub" transform="translate('+q.x.toFixed(1)+' '+(q.y-1.5).toFixed(1)+')"><ellipse cx="0" cy="1.8" rx="2.7" ry="1.2" fill="#173d32" opacity=".18"/><circle cx="-.9" cy="0" r="1.8" fill="#477c4e"/><circle cx=".9" cy="-.4" r="1.55" fill="#5f9456"/><circle cx=".2" cy="-1.1" r="1.25" fill="#78a65e"/></g>');
- }
- const tiles=[];
- for(let y=0;y<50;y++)for(let x=0;x<50;x++){
-  const q=pt({x,y}),tone=(x*13+y*7)%5;
-  tiles.push('<path class="iso-tile tone-'+tone+'" d="'+diamond(q.x,q.y,5,2.5)+'"/>');
- }
- const roadSvg=roads.map(p=>{const q=pt(p);return '<g class="iso-road" transform="translate('+q.x+' '+q.y+')"><path d="'+diamond(0,0,4.7,2.35)+'" fill="#b9b9a3" stroke="#899b87" stroke-width=".65"/><path d="M-2.4 0H2.4" stroke="#e8e3c9" stroke-width=".65" stroke-linecap="round"/></g>'}).join('');
- const structureSvg=others.map(p=>{const q=pt(p),c=colors[p.type]||'#788b91',label=glyph[p.type]||'?',h=label.length>1?2.15:3.1;return '<g class="iso-building" transform="translate('+q.x+' '+(q.y-1.8)+')" role="img" aria-label="'+escapeHtml(p.type||'Structure')+' at '+p.x+', '+p.y+'"><title>'+escapeHtml(p.type||'Structure')+' · ('+p.x+', '+p.y+')</title><path d="M-4 1.2L0 3.2L4 1.2L0 -.8Z" fill="#243e3a" opacity=".25"/><path d="M-3.35 -1.4L0 .35L3.35 -1.4L0 -3.1Z" fill="'+c+'" stroke="#f3e5bd" stroke-width=".55"/><path d="M-3.35 -1.4V1.5L0 3.2V.35Z" fill="'+c+'" filter="brightness(.78)"/><path d="M0 .35V3.2L3.35 1.5V-1.4Z" fill="'+c+'" filter="brightness(.62)"/><path d="M-1.35 -2.1L0 -2.85L1.35 -2.1V-.5H-1.35Z" fill="#f5e8c5" opacity=".8"/><text x="0" y="'+h+'" text-anchor="middle" font-size="'+(label.length>1?2.2:2.8)+'" font-weight="900" fill="#203b3c" stroke="#f8edce" stroke-width=".35" paint-order="stroke">'+label+'</text></g>'}).join('');
- const sourceSvg=(layout.sources||[]).filter(valid).map(p=>{const q=pt(p);return '<g class="iso-source" transform="translate('+q.x+' '+q.y+')"><ellipse cx="0" cy="1.7" rx="3.8" ry="1.7" fill="#294a38" opacity=".22"/><path d="M-3 0L-1.2 -3.1L1.6 -2.6L3.1 .2L.4 2.3L-2.4 1.6Z" fill="#6d9d58" stroke="#d8e6ae" stroke-width=".55"/><path d="M-1.2 -2.4L.5 -1.7L1.2 .3L-.8 1.1Z" fill="#b7d58a"/></g>'}).join('');
- const mineralSvg=(layout.minerals||[]).filter(valid).map(p=>{const q=pt(p);return '<path class="iso-mineral" d="M'+q.x+' '+(q.y-3.4)+'l2.8 3.3l-2.8 3.1l-2.8-3.1Z"/>'}).join('');
- const controller=valid(layout.controller)?(()=>{const q=pt(layout.controller);return '<g class="iso-controller" transform="translate('+q.x+' '+q.y+')"><path d="M0 -4.2L4.2 0L0 4.2L-4.2 0Z" fill="#806cc0" stroke="#eee4c9" stroke-width=".7"/><circle r="1.15" fill="#f9edc7"/></g>'})():'';
- const sites=(layout.sites||[]).filter(valid).map(p=>{const q=pt(p);return '<g class="iso-site" transform="translate('+q.x+' '+q.y+')"><path d="'+diamond(0,0,3.6,1.8)+'" fill="#f7d78b" fill-opacity=".35" stroke="#d28b3c" stroke-width=".85" stroke-dasharray="1.2 .8"/></g>'}).join('');
+ const structureSvg=others.map(p=>{
+  const q=pt(p),c=colors[p.type]||'#788b91',label=glyph[p.type]||'?',unit=Math.max(.72,Math.min(2.25,scale)),w=3.45*unit,h=1.75*unit;
+  const wall=p.type==='constructedWall',ramp=p.type==='rampart';
+  if(wall||ramp)return '<g class="iso-building iso-defence" transform="translate('+q.x.toFixed(2)+' '+q.y.toFixed(2)+')" role="img" aria-label="'+escapeHtml(p.type)+' at '+p.x+', '+p.y+'"><title>'+escapeHtml(p.type)+' · ('+p.x+', '+p.y+')</title><path d="'+diamond(0,0,w*1.12,h*1.12)+'" fill="'+(wall?'#8b969a':'#d0b66c')+'" fill-opacity="'+(wall?'.96':'.34')+'" stroke="'+(wall?'#4e606b':'#94783b')+'" stroke-width="'+Math.max(.7,.9*unit)+'"/></g>';
+  return '<g class="iso-building" transform="translate('+q.x.toFixed(2)+' '+(q.y-1.6*unit).toFixed(2)+')" role="img" aria-label="'+escapeHtml(p.type||'Structure')+' at '+p.x+', '+p.y+'"><title>'+escapeHtml(p.type||'Structure')+' · ('+p.x+', '+p.y+')</title><path d="M'+(-w)+' '+(h*.45)+'L0 '+(h*1.25)+'L'+w+' '+(h*.45)+'L0 '+(-h*.35)+'Z" fill="#243e3a" opacity=".22"/><path d="M'+(-w)+' '+(-h*.45)+'L0 '+(h*.35)+'L'+w+' '+(-h*.45)+'L0 '+(-h*1.25)+'Z" fill="'+c+'" stroke="#fff0d1" stroke-width="'+Math.max(.65,.8*unit)+'"/><path d="M'+(-w)+' '+(-h*.45)+'V'+(h*.65)+'L0 '+(h*1.25)+'V'+(h*.35)+'Z" fill="'+c+'" filter="brightness(.78)"/><path d="M0 '+(h*.35)+'V'+(h*1.25)+'L'+w+' '+(h*.65)+'V'+(-h*.45)+'Z" fill="'+c+'" filter="brightness(.62)"/><text x="0" y="'+(h*.15)+'" text-anchor="middle" dominant-baseline="middle" font-size="'+Math.max(2.1,2.5*unit)+'" font-weight="900" fill="#203b3c" stroke="#fff0d1" stroke-width=".42" paint-order="stroke">'+label+'</text></g>';
+ }).join('');
+ const sourceSvg=sources.map(p=>{const q=pt(p),r=Math.max(2.1,3.1*scale);return '<g class="iso-source" transform="translate('+q.x.toFixed(2)+' '+q.y.toFixed(2)+')"><ellipse cy="'+(r*.65)+'" rx="'+(r*1.25)+'" ry="'+(r*.55)+'" fill="#294a38" opacity=".2"/><path d="M'+(-r)+' 0L'+(-r*.4)+' '+(-r*1.15)+'L'+(r*.55)+' '+(-r*.9)+'L'+r+' '+(r*.1)+'L'+(r*.12)+' '+(r*.85)+'L'+(-r*.8)+' '+(r*.55)+'Z" fill="#6d9d58" stroke="#e0edbf" stroke-width="'+Math.max(.7,.9*scale)+'"/><path d="M'+(-r*.4)+' '+(-r*.8)+'L'+(r*.2)+' '+(-r*.5)+'L'+(r*.4)+' '+(r*.1)+'L'+(-r*.25)+' '+(r*.4)+'Z" fill="#c2dc96"/></g>'}).join('');
+ const mineralSvg=minerals.map(p=>{const q=pt(p),r=Math.max(2.2,3.1*scale);return '<path class="iso-mineral" d="M'+q.x.toFixed(2)+' '+(q.y-r*1.3).toFixed(2)+'l'+(r*1.1)+' '+(r*1.3)+'l'+(-r*1.1)+' '+(r*1.25)+'l'+(-r*1.1)+' '+(-r*1.25)+'Z"/>'}).join('');
+ const controllerSvg=controller?(()=>{const q=pt(controller),r=Math.max(3,4.1*scale);return '<g class="iso-controller" transform="translate('+q.x.toFixed(2)+' '+q.y.toFixed(2)+')"><path d="'+diamond(0,0,r,r*.58)+'" fill="#806cc0" stroke="#f4eafa" stroke-width="'+Math.max(.8,1.1*scale)+'"/><circle r="'+Math.max(1,1.15*scale)+'" fill="#fff"/></g>'})():'';
+ const siteSvg=sites.map(p=>{const q=pt(p),r=Math.max(2.4,3.6*scale);return '<g class="iso-site" transform="translate('+q.x.toFixed(2)+' '+q.y.toFixed(2)+')"><path d="'+diamond(0,0,r,r*.5)+'" fill="#f7d78b" fill-opacity=".38" stroke="#c47b2b" stroke-width="'+Math.max(.8,1.1*scale)+'" stroke-dasharray="2 1"/></g>'}).join('');
  const roleColors={harvester:'#d69a38',miner:'#d69a38',hauler:'#398b9b',builder:'#b47a42',upgrader:'#7658b5',repairer:'#4f9a79',claimer:'#c06b78',scout:'#647f9d'};
- const creeps=(layout.creeps||[]).filter(valid).map(p=>{const q=pt(p),c=roleColors[String(p.role||'').toLowerCase()]||'#647f9d',role=escapeHtml(String(p.role||'creep'));return '<g class="iso-creep" transform="translate('+q.x+' '+(q.y-2.5)+')" role="img" aria-label="'+role+' unit at '+p.x+', '+p.y+'"><title>'+role+' · ('+p.x+', '+p.y+')</title><ellipse cy="4.3" rx="2.5" ry="1.1" fill="#183b37" opacity=".3"/><path d="M-1.8 1.3L-2.1 3.7M1.8 1.3L2.1 3.7" stroke="#344b62" stroke-width=".8" stroke-linecap="round"/><path d="M-2.15 -.1Q-2.8 1.1 -1.6 1.8H1.6Q2.8 1.1 2.15 -.1Z" fill="'+c+'" stroke="#fff0d1" stroke-width=".45"/><circle cy="-1.45" r="1.75" fill="#efc49b" stroke="#795e4c" stroke-width=".4"/><path d="M-1.85 -1.7Q-1.6 -3.8 0 -3.55Q1.7 -3.8 1.85 -1.7L1.1 -2.3H-1.1Z" fill="'+c+'" stroke="#fff0d1" stroke-width=".4"/><circle cx="-.62" cy="-1.35" r=".19" fill="#354a54"/><circle cx=".62" cy="-1.35" r=".19" fill="#354a54"/></g>'}).join('');
- const border='<path class="iso-map-edge" d="M250 42L498 166.5L250 291L2 166.5Z"/>';
- return '<div class="colony-map-wrap iso-map-wrap"><div class="colony-map-head"><strong><span class="map-live-dot"></span> COLONY VIEW <span class="map-dim">50 × 50</span></strong><span>Memory tick <b>'+fmt(layout.tick)+'</b></span></div><svg class="colony-map iso-map" viewBox="0 0 500 320" role="img" aria-label="Illustrated isometric colony map showing recorded structures, roads, sources, controller, construction sites and creeps"><defs><linearGradient id="iso-ground" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9bb77d"/><stop offset=".55" stop-color="#829f6b"/><stop offset="1" stop-color="#647f5c"/></linearGradient><linearGradient id="iso-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17334b"/><stop offset="1" stop-color="#0c2034"/></linearGradient></defs><rect width="500" height="320" rx="9" fill="url(#iso-frame)"/><path d="M250 42L498 166.5L250 291L2 166.5Z" fill="url(#iso-ground)" stroke="#d1c69d" stroke-width="2"/>'+tiles.join('')+terrain.join('')+border+roadSvg+sourceSvg+mineralSvg+sites+structureSvg+controller+creeps+'</svg><div class="colony-map-legend"><span class="map-key"><i class="map-dot road"></i>Road</span><span class="map-key"><i class="map-dot structure"></i>Structure</span><span class="map-key"><i class="map-dot source"></i>Source</span><span class="map-key"><i class="map-dot controller"></i>Controller</span><span class="map-key"><i class="map-dot site"></i>Construction</span><span class="map-key"><i class="map-dot creep"></i>Creeps</span><span class="map-key"><i class="map-dot mineral"></i>Mineral</span></div><div class="map-disclaimer">Illustrated isometric styling; markers use recorded coordinates. Ground details are decorative, not terrain telemetry.</div></div>';
+ const creepSvg=creepData.map(p=>{
+  const q=pt(p),c=roleColors[String(p.role||'').toLowerCase()]||'#647f9d',role=escapeHtml(String(p.role||'creep')),u=Math.max(.72,Math.min(2.15,scale));
+  return '<g class="iso-creep" transform="translate('+q.x.toFixed(2)+' '+(q.y-2.5*u).toFixed(2)+')" role="img" aria-label="'+role+' unit at '+p.x+', '+p.y+'"><title>'+role+' · ('+p.x+', '+p.y+')</title><ellipse cy="'+(4*u)+'" rx="'+(2.4*u)+'" ry="'+(1*u)+'" fill="#183b37" opacity=".28"/><path d="M'+(-1.7*u)+' '+(1*u)+'L'+(-2*u)+' '+(3.4*u)+'M'+(1.7*u)+' '+(1*u)+'L'+(2*u)+' '+(3.4*u)+'" stroke="#344b62" stroke-width="'+(.75*u)+'" stroke-linecap="round"/><path d="M'+(-2*u)+' '+(-.1*u)+'Q'+(-2.7*u)+' '+(1*u)+' '+(-1.5*u)+' '+(1.7*u)+'H'+(1.5*u)+'Q'+(2.7*u)+' '+(1*u)+' '+(2*u)+' '+(-.1*u)+'Z" fill="'+c+'" stroke="#fff0d1" stroke-width="'+(.45*u)+'"/><circle cy="'+(-1.4*u)+'" r="'+(1.65*u)+'" fill="#efc49b" stroke="#795e4c" stroke-width="'+(.4*u)+'"/><path d="M'+(-1.8*u)+' '+(-1.6*u)+'Q'+(-1.5*u)+' '+(-3.5*u)+' 0 '+(-3.3*u)+'Q'+(1.6*u)+' '+(-3.6*u)+' '+(1.8*u)+' '+(-1.6*u)+'L'+(1*u)+' '+(-2.2*u)+'H'+(-1*u)+'Z" fill="'+c+'" stroke="#fff0d1" stroke-width="'+(.4*u)+'"/><circle cx="'+(-.58*u)+'" cy="'+(-1.3*u)+'" r="'+(.18*u)+'" fill="#354a54"/><circle cx="'+(.58*u)+'" cy="'+(-1.3*u)+'" r="'+(.18*u)+'" fill="#354a54"/></g>';
+ }).join('');
+ const boundary='<path class="iso-map-edge" d="M'+pos({x:minX-.5,y:minY-.5})+'L'+pos({x:maxX+.5,y:minY-.5})+'L'+pos({x:maxX+.5,y:maxY+.5})+'L'+pos({x:minX-.5,y:maxY+.5})+'Z"/>';
+ return '<div class="colony-map-wrap iso-map-wrap"><div class="colony-map-head"><strong><span class="map-live-dot"></span> COLONY VIEW <span class="map-dim">'+(minX===maxX&&minY===maxY?'1 known tile':(maxX-minX+1)+' × '+(maxY-minY+1)+' known tiles')+'</span></strong><span>Memory tick <b>'+fmt(layout.tick)+'</b></span></div><svg class="colony-map iso-map" viewBox="0 0 500 320" role="img" aria-label="Zoomed isometric map of recorded room objects; unobserved tiles are not shown"><rect width="500" height="320" rx="9" fill="#10263b"/><path d="'+diamond(250,160,Math.max(1,(hiX-loX)*scale/2),Math.max(1,(hiY-loY)*scale/2))+'" fill="#8da978" fill-opacity=".08" stroke="#b8c9a2" stroke-opacity=".3" stroke-width="1"/>'+tiles.join('')+boundary+roadSvg+sourceSvg+mineralSvg+siteSvg+structureSvg+controllerSvg+creepSvg+'</svg><div class="colony-map-legend"><span class="map-key"><i class="map-dot road"></i>Road</span><span class="map-key"><i class="map-dot structure"></i>Structure</span><span class="map-key"><i class="map-dot source"></i>Source</span><span class="map-key"><i class="map-dot controller"></i>Controller</span><span class="map-key"><i class="map-dot site"></i>Construction</span><span class="map-key"><i class="map-dot creep"></i>Creeps</span><span class="map-key"><i class="map-dot mineral"></i>Mineral</span><span class="map-key"><i class="map-dot wall"></i>Built wall / rampart</span></div><div class="map-disclaimer">Zoomed to the recorded tile bounds. Only observed roads, structures, resources, sites and creeps are drawn; no decorative scenery or inferred terrain.</div></div>';
 }
 function renderCommandOverview(s,rooms){
  const warnings=rooms.reduce((n,r)=>{const h=r.health||{};return n+(typeof h.ticksToDowngrade==='number'&&h.ticksToDowngrade<4000?1:0)+(typeof h.spawnEnergyRatio==='number'&&h.spawnEnergyRatio<.35?1:0)+(h.sourceContainerCapacity>0&&h.sourceContainerEnergy/h.sourceContainerCapacity>.9?1:0)+((h.droppedEnergy||0)>=100?1:0)+(h.economicState==='emergency recovery'?1:0)},0);
