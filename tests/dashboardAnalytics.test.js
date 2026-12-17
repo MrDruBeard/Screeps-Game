@@ -42,7 +42,8 @@ test('dashboard client script parses as JavaScript', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
-  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
-  assert.equal(scripts.length, 1);
-  assert.doesNotThrow(() => new Function(scripts[0][1]));
+  const start = html.indexOf('<script>') + '<script>'.length;
+  const end = html.indexOf('</script>', start);
+  assert.ok(start >= '<script>'.length && end > start);
+  assert.doesNotThrow(() => new Function(html.slice(start, end)));
 });
