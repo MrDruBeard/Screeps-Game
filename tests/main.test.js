@@ -30,6 +30,7 @@ test('main loop runs adaptive roads and keeps the planner fallback conditional',
     traffic: {
       run() {},
       hasRoadCandidates: () => true,
+      drawHeatmap: room => calls.push(['heatmap', room.name]),
       planAdaptiveRoads: () => calls.push(['adaptive-roads']),
       reportCandidates() {},
       drawHeatmap() {},
@@ -51,6 +52,7 @@ test('main loop runs adaptive roads and keeps the planner fallback conditional',
   loadMain(stubs, game, memory).loop();
   assert.deepEqual(Object.keys(memory.creeps), ['alive']);
   assert.deepEqual(calls, [
+    ['heatmap', 'W1N1'],
     ['planner', 'W1N1', true],
     ['adaptive-roads'],
     ['economy', 'W1N1'],
