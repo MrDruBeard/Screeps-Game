@@ -1,7 +1,7 @@
 const utils = require('utils');
 
-const SAMPLE_INTERVAL = 10;
-const MAX_SAMPLES = 12;
+const SAMPLE_INTERVAL = 100;
+const MAX_SAMPLES = 250;
 const TREND_THRESHOLD = 25;
 const E = RESOURCE_ENERGY;
 
@@ -41,6 +41,15 @@ function creepMetrics(room) {
   return { roles, workParts, carryParts, spawning, nearReplacement, total: creeps.length };
 }
 
+function performanceMetrics() {
+  return {
+    cpuUsed: Game.cpu.getUsed(),
+    cpuLimit: Game.cpu.limit,
+    cpuBucket: Game.cpu.bucket,
+    memoryBytes: typeof RawMemory !== 'undefined' ? RawMemory.get().length : null,
+  };
+}
+
 function snapshot(room) {
   const sources = room.find(FIND_SOURCES);
   const containers = utils.sourceContainers(room);
@@ -59,6 +68,7 @@ function snapshot(room) {
     spawnEnergyCapacity: room.energyCapacityAvailable,
     structureEnergy: structureEnergy(room),
     creeps: creepMetrics(room),
+    performance: performanceMetrics(),
   };
 }
 
@@ -77,6 +87,22 @@ function trend(delta, increasing, decreasing) {
   if (delta > TREND_THRESHOLD) return increasing;
   if (delta < -TREND_THRESHOLD) return decreasing;
   return 'stable';
+}
+
+function summarizePerformance(samples) {
+  const measured = samples.map(sample => sample.performance).filter(p => p && typeof p.cpuUsed === 'number');
+  if (measured.length === 0) return null;
+  const cpuTotal = measured.reduce((sum, p) => sum + p.cpuUsed, 0);
+  const buckets = measured.filter(p => typeof p.cpuBucket === 'number').map(p => p.cpuBucket);
+  const memory = measured.filter(p => typeof p.memoryBytes === 'number').map(p => p.memoryBytes);
+  const latest = measured[measured.length - 1];
+  return {
+    latest,
+    averageCpuUsed: Number((cpuTotal / measured.length).toFixed(2)),
+    minimumCpuBucket: buckets.length ? Math.min.apply(null, buckets) : null,
+    maximumMemoryBytes: memory.length ? Math.max.apply(null, memory) : null,
+    samples: measured.length,
+  };
 }
 
 function summarize(memory) {
@@ -113,6 +139,7 @@ function summarize(memory) {
     spawnEnergyCapacity: latest.spawnEnergyCapacity,
     netReplenishment,
     creeps: latest.creeps,
+    performance: summarizePerformance(samples),
   };
 }
 
