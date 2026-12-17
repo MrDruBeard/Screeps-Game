@@ -38,12 +38,12 @@ function getRoadMemory(room) {
   room.memory.adaptiveRoads = room.memory.adaptiveRoads || {
     lastRun: 0,
     built: [],
-    totalBuilt: 0,
+    totalSites: 0,
     lastReport: 0,
   };
   const mem = room.memory.adaptiveRoads;
   mem.built = Array.isArray(mem.built) ? mem.built : [];
-  mem.totalBuilt = Number(mem.totalBuilt) || 0;
+  mem.totalSites = Number(mem.totalSites) || 0;
   mem.lastRun = Number(mem.lastRun) || 0;
   return mem;
 }
@@ -157,8 +157,8 @@ function getSummary(room) {
   return {
     moves: Math.round(mem.totalMoves),
     trackedTiles: Object.keys(mem.tiles).length,
-    roadSitesRecorded: roadMem.totalBuilt,
-    roadsConfirmed: roadMem.built.filter(record => record.roadExists).length,
+    roadSitesRecorded: roadMem.totalSites,
+    roadsCompleted: roadMem.built.filter(record => !!record.completedAt).length,
   };
 }
 
@@ -276,7 +276,7 @@ function recordBuiltRoad(room, candidate) {
   mem.built.push({
     x: candidate.x,
     y: candidate.y,
-    builtAt: Game.time,
+    siteCreatedAt: Game.time,
     trafficBefore: candidate.hits,
     shareBefore: candidate.share,
     score: candidate.score,
@@ -285,20 +285,24 @@ function recordBuiltRoad(room, candidate) {
     roadHits: null,
   });
   if (mem.built.length > MAX_ROAD_RECORDS) mem.built.splice(0, mem.built.length - MAX_ROAD_RECORDS);
-  mem.totalBuilt++;
+  mem.totalSites++;
 }
 
 function sampleBuiltRoads(room) {
   const mem = getRoadMemory(room);
   for (const record of mem.built) {
-    if (record.sampledAt || Game.time - record.builtAt < ROAD_OUTCOME_SAMPLE_AGE) continue;
     const structures = room.lookForAt(LOOK_STRUCTURES, record.x, record.y);
     const road = structures.find(s => s.structureType === STRUCTURE_ROAD);
-    record.trafficAfter = Math.round((getMemory(room).tiles[record.x + ':' + record.y] || { hits: 0 }).hits);
-    record.roadExists = !!road;
-    record.roadHits = road ? road.hits : 0;
-    record.roadHitsMax = road ? road.hitsMax : 0;
-    record.sampledAt = Game.time;
+    if (road && !record.completedAt) record.completedAt = Game.time;
+    if (road) {
+      record.roadHits = road.hits;
+      record.roadHitsMax = road.hitsMax;
+    }
+    if (!record.sampledAt && Game.time - record.siteCreatedAt >= ROAD_OUTCOME_SAMPLE_AGE) {
+      record.trafficAfter = Math.round((getMemory(room).tiles[record.x + ':' + record.y] || { hits: 0 }).hits);
+      record.roadExistsAtSample = !!road;
+      record.sampledAt = Game.time;
+    }
   }
 }
 
@@ -308,10 +312,10 @@ function reportRoadResults(room) {
   mem.lastReport = Game.time;
   const pending = mem.built.filter(record => !record.sampledAt).length;
   const sampled = mem.built.filter(record => record.sampledAt);
-  const intact = sampled.filter(record => record.roadExists).length;
+  const completed = mem.built.filter(record => !!record.completedAt).length;
   console.log(room.name + ' adaptive roads: ' + mem.totalBuilt + ' built total, ' +
-    pending + ' awaiting 5k-tick sample, ' + intact + '/' + sampled.length +
-    ' sampled roads still present. Traffic-before/after is recorded as a proxy, not a travel-time measurement.');
+    pending + ' awaiting 5k-tick sample, ' + completed + ' confirmed completed. ' +
+    'Traffic-before/after is a proxy, not a travel-time measurement.');
 }
 
 // Returns true when adaptive traffic candidates are available; this suppresses only fallback road placement.
