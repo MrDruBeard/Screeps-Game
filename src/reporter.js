@@ -44,7 +44,7 @@ function roomReport(room) {
   const economyStats = economy.getSummary(room);
   if (economyStats) {
     lines.push('  Economy trend (' + economyStats.windowTicks + ' ticks, ' + economyStats.samples + ' samples): ' +
-      'source containers ' + economyStats.sourceContainerEnergy + '/' + economyStats.sourceContainerCapacity +
+      'source reserve ' + economyStats.sourceEnergy + ' across ' + economyStats.sourceCount + ' source(s) | source containers ' + economyStats.sourceContainerEnergy + '/' + economyStats.sourceContainerCapacity +
       ' (' + economyStats.sourceContainerTrend + '), dropped energy ' + economyStats.droppedEnergy +
       ' (' + economyStats.droppedEnergyTrend + '), spawn energy ' + economyStats.spawnEnergyAvailable +
       '/' + economyStats.spawnEnergyCapacity);
