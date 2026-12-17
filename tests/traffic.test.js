@@ -185,6 +185,18 @@ test('adaptive construction respects per-interval, global, room, and pending-roa
 
 });
 
+test('adaptive builder reserves capacity for sites created earlier in the same tick', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  for (let i = 0; i < 4; i++) room.sites.push({ structureType: 'road' });
+  seedTraffic(room, { '19:20': 30, '20:19': 25, '21:20': 20 });
+  const game = { time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 5);
+});
+
 test('adaptive road construction records build details and later outcome samples', () => {
   const room = makeRoom();
   room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
