@@ -34,13 +34,13 @@ This document is the long-term direction for the project. It is a roadmap, not a
 
 ### 1.3 Safe road construction
 
-- [x] Build only on eligible, repeatedly travelled tiles.
-- [x] Protect source/container and current miner work positions.
-- [x] Respect global/per-room construction-site headroom and pending-road limits.
-- [x] Limit new road sites per planning interval.
-- [x] Prefer tiles connected to existing roads or useful infrastructure.
+- [ ] Wire traffic-scored adaptive road placement into the main loop. A guarded placement function and its caps exist, but the live loop does not currently call it.
+- [ ] Enable construction only for eligible, repeatedly travelled tiles after reviewing live candidate quality.
+- [x] Candidate scoring protects source/container and current miner work positions.
+- [x] Candidate scoring checks terrain, structures, construction sites, and useful connectivity.
+- [ ] Validate global/per-room construction-site headroom, pending-road limits, and per-interval placement caps in the live placement path before enabling it.
 - [x] Preserve the original spawn-to-source/controller road planner as a fallback when adaptive candidates are unavailable.
-- [x] Record build-time traffic, build tick, and later road/traffic outcome samples.
+- [ ] Collect and review completed-road and post-build traffic outcomes. The sampling code exists but is not currently called by the main loop.
 
 ### 1.4 Validate the benefit
 
@@ -259,13 +259,42 @@ Make population decisions understandable and measure whether they improve the ro
 
 ## Next implementation sequence
 
-1. Continue reviewing adaptive road candidates, completed roads, and build records in live rooms; confirm construction remains conservative and useful.
-2. Improve road-benefit measurement with direct travel-time/fatigue observations where practical; treat traffic changes as a proxy until then.
-3. Begin Milestone 2 with bounded economic observation and baseline reporting before changing spawn behaviour.
-4. Add deterministic tests for economic-state classification and per-source miner/hauler demand.
-5. Implement demand calculations in a report-only/dry-run mode and compare requested capacity with live room conditions.
-6. Introduce prioritized spawning, body sizing, replacement planning, and controlled builder/upgrader allocation in small validated steps.
-7. Add and validate emergency recovery behaviour, then measure whether the room maintains balanced growth with a modest bias toward progression.
+1. Keep the current live bot stable while collecting enough traffic, economy, and workforce samples to establish a useful baseline.
+2. Review live traffic candidate quality. Before enabling adaptive road placement, wire the guarded placement function into the main loop, verify its caps and exclusions, and add tests for the live execution path.
+3. Add direct travel-time/fatigue observations where practical; treat traffic counts and post-build tile visits as proxies until then.
+4. Expand economic observations where the current aggregate samples are insufficient, especially per-source container trends, source throughput, and delivery-demand signals.
+5. Improve and validate report-only economic-state and miner/hauler demand calculations against live room conditions.
+6. Add deterministic tests for economic-state classification, per-source miner/hauler demand, builder/upgrader demand, and spawn planning.
+7. Only then introduce demand-driven spawning, body sizing, replacement planning, and controlled builder/upgrader allocation in small validated steps. Measure each change before proceeding.
+
+## Current implementation snapshot — 2026-12-17
+
+This snapshot records what is present in the main branch and distinguishes implemented diagnostics from behaviour that is not yet active.
+
+### Traffic and roads
+
+- Movement-only traffic observations, sparse per-room tile storage, decay, a hard tile cap, RoomVisual heatmaps, candidate scoring, and bounded dashboard candidate snapshots are implemented.
+- Candidate scoring checks repeated movement, traffic share, terrain, structures, protected work positions, and connectivity.
+- **Adaptive road construction is not active.** The guarded placement function exists in `traffic.js`, but `main.js` does not call it. The live loop reports candidates and skips the legacy fallback planner when candidates are available; it does not build those traffic-scored candidates.
+- The legacy spawn-to-source/controller road planner remains available when traffic candidates are unavailable.
+- Road completion and post-build sampling code exists in the traffic module, but it is not currently run by the main loop. Milestone 1 is therefore implemented through observation and candidate analysis, but not complete.
+
+### Economy and workforce baseline
+
+- Economy snapshots are sampled every 100 ticks and capped at 250 samples per room.
+- Current samples include aggregate source energy, aggregate source-container energy/capacity, dropped energy, spawn energy availability/capacity, energy stored in selected structures, creep roles and body-part capacity, spawning and near-replacement counts, controller status, workforce estimates, CPU, and serialized Memory size.
+- These are useful baseline signals, but they are not yet a complete throughput model. In particular, source-container trends are room-wide aggregates, and structure energy changes are sampled stock/net changes rather than exact delivery totals.
+- Miner demand is estimated per source against a standard 5-WORK harvest target. Hauler demand is an initial distance-based CARRY estimate. These are report-only estimates; they do not currently create spawn requests.
+- Economic policy classifies rooms into setup/transition, constrained, balanced growth, surplus, or emergency recovery. Normal state changes use confirmation hysteresis; setup and emergency states can apply immediately. The policy currently records diagnostic transitions and does not control spawning.
+- The existing spawner still uses its established role-count and container/energy heuristics, with a basic emergency harvester response when the delivery workforce is absent. It is not yet demand-driven.
+
+### Dashboard, reliability, and Memory safety
+
+- The telemetry dashboard includes room health, workforce, traffic, decision history, and sampled energy trends, alongside the earlier performance and backup views.
+- Versioned, sequential, non-destructive Memory migrations are implemented and run before the main loop's other work.
+- Hourly encrypted telemetry backups remain scheduled, and deployments now capture an additional encrypted Memory snapshot before uploading code. Deployment is blocked if that pre-deployment snapshot cannot be archived.
+- The latest main-branch validation and Screeps deployment workflows both completed successfully after the Memory snapshot change.
+- Automated tests currently cover traffic, workforce demand, economy sampling, economic-policy classification/transitions, dashboard analytics, main-loop ordering, migrations, and telemetry backup behaviour. Coverage for full spawn planning, recovery scenarios, and live adaptive-road execution still needs expansion.
 
 ## North-star outcome
 
