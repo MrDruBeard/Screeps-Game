@@ -1,6 +1,7 @@
 const utils = require('utils');
 const traffic = require('traffic');
 const economy = require('economy');
+const economicPolicy = require('economicPolicy');
 
 const E = RESOURCE_ENERGY;
 const REPORT_INTERVAL = 25;
@@ -40,6 +41,13 @@ function roomReport(room) {
   lines.push('  Energy ' + room.energyAvailable + '/' + room.energyCapacityAvailable +
     ' | Construction sites ' + room.find(FIND_CONSTRUCTION_SITES).length);
   lines.push('  Creeps: ' + roster);
+
+  const policyStats = economicPolicy.getSummary(room);
+  if (policyStats) {
+    lines.push('  Economic policy (report-only): ' + policyStats.state +
+      ' | ' + policyStats.reasons.join('; ') +
+      (policyStats.candidate ? ' | pending: ' + policyStats.candidate : ''));
+  }
 
   const economyStats = economy.getSummary(room);
   if (economyStats) {
