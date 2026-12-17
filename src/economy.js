@@ -103,6 +103,7 @@ function summarize(memory) {
     sourceEnergy: latest.sourceEnergy,
     sourceContainerEnergy: latest.sourceContainerEnergy,
     sourceContainerCapacity: latest.sourceContainerCapacity,
+    structureEnergy: latest.structureEnergy,
     sourceContainerDelta: containerDelta,
     sourceContainerTrend: trend(containerDelta, 'filling', 'emptying'),
     droppedEnergy: latest.droppedEnergy,
