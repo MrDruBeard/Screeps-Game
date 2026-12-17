@@ -19,65 +19,50 @@ function loadMain(stubs, game, memory) {
   return module.exports;
 }
 
-test('main loop keeps traffic road candidates report-only and planner fallback conditional', () => {
+function migrationStub(calls) { return { run: () => calls.push(['migrations']) }; }
+
+test('main loop runs migrations before other bot systems and keeps road candidates report-only', () => {
   const calls = [];
   const stubs = {
+    migrations: migrationStub(calls),
     planner: { run: (room, options) => calls.push(['planner', room.name, options.skipFallbackRoads]) },
     spawner: { run: room => calls.push(['spawner', room.name]) },
     economy: { run: room => calls.push(['economy', room.name]) },
     economicPolicy: { run: room => calls.push(['economic-policy', room.name]) },
     reporter: { run: () => calls.push(['reporter']) },
     traffic: {
-      run() {},
-      hasRoadCandidates: () => true,
+      run() {}, hasRoadCandidates: () => true,
       drawHeatmap: room => calls.push(['heatmap', room.name]),
-      getRoadCandidates: () => [],
-      reportCandidates() {},
+      getRoadCandidates: () => [], reportCandidates() {},
     },
     'role.harvester': { run: creep => calls.push(['harvester', creep.name]) },
-    'role.upgrader': { run() {} },
-    'role.builder': { run() {} },
-    'role.miner': { run() {} },
-    'role.hauler': { run() {} },
+    'role.upgrader': { run() {} }, 'role.builder': { run() {} },
+    'role.miner': { run() {} }, 'role.hauler': { run() {} },
   };
   const ownedRoom = { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } };
   const neutralRoom = { name: 'W2N2', controller: { my: false } };
-  const game = {
-    time: 1000,
-    rooms: { W1N1: ownedRoom, W2N2: neutralRoom },
-    creeps: { alive: { name: 'alive', memory: { role: 'harvester' } } },
-  };
+  const game = { time: 1000, rooms: { W1N1: ownedRoom, W2N2: neutralRoom }, creeps: { alive: { name: 'alive', memory: { role: 'harvester' } } } };
   const memory = { creeps: { alive: {}, dead: {} } };
 
   loadMain(stubs, game, memory).loop();
   assert.deepEqual(Object.keys(memory.creeps), ['alive']);
   assert.deepEqual(calls, [
-    ['heatmap', 'W1N1'],
-    ['planner', 'W1N1', true],
-    ['economy', 'W1N1'],
-    ['economic-policy', 'W1N1'],
-    ['spawner', 'W1N1'],
-    ['harvester', 'alive'],
-    ['reporter'],
+    ['migrations'], ['heatmap', 'W1N1'], ['planner', 'W1N1', true],
+    ['economy', 'W1N1'], ['economic-policy', 'W1N1'], ['spawner', 'W1N1'],
+    ['harvester', 'alive'], ['reporter'],
   ]);
 });
 
 test('main loop falls back to original road planner when adaptive candidates are unavailable', () => {
   const calls = [];
   const stubs = {
-    planner: { run: (room, options) => calls.push(options.skipFallbackRoads) },
-    spawner: { run() {} },
-    economy: { run() {} },
-    economicPolicy: { run() {} },
-    reporter: { run() {} },
+    migrations: migrationStub(calls),
+    planner: { run: (room, options) => calls.push(['planner', options.skipFallbackRoads]) },
+    spawner: { run() {} }, economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
     traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], reportCandidates() {}, drawHeatmap() {} },
-    'role.harvester': { run() {} },
-    'role.upgrader': { run() {} },
-    'role.builder': { run() {} },
-    'role.miner': { run() {} },
-    'role.hauler': { run() {} },
+    'role.harvester': { run() {} }, 'role.upgrader': { run() {} }, 'role.builder': { run() {} },
+    'role.miner': { run() {} }, 'role.hauler': { run() {} },
   };
-  loadMain(stubs, { time: 1000, rooms: { W1N1: { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } } }, creeps: {} },
-    { creeps: {} }).loop();
-  assert.equal(calls[0], false);
+  loadMain(stubs, { time: 1000, rooms: { W1N1: { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } } }, creeps: {} }, { creeps: {} }).loop();
+  assert.deepEqual(calls, [['migrations'], ['planner', false]]);
 });
