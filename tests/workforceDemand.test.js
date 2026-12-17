@@ -47,7 +47,7 @@ test('miner demand is calculated per source and distinguishes spawning and repla
   const room = {
     name: 'W1N1',
     memory: { dist: { s1: 10, s2: 20 } },
-    find: type => type === 'sources' ? [makeSource('s1', 10), makeSource('s1', 20)] : [],
+    find: type => type === 'sources' ? [makeSource('s1', 10), makeSource('s2', 20)] : [],
   };
   const result = demand.getSummary(room);
   assert.equal(result.miners.sources[0].requiredWork, 5);
