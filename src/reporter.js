@@ -1,5 +1,6 @@
 const utils = require('utils');
 const traffic = require('traffic');
+const economy = require('economy');
 
 const E = RESOURCE_ENERGY;
 const REPORT_INTERVAL = 25;
@@ -39,6 +40,22 @@ function roomReport(room) {
   lines.push('  Energy ' + room.energyAvailable + '/' + room.energyCapacityAvailable +
     ' | Construction sites ' + room.find(FIND_CONSTRUCTION_SITES).length);
   lines.push('  Creeps: ' + roster);
+
+  const economyStats = economy.getSummary(room);
+  if (economyStats) {
+    lines.push('  Economy trend (' + economyStats.windowTicks + ' ticks, ' + economyStats.samples + ' samples): ' +
+      'source reserve ' + economyStats.sourceEnergy + ' across ' + economyStats.sourceCount + ' source(s) | source containers ' + economyStats.sourceContainerEnergy + '/' + economyStats.sourceContainerCapacity +
+      ' (' + economyStats.sourceContainerTrend + '), dropped energy ' + economyStats.droppedEnergy +
+      ' (' + economyStats.droppedEnergyTrend + '), spawn energy ' + economyStats.spawnEnergyAvailable +
+      '/' + economyStats.spawnEnergyCapacity);
+    lines.push('    Net energy replenishment since previous sample: spawn ' + economyStats.netReplenishment.spawn +
+      ', extensions ' + economyStats.netReplenishment.extension + ', towers ' + economyStats.netReplenishment.tower +
+      ', controller container ' + economyStats.netReplenishment.controllerContainer +
+      ', storage ' + economyStats.netReplenishment.storage);
+    lines.push('    Workforce: ' + economyStats.creeps.total + ' creeps, ' + economyStats.creeps.workParts +
+      ' WORK, ' + economyStats.creeps.carryParts + ' CARRY, ' + economyStats.creeps.spawning +
+      ' spawning, ' + economyStats.creeps.nearReplacement + ' near replacement');
+  }
 
   const trafficStats = traffic.getSummary(room);
   lines.push('  Traffic: ' + trafficStats.moves + ' recent moves across ' + trafficStats.trackedTiles + ' tracked tile(s)' +

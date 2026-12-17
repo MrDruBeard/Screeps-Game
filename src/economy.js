@@ -1,0 +1,130 @@
+const utils = require('utils');
+
+const SAMPLE_INTERVAL = 10;
+const MAX_SAMPLES = 12;
+const TREND_THRESHOLD = 25;
+const E = RESOURCE_ENERGY;
+
+function sumStoreEnergy(structures) {
+  return structures.reduce((sum, structure) => sum + (structure.store[E] || 0), 0);
+}
+
+function structureEnergy(room) {
+  const structures = room.find(FIND_MY_STRUCTURES);
+  const result = { spawn: 0, extension: 0, tower: 0, controllerContainer: 0, storage: 0 };
+  for (const structure of structures) {
+    const amount = structure.store && structure.store[E] || 0;
+    if (structure.structureType === STRUCTURE_SPAWN) result.spawn += amount;
+    else if (structure.structureType === STRUCTURE_EXTENSION) result.extension += amount;
+    else if (structure.structureType === STRUCTURE_TOWER) result.tower += amount;
+    else if (structure.structureType === STRUCTURE_STORAGE) result.storage += amount;
+  }
+  const controllerContainer = utils.controllerContainer(room);
+  if (controllerContainer) result.controllerContainer = controllerContainer.store[E] || 0;
+  return result;
+}
+
+function creepMetrics(room) {
+  const creeps = _.filter(Game.creeps, creep => creep.memory.home === room.name);
+  const roles = _.countBy(creeps, creep => creep.memory.role || 'unassigned');
+  let workParts = 0;
+  let carryParts = 0;
+  let spawning = 0;
+  let nearReplacement = 0;
+
+  for (const creep of creeps) {
+    workParts += creep.body.filter(part => part.type === WORK).length;
+    carryParts += creep.body.filter(part => part.type === CARRY).length;
+    if (creep.spawning) spawning++;
+    else if (creep.ticksToLive !== undefined && creep.ticksToLive <= 50) nearReplacement++;
+  }
+  return { roles, workParts, carryParts, spawning, nearReplacement, total: creeps.length };
+}
+
+function snapshot(room) {
+  const sources = room.find(FIND_SOURCES);
+  const containers = utils.sourceContainers(room);
+  const dropped = room.find(FIND_DROPPED_RESOURCES)
+    .filter(resource => resource.resourceType === E)
+    .reduce((sum, resource) => sum + resource.amount, 0);
+
+  return {
+    tick: Game.time,
+    sourceCount: sources.length,
+    sourceEnergy: sources.reduce((sum, source) => sum + source.energy, 0),
+    sourceContainerEnergy: sumStoreEnergy(containers),
+    sourceContainerCapacity: containers.reduce((sum, container) => sum + container.store.getCapacity(E), 0),
+    droppedEnergy: dropped,
+    spawnEnergyAvailable: room.energyAvailable,
+    spawnEnergyCapacity: room.energyCapacityAvailable,
+    structureEnergy: structureEnergy(room),
+    creeps: creepMetrics(room),
+  };
+}
+
+function appendSample(memory, sample) {
+  memory.samples = Array.isArray(memory.samples) ? memory.samples : [];
+  memory.samples.push(sample);
+  if (memory.samples.length > MAX_SAMPLES) {
+    memory.samples.splice(0, memory.samples.length - MAX_SAMPLES);
+  }
+  memory.version = 1;
+  memory.lastSampleTick = sample.tick;
+  return memory;
+}
+
+function trend(delta, increasing, decreasing) {
+  if (delta > TREND_THRESHOLD) return increasing;
+  if (delta < -TREND_THRESHOLD) return decreasing;
+  return 'stable';
+}
+
+function summarize(memory) {
+  const samples = memory && Array.isArray(memory.samples) ? memory.samples : [];
+  if (samples.length === 0) return null;
+
+  const first = samples[0];
+  const latest = samples[samples.length - 1];
+  const previous = samples.length > 1 ? samples[samples.length - 2] : null;
+  const containerDelta = latest.sourceContainerEnergy - first.sourceContainerEnergy;
+  const droppedDelta = latest.droppedEnergy - first.droppedEnergy;
+  const netReplenishment = {};
+  const categories = ['spawn', 'extension', 'tower', 'controllerContainer', 'storage'];
+
+  for (const category of categories) {
+    const before = previous ? previous.structureEnergy[category] : latest.structureEnergy[category];
+    netReplenishment[category] = Math.max(0, latest.structureEnergy[category] - before);
+  }
+
+  return {
+    samples: samples.length,
+    windowTicks: latest.tick - first.tick,
+    sourceCount: latest.sourceCount,
+    sourceEnergy: latest.sourceEnergy,
+    sourceContainerEnergy: latest.sourceContainerEnergy,
+    sourceContainerCapacity: latest.sourceContainerCapacity,
+    sourceContainerDelta: containerDelta,
+    sourceContainerTrend: trend(containerDelta, 'filling', 'emptying'),
+    droppedEnergy: latest.droppedEnergy,
+    droppedEnergyDelta: droppedDelta,
+    droppedEnergyTrend: trend(droppedDelta, 'accumulating', 'clearing'),
+    spawnEnergyAvailable: latest.spawnEnergyAvailable,
+    spawnEnergyCapacity: latest.spawnEnergyCapacity,
+    netReplenishment,
+    creeps: latest.creeps,
+  };
+}
+
+module.exports = {
+  run(room) {
+    const memory = room.memory.economy || (room.memory.economy = { version: 1, samples: [] });
+    if (memory.lastSampleTick !== undefined && Game.time - memory.lastSampleTick < SAMPLE_INTERVAL) return;
+    appendSample(memory, snapshot(room));
+  },
+  getSummary(room) {
+    return summarize(room.memory.economy);
+  },
+  appendSample,
+  summarize,
+  constants: { SAMPLE_INTERVAL, MAX_SAMPLES, TREND_THRESHOLD },
+};
