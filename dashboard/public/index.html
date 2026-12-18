@@ -297,6 +297,13 @@ main{max-width:1500px;padding:24px 28px 64px}
 .iso-map .cryptid-head{transform-box:fill-box;transform-origin:center 70%;animation:cryptid-look 6.2s ease-in-out infinite}
 .iso-map .cryptid-body{transform-box:fill-box;transform-origin:center center;animation:cryptid-breathe 3.1s ease-in-out infinite}
 .iso-map .cryptid-shadow{animation:cryptid-shadow 3.2s ease-in-out infinite}
+.iso-map .iso-creep:nth-child(2n) .cryptid-eyes{animation-delay:-2.3s}
+.iso-map .iso-creep:nth-child(3n) .cryptid-appendage{animation-delay:-1.4s}
+.iso-map .iso-creep:nth-child(4n) .cryptid-gear{animation-delay:-.8s}
+.iso-map .cryptid-body{filter:drop-shadow(0 .45px .35px #102b3b55)}
+.iso-map .cryptid-head{filter:drop-shadow(0 .35px .3px #102b3b44)}
+.iso-map .cryptid-sprite{will-change:transform}
+.iso-map .cryptid-appendage,.iso-map .cryptid-eyes,.iso-map .cryptid-gear{will-change:transform,opacity}
 .iso-map .cryptid-harvester.cryptid-sprite{animation-duration:3.6s}
 .iso-map .cryptid-miner.cryptid-sprite{animation-duration:4.8s}
 .iso-map .cryptid-hauler.cryptid-sprite{animation-duration:4.1s}
@@ -326,7 +333,7 @@ main{max-width:1500px;padding:24px 28px 64px}
 @keyframes cryptid-tail-swish{0%,100%{rotate:-7deg}50%{rotate:8deg}}
 @keyframes cryptid-gear-bob{0%,100%{translate:0 0}50%{translate:0 -1.2px}}
 @keyframes cryptid-antler-glow{0%,100%{rotate:-1deg;opacity:.9}50%{rotate:2deg;opacity:1}}
-@keyframes cryptid-crest-flick{0%,100%{rotate:0deg}35%{rotate:-4deg}70%{rotate:3deg}}@media(prefers-reduced-motion:reduce){.iso-map .iso-creep,.iso-map .cryptid-sprite,.iso-map .cryptid-head,.iso-map .cryptid-body,.iso-map .cryptid-shadow{animation:none!important}}
+@keyframes cryptid-crest-flick{0%,100%{rotate:0deg}35%{rotate:-4deg}70%{rotate:3deg}}@media(prefers-reduced-motion:reduce){.iso-map .iso-creep,.iso-map .cryptid-sprite,.iso-map .cryptid-head,.iso-map .cryptid-body,.iso-map .cryptid-shadow,.iso-map .cryptid-eyes,.iso-map .cryptid-arm,.iso-map .cryptid-appendage,.iso-map .cryptid-gear{animation:none!important;will-change:auto;filter:none}}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="mark">⌁</div><div><div class="eyebrow">Shard 3 · Operations</div><h1>SCREEPS / TELEMETRY</h1></div></div><div class="actions"><span class="status"><i class="dot"></i><span id="connection">Connecting to backup archive…</span></span><button class="btn" id="refresh">↻ Refresh</button></div></header>
