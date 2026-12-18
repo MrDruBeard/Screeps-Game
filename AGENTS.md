@@ -2,6 +2,10 @@
 
 These instructions are part of the project and must be followed in every work session.
 
+
+## Mandatory development storyboard handover
+Before planning or implementing development, read `AI_START_HERE.md` and `SCREEPS_AI_DEVELOPMENT_HANDOVER.md` from the default branch of https://github.com/MrDruBeard/Screeps-Storyboard. These contain the owner's strategic decisions, development assignments and continuation instructions. Reconcile assignment status with the current main repository and latest telemetry. The storyboard supplements, but does not replace, the canonical North Star or explicit approval requirements for gameplay changes.
+
 ## Before any feature or maintenance work
 1. Read `docs/DEVELOPMENT_NORTH_STAR.md` in full enough to understand the current goals, completed work, active work, constraints, and latest implementation notes.
 2. Check the current repository state and relevant code on `main`; never rely on a previous chat summary as a substitute for the current files.
