@@ -21,7 +21,7 @@ function loadMain(stubs, game, memory) {
 
 function migrationStub(calls) { return { run: () => calls.push(['migrations']) }; }
 
-test('main loop runs migrations before other bot systems and keeps road candidates report-only', () => {
+test('main loop runs migrations before other systems and invokes guarded road construction', () => {
   const calls = [];
   const stubs = {
     migrations: migrationStub(calls),
