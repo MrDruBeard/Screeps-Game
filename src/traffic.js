@@ -672,7 +672,7 @@ function reportCandidates(room) {
   const candidates = getRoadCandidates(room, 3);
   if (candidates.length === 0) return;
   const summary = candidates.map(c =>
-    c.x + ',' + c.y + ' (' + c.hits + ' moves, ' + (c.share * 100).toFixed(1) +
+    c.x + ',' + c.y + ' (' + c.hits + ' weighted hits, ' + (c.share * 100).toFixed(1) +
     '%, score ' + c.score + ')'
   ).join('; ');
   console.log(room.name + ' traffic road candidates: ' + summary);
