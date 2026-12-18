@@ -263,7 +263,7 @@ test('dashboard navigation is consolidated into three focused destinations inclu
   assert.match(html, /id="detail-traffic"[^>]* open/);
   assert.match(html, /id="detail-workforce"/);
   assert.match(html, /data-open-detail=/);
-  assert.match(html, /id="colonyMaps" class="colony-map-grid"/);
+  assert.match(html, /id="colonyMaps" class="room-3d-grid"/);
   assert.match(html, /Traffic: On/);
   assert.match(html, /Roads: Off/);
   assert.match(html, /sph=\{radius:window\.matchMedia\('\(max-width:700px\)'\)\.matches\?540:640/);
