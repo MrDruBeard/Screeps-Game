@@ -355,7 +355,7 @@ The same backup reported 8 completed roads, 3 pending road sites, and 11 total r
 
 ### Next measurement improvements
 
-- Add explicit carried-energy amounts to successful pickup, withdrawal, and transfer telemetry where the Screeps API exposes reliable values.
+- Add bounded action-level energy quantity estimates for successful pickup, withdrawal, transfer, and harvest intents; keep them clearly labelled as estimates until explicit amount arguments and resolved server outcomes are captured.
 - Record per-source container fill and delivery demand separately rather than relying only on room-wide aggregate stock.
 - Add travel-intent versus actual movement stall durations and route-level journey summaries.
 - Collect enough post-build road samples before evaluating traffic changes; later add route-time/delivery comparisons if reliable measurements can be obtained.
@@ -369,3 +369,12 @@ The first post-deployment snapshot for the operations dashboard covered a 301-ti
 The initial action recorder treated only successful actions and ERR_NOT_IN_RANGE as explicit intents; other API error results previously fell through to the default idle label. The recorder now marks those results as blocked with the attempted action and error code. The dashboard separates blocked action frames from idle frames and lists the recorded error codes. Older frames cannot be retroactively reclassified, so their idle figures must be interpreted as “no successful or out-of-range action intent recorded,” not definitive proof that the creep was intentionally idle.
 
 This is telemetry-only instrumentation. It does not change the action result, movement, task selection, spawning, or any other bot decision.
+
+
+### Energy quantity and transfer-visualization follow-up — 2026-12-18
+
+- The creep activity recorder now attaches a bounded estimated energy quantity to successful transfer, withdrawal, pickup, and harvest intents. Transfer/withdrawal estimates use the creep's and target's pre-intent stores and free capacity; pickup uses resource amount and creep free capacity; harvest uses active WORK parts and available source energy.
+- These values are explicitly labelled estimates, not server-confirmed deltas. Existing role wrappers do not pass explicit amount arguments into the recorder, and Screeps intents resolve asynchronously; exact resolved transfer quantities remain a future instrumentation step.
+- Compact creep-frame tuples and encrypted telemetry summaries carry the estimate and its kind. Operations analytics aggregates estimated energy by action/target tile and shows sample coverage.
+- 3D transfer playback uses a larger additive energy orb plus animated glow volumes at sender and receiver. Creep action labels have a higher render order and remain visible above ground overlays.
+- All additions are observational. No creep tasks, movement, role allocation, spawning, energy policy, defence, or road construction behaviour changes.
