@@ -255,3 +255,25 @@ test('summary exports only the latest bounded telemetry loop errors', () => {
   assert.equal(summary.telemetryErrors[11].tick, 1014);
   assert.equal(JSON.stringify(summary.telemetryErrors).includes('must not be exported'), false);
 });
+
+
+test('freshness uses latest valid frame and preserves missing or ahead-of-clock evidence', () => {
+  const summary = { rooms: [
+    { room: 'W1N1', latestSampleTick: 80, layout: { creepFrames: [{tick: 99}, {tick: 90}, {tick: null}] } },
+    { room: 'W2N2' },
+    { room: 'W3N3', layout: { creepFrames: [{tick: 101}] } },
+  ] };
+  const result = telemetry.assessFreshness(summary, 100);
+  assert.deepEqual(result.rooms[0], { room: 'W1N1', frameTick: 99, economyTick: 80, frameLagTicks: 1 });
+  assert.equal(result.rooms[1].frameLagTicks, null);
+  assert.equal(result.rooms[2].frameLagTicks, -1);
+  assert.equal(telemetry.assessFreshness(summary, null).rooms[0].frameLagTicks, null);
+});
+test('independent shard clock validates response and sends no token', async () => {
+  assert.equal(await telemetry.fetchWorldTick(async (url, options) => {
+    assert.equal(url, 'https://screeps.com/api/game/time?shard=shard3');
+    assert.equal(options.headers, undefined);
+    return {ok: true, json: async () => ({time: 123})};
+  }), 123);
+  await assert.rejects(telemetry.fetchWorldTick(async () => ({ok: true, json: async () => ({time: null})})), /Invalid game clock/);
+});
