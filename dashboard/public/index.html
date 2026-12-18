@@ -1392,7 +1392,8 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
     const action=String(p.action||'idle').toLowerCase(),detail=p.detail?String(p.detail).replace(/_/g,' ').toUpperCase():'';
     const role=({harvester:'HARV',miner:'MIN',hauler:'HAUL',builder:'BLD',upgrader:'UP',defender:'DEF'})[String(p.role||'other').toLowerCase()]||String(p.role||'OTHER').slice(0,5).toUpperCase();
     const energy=Number.isFinite(p.cargoEnergy)?Math.max(0,Math.round(p.cargoEnergy)):'?',capacity=Number.isFinite(p.cargoCapacity)?Math.max(0,Math.round(p.cargoCapacity)):'?';
-    const decision=action==='travel'?(detail?'MOVE:'+detail:'MOVE'):action==='idle'?(p.working===true?'WORK':'IDLE'):action.toUpperCase()+(detail?':'+detail:'');
+    const incoming=p.direction==='target_to_creep'||p.direction==='source_to_creep',energyAction=['transfer','withdraw','harvest','pickup'].includes(action);
+    const decision=energyAction?(incoming?'CATCHING ENERGY':'THROWING ENERGY'):action==='travel'?(detail?'MOVE:'+detail:'MOVE'):action==='idle'?(p.working===true?'WORK':'IDLE'):action.toUpperCase()+(detail?':'+detail:'');
     const text=energy+'/'+capacity+'  '+role+'  '+decision;
     if(label.text===text)return;label.text=text;const c=label.canvas,ctx=label.ctx;ctx.clearRect(0,0,c.width,c.height);
     ctx.fillStyle='rgba(8,22,34,.92)';ctx.beginPath();ctx.roundRect(4,5,504,54,14);ctx.fill();
