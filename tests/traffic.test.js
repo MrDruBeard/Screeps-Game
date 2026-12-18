@@ -178,7 +178,7 @@ test('traffic decision snapshots classify approved, emerging, waiting, disconnec
     '19:20': 60, '20:19': 40, '21:20': 50, '22:20': 50, '10:10': 50,
     '5:5': 50, '30:30': 50, '31:30': 50,
   }, 100);
-  seedConfidence(room, ['19:20', '18:20'], 2, 1000);
+  seedConfidence(room, ['19:20', '21:20'], 2, 1000);
   room.memory.traffic.candidateHistory['19:20'].firstSampleTick = 500;
   room.memory.traffic.candidateHistory['21:20'].samples = 1;
   room.memory.traffic.candidateHistory['21:20'].firstSampleTick = 1000;
