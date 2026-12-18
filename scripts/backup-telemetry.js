@@ -304,6 +304,29 @@ async function fetchMemory(token, fetchImpl = fetch) {
   return response.json();
 }
 
+// Compare recorded ticks with an independent shard clock. Lag is evidence, not a root-cause diagnosis.
+function assessFreshness(summary, worldTick) {
+  const valid = tick => Number.isSafeInteger(tick) && tick >= 0;
+  const rooms = summary.rooms.map(room => {
+    const ticks = (room.layout?.creepFrames || []).map(frame => frame.tick).filter(valid);
+    const frameTick = ticks.length ? Math.max(...ticks) : null;
+    return { room: room.room, frameTick,
+      economyTick: valid(room.latestSampleTick) ? room.latestSampleTick : null,
+      frameLagTicks: valid(worldTick) && frameTick !== null ? worldTick - frameTick : null };
+  });
+  return { worldTick: valid(worldTick) ? worldTick : null, rooms };
+}
+
+async function fetchWorldTick(fetchImpl = fetch) {
+  const response = await fetchImpl('https://screeps.com/api/game/time?shard=' + encodeURIComponent(SHARD), {
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error('Game clock HTTP ' + response.status);
+  const result = await response.json();
+  if (!Number.isSafeInteger(result.time) || result.time < 0) throw new Error('Invalid game clock');
+  return result.time;
+}
+
 async function runBackup(options = {}) {
   const token = options.token || process.env.SCREEPS_TOKEN;
   if (!token) throw new Error('Missing SCREEPS_TOKEN secret');
@@ -312,6 +335,12 @@ async function runBackup(options = {}) {
   const decoded = decodeMemoryResponse(payload);
   const capturedAt = options.capturedAt || new Date().toISOString();
   const summary = buildSummary(decoded.memory, capturedAt, decoded.compressed);
+  let worldTick = options.worldTick ?? null;
+  if (!options.payload && worldTick === null) {
+    try { worldTick = await fetchWorldTick(options.fetchImpl); }
+    catch (_) { console.warn('Telemetry freshness: independent game clock unavailable'); }
+  }
+  summary.freshness = assessFreshness(summary, worldTick);
   const encrypted = encryptSnapshot(decoded.compressed, key);
   const outputDir = options.outputDir || process.env.TELEMETRY_OUTPUT_DIR || path.join(process.cwd(), 'telemetry-export');
   const stamp = capturedAt.replace(/[:.]/g, '-');
@@ -342,6 +371,7 @@ async function main(argv) {
   const result = await runBackup();
   console.log('Backed up Screeps Memory:', result.archiveName);
   console.log('Wrote summary:', result.summaryName);
+  console.log('Telemetry freshness:', JSON.stringify(result.summary.freshness));
   console.log('Rooms:', result.summary.roomCount, '| creep memory entries:', result.summary.creepMemoryCount);
 }
 
@@ -354,5 +384,5 @@ if (require.main === module) {
 
 module.exports = {
   decodeMemoryResponse, parseEncryptionKey, encryptSnapshot, decryptSnapshot,
-  buildSummary, fetchMemory, runBackup, runDecrypt,
+  buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
 };
