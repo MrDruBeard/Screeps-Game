@@ -85,16 +85,14 @@ test('dashboard presents per-tick creep actions and animated energy transfers', 
   assert.match(html, /makeActionLabel/);
   assert.match(html, /sprite.renderOrder=20/);
   assert.match(html, /depthTest:false,depthWrite:false/);
-  assert.match(html, /senderGlow/);
-  assert.match(html, /receiverGlow/);
   assert.match(html, /SphereGeometry\(2\.6,16,12\)/);
   assert.match(html, /transfer.*withdraw.*harvest.*pickup/);
   assert.match(html, /'transfer','withdraw','harvest','pickup','build','upgrade'/);
   assert.match(html, /orbColorFor/);
   assert.doesNotMatch(html, /senderGlow|receiverGlow|glowGeometry|makeGlow/);
-  assert.match(html, /orbScaleFor=amount=>Number\\.isFinite\\(amount\\)/);
-  assert.match(html, /orbScale:orbScaleFor\\(p\\.energyAmount\\)/);
-  assert.match(html, /item\\.effect\\.orbScale\\*\\(1\\+Math\\.sin\\(t\\*Math\\.PI\\)\\*\\.08\\)/);
+  assert.match(html, /orbScaleFor=amount=>Number\.isFinite\(amount\)/);
+  assert.match(html, /orbScale:orbScaleFor\(p\.energyAmount\)/);
+  assert.match(html, /item\.effect\.orbScale\*\(1\+Math\.sin\(t\*Math\.PI\)\*\.08\)/);
   assert.match(html, /action==='build'.*return 0x55e68a/);
   assert.match(html, /action==='upgrade'.*return 0xb58cff/);
   assert.match(html, /container:0x46d9cf/);
@@ -280,8 +278,5 @@ test('energy transfers use named throw and catch poses with a one-second arcing 
   assert.match(html, /Let an in-flight transfer finish even if playback advances to another tick/);
   assert.match(html, /if\(!item\.effect\|\|!item\.particle\.visible\)/);
   assert.match(html, /item\.model\.arms\[0\]\.rotation\.x/);
-  assert.ok(html.includes('makeGlow(0x36a9ff),receiverGlow=makeGlow(0xa855f7)'));
-  assert.ok(html.includes('participantGlow=incoming?item.receiverGlow:item.senderGlow'));
-  assert.ok(html.includes('participantGlow.position.copy(creepPos)'));
   assert.match(html, /item\.effect\.pose==='throw'\?1:-1/);
 });
