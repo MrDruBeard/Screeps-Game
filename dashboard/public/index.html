@@ -431,6 +431,10 @@ function animateColonyCreeps(){
   if(!sprites.length||!slider||!playButton)return;
   const ns='http://www.w3.org/2000/svg';
   const trails=new Map();
+  const trailHistory=new Map(sprites.map(sprite=>{
+   const key=sprite.getAttribute('data-creep-key');
+   return [key,frames.map(sample=>{const p=(sample.creeps||[]).find(item=>String(item.key)===key);return p?p.x.toFixed(2)+','+p.y.toFixed(2):null})];
+  }));
   sprites.forEach(sprite=>{
    const line=document.createElementNS(ns,'polyline');
    line.setAttribute('class','iso-creep-trail');
@@ -448,11 +452,7 @@ function animateColonyCreeps(){
     else sprite.style.opacity='.18';
     const line=trails.get(key);
     if(line){
-     const points=[];
-     for(const sample of frames.slice(Math.max(0,state.index-150),state.index+1)){
-      const p=(sample.creeps||[]).find(item=>String(item.key)===key);
-      if(p)points.push(p.x.toFixed(2)+','+p.y.toFixed(2));
-     }
+     const points=(trailHistory.get(key)||[]).slice(Math.max(0,state.index-150),state.index+1).filter(Boolean);
      line.setAttribute('points',points.join(' '));
     }
    }
