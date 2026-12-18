@@ -24,15 +24,3 @@ Screeps persists `Memory` separately from the uploaded JavaScript. A code deploy
 ## Current schema
 
 Version 1 ensures that `Memory.creeps` and `Memory.rooms` are objects while preserving their existing entries. Future schema changes should be added as version 2, version 3, and so on.
-
-
-## Automatic Memory retention
-
-The runtime Memory manager runs every 100 ticks and measures the serialized Memory size. It preserves live creep assignments, room planning state, and the latest observed room layout. It only trims historical telemetry:
-
-- Economy samples: 60 per room normally, reduced further when approaching the Memory budget.
-- Diagnostic events: 20 normally.
-- Traffic observations: up to 200 tiles normally.
-- Adaptive-road outcome records: 30 normally.
-
-At 1.5 MiB it reduces retention; above 1.75 MiB it applies emergency history pruning. It never clears the Memory root or replaces room/creep objects. The target is to stay below the game's 2 MiB Memory ceiling with headroom. If the warning remains after pruning, inspect newly added custom Memory fields rather than deleting core state.

@@ -2,7 +2,7 @@ const utils = require('utils');
 const workforceDemand = require('workforceDemand');
 
 const SAMPLE_INTERVAL = 100;
-const MAX_SAMPLES = 60;
+const MAX_SAMPLES = 250;
 const TREND_THRESHOLD = 25;
 const E = RESOURCE_ENERGY;
 
