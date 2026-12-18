@@ -152,7 +152,7 @@ function roomReport(room) {
   }
 
   const trafficStats = traffic.getSummary(room);
-  lines.push('  Traffic: ' + trafficStats.moves + ' recent moves across ' + trafficStats.trackedTiles + ' tracked tile(s)' +
+  lines.push('  Traffic: ' + trafficStats.moves + ' recency-weighted movement baseline across ' + trafficStats.trackedTiles + ' tracked tile(s)' +
     ' | adaptive road sites placed ' + trafficStats.roadSitesRecorded +
     ' | completed ' + trafficStats.roadsCompleted);
 
