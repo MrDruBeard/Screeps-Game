@@ -89,3 +89,22 @@ test('dashboard presents per-tick creep actions and animated energy transfers', 
   assert.match(html, /item.effect=\{from:incoming\?targetPos:creepPos,to:incoming\?creepPos:targetPos/);
   assert.doesNotMatch(html, /creep positions sampled every 2 ticks/);
 });
+
+
+test('dashboard exposes all five read-only operations analyses', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  const analytics = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'analytics.js'), 'utf8');
+  for (const heading of [
+    'Creep efficiency', 'Energy logistics', 'Idle-time watchlist',
+    'Road effectiveness', 'Workforce balance',
+  ]) assert.ok(html.includes(heading), 'missing operations panel: ' + heading);
+  assert.match(html, /<script src="analytics\\.js"><\\/script>/);
+  assert.match(html, /ScreepsAnalytics\\.analyzeRoom/);
+  assert.match(html, /function renderOperations\\(/);
+  assert.match(analytics, /travelIntentPercent/);
+  assert.match(analytics, /roadRecords/);
+  assert.match(analytics, /idleWatchlist/);
+  assert.match(html, /does not issue spawn requests or alter role priorities/);
+});
