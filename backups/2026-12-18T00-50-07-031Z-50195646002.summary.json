@@ -1,0 +1,1642 @@
+{
+  "schemaVersion": 2,
+  "shard": "shard3",
+  "capturedAt": "2026-12-18T00:50:07.031Z",
+  "archiveFormat": "SCT1 (AES-256-GCM encrypted Screeps gzip Memory payload)",
+  "compressedMemoryBytes": 6308,
+  "compressedMemorySha256": "8af3298ea1925901efc26276fd5141d07eed998c383305e7853ded001bcd2c12",
+  "roomCount": 1,
+  "creepMemoryCount": 3,
+  "flagCount": 3,
+  "rooms": [
+    {
+      "room": "W19N23",
+      "layout": {
+        "tick": 84930918,
+        "controller": {
+          "x": 26,
+          "y": 25
+        },
+        "structures": [
+          {
+            "x": 10,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8870321,
+            "hitsMax": 0
+          },
+          {
+            "x": 11,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 16828521,
+            "hitsMax": 0
+          },
+          {
+            "x": 8,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8670301,
+            "hitsMax": 0
+          },
+          {
+            "x": 9,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8490341,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 24,
+            "type": "constructedWall",
+            "hits": 13466801,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 26,
+            "type": "constructedWall",
+            "hits": 8490071,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8490061,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8490141,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 30,
+            "type": "constructedWall",
+            "hits": 8490191,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 8490001,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8490161,
+            "hitsMax": 0
+          },
+          {
+            "x": 42,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 8490001,
+            "hitsMax": 0
+          },
+          {
+            "x": 43,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 8490301,
+            "hitsMax": 0
+          },
+          {
+            "x": 41,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 8572401,
+            "hitsMax": 0
+          },
+          {
+            "x": 42,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 0
+          },
+          {
+            "x": 39,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8646101,
+            "hitsMax": 0
+          },
+          {
+            "x": 40,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8490071,
+            "hitsMax": 0
+          },
+          {
+            "x": 41,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8490241,
+            "hitsMax": 0
+          },
+          {
+            "x": 38,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8519041,
+            "hitsMax": 0
+          },
+          {
+            "x": 37,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 0
+          },
+          {
+            "x": 36,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8922601,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 23,
+            "type": "constructedWall",
+            "hits": 16777981,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 22,
+            "type": "constructedWall",
+            "hits": 16836001,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 20,
+            "type": "constructedWall",
+            "hits": 16803421,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 21,
+            "type": "constructedWall",
+            "hits": 16819201,
+            "hitsMax": 0
+          },
+          {
+            "x": 21,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8486601,
+            "hitsMax": 0
+          },
+          {
+            "x": 22,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 0
+          },
+          {
+            "x": 23,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490301,
+            "hitsMax": 0
+          },
+          {
+            "x": 24,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 0
+          },
+          {
+            "x": 25,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490301,
+            "hitsMax": 0
+          },
+          {
+            "x": 26,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 0
+          },
+          {
+            "x": 27,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 0
+          },
+          {
+            "x": 28,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490001,
+            "hitsMax": 0
+          },
+          {
+            "x": 29,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8645801,
+            "hitsMax": 0
+          },
+          {
+            "x": 30,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 0
+          },
+          {
+            "x": 31,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 0
+          },
+          {
+            "x": 32,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 0
+          },
+          {
+            "x": 6,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8459691,
+            "hitsMax": 0
+          },
+          {
+            "x": 7,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8460321,
+            "hitsMax": 0
+          },
+          {
+            "x": 7,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8460001,
+            "hitsMax": 0
+          },
+          {
+            "x": 8,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8460261,
+            "hitsMax": 0
+          },
+          {
+            "x": 9,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 0
+          },
+          {
+            "x": 10,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8925701,
+            "hitsMax": 0
+          },
+          {
+            "x": 11,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8495001,
+            "hitsMax": 0
+          },
+          {
+            "x": 11,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8460051,
+            "hitsMax": 0
+          },
+          {
+            "x": 11,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 11143591,
+            "hitsMax": 0
+          },
+          {
+            "x": 10,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8067481,
+            "hitsMax": 0
+          },
+          {
+            "x": 9,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8447391,
+            "hitsMax": 0
+          },
+          {
+            "x": 11,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 8452271,
+            "hitsMax": 0
+          },
+          {
+            "x": 8,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8371981,
+            "hitsMax": 0
+          },
+          {
+            "x": 11,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 5303601,
+            "hitsMax": 0
+          },
+          {
+            "x": 7,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8457111,
+            "hitsMax": 0
+          },
+          {
+            "x": 6,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8790901,
+            "hitsMax": 0
+          },
+          {
+            "x": 5,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 7900101,
+            "hitsMax": 0
+          },
+          {
+            "x": 6,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8332441,
+            "hitsMax": 0
+          },
+          {
+            "x": 5,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 7494181,
+            "hitsMax": 0
+          },
+          {
+            "x": 13,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8458371,
+            "hitsMax": 0
+          },
+          {
+            "x": 14,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8460101,
+            "hitsMax": 0
+          },
+          {
+            "x": 15,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8486801,
+            "hitsMax": 0
+          },
+          {
+            "x": 19,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 8456201,
+            "hitsMax": 0
+          },
+          {
+            "x": 19,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8459601,
+            "hitsMax": 0
+          },
+          {
+            "x": 20,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 8459981,
+            "hitsMax": 0
+          },
+          {
+            "x": 20,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8459981,
+            "hitsMax": 0
+          },
+          {
+            "x": 14,
+            "y": 7,
+            "type": "constructedWall",
+            "hits": 8452201,
+            "hitsMax": 0
+          },
+          {
+            "x": 14,
+            "y": 6,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 0
+          },
+          {
+            "x": 14,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 8463101,
+            "hitsMax": 0
+          },
+          {
+            "x": 14,
+            "y": 4,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 0
+          },
+          {
+            "x": 14,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 8460401,
+            "hitsMax": 0
+          },
+          {
+            "x": 14,
+            "y": 2,
+            "type": "constructedWall",
+            "hits": 8460201,
+            "hitsMax": 0
+          },
+          {
+            "x": 5,
+            "y": 26,
+            "type": "constructedWall",
+            "hits": 1441281,
+            "hitsMax": 0
+          },
+          {
+            "x": 19,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 0
+          },
+          {
+            "x": 19,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 8460101,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 26,
+            "type": "constructedWall",
+            "hits": 5551281,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 24,
+            "type": "constructedWall",
+            "hits": 5550991,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 23,
+            "type": "constructedWall",
+            "hits": 5551271,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 5550811,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 22,
+            "type": "constructedWall",
+            "hits": 5550931,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 21,
+            "type": "constructedWall",
+            "hits": 5550051,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 5550301,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 30,
+            "type": "constructedWall",
+            "hits": 5551001,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 5550801,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 5550101,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 0
+          },
+          {
+            "x": 45,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5551301,
+            "hitsMax": 0
+          },
+          {
+            "x": 43,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 5550801,
+            "hitsMax": 0
+          },
+          {
+            "x": 43,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5551001,
+            "hitsMax": 0
+          },
+          {
+            "x": 42,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5550901,
+            "hitsMax": 0
+          },
+          {
+            "x": 42,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 0
+          },
+          {
+            "x": 41,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 0
+          },
+          {
+            "x": 40,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5550601,
+            "hitsMax": 0
+          },
+          {
+            "x": 37,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5537801,
+            "hitsMax": 0
+          },
+          {
+            "x": 38,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 0
+          },
+          {
+            "x": 39,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5521501,
+            "hitsMax": 0
+          },
+          {
+            "x": 36,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5520801,
+            "hitsMax": 0
+          },
+          {
+            "x": 10,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 5513481,
+            "hitsMax": 0
+          },
+          {
+            "x": 10,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 5505771,
+            "hitsMax": 0
+          },
+          {
+            "x": 10,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 5506121,
+            "hitsMax": 0
+          },
+          {
+            "x": 10,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 3526501,
+            "hitsMax": 0
+          },
+          {
+            "x": 12,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521541,
+            "hitsMax": 0
+          },
+          {
+            "x": 13,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521051,
+            "hitsMax": 0
+          },
+          {
+            "x": 14,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5520171,
+            "hitsMax": 0
+          },
+          {
+            "x": 15,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5520951,
+            "hitsMax": 0
+          },
+          {
+            "x": 16,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521371,
+            "hitsMax": 0
+          },
+          {
+            "x": 17,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521561,
+            "hitsMax": 0
+          },
+          {
+            "x": 18,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521201,
+            "hitsMax": 0
+          },
+          {
+            "x": 30,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521101,
+            "hitsMax": 0
+          },
+          {
+            "x": 31,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 0
+          },
+          {
+            "x": 32,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 0
+          },
+          {
+            "x": 29,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520701,
+            "hitsMax": 0
+          },
+          {
+            "x": 28,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521101,
+            "hitsMax": 0
+          },
+          {
+            "x": 27,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 0
+          },
+          {
+            "x": 26,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520801,
+            "hitsMax": 0
+          },
+          {
+            "x": 25,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 0
+          },
+          {
+            "x": 24,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 0
+          },
+          {
+            "x": 23,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 0
+          },
+          {
+            "x": 22,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520101,
+            "hitsMax": 0
+          },
+          {
+            "x": 21,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520671,
+            "hitsMax": 0
+          },
+          {
+            "x": 19,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 5520861,
+            "hitsMax": 0
+          },
+          {
+            "x": 20,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 0
+          },
+          {
+            "x": 20,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 5520351,
+            "hitsMax": 0
+          },
+          {
+            "x": 20,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5520901,
+            "hitsMax": 0
+          },
+          {
+            "x": 16,
+            "y": 7,
+            "type": "constructedWall",
+            "hits": 5521341,
+            "hitsMax": 0
+          },
+          {
+            "x": 16,
+            "y": 2,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 0
+          },
+          {
+            "x": 15,
+            "y": 7,
+            "type": "constructedWall",
+            "hits": 5521371,
+            "hitsMax": 0
+          },
+          {
+            "x": 15,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 0
+          },
+          {
+            "x": 15,
+            "y": 6,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 0
+          },
+          {
+            "x": 15,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 0
+          },
+          {
+            "x": 15,
+            "y": 4,
+            "type": "constructedWall",
+            "hits": 5520901,
+            "hitsMax": 0
+          },
+          {
+            "x": 15,
+            "y": 2,
+            "type": "constructedWall",
+            "hits": 5520801,
+            "hitsMax": 0
+          },
+          {
+            "x": 16,
+            "y": 6,
+            "type": "constructedWall",
+            "hits": 5521201,
+            "hitsMax": 0
+          },
+          {
+            "x": 16,
+            "y": 4,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 0
+          },
+          {
+            "x": 16,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 5521201,
+            "hitsMax": 0
+          },
+          {
+            "x": 16,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 0
+          },
+          {
+            "x": 44,
+            "y": 19,
+            "type": "constructedWall",
+            "hits": 152259341,
+            "hitsMax": 0
+          },
+          {
+            "x": 38,
+            "y": 15,
+            "type": "constructedWall",
+            "hits": 152296451,
+            "hitsMax": 0
+          },
+          {
+            "x": 40,
+            "y": 15,
+            "type": "constructedWall",
+            "hits": 152302351,
+            "hitsMax": 0
+          },
+          {
+            "x": 36,
+            "y": 15,
+            "type": "constructedWall",
+            "hits": 152313511,
+            "hitsMax": 0
+          },
+          {
+            "x": 32,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 152311381,
+            "hitsMax": 0
+          },
+          {
+            "x": 32,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 152323301,
+            "hitsMax": 0
+          },
+          {
+            "x": 35,
+            "y": 38,
+            "type": "terminalNode",
+            "hits": 2000000,
+            "hitsMax": 2000000
+          },
+          {
+            "x": 26,
+            "y": 25,
+            "type": "controller",
+            "hits": null,
+            "hitsMax": null
+          },
+          {
+            "x": 25,
+            "y": 17,
+            "type": "spawn",
+            "hits": 5000,
+            "hitsMax": 5000
+          }
+        ],
+        "sources": [
+          {
+            "x": 42,
+            "y": 17
+          },
+          {
+            "x": 11,
+            "y": 18
+          }
+        ],
+        "minerals": [
+          {
+            "x": 21,
+            "y": 3
+          }
+        ],
+        "sites": [],
+        "creeps": [
+          {
+            "x": 43,
+            "y": 16,
+            "role": "harvester"
+          },
+          {
+            "x": 14,
+            "y": 18,
+            "role": "harvester"
+          },
+          {
+            "x": 42,
+            "y": 18,
+            "role": "harvester"
+          }
+        ]
+      },
+      "economySampleCount": 3,
+      "firstSampleTick": 84930694,
+      "latestSampleTick": 84930918,
+      "sourceEnergy": 2762,
+      "sourceContainerEnergy": 0,
+      "sourceContainerCapacity": 0,
+      "droppedEnergy": 0,
+      "spawnEnergyAvailable": 134,
+      "spawnEnergyCapacity": 300,
+      "workforce": {
+        "total": 3,
+        "roles": {
+          "harvester": 3
+        },
+        "workParts": 3,
+        "carryParts": 3,
+        "spawning": 0,
+        "nearReplacement": 0
+      },
+      "workforceDemand": {
+        "miners": {
+          "requiredWorkPerSource": 5,
+          "sources": [
+            {
+              "id": "5bbcabd39099fc012e634547",
+              "hasContainer": false,
+              "requiredWork": 5,
+              "activeWork": 0,
+              "spawningWork": 0,
+              "nearReplacementWork": 0,
+              "totalWork": 0,
+              "activeMiners": 0,
+              "spawningMiners": 0,
+              "nearReplacementMiners": 0,
+              "workGap": 5
+            },
+            {
+              "id": "5bbcabd39099fc012e634548",
+              "hasContainer": false,
+              "requiredWork": 5,
+              "activeWork": 0,
+              "spawningWork": 0,
+              "nearReplacementWork": 0,
+              "totalWork": 0,
+              "activeMiners": 0,
+              "spawningMiners": 0,
+              "nearReplacementMiners": 0,
+              "workGap": 5
+            }
+          ],
+          "unassignedMiners": 0
+        },
+        "haulers": {
+          "requiredCarry": null,
+          "requiredCarryBySource": [
+            {
+              "id": "5bbcabd39099fc012e634547",
+              "distance": null,
+              "requiredCarry": null
+            },
+            {
+              "id": "5bbcabd39099fc012e634548",
+              "distance": null,
+              "requiredCarry": null
+            }
+          ],
+          "activeCarry": 0,
+          "spawningCarry": 0,
+          "nearReplacementCarry": 0,
+          "totalCarry": 0,
+          "carryGap": null,
+          "unmeasuredSources": 2
+        }
+      },
+      "controller": {
+        "level": 1,
+        "ticksToDowngrade": 19715,
+        "progress": 0,
+        "progressTotal": 200
+      },
+      "health": {
+        "ticksToDowngrade": 19715,
+        "spawnEnergyRatio": 0.44666666666666666,
+        "sourceContainerEnergy": 0,
+        "sourceContainerCapacity": 0,
+        "droppedEnergy": 0,
+        "economicState": "setup/transition"
+      },
+      "traffic": {
+        "totalMoves": 123,
+        "trackedTiles": 74,
+        "tiles": [
+          {
+            "x": 41,
+            "y": 19,
+            "hits": 4
+          },
+          {
+            "x": 35,
+            "y": 16,
+            "hits": 3
+          },
+          {
+            "x": 28,
+            "y": 18,
+            "hits": 3
+          },
+          {
+            "x": 27,
+            "y": 18,
+            "hits": 3
+          },
+          {
+            "x": 40,
+            "y": 18,
+            "hits": 2
+          },
+          {
+            "x": 39,
+            "y": 18,
+            "hits": 2
+          },
+          {
+            "x": 38,
+            "y": 17,
+            "hits": 2
+          },
+          {
+            "x": 37,
+            "y": 17,
+            "hits": 2
+          },
+          {
+            "x": 36,
+            "y": 17,
+            "hits": 2
+          },
+          {
+            "x": 33,
+            "y": 17,
+            "hits": 2
+          },
+          {
+            "x": 32,
+            "y": 17,
+            "hits": 2
+          },
+          {
+            "x": 31,
+            "y": 17,
+            "hits": 2
+          },
+          {
+            "x": 30,
+            "y": 17,
+            "hits": 2
+          },
+          {
+            "x": 25,
+            "y": 16,
+            "hits": 2
+          },
+          {
+            "x": 23,
+            "y": 18,
+            "hits": 2
+          },
+          {
+            "x": 22,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 21,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 20,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 19,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 18,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 17,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 16,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 15,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 14,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 29,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 13,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 30,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 12,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 31,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 32,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 33,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 34,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 35,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 36,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 37,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 38,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 39,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 40,
+            "y": 19,
+            "hits": 2
+          },
+          {
+            "x": 42,
+            "y": 18,
+            "hits": 2
+          },
+          {
+            "x": 13,
+            "y": 18,
+            "hits": 2
+          },
+          {
+            "x": 14,
+            "y": 18,
+            "hits": 2
+          },
+          {
+            "x": 34,
+            "y": 16,
+            "hits": 2
+          },
+          {
+            "x": 26,
+            "y": 17,
+            "hits": 2
+          },
+          {
+            "x": 29,
+            "y": 18,
+            "hits": 2
+          },
+          {
+            "x": 34,
+            "y": 17,
+            "hits": 1
+          },
+          {
+            "x": 24,
+            "y": 17,
+            "hits": 1
+          },
+          {
+            "x": 29,
+            "y": 17,
+            "hits": 1
+          },
+          {
+            "x": 28,
+            "y": 16,
+            "hits": 1
+          },
+          {
+            "x": 27,
+            "y": 16,
+            "hits": 1
+          },
+          {
+            "x": 26,
+            "y": 16,
+            "hits": 1
+          },
+          {
+            "x": 27,
+            "y": 17,
+            "hits": 1
+          },
+          {
+            "x": 15,
+            "y": 18,
+            "hits": 1
+          },
+          {
+            "x": 16,
+            "y": 17,
+            "hits": 1
+          },
+          {
+            "x": 17,
+            "y": 16,
+            "hits": 1
+          },
+          {
+            "x": 18,
+            "y": 16,
+            "hits": 1
+          },
+          {
+            "x": 19,
+            "y": 17,
+            "hits": 1
+          },
+          {
+            "x": 20,
+            "y": 17,
+            "hits": 1
+          },
+          {
+            "x": 21,
+            "y": 17,
+            "hits": 1
+          },
+          {
+            "x": 22,
+            "y": 18,
+            "hits": 1
+          },
+          {
+            "x": 24,
+            "y": 18,
+            "hits": 1
+          },
+          {
+            "x": 23,
+            "y": 19,
+            "hits": 1
+          },
+          {
+            "x": 33,
+            "y": 16,
+            "hits": 1
+          },
+          {
+            "x": 28,
+            "y": 19,
+            "hits": 1
+          },
+          {
+            "x": 30,
+            "y": 18,
+            "hits": 1
+          },
+          {
+            "x": 31,
+            "y": 18,
+            "hits": 1
+          },
+          {
+            "x": 32,
+            "y": 18,
+            "hits": 1
+          },
+          {
+            "x": 36,
+            "y": 16,
+            "hits": 1
+          },
+          {
+            "x": 37,
+            "y": 15,
+            "hits": 1
+          },
+          {
+            "x": 38,
+            "y": 14,
+            "hits": 1
+          },
+          {
+            "x": 39,
+            "y": 14,
+            "hits": 1
+          },
+          {
+            "x": 40,
+            "y": 14,
+            "hits": 1
+          },
+          {
+            "x": 41,
+            "y": 15,
+            "hits": 1
+          },
+          {
+            "x": 42,
+            "y": 15,
+            "hits": 1
+          },
+          {
+            "x": 43,
+            "y": 16,
+            "hits": 1
+          }
+        ],
+        "candidates": [],
+        "candidateSampleTick": 84930694
+      },
+      "decisions": [
+        {
+          "tick": 84930694,
+          "type": "policy",
+          "summary": "Economic state changed to setup/transition: Source-container infrastructure is not established"
+        },
+        {
+          "tick": 84930755,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84930854,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        }
+      ],
+      "economyHistory": [
+        {
+          "tick": 84930694,
+          "sourceEnergy": 2992,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 160,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 160,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84930818,
+          "sourceEnergy": 2922,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 134,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 134,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84930918,
+          "sourceEnergy": 2762,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 134,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 134,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        }
+      ],
+      "performance": {
+        "latest": {
+          "cpuUsed": 1.4006681000000185,
+          "cpuLimit": 20,
+          "cpuBucket": 5229,
+          "memoryBytes": 25463
+        },
+        "averageCpuUsed": 3.89,
+        "minimumCpuBucket": 1124,
+        "maximumMemoryBytes": 25463,
+        "samples": 3
+      },
+      "economicState": "setup/transition",
+      "economicReasons": [
+        "Source-container infrastructure is not established"
+      ],
+      "lastPolicyChangeTick": 84930694
+    }
+  ]
+}
