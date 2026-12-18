@@ -334,6 +334,15 @@ main{max-width:1500px;padding:24px 28px 64px}
 @keyframes cryptid-gear-bob{0%,100%{translate:0 0}50%{translate:0 -1.2px}}
 @keyframes cryptid-antler-glow{0%,100%{rotate:-1deg;opacity:.9}50%{rotate:2deg;opacity:1}}
 @keyframes cryptid-crest-flick{0%,100%{rotate:0deg}35%{rotate:-4deg}70%{rotate:3deg}}@media(prefers-reduced-motion:reduce){.iso-map .iso-creep,.iso-map .cryptid-sprite,.iso-map .cryptid-head,.iso-map .cryptid-body,.iso-map .cryptid-shadow,.iso-map .cryptid-eyes,.iso-map .cryptid-arm,.iso-map .cryptid-appendage,.iso-map .cryptid-gear{animation:none!important;will-change:auto;filter:none}}
+
+/* True 3D creep layer: the telemetry map remains SVG; observed creeps are WebGL models. */
+.iso-scene{position:relative}
+.iso-scene .creep-3d-canvas{position:absolute;z-index:3;pointer-events:none;display:block}
+.iso-scene .iso-map .iso-creep>*,.iso-scene .iso-map .iso-creep-trail{transition:none}
+.iso-scene .iso-map .iso-creep> *{visibility:hidden!important}
+.iso-scene .creep-3d-badge{position:absolute;z-index:4;top:8px;right:18px;padding:4px 7px;border:1px solid #a9e5d9aa;border-radius:20px;background:#102b3bd9;color:#d8fff2;font:800 9px/1 system-ui,sans-serif;letter-spacing:.09em;pointer-events:none;box-shadow:0 2px 9px #061c2a55}
+.iso-scene .creep-3d-badge:before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#66e0bb;box-shadow:0 0 7px #66e0bb;vertical-align:1px}
+@media(prefers-reduced-motion:reduce){.iso-scene .creep-3d-badge:before{box-shadow:none}}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="mark">⌁</div><div><div class="eyebrow">Shard 3 · Operations</div><h1>SCREEPS / TELEMETRY</h1></div></div><div class="actions"><span class="status"><i class="dot"></i><span id="connection">Connecting to backup archive…</span></span><button class="btn" id="refresh">↻ Refresh</button></div></header>
@@ -740,4 +749,66 @@ document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click
 document.addEventListener('click',event=>{const button=event.target.closest('[data-go-tab]');if(button)activateTab(button.dataset.goTab)});
 initializeColonyMapControls();
 $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('change',renderPerformance);$('econRoom').addEventListener('change',renderEconomy);['workRoom','trafficRoom','flowRoom'].forEach(id=>$(id).addEventListener('change',renderAnalytics));load();
-</script></body></html>
+</script>
+<script type="module">
+// Actual Three.js creatures. The SVG remains the authoritative map and timeline source.
+(async()=>{
+ const maps=new Map();
+ try{
+  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js');
+  const roleInfo={harvester:{color:0xd9a63d,accent:0xffe5a0},miner:{color:0xa87855,accent:0xe8c9a8},hauler:{color:0x4c9da4,accent:0xa8eee3},builder:{color:0xbd8958,accent:0xf4d6a6},upgrader:{color:0x9b88b9,accent:0xe8dcff},defender:{color:0x78a65d,accent:0xdff39b},other:{color:0x758ca9,accent:0xdce9fa}};
+  const sphere=new THREE.SphereGeometry(1,20,14);
+  const mat=(color,roughness=.62,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  function orb(parent,material,pos,scale){const m=new THREE.Mesh(sphere,material);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m}
+  function makeCreature(role){
+   const info=roleInfo[role]||roleInfo.other,base=mat(info.color),light=mat(info.accent),dark=mat(new THREE.Color(info.color).multiplyScalar(.48)),white=mat(0xfff4dc),pupil=mat(0x1c2a38,.25),gold=mat(0xe6bd70,.4,.25);
+   const root=new THREE.Group(),bodyPivot=new THREE.Group();root.add(bodyPivot);
+   const shadow=new THREE.Mesh(new THREE.CircleGeometry(5.2,24),new THREE.MeshBasicMaterial({color:0x071b29,transparent:true,opacity:.24,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.18;root.add(shadow);
+   orb(bodyPivot,base,[0,2.1,0],[3.25,2.55,3.55]);
+   orb(bodyPivot,light,[0,3.45,.45],[2.15,.34,1.85]);
+   const head=new THREE.Group();head.position.set(0,3.1,-2.65);bodyPivot.add(head);
+   orb(head,base,[0,0,0],[2.55,2.25,2.45]);
+   orb(head,light,[-.75,.75,-.45],[.9,.22,.8]);
+   for(const x of [-1,1]){orb(head,white,[x*1.03,.15,1.83],[.62,.67,.38]);orb(head,pupil,[x*1.03,.12,2.16],[.25,.39,.17]);orb(head,white,[x*1.12,.34,2.3],[.12,.13,.08]);}
+   orb(head,dark,[0,-.95,2.05],[.38,.2,.25]);
+   const arms=[];
+   for(const side of [-1,1]){const a=new THREE.Group();a.position.set(side*2.5,2.4,.1);bodyPivot.add(a);orb(a,base,[side*.65,-.5,.15],[.85,1.45,.85]);arms.push(a);}
+   const legs=[];
+   for(const side of [-1,1]){const l=new THREE.Group();l.position.set(side*1.55,.8,.7);bodyPivot.add(l);orb(l,dark,[0,-.35,0],[.75,1.05,.8]);orb(l,light,[0,-.9,.35],[.9,.35,1]);legs.push(l);}
+   const appendage=new THREE.Group();appendage.position.set(0,2.8,-.8);root.add(appendage);
+   const wings=[];
+   for(const side of [-1,1]){const wing=new THREE.Group();wing.position.set(side*2.35,2.7,-.3);appendage.add(wing);orb(wing,dark,[side*1.45,0,-.2],[2.1,.32,1.5]);orb(wing,light,[side*1.45,.18,-.35],[1.35,.16,.85]);wings.push(wing);}
+   const ears=[];
+   for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.78,2.4,8),dark);ear.position.set(side*1.75,1.7,-1.2);ear.rotation.z=side*-.42;head.add(ear);ears.push(ear);}
+   const tailPivot=new THREE.Group();tailPivot.position.set(0,1.8,3);bodyPivot.add(tailPivot);orb(tailPivot,base,[0,0,1.55],[.85,.75,2]);orb(tailPivot,light,[0,.15,2.7],[.55,.5,.65]);
+   const gear=new THREE.Group();gear.position.set(2.25,3.2,.2);root.add(gear);orb(gear,gold,[0,0,0],[.85,.85,.85]);orb(gear,light,[0,.45,.05],[.48,.18,.48]);
+   const crest=new THREE.Group();crest.position.set(0,5.2,-2.8);root.add(crest);for(let i=-1;i<=1;i++)orb(crest,gold,[i*.65,.35,-.15],[.32,1.05,.32]);
+   return {root,bodyPivot,head,arms,legs,wings,ears,tailPivot,gear,crest,shadow,role,phase:Math.random()*6.28};
+  }
+  function setup(svg){
+   if(maps.has(svg)||!svg.isConnected)return;
+   const sceneEl=svg.parentElement;if(!sceneEl)return;
+   const canvas=document.createElement('canvas');canvas.className='creep-3d-canvas';canvas.setAttribute('aria-hidden','true');sceneEl.appendChild(canvas);
+   const badge=document.createElement('span');badge.className='creep-3d-badge';badge.textContent='LIVE 3D';sceneEl.appendChild(badge);
+   let renderer;
+   try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});}catch(e){canvas.remove();badge.remove();return;}
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
+   const scene=new THREE.Scene();
+   scene.add(new THREE.HemisphereLight(0xe5f6ff,0x26384c,2.1));
+   const key=new THREE.DirectionalLight(0xfff0d7,2.6);key.position.set(-110,180,90);scene.add(key);
+   const rim=new THREE.DirectionalLight(0x72d7e8,1.2);rim.position.set(120,90,-120);scene.add(rim);
+   const camera=new THREE.OrthographicCamera(0,500,0,330,.1,1000);const angle=Math.atan2(10,38),cos=Math.cos(angle);camera.up.set(0,0,-1);camera.position.set(250,38,165/cos+10);camera.lookAt(250,0,165/cos);
+   const entries=new Map();
+   svg.querySelectorAll('.iso-creep[data-creep-key]').forEach(el=>{const key=el.getAttribute('data-creep-key');if(!key||entries.has(key))return;const role=[...el.classList].find(c=>c.startsWith('cryptid-')&&c!=='cryptid-sprite')?.slice(8)||'other';const model=makeCreature(role);scene.add(model.root);entries.set(key,{el,model});});
+   const state={svg,sceneEl,canvas,badge,renderer,scene,camera,entries,angle,cos,raf:0,resize:null,disposed:false};maps.set(svg,state);
+   const resize=()=>{if(!svg.isConnected)return;const r=svg.getBoundingClientRect(),p=sceneEl.getBoundingClientRect();canvas.style.left=(r.left-p.left)+'px';canvas.style.top=(r.top-p.top)+'px';canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';renderer.setSize(Math.max(1,Math.round(r.width)),Math.max(1,Math.round(r.height)),false);const vb=(svg.getAttribute('viewBox')||'0 0 500 330').split(/\\s+/).map(Number);if(vb.length===4&&vb.every(Number.isFinite)){camera.left=vb[0];camera.right=vb[0]+vb[2];camera.top=vb[1];camera.bottom=vb[1]+vb[3];camera.updateProjectionMatrix();}};
+   state.resize=resize;new ResizeObserver(resize).observe(svg);new MutationObserver(resize).observe(svg,{attributes:true,attributeFilter:['viewBox']});resize();
+   const animate=now=>{if(!svg.isConnected){renderer.dispose();maps.delete(svg);canvas.remove();badge.remove();return;}const t=now*.001;for(const {el,model} of entries.values()){const tr=el.transform.baseVal.consolidate(),m=tr?.matrix;if(m){model.root.position.set(m.e,0,m.f/cos);const scale=Math.max(.8,Math.min(3.2,Math.hypot(m.a,m.b)));model.root.scale.setScalar(scale/1.85);model.root.visible=el.style.opacity!=='0.18';}const p=t+model.phase;model.bodyPivot.position.y=Math.sin(p*2.1)*.42;model.bodyPivot.scale.y=1+Math.sin(p*2.1)*.025;model.head.rotation.y=Math.sin(p*.72)*.12;model.head.rotation.z=Math.sin(p*.48)*.055;model.arms.forEach((a,i)=>a.rotation.x=Math.sin(p*2+i*Math.PI)*.18);model.legs.forEach((l,i)=>l.rotation.x=Math.sin(p*2.4+i*Math.PI)*.2);model.wings.forEach((w,i)=>w.rotation.z=Math.sin(p*2.5+i*Math.PI)*.12);model.ears.forEach((e,i)=>e.rotation.z=(i?1:-1)*(.42+Math.sin(p*1.1)*.04));model.tailPivot.rotation.x=Math.sin(p*1.5)*.24;model.tailPivot.rotation.y=Math.sin(p*1.2)*.22;model.gear.rotation.z=Math.sin(p*2.8)*.12;model.crest.rotation.y=Math.sin(p*.8)*.08;model.shadow.scale.setScalar(1+Math.sin(p*2)*.035);}
+    renderer.render(scene,camera);state.raf=requestAnimationFrame(animate);};state.raf=requestAnimationFrame(animate);
+  }
+  const scan=()=>document.querySelectorAll('.iso-map[data-creep-frames]').forEach(setup);scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('pagehide',()=>{for(const s of maps.values()){cancelAnimationFrame(s.raf);s.renderer.dispose();s.canvas.remove();s.badge.remove();}maps.clear();},{once:true});
+ }catch(error){console.warn('3D creep renderer unavailable; retaining SVG fallback.',error);}
+})();
+</script>
+</body></html>
