@@ -97,7 +97,9 @@ function buildSummary(memory, capturedAt, compressed) {
     const tiles = Object.entries(trafficMemory.tiles || {})
       .map(([key, tile]) => {
         const parts = key.split(':').map(Number);
-        return { x: parts[0], y: parts[1], hits: Math.round(tile.hits || 0) };
+        return { x: parts[0], y: parts[1], hits: Math.round(tile.hits || 0),
+          lastSeen: Number(tile.lastSeen) || null,
+          ageTicks: latest && Number(tile.lastSeen) ? Math.max(0, latest.tick - tile.lastSeen) : null };
       })
       .sort((a, b) => b.hits - a.hits).slice(0, 100);
     return {
@@ -184,6 +186,25 @@ function buildSummary(memory, capturedAt, compressed) {
           ? trafficMemory.dashboardCandidates.slice(0, 10) : [],
         decisionTiles: Array.isArray(trafficMemory.dashboardDecisionTiles)
           ? trafficMemory.dashboardDecisionTiles.slice(0, 200) : [],
+        decisionEvents: Array.isArray(trafficMemory.decisionEvents)
+          ? trafficMemory.decisionEvents.slice(-48).map(event => ({
+            tick: Number.isFinite(event.tick) ? event.tick : null,
+            type: String(event.type || 'unknown').slice(0, 40),
+            status: event.status || null,
+            totalMoves: Number.isFinite(event.totalMoves) ? event.totalMoves : null,
+            trackedTiles: Number.isFinite(event.trackedTiles) ? event.trackedTiles : null,
+            candidateCount: Number.isFinite(event.candidateCount) ? event.candidateCount : null,
+            stateCounts: event.stateCounts && typeof event.stateCounts === 'object' ? event.stateCounts : {},
+            leadingOptions: Array.isArray(event.leadingOptions) ? event.leadingOptions.slice(0, 5) : [],
+            deferredOptions: Array.isArray(event.deferredOptions) ? event.deferredOptions.slice(0, 5) : [],
+            candidatesConsidered: Number.isFinite(event.candidatesConsidered) ? event.candidatesConsidered : null,
+            created: Array.isArray(event.created) ? event.created.slice(0, 3) : [],
+            deferredReason: event.deferredReason || null,
+            policy: event.policy || null,
+            limits: event.limits || null,
+          })) : [],
+        decisionEventCount: Array.isArray(trafficMemory.decisionEvents) ? trafficMemory.decisionEvents.length : 0,
+        decay: { interval: 250, aggregateFactor: 0.95, tileFactor: 0.75 },
         candidateSampleTick: trafficMemory.lastDashboardSnapshot || null,
         candidateSampleAge: trafficMemory.lastDashboardSnapshot
           ? Math.max(0, (latest ? latest.tick : 0) - trafficMemory.lastDashboardSnapshot) : null,
