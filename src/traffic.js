@@ -40,11 +40,13 @@ function getRoadMemory(room) {
     built: [],
     totalSites: 0,
     lastReport: 0,
+    lastOutcomeSample: 0,
   };
   const mem = room.memory.adaptiveRoads;
   mem.built = Array.isArray(mem.built) ? mem.built : [];
   mem.totalSites = Number(mem.totalSites) || 0;
   mem.lastRun = Number(mem.lastRun) || 0;
+  mem.lastOutcomeSample = Number(mem.lastOutcomeSample) || 0;
   return mem;
 }
 
@@ -169,6 +171,13 @@ function getSummary(room) {
     trackedTiles: Object.keys(mem.tiles).length,
     roadSitesRecorded: roadMem.totalSites,
     roadsCompleted: roadMem.built.filter(record => !!record.completedAt).length,
+    roadOutcomePending: roadMem.built.filter(record => !record.sampledAt).length,
+    roadOutcomeSamples: roadMem.built.filter(record => !!record.sampledAt).length,
+    candidateSampleTick: Number(mem.lastDashboardSnapshot) || null,
+    candidateSampleAge: mem.lastDashboardSnapshot ? Math.max(0, Game.time - mem.lastDashboardSnapshot) : null,
+    candidateCount: Array.isArray(mem.dashboardCandidates) ? mem.dashboardCandidates.length : 0,
+    candidateTopScore: Array.isArray(mem.dashboardCandidates) && mem.dashboardCandidates.length
+      ? mem.dashboardCandidates[0].score : null,
   };
 }
 
@@ -327,6 +336,16 @@ function sampleBuiltRoads(room) {
   }
 }
 
+// Sample previously placed roads on a bounded cadence, even while construction is report-only.
+function sampleRoadOutcomes(room) {
+  if (!ownedRoom(room)) return false;
+  const mem = getRoadMemory(room);
+  if (Game.time - mem.lastOutcomeSample < REPORT_INTERVAL) return false;
+  mem.lastOutcomeSample = Game.time;
+  sampleBuiltRoads(room);
+  return true;
+}
+
 function reportRoadResults(room) {
   const mem = getRoadMemory(room);
   if (Game.time - mem.lastReport < REPORT_INTERVAL) return;
@@ -390,5 +409,5 @@ function reportCandidates(room) {
 
 module.exports = {
   run, getSummary, getRoadCandidates, reportCandidates, drawHeatmap,
-  planAdaptiveRoads, hasRoadCandidates, getRoadMemory,
+  planAdaptiveRoads, hasRoadCandidates, getRoadMemory, sampleRoadOutcomes,
 };
