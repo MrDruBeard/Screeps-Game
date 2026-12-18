@@ -466,6 +466,6 @@ Whenever a code or telemetry change creates a useful operator signal, update the
 
 - [x] Add floating labels for energy/resource stores: containers, storage, terminals, links, labs, factories, spawns, extensions, towers, power spawns, and nukers show compact used/capacity values.
 - [x] Construction sites for labelled structure types show a build-progress percentage.
-- [x] Capture aggregate structure-store usage and capacity in the existing bounded room-layout snapshot; structures without a store remain unlabelled.
+- [x] Capture aggregate structure-store usage and capacity in the existing bounded room-layout snapshot; structures without a store remain unlabelled. Layouts refresh every 100 ticks, so new fields appear after the next refreshed layout is archived.
 - [x] Render badges from higher-resolution canvas textures with stronger contrast and screen-space sizing, keeping their on-screen footprint legible while zooming.
 - [x] Keep labels observational and dashboard-only; no game decisions or structure interactions are changed.
