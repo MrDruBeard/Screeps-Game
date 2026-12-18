@@ -218,8 +218,6 @@ module.exports = {
     }
     const plan = nextPlan(room, spawn, sources, containered, siteCount);
     if (plan) {
-      recordSpawnDecision(room, 'plan:' + plan.role + ':' + (plan.memory.sourceId || ''),
-        'Spawn plan selected: ' + plan.role + '. ' + (plan.reason || 'Selected by current role-demand priority') + '.');
       trySpawn(room, spawn, plan);
       return;
     }
