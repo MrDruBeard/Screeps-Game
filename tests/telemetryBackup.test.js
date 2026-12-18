@@ -16,7 +16,7 @@ test('decodes Screeps gzipped Memory responses', () => {
   assert.deepEqual(result.compressed, compressed);
 });
 
-test('fetches Memory from the configured shard1 world', async () => {
+test('fetches Memory from the configured shard3 world', async () => {
   let requestedUrl;
   let requestedOptions;
   await telemetry.fetchMemory('test-token', async (url, options) => {
@@ -24,7 +24,7 @@ test('fetches Memory from the configured shard1 world', async () => {
     requestedOptions = options;
     return { ok: true, json: async () => ({ data: 'gz:test' }) };
   });
-  assert.equal(requestedUrl, 'https://screeps.com/api/user/memory?shard=shard1');
+  assert.equal(requestedUrl, 'https://screeps.com/api/user/memory?shard=shard3');
   assert.equal(requestedOptions.headers['X-Token'], 'test-token');
 });
 
@@ -75,6 +75,7 @@ test('summary extracts room economy history without exposing creep names', () =>
     },
   };
   const summary = telemetry.buildSummary(memory, '2026-12-17T00:00:00.000Z', Buffer.from('gzip'));
+  assert.equal(summary.shard, 'shard3');
   assert.equal(summary.roomCount, 1);
   assert.deepEqual(summary.rooms.map(room => room.room), ['W1N1']);
   assert.equal(summary.creepMemoryCount, 1);
