@@ -12,29 +12,60 @@ const context = {
   Game: game,
   RESOURCE_ENERGY: 'energy',
   FIND_SOURCES: 'sources',
+  FIND_MY_STRUCTURES: 'myStructures',
+  FIND_DROPPED_RESOURCES: 'dropped',
+  STRUCTURE_SPAWN: 'spawn',
+  STRUCTURE_EXTENSION: 'extension',
+  STRUCTURE_TOWER: 'tower',
+  STRUCTURE_STORAGE: 'storage',
   WORK: 'work',
   OK: 0,
   ERR_NOT_IN_RANGE: -9,
   require(name) {
-    if (name !== 'activity') throw new Error('Unexpected module: ' + name);
-    return { recordResult() {}, travel() {} };
+    if (name === 'activity') return { recordResult() {}, travel() {} };
+    if (name === 'utils') {
+      return {
+        sourceContainers: room => room.sourceContainers || [],
+        controllerContainer: room => room.controllerContainer || null,
+      };
+    }
+    throw new Error('Unexpected module: ' + name);
   },
 };
 const filename = path.join(__dirname, '..', 'src', 'upgradeBudget.js');
 vm.runInNewContext(fs.readFileSync(filename, 'utf8'), context, { filename });
 const budget = moduleObject.exports;
 
-function makeRoom(sourceCount = 2) {
+function makeStore(energy, capacity) {
+  return {
+    energy,
+    getCapacity() { return capacity; },
+    getFreeCapacity() { return capacity - energy; },
+  };
+}
+
+function makeRoom(sourceCount = 2, options = {}) {
   return {
     name: 'W1N1',
     memory: {},
     controller: {},
-    find(type) { return type === 'sources' ? Array.from({ length: sourceCount }, (_, i) => ({ id: 's' + i })) : []; },
+    energyAvailable: options.energyAvailable === undefined ? 550 : options.energyAvailable,
+    energyCapacityAvailable: options.energyCapacityAvailable === undefined ? 550 : options.energyCapacityAvailable,
+    sourceContainers: options.sourceContainers || [],
+    controllerContainer: options.controllerContainer || null,
+    structures: options.structures || [],
+    dropped: options.dropped || [],
+    find(type) {
+      if (type === 'sources') return Array.from({ length: sourceCount }, (_, i) => ({ id: 's' + i }));
+      if (type === 'myStructures') return this.structures;
+      if (type === 'dropped') return this.dropped;
+      return [];
+    },
   };
 }
 
 function makeCreep(room, workParts, energy, result = 0) {
-  const creep = {
+  return {
     room,
     body: Array.from({ length: workParts }, () => ({ type: 'work', hits: 100 })),
     store: { energy },
@@ -43,15 +74,15 @@ function makeCreep(room, workParts, energy, result = 0) {
     upgradeController() { this.calls++; return result; },
     moveTo() { this.moves++; },
   };
-  return creep;
 }
 
-test('controller upgrade budget is ten percent of estimated source regeneration', () => {
+test('balanced controller upgrade budget retains the ten-percent baseline', () => {
   const room = makeRoom(2);
   const summary = budget.getSummary(room);
   assert.equal(summary.estimatedIncomePerTick, 20);
   assert.equal(summary.budget, 2);
   assert.equal(summary.share, 0.1);
+  assert.equal(summary.reason, 'balanced');
 });
 
 test('all upgraders share one room-wide per-tick energy cap', () => {
@@ -84,7 +115,73 @@ test('out-of-range upgrade moves toward the controller without spending budget',
   assert.equal(room.memory.controllerUpgradeBudget.spent, 0);
 });
 
-test('one source receives a one-energy-per-tick upgrade budget', () => {
+test('one source receives a one-energy-per-tick baseline upgrade budget', () => {
   const room = makeRoom(1);
   assert.equal(budget.getSummary(room).budget, 1);
+});
+
+test('surplus with available delivery capacity raises the budget to twenty percent', () => {
+  const room = makeRoom(2, {
+    sourceContainers: [{ store: makeStore(3000, 4000) }],
+    structures: [{ structureType: 'spawn', store: makeStore(100, 300) }],
+  });
+  const summary = budget.getSummary(room);
+  assert.equal(summary.share, 0.2);
+  assert.equal(summary.budget, 4);
+  assert.equal(summary.reason, 'surplus-with-delivery-capacity');
+});
+
+test('surplus plus saturated delivery destinations raises the budget to forty percent', () => {
+  const room = makeRoom(2, {
+    sourceContainers: [{ store: makeStore(4000, 4000) }],
+    dropped: [{ resourceType: 'energy', amount: 1200 }],
+    structures: [
+      { structureType: 'spawn', store: makeStore(300, 300) },
+      { structureType: 'extension', store: makeStore(250, 250) },
+    ],
+    controllerContainer: { store: makeStore(2000, 2000) },
+  });
+  const summary = budget.getSummary(room);
+  assert.equal(summary.share, 0.4);
+  assert.equal(summary.budget, 8);
+  assert.equal(summary.reason, 'surplus-and-delivery-saturated');
+  assert.equal(summary.deliveryFreeCapacity, 0);
+  assert.equal(summary.deliveryCapacity, 2550);
+});
+
+test('low spawn reserves override surplus and reduce upgrading to five percent', () => {
+  const room = makeRoom(2, {
+    energyAvailable: 100,
+    energyCapacityAvailable: 550,
+    sourceContainers: [{ store: makeStore(4000, 4000) }],
+    dropped: [{ resourceType: 'energy', amount: 1200 }],
+    structures: [{ structureType: 'spawn', store: makeStore(0, 300) }],
+  });
+  const summary = budget.getSummary(room);
+  assert.equal(summary.share, 0.05);
+  assert.equal(summary.budget, 1);
+  assert.equal(summary.reason, 'spawn-reserve-constrained');
+});
+
+test('surplus detection requires meaningful source-container or dropped-energy evidence', () => {
+  const room = makeRoom(2, {
+    sourceContainers: [{ store: makeStore(1000, 4000) }],
+    dropped: [{ resourceType: 'energy', amount: 100 }],
+    structures: [{ structureType: 'spawn', store: makeStore(100, 300) }],
+  });
+  assert.equal(budget.getSummary(room).share, 0.1);
+});
+
+test('the room-wide budget is selected once per tick and exposes its evidence', () => {
+  const room = makeRoom(2, {
+    sourceContainers: [{ store: makeStore(4000, 4000) }],
+    structures: [{ structureType: 'spawn', store: makeStore(300, 300) }],
+  });
+  const creep = makeCreep(room, 2, 2);
+  assert.equal(budget.run(creep), true);
+  const summary = budget.getSummary(room);
+  assert.equal(summary.share, 0.4);
+  assert.equal(summary.reason, 'surplus-and-delivery-saturated');
+  assert.equal(summary.sourceContainerRatio, 1);
+  assert.equal(summary.spent, 2);
 });

@@ -1,16 +1,96 @@
-const UPGRADE_ENERGY_SHARE = 0.10;
+const utils = require('utils');
+const UPGRADE_BASE_SHARE = 0.10;
+const UPGRADE_SURPLUS_SHARE = 0.20;
+const UPGRADE_SATURATED_SHARE = 0.40;
+const UPGRADE_EMERGENCY_SHARE = 0.05;
+const SPAWN_RESERVE_RATIO = 0.35;
+const SURPLUS_CONTAINER_RATIO = 0.65;
+const SECONDARY_SURPLUS_CONTAINER_RATIO = 0.40;
+const SURPLUS_DROPPED_ENERGY = 500;
+const SATURATED_FREE_CAPACITY_RATIO = 0.10;
+const SATURATED_FREE_CAPACITY_FLOOR = 100;
 const SOURCE_ENERGY_CAPACITY = 3000;
 const SOURCE_REGEN_TICKS = 300;
 const E = RESOURCE_ENERGY;
 const activity = require('activity');
 
+function energyCapacity(store) {
+  return store && typeof store.getCapacity === 'function' ? (store.getCapacity(E) || 0) : 0;
+}
+
+function freeEnergy(store) {
+  return store && typeof store.getFreeCapacity === 'function' ? (store.getFreeCapacity(E) || 0) : 0;
+}
+
+function sourceEnergyState(room) {
+  const containers = utils.sourceContainers(room);
+  const stored = containers.reduce((sum, container) => sum + (container.store[E] || 0), 0);
+  const capacity = containers.reduce((sum, container) => sum + energyCapacity(container.store), 0);
+  const dropped = room.find(FIND_DROPPED_RESOURCES)
+    .filter(resource => resource.resourceType === E)
+    .reduce((sum, resource) => sum + resource.amount, 0);
+  return {
+    sourceContainerEnergy: stored,
+    sourceContainerCapacity: capacity,
+    sourceContainerRatio: capacity > 0 ? stored / capacity : 0,
+    droppedEnergy: dropped,
+  };
+}
+
+function deliveryCapacity(room) {
+  const categories = [STRUCTURE_SPAWN, STRUCTURE_EXTENSION, STRUCTURE_TOWER, STRUCTURE_STORAGE];
+  const structures = room.find(FIND_MY_STRUCTURES).filter(structure =>
+    categories.includes(structure.structureType) && structure.store
+  );
+  const controllerContainer = utils.controllerContainer(room);
+  if (controllerContainer && controllerContainer.store) structures.push(controllerContainer);
+  return structures.reduce((result, structure) => {
+    result.free += freeEnergy(structure.store);
+    result.capacity += energyCapacity(structure.store);
+    return result;
+  }, { free: 0, capacity: 0 });
+}
+
 function calculateBudget(room) {
   const sourceCount = room.find(FIND_SOURCES).length;
   const estimatedIncomePerTick = sourceCount * SOURCE_ENERGY_CAPACITY / SOURCE_REGEN_TICKS;
+  const reserveRatio = room.energyCapacityAvailable > 0
+    ? room.energyAvailable / room.energyCapacityAvailable
+    : 0;
+  const supply = sourceEnergyState(room);
+  const delivery = deliveryCapacity(room);
+  const saturatedThreshold = Math.max(
+    SATURATED_FREE_CAPACITY_FLOOR,
+    delivery.capacity * SATURATED_FREE_CAPACITY_RATIO
+  );
+  const surplus = supply.sourceContainerRatio >= SURPLUS_CONTAINER_RATIO ||
+    (supply.sourceContainerRatio >= SECONDARY_SURPLUS_CONTAINER_RATIO &&
+      supply.droppedEnergy >= SURPLUS_DROPPED_ENERGY);
+  const saturated = delivery.capacity > 0 && delivery.free <= saturatedThreshold;
+
+  let share = UPGRADE_BASE_SHARE;
+  let reason = 'balanced';
+  if (reserveRatio < SPAWN_RESERVE_RATIO) {
+    share = UPGRADE_EMERGENCY_SHARE;
+    reason = 'spawn-reserve-constrained';
+  } else if (surplus && saturated) {
+    share = UPGRADE_SATURATED_SHARE;
+    reason = 'surplus-and-delivery-saturated';
+  } else if (surplus) {
+    share = UPGRADE_SURPLUS_SHARE;
+    reason = 'surplus-with-delivery-capacity';
+  }
+
   return {
     sourceCount,
     estimatedIncomePerTick,
-    budget: Math.floor(estimatedIncomePerTick * UPGRADE_ENERGY_SHARE),
+    budget: Math.floor(estimatedIncomePerTick * share),
+    share,
+    reason,
+    reserveRatio,
+    ...supply,
+    deliveryFreeCapacity: delivery.free,
+    deliveryCapacity: delivery.capacity,
   };
 }
 
@@ -24,7 +104,13 @@ function stateFor(room) {
       estimatedIncomePerTick: estimate.estimatedIncomePerTick,
       budget: estimate.budget,
       spent: 0,
-      share: UPGRADE_ENERGY_SHARE,
+      share: estimate.share,
+      reason: estimate.reason,
+      reserveRatio: estimate.reserveRatio,
+      sourceContainerRatio: estimate.sourceContainerRatio,
+      droppedEnergy: estimate.droppedEnergy,
+      deliveryFreeCapacity: estimate.deliveryFreeCapacity,
+      deliveryCapacity: estimate.deliveryCapacity,
     };
     room.memory.controllerUpgradeBudget = state;
   }
@@ -61,15 +147,35 @@ function getSummary(room) {
     tick: recent ? state.tick : Game.time,
     sourceCount: estimate.sourceCount,
     estimatedIncomePerTick: estimate.estimatedIncomePerTick,
-    share: UPGRADE_ENERGY_SHARE,
+    share: recent ? state.share : estimate.share,
+    reason: recent ? state.reason : estimate.reason,
     budget,
     spent,
     remaining: Math.max(0, budget - spent),
+    reserveRatio: recent ? state.reserveRatio : estimate.reserveRatio,
+    sourceContainerRatio: recent ? state.sourceContainerRatio : estimate.sourceContainerRatio,
+    droppedEnergy: recent ? state.droppedEnergy : estimate.droppedEnergy,
+    deliveryFreeCapacity: recent ? state.deliveryFreeCapacity : estimate.deliveryFreeCapacity,
+    deliveryCapacity: recent ? state.deliveryCapacity : estimate.deliveryCapacity,
   };
 }
 
 module.exports = {
   run,
   getSummary,
-  constants: { UPGRADE_ENERGY_SHARE, SOURCE_ENERGY_CAPACITY, SOURCE_REGEN_TICKS },
+  calculateBudget,
+  constants: {
+    UPGRADE_BASE_SHARE,
+    UPGRADE_SURPLUS_SHARE,
+    UPGRADE_SATURATED_SHARE,
+    UPGRADE_EMERGENCY_SHARE,
+    SPAWN_RESERVE_RATIO,
+    SURPLUS_CONTAINER_RATIO,
+    SECONDARY_SURPLUS_CONTAINER_RATIO,
+    SURPLUS_DROPPED_ENERGY,
+    SATURATED_FREE_CAPACITY_RATIO,
+    SATURATED_FREE_CAPACITY_FLOOR,
+    SOURCE_ENERGY_CAPACITY,
+    SOURCE_REGEN_TICKS,
+  },
 };
