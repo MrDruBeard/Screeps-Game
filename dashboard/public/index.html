@@ -364,6 +364,9 @@ function renderRoomMap(layout,roomName='Colony',traffic={}){
  const unit=Math.max(.58,Math.min(1.55,scale)),tw=8*scale,th=4*scale;
  const floor=[];
  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const q=pt({x,y});floor.push('<path d="'+diamond(q.x,q.y,tw,th)+'" class="iso-ground-tile"/>');}
+ const heatTiles=(traffic?.tiles||[]).filter(t=>valid(t)&&Number.isFinite(t.hits)&&t.hits>0);
+ const maxHeat=Math.max(1,...heatTiles.map(t=>t.hits));
+ const heatSvg=heatTiles.map(t=>{const q=pt(t),intensity=t.hits/maxHeat;return '<path d="'+diamond(q.x,q.y,tw*.9,th*.9)+'" fill="#e66d45" fill-opacity="'+(.12+intensity*.48).toFixed(3)+'" stroke="#f5a16c" stroke-opacity=".45" stroke-width=".45"><title>Traffic · '+t.hits+' recorded moves at ('+t.x+', '+t.y+')</title></path>';}).join('');
  const roadPairs=[];
  const roadSet=new Set(roads.map(p=>p.x+','+p.y));
  roads.forEach(p=>{[[1,0],[0,1]].forEach(([dx,dy])=>{if(roadSet.has((p.x+dx)+','+(p.y+dy))){const a=pt(p),b=pt({x:p.x+dx,y:p.y+dy});roadPairs.push('<path d="M'+a.x.toFixed(2)+' '+a.y.toFixed(2)+'L'+b.x.toFixed(2)+' '+b.y.toFixed(2)+'" class="iso-road-link"/>');}})});
