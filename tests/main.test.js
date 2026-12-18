@@ -67,3 +67,18 @@ test('main loop falls back to original road planner when adaptive candidates are
   loadMain(stubs, { time: 1000, rooms: { W1N1: { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } } }, creeps: {} }, { creeps: {} }).loop();
   assert.deepEqual(calls, [['migrations'], ['planner', false]]);
 });
+
+test('main loop registers the defender role', () => {
+  const stubs = {
+    migrations: { run() {} }, planner: { run() {} }, spawner: { run() {} },
+    economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
+    traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], reportCandidates() {}, drawHeatmap() {} },
+    'role.harvester': { run() {} }, 'role.upgrader': { run() {} }, 'role.builder': { run() {} },
+    'role.miner': { run() {} }, 'role.hauler': { run() {} },
+    'role.defender': { run: creep => { creep.defenderRan = true; } },
+  };
+  const creep = { memory: { role: 'defender' } };
+  const game = { time: 1000, rooms: {}, creeps: { guard: creep } };
+  loadMain(stubs, game, { creeps: { guard: {} } }).loop();
+  assert.equal(creep.defenderRan, true);
+});
