@@ -221,7 +221,7 @@ test('map controls stay outside the viewport, legend is compact, and chart ignor
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
   assert.match(html, /points\)\?points:\[\]\)\.filter\(p=>p&&typeof p\.value==='number'/);
   assert.match(html, /\.iso-scene \.world3d-controls\{position:relative;inset:auto/);
-  assert.match(html, /<details class="map-key">/);
+  assert.match(html, /<details class="map-key" open>/);
   assert.doesNotMatch(html, /<div class="cryptid-legend"/);
   assert.match(html, /Traffic: On/);
   assert.match(html, /Roads: Off/);
