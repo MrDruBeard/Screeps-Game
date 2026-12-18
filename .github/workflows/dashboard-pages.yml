@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'dashboard/public/**'
+      - 'docs/DEVELOPMENT_NORTH_STAR.md'
       - '.github/workflows/dashboard-pages.yml'
   workflow_dispatch:
 
@@ -28,6 +29,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Publish the canonical North Star alongside the dashboard
+        run: cp docs/DEVELOPMENT_NORTH_STAR.md dashboard/public/north-star.md
       - name: Upload dashboard
         uses: actions/upload-pages-artifact@v3
         with:
