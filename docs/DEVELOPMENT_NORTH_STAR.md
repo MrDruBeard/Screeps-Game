@@ -401,3 +401,8 @@ This is telemetry-only instrumentation. It does not change the action result, mo
 ### Responsive map framing detail — 2026-12-18
 
 The isometric 3D map now starts at a camera radius of 540 for viewports up to 700 px wide and 640 for wider screens, with a 38-degree field of view. The user can still zoom, orbit, pan and reset the view. A regression test pins the mobile/desktop camera breakpoints so future styling changes do not silently restore the more distant framing.
+
+
+### Full-bleed mobile map viewport — 2026-12-18
+
+At viewport widths up to 700 px, the Overview map section extends to the screen edges while the surrounding dashboard content retains its normal gutter. This removes the final outer side margins from the map without widening the rest of the page.
