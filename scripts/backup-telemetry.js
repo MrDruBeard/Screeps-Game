@@ -193,6 +193,17 @@ function buildSummary(memory, capturedAt, compressed) {
           ? roomMemory.adaptiveRoads.built.filter(record => !record.sampledAt).length : 0,
         roadOutcomeSamples: roomMemory.adaptiveRoads && Array.isArray(roomMemory.adaptiveRoads.built)
           ? roomMemory.adaptiveRoads.built.filter(record => !!record.sampledAt).length : 0,
+        // Preserve bounded, name-free road records so the dashboard can compare
+        // the pre-build traffic proxy with the later sampled tile value.
+        roadRecords: roomMemory.adaptiveRoads && Array.isArray(roomMemory.adaptiveRoads.built)
+          ? roomMemory.adaptiveRoads.built.slice(-50).map(record => ({
+            x: record.x, y: record.y, siteCreatedAt: record.siteCreatedAt || null,
+            completedAt: record.completedAt || null, sampledAt: record.sampledAt || 0,
+            trafficBefore: Number.isFinite(record.trafficBefore) ? record.trafficBefore : null,
+            trafficAfter: Number.isFinite(record.trafficAfter) ? record.trafficAfter : null,
+            roadExistsAtSample: typeof record.roadExistsAtSample === 'boolean' ? record.roadExistsAtSample : null,
+            roadHits: Number.isFinite(record.roadHits) ? record.roadHits : null,
+          })) : [],
       },
       decisions: Array.isArray(diagnostics.events) ? diagnostics.events.slice(-40) : [],
       economyHistory: history,
