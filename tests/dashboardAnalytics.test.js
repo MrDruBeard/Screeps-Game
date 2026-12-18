@@ -195,6 +195,43 @@ test('energy logistics compares estimates with sampled net store balances in the
 });
 
 
+
+test('colony diagnostics identify energy, workforce, logistics and infrastructure risks with evidence', () => {
+  const analytics = require('../dashboard/public/analytics');
+  const result = analytics.diagnoseRoom({
+    health: {
+      ticksToDowngrade: 1200, spawnEnergyRatio: 0.1,
+      sourceContainerEnergy: 950, sourceContainerCapacity: 1000,
+      droppedEnergy: 150, economicState: 'emergency recovery',
+    },
+    workforce: { total: 4, roles: { miner: 1, hauler: 0 }, nearReplacement: 2 },
+    workforceDemand: {
+      miners: { sources: [{ workGap: 2 }] },
+      haulers: { carryGap: 5 },
+    },
+    traffic: { pendingRoadSites: 8, roadsCompleted: 3, roadOutcomeSamples: 0 },
+    performance: { latest: { cpuUsed: 18, cpuLimit: 20, memoryBytes: 1700000 } },
+    layout: { creepFrames: [
+      { tick: 1, creeps: [['a', 10, 10, 'hauler', 'blocked', 'ERR_FULL']] },
+      { tick: 2, creeps: [['a', 10, 10, 'hauler', 'blocked', 'ERR_FULL']] },
+    ] },
+    economyHistory: [],
+  });
+  assert.ok(result.counts.critical >= 2);
+  assert.ok(result.signals.some(signal => signal.title === 'Estimated miner capacity gap'));
+  assert.ok(result.signals.some(signal => signal.title === 'Estimated hauler capacity gap'));
+  assert.ok(result.signals.some(signal => signal.title === 'Road construction-site cap reached'));
+  assert.ok(result.signals.some(signal => signal.title === 'Serialized Memory is elevated'));
+  assert.ok(result.signals.every(signal => signal.evidence && signal.recommendation));
+});
+
+test('colony diagnostics do not invent warnings when evidence is absent', () => {
+  const analytics = require('../dashboard/public/analytics');
+  const result = analytics.diagnoseRoom({ layout: { creepFrames: [] }, economyHistory: [] });
+  assert.equal(result.signals.length, 0);
+  assert.equal(result.coveragePercent, null);
+});
+
 test('dashboard navigation is consolidated into two focused destinations', () => {
   const fs = require('node:fs');
   const path = require('node:path');

@@ -233,5 +233,142 @@
     };
   }
 
-  return { analyzeRoom, decodeCreep };
+
+  function diagnoseRoom(room) {
+    const analysis = analyzeRoom(room);
+    const health = room && room.health || {};
+    const workforce = room && room.workforce || {};
+    const demand = room && room.workforceDemand || {};
+    const history = Array.isArray(room && room.economyHistory) ? room.economyHistory : [];
+    const signals = [];
+    const add = (category, severity, title, evidence, recommendation) =>
+      signals.push({ category, severity, title, evidence, recommendation });
+
+    const downgrade = Number(health.ticksToDowngrade);
+    if (Number.isFinite(downgrade) && downgrade < 4000) {
+      add('Energy & survival', downgrade < 1500 ? 'critical' : 'warning',
+        'Controller downgrade pressure', 'Controller downgrade in ' + downgrade + ' ticks.',
+        'Review upgrade coverage and available energy before changing workforce policy.');
+    }
+    const spawnRatio = Number(health.spawnEnergyRatio);
+    if (Number.isFinite(spawnRatio) && spawnRatio < 0.45) {
+      add('Energy availability', spawnRatio < 0.2 ? 'critical' : 'warning',
+        'Low spawn energy reserve', Math.round(spawnRatio * 100) + '% of spawn energy capacity is available.',
+        'Check source production, hauling coverage and competing energy demand.');
+    }
+    const containerCapacity = Number(health.sourceContainerCapacity);
+    const containerEnergy = Number(health.sourceContainerEnergy);
+    const dropped = Number(health.droppedEnergy) || 0;
+    const haulerGap = Number(demand.haulers && demand.haulers.carryGap);
+    if (containerCapacity > 0 && containerEnergy / containerCapacity >= 0.9 &&
+        (dropped >= 50 || haulerGap > 0)) {
+      add('Energy logistics', 'warning', 'Energy is accumulating upstream',
+        Math.round(containerEnergy / containerCapacity * 100) + '% source-container fill; dropped energy ' +
+          dropped + '; estimated hauler CARRY gap ' + (Number.isFinite(haulerGap) ? haulerGap : 'unknown') + '.',
+        'Inspect source pickup coverage and hauling routes; these stock levels do not prove delivery throughput.');
+    }
+    if (dropped >= 100) {
+      add('Energy logistics', 'warning', 'Dropped energy is accumulating',
+        dropped + ' dropped energy observed in the latest economy sample.',
+        'Inspect nearby pickup coverage and whether consumers can accept the energy.');
+    }
+    if (health.economicState === 'emergency recovery') {
+      add('Colony state', 'critical', 'Economic policy reports emergency recovery',
+        'Current report-only economic state: emergency recovery.',
+        'Review the policy reasons and confirm the room can sustain its spawn before considering changes.');
+    }
+
+    const minerSources = demand.miners && Array.isArray(demand.miners.sources) ? demand.miners.sources : [];
+    const minerGap = minerSources.reduce((sum, source) => sum + (Number(source.workGap) || 0), 0);
+    if (minerGap > 0) {
+      add('Workforce', 'warning', 'Estimated miner capacity gap',
+        minerGap + ' WORK part(s) below the report-only per-source estimate across ' +
+          minerSources.filter(source => Number(source.workGap) > 0).length + ' source(s).',
+        'Review source assignments and replacement timing; this estimate does not issue spawn requests.');
+    }
+    if (Number.isFinite(haulerGap) && haulerGap > 0) {
+      add('Workforce', 'warning', 'Estimated hauler capacity gap',
+        haulerGap + ' CARRY part(s) below the distance-based estimate.',
+        'Review measured source distances and hauling utilization before adjusting the roster.');
+    }
+    const nearReplacement = Number(workforce.nearReplacement) || 0;
+    if (nearReplacement > 0) {
+      add('Workforce', 'info', 'Creeps nearing replacement',
+        nearReplacement + ' creep(s) are within the sampled replacement window.',
+        'Check whether replacement creeps are already spawning and whether critical roles are covered.');
+    }
+    const buildSites = analysis.workforce.buildSites;
+    const builders = Number(workforce.roles && workforce.roles.builder) || 0;
+    if (buildSites > 0 && builders === 0) {
+      add('Workforce', 'info', 'Construction has no assigned builders',
+        buildSites + ' eligible construction site(s) and no builder in the latest roster.',
+        'Check whether construction is intentionally deferred during the current room phase.');
+    }
+
+    const coverage = analysis.expectedTickCount
+      ? analysis.uniqueTickCount / analysis.expectedTickCount : null;
+    if (coverage !== null && coverage < 0.8) {
+      add('Telemetry & movement', 'info', 'Movement evidence has coverage gaps',
+        analysis.uniqueTickCount + ' of ' + analysis.expectedTickCount + ' expected ticks observed (' +
+          Math.round(coverage * 100) + '%).',
+        'Collect a more complete window before drawing strong conclusions about idle time or movement stalls.');
+    }
+    const observed = analysis.creeps.reduce((sum, creep) => sum + creep.observedTicks, 0);
+    const blocked = analysis.creeps.reduce((sum, creep) => sum + creep.blockedTicks, 0);
+    const blockedPercent = observed ? blocked / observed : 0;
+    if (blockedPercent >= 0.1) {
+      add('Logistics & movement', 'warning', 'Blocked action rate is elevated',
+        blocked + ' blocked action frames across ' + observed + ' observed creep frames (' +
+          (blockedPercent * 100).toFixed(1) + '%).',
+        'Inspect the blocked action result table and affected roles; do not treat travel intent as proof of movement.');
+    }
+    if (analysis.idleWatchlist.length) {
+      add('Workforce utilization', 'info', 'Creeps meet the idle-time review threshold',
+        analysis.idleWatchlist.length + ' non-defender creep(s) have at least 30 observed frames and at least 50% idle actions.',
+        'Review each creep’s task context; the watchlist is a prompt, not proof of wasted capacity.');
+    }
+
+    const traffic = room && room.traffic || {};
+    const pendingRoads = Number(traffic.pendingRoadSites) || 0;
+    if (pendingRoads >= 8) {
+      add('Infrastructure', 'warning', 'Road construction-site cap reached',
+        pendingRoads + ' pending road site(s); the global policy cap is 8.',
+        'Review pending site progress before expecting additional adaptive road proposals to be placed.');
+    }
+    const outcomeSamples = Number(traffic.roadOutcomeSamples) || 0;
+    const completedRoads = Number(traffic.roadsCompleted) || 0;
+    if (completedRoads > 0 && outcomeSamples === 0) {
+      add('Infrastructure measurement', 'info', 'Road benefit measurement is pending',
+        completedRoads + ' completed road(s), but no post-build outcome samples are available.',
+        'Wait for the outcome sampling window; traffic counts alone do not establish travel-time or delivery improvement.');
+    }
+    const cpu = room && room.performance && room.performance.latest;
+    if (cpu && Number.isFinite(cpu.cpuUsed) && Number.isFinite(cpu.cpuLimit) &&
+        cpu.cpuLimit > 0 && cpu.cpuUsed / cpu.cpuLimit >= 0.85) {
+      add('Runtime budget', 'warning', 'CPU usage is near the limit',
+        cpu.cpuUsed.toFixed(2) + ' / ' + cpu.cpuLimit + ' CPU in the latest sample.',
+        'Profile before adding more per-tick work; this is a sampled reading.');
+    }
+    if (cpu && Number.isFinite(cpu.memoryBytes) && cpu.memoryBytes / (2 * 1024 * 1024) >= 0.75) {
+      add('Runtime budget', 'warning', 'Serialized Memory is elevated',
+        Math.round(cpu.memoryBytes / 1024) + ' KB of 2,048 KB in the latest sample.',
+        'Review bounded telemetry retention and Memory growth before expanding stored history.');
+    }
+
+    const rank = { critical: 0, warning: 1, info: 2 };
+    signals.sort((a, b) => rank[a.severity] - rank[b.severity]);
+    return {
+      signals,
+      counts: {
+        critical: signals.filter(signal => signal.severity === 'critical').length,
+        warning: signals.filter(signal => signal.severity === 'warning').length,
+        info: signals.filter(signal => signal.severity === 'info').length,
+      },
+      coveragePercent: coverage === null ? null : Number((coverage * 100).toFixed(1)),
+      observedFrames: observed,
+      blockedFrames: blocked,
+    };
+  }
+
+  return { analyzeRoom, diagnoseRoom, decodeCreep };
 });
