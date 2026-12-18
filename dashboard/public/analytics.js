@@ -28,7 +28,7 @@
 
     const creeps = new Map();
     const roleStats = {};
-    const energy = { harvest: 0, pickup: 0, withdraw: 0, transfer: 0, incoming: 0, outgoing: 0, estimatedAmount: 0, amountSamples: 0 };
+    const energy = { harvest: 0, pickup: 0, withdraw: 0, transfer: 0, incoming: 0, outgoing: 0, estimatedAmount: 0, amountSamples: 0, actionSamples: 0, amountCoveragePercent: null };
     const energyRoutes = new Map();
     const blockedActions = new Map();
 
@@ -73,6 +73,7 @@
 
         if (ENERGY_ACTIONS.has(action)) {
           energy[action]++;
+          energy.actionSamples++;
           if (action === 'pickup' || action === 'withdraw') energy.incoming++;
           if (action === 'transfer') energy.outgoing++;
           const x = Number.isInteger(creep.targetX) ? creep.targetX : null;
@@ -126,6 +127,33 @@
       stats.movementPercent = stats.movedTicks / Math.max(1, stats.consecutiveIntervals) * 100;
     });
 
+    energy.amountCoveragePercent = energy.actionSamples
+      ? Number((energy.amountSamples / energy.actionSamples * 100).toFixed(1)) : null;
+
+    const economyHistory = Array.isArray(room && room.economyHistory) ? room.economyHistory : [];
+    const storeSamples = uniqueTicks.length ? economyHistory.filter(sample =>
+      Number.isFinite(sample.tick) && sample.tick >= uniqueTicks[0] &&
+      sample.tick <= uniqueTicks[uniqueTicks.length - 1] && sample.structureEnergy) : [];
+    let storeBalance = null;
+    if (storeSamples.length >= 2) {
+      const first = storeSamples[0];
+      const last = storeSamples[storeSamples.length - 1];
+      const delta = (before, after) => Number.isFinite(before) && Number.isFinite(after) ? after - before : null;
+      const structureDelta = key => delta(first.structureEnergy[key], last.structureEnergy[key]);
+      const spawnDelta = structureDelta('spawn');
+      const extensionDelta = structureDelta('extension');
+      storeBalance = {
+        sampleCount: storeSamples.length, fromTick: first.tick, toTick: last.tick,
+        sourceContainerDelta: delta(first.sourceContainerEnergy, last.sourceContainerEnergy),
+        droppedEnergyDelta: delta(first.droppedEnergy, last.droppedEnergy),
+        spawnDelta, extensionDelta,
+        spawnAndExtensionDelta: spawnDelta === null || extensionDelta === null ? null : spawnDelta + extensionDelta,
+        towerDelta: structureDelta('tower'),
+        controllerContainerDelta: structureDelta('controllerContainer'),
+        storageDelta: structureDelta('storage'),
+      };
+    }
+
     const workforce = room && room.workforce || {};
     const demand = room && room.workforceDemand || {};
     const sourceDemand = demand.miners && Array.isArray(demand.miners.sources) ? demand.miners.sources : [];
@@ -169,6 +197,7 @@
       roleStats,
       blockedActions: Array.from(blockedActions.entries()).map(([detail, ticks]) => ({ detail, ticks })).sort((a, b) => b.ticks - a.ticks),
       energy,
+      storeBalance,
       energyRoutes: Array.from(energyRoutes.values()).sort((a, b) => b.ticks - a.ticks),
       idleWatchlist: creepList.filter(stats => stats.highIdle).sort((a, b) => b.idlePercent - a.idlePercent),
       workforce: {
