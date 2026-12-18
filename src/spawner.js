@@ -55,7 +55,7 @@ function builderCount(siteCount) {
 function upgraderCount(sourceCount) { return Math.max(1, Math.min(2, sourceCount)); }
 
 function nextPlan(room, spawn, sources, containered, siteCount) {
-  const cap = room.energyCapacityAvailable;
+  const available = Math.min(room.energyCapacityAvailable, room.energyAvailable || 0);
   if (!containered) {
     const wanted = [
       ['harvester', sources.length * 2],
@@ -63,25 +63,25 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
       ['upgrader', upgraderCount(sources.length)],
     ];
     for (const [role, count] of wanted) {
-      if (creepsOf(room, role).filter(alive).length < count) return { role, body: role === 'upgrader' ? bodyUpgrader(cap) : bodyGeneralist(cap), memory: {} };
+      if (creepsOf(room, role).filter(alive).length < count) return { role, body: role === 'upgrader' ? bodyUpgrader(available) : bodyGeneralist(available), memory: {} };
     }
     return null;
   }
   const miners = creepsOf(room, 'miner').filter(alive);
   for (const source of sources) {
     if (!miners.some(m => m.memory.sourceId === source.id)) {
-      return { role: 'miner', body: bodyMiner(cap), memory: { sourceId: source.id } };
+      return { role: 'miner', body: bodyMiner(available), memory: { sourceId: source.id } };
     }
   }
   const needCarry = sources.reduce((sum, s) => sum + Math.ceil(sourceDistance(room, spawn, s) * 0.4) + 1, 0);
   const haveCarry = creepsOf(room, 'hauler').filter(alive)
     .reduce((sum, h) => sum + h.body.filter(p => p.type === CARRY).length, 0);
-  if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(cap), memory: {} };
+  if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(available), memory: {} };
   if (creepsOf(room, 'builder').filter(alive).length < builderCount(siteCount)) {
-    return { role: 'builder', body: bodyGeneralist(cap), memory: {} };
+    return { role: 'builder', body: bodyGeneralist(available), memory: {} };
   }
   if (creepsOf(room, 'upgrader').filter(alive).length < upgraderCount(sources.length)) {
-    return { role: 'upgrader', body: bodyUpgrader(cap), memory: {} };
+    return { role: 'upgrader', body: bodyUpgrader(available), memory: {} };
   }
   return null;
 }
