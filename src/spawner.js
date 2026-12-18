@@ -94,6 +94,25 @@ function bodyDefender(energy) {
   return body;
 }
 
+function activateSafeModeIfThreatened(room, hostiles) {
+  const controller = room.controller;
+  if (!controller || controller.safeMode || !(controller.safeModeAvailable > 0) ||
+      typeof controller.activateSafeMode !== 'function') return false;
+  const protectedTypes = ['spawn', 'extension', 'tower', 'storage', 'terminal'];
+  const protectedStructures = room.find(FIND_MY_STRUCTURES)
+    .filter(structure => protectedTypes.includes(structure.structureType));
+  const threat = hostiles.some(hostile => protectedStructures.some(structure =>
+    hostile.pos.inRangeTo(structure.pos, 5)));
+  if (!threat) return false;
+  const result = controller.activateSafeMode();
+  if (result === OK) {
+    diagnostics.record(room, 'defence', 'Safe Mode activated: hostile within 5 tiles of a critical owned structure');
+    return true;
+  }
+  diagnostics.record(room, 'defence', 'Safe Mode activation attempted but Screeps returned ' + result);
+  return false;
+}
+
 function trySpawn(room, spawn, plan) {
   if (!plan || plan.body.length === 0) return false;
   const cost = bodyCost(plan.body);
@@ -110,9 +129,10 @@ function trySpawn(room, spawn, plan) {
 
 module.exports = {
   run(room) {
+    const hostiles = room.find(FIND_HOSTILE_CREEPS);
+    if (hostiles.length > 0) activateSafeModeIfThreatened(room, hostiles);
     const spawn = room.find(FIND_MY_SPAWNS).find(s => !s.spawning);
     if (!spawn) return;
-    const hostiles = room.find(FIND_HOSTILE_CREEPS);
     if (hostiles.length > 0) {
       const defenders = creepsOf(room, 'defender').filter(alive);
       if (defenders.length === 0) {
@@ -136,8 +156,21 @@ module.exports = {
       if (recovered) diagnostics.record(room, 'recovery', 'Emergency harvester spawned because energy delivery workforce was absent');
       return;
     }
-    trySpawn(room, spawn, nextPlan(room, spawn, sources, containered, siteCount));
+    const plan = nextPlan(room, spawn, sources, containered, siteCount);
+    if (plan) {
+      trySpawn(room, spawn, plan);
+      return;
+    }
+
+    // Keep one inexpensive ranged guard in reserve once essential economy roles
+    // are staffed. It waits near the spawn and only engages detected hostiles.
+    const defenders = creepsOf(room, 'defender').filter(alive);
+    if (defenders.length < 1) {
+      const body = bodyDefender(room.energyAvailable);
+      if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {} });
+    }
   },
+  activateSafeModeIfThreatened,
   nextPlan,
   bodyUpgrader,
   builderCount,
