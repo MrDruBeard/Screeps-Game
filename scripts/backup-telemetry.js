@@ -205,7 +205,7 @@ function buildSummary(memory, capturedAt, compressed) {
             limits: event.limits || null,
           })) : [],
         decisionEventCount: Array.isArray(trafficMemory.decisionEvents) ? trafficMemory.decisionEvents.length : 0,
-        decay: { interval: 250, aggregateFactor: 0.95, tileFactor: 0.75 },
+        decay: trafficMemory.decayConfig || { interval: 250, aggregateFactor: 0.95, tileFactor: 0.75 },
         candidateSampleTick: trafficMemory.lastDashboardSnapshot || null,
         candidateSampleAge: trafficMemory.lastDashboardSnapshot
           ? Math.max(0, (latest ? latest.tick : 0) - trafficMemory.lastDashboardSnapshot) : null,
