@@ -1,84 +1,55 @@
-'use strict';
-
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const { spawnSync } = require('node:child_process');
-
-const html = fs.readFileSync(path.join(__dirname, '../dashboard/public/index.html'), 'utf8');
-
-test('native 3D renderer module remains syntactically valid', () => {
-  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
-    .map(match => match[1].trim())
-    .filter(source => source.includes('THREE.WebGLRenderer'));
-  assert.equal(scripts.length, 1, 'expected the native 3D renderer module');
-  const result = spawnSync(process.execPath, ['--check', '--input-type=module'], {
-    input: scripts[0], encoding: 'utf8',
-  });
-  assert.equal(result.status, 0, result.stderr || '3D renderer module should parse');
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {spawnSync}=require('node:child_process');
+const html=fs.readFileSync(path.join(__dirname,'../dashboard/public/index.html'),'utf8');
+const script=html.split('<script type="module">')[1].split('</script>')[0];
+const slice=(a,b)=>{const start=script.indexOf(a);assert.ok(start>=0,a);const end=script.indexOf(b,start+1);assert.ok(end>start,b);return script.slice(start,end)};
+test('one island canvas powers both experiences and no legacy model loader remains',()=>{
+ const result=spawnSync(process.execPath,['--input-type=module','--check'],{input:script,encoding:'utf8'});
+ assert.equal(result.status,0,result.stderr);
+ assert.equal(html.match(/id="map"/g).length,1);
+ assert.doesNotMatch(html,/GLTFLoader|world3d-legend|iso-scene-card|\.glb\b|<svg[^>]+room-map/);
+ for(const word of ['Welcome to SquishyAJ','visitFrame(t)','setVisitor','Command centre','Colony insights','North Star','./north-star.md'])assert.ok(html.includes(word),word);
+ assert.equal((html.match(/role="tab"/g)||[]).length,3)
 });
-
-test('3D overlay controls are exclusive but allow both layers off', () => {
-  assert.ok(html.includes("activeOverlay=heatMesh?'heat':null"));
-  assert.ok(html.includes("activeOverlay=activeOverlay==='heat'?null:'heat'"));
-  assert.ok(html.includes("activeOverlay=activeOverlay==='decisions'?null:'decisions'"));
-  assert.ok(html.includes("heatMesh.visible=activeOverlay==='heat'"));
-  assert.ok(html.includes("decisionMesh.visible=activeOverlay==='decisions'"));
-  assert.ok(html.includes('world3d-legend'));
+test('the two exclusive map overlays are instanced below moving workers',()=>{
+ assert.match(script,/m.visible=i===mode-1/);
+ assert.match(script,/p.x-24.5,\.2,p.y-24.5/);
+ assert.match(script,/transparent:true,opacity:\.86,depthWrite:false/);
+ assert.match(script,/g\.rotation\.y=p.heading/);
+ assert.match(script,/p.cargoEnergy\+'\/'\+p.cargoCapacity/);
+ assert.match(script,/actionNames\[p.action\]/);
+ assert.match(script,/m.position.set\(g.position.x.*Math.sin\(f\*Math.PI\)/)
 });
-
-test('3D creep labels include energy, capacity, role and current action', () => {
-  assert.ok(html.includes('cargoEnergy:p[13],cargoCapacity:p[14],working:p[15]'));
-  assert.ok(html.includes("const text=energy+'/'+capacity+'  '+role+'  '+decision"));
+test('construction uses partial structure geometry and progress rails before completion',()=>{
+ const draw=vm.runInNewContext(slice('function architecture(','function nessie(')+';architecture');
+ function render(p,building){
+ const parts=[];draw(0,(...a)=>parts.push(a),{structures:building?[]:[p],sites:building?[p]:[],sources:[],minerals:[]});return parts}
+ const types=vm.runInNewContext(slice('const buildable=', 'const natural=')+';buildable');
+ assert.equal(types.length,16);
+ for(const type of types){const p={x:18,y:20,type,progressTotal:100,progress:50};
+ const site=render(p,true),final=render(p,false);
+ assert.ok(final.length>1,type);assert.notDeepEqual(site,final);
+ assert.ok(site.some(a=>a[0]==='glowbox'&&a[5]===.4),type)}
+ assert.match(script,/p.progressTotal\?Math.floor/);
 });
-
-test('road construction sites retain their structure type and use a distinct 3D model', () => {
-  assert.ok(html.includes('siteType:p.type'));
-  assert.ok(html.includes("p.type==='site'&&p.siteType==='road'"));
-  assert.ok(html.includes("if(p.type==='road')"));
-  assert.ok(html.includes('new THREE.Color(0x929b9d).offsetHSL(0,0,tone/260)'));
-  assert.ok(html.includes('const jointMat=new THREE.MeshStandardMaterial({color:0x536267,roughness:1})'));
-  assert.ok(html.includes('const edgeMat=new THREE.MeshStandardMaterial({color:0xc1cbca,roughness:.8})'));
+test('Nessie depends on relative capacity and more than half a load',()=>{
+ const pick=vm.runInNewContext(slice('function biggestHauler','function nessie(')+';haulerModel');
+ for(const [cap,load,max,key] of [[200,200,200,'hauler'],[250,250,300,'hauler'],[250,125,250,'hauler'],[250,126,250,'nessie'],[300,300,300,'nessie'],[null,null,250,'hauler']])
+ assert.equal(pick({role:'hauler',cargoCapacity:cap,cargoEnergy:load},max),key)
 });
-
-test('3D structure badges show bounded store summaries and construction progress', () => {
-  assert.ok(html.includes("const names={container:'CONT',storage:'STOR',terminal:'TERM',link:'LINK',lab:'LAB',factory:'FACT',spawn:'SPAWN',extension:'EXT',tower:'TOWER',powerSpawn:'PWR',nuker:'NUKE'}"));
-  assert.ok(html.includes("formatStoreValue(p.storeUsed)+' / '+formatStoreValue(p.storeCapacity)"));
-  assert.ok(html.includes("'BUILD '+name+' '+Math.round(100*p.progress/p.progressTotal)+'%'"));
-  assert.ok(html.includes('ctx.measureText(text)'));
+test('family links accept only bounded IDs, names and known jobs and render nicknames as text',()=>{
+ const read=vm.runInNewContext(slice('function readBook','try{readBook')+';readBook',{jobs:{miner:1}});
+ const out=new Map();read([['abc',' Moss ','miner'],['xx','x'.repeat(25),'miner'],['/bad','O','miner'],['abc2','No','__proto__']],out);
+ assert.equal(out.size,1);assert.equal(out.get('abc')[0],'Moss');assert.match(script,/textContent=displayName/);assert.match(script,/localStorage.setItem\(collectionKey/)
 });
-
-test('3D labels use fixed in-world sizing and tight text-fit badges', () => {
-  assert.ok(html.includes('label.sprite.scale.set(c.width*.025,c.height*.025,1)'));
-  assert.ok(html.includes('const fontSize=84,padX=48,padY=28'), 'badge text and padding should be doubled together');
-  assert.ok(html.includes('c.width=Math.max(8,textWidth+padX*2)'));
-  assert.ok(html.includes('c.height=Math.max(8,textHeight+padY*2)'));
-  assert.ok(!html.includes('worldPerPixel'));
-  assert.ok(!html.includes('camera.position.distanceTo(label.sprite.position)'));
+test('technical view retains decision context, diagnostics, error coverage and interactive energy chart',()=>{
+ for(const phrase of ['0.35%','2 qualifying snapshots','within 2 tiles','3 new sites per 500 ticks','8 pending globally','ScreepsAnalytics.analyzeRoom','ScreepsAnalytics.diagnoseRoom','telemetryErrors','energyPlot','storeBalance','decisionTiles','Number.isFinite(x[key])','missingTicks','haulerIdle','roadRecords'])assert.ok(script.includes(phrase),phrase);
 });
-
-test('the colony map is 3D-only and has no legacy SVG renderer or controls', () => {
-  assert.ok(html.includes('<div class="iso-map" data-world-layout='));
-  assert.ok(!html.includes('<svg class="iso-map'));
-  assert.ok(!html.includes('function initializeColonyMapControls'));
-  assert.ok(!html.includes('function animateColonyCreeps'));
-  assert.ok(!html.includes('viewBox="0 0 500 330"'));
-  assert.ok(html.includes("function setup(mapSource)"));
-  assert.ok(html.includes("playback.playing&&now-playback.last>=500"));
-});
-
-test('North Star is a dedicated dashboard tab loaded from the canonical GitHub document', () => {
-  assert.ok(html.includes('data-tab="north-star"'));
-  assert.ok(html.includes('id="north-star"'));
-  assert.ok(html.includes('<script src="north-star.js"></script>'));
-  assert.ok(!html.includes('const northStar = ['));
-  assert.ok(!html.includes('northStarOverview'));
-});
-
-test('legacy 2D and 2.5D map styling and controls are removed',()=>{
-  assert.doesNotMatch(html,/\.colony-map-wrap|\.colony-map-head|\.map-palette-select|\.map-zoom-controls|\.map-creep-sprite|\.map-disclaimer/);
-  assert.doesNotMatch(html,/\.iso-map\.palette-/);
-  assert.ok(html.includes('class="room-3d-grid"'));
+test('automatic gap skipping changes playback only and never interpolates across missing ticks',()=>{
+ const env={frames:[{tick:1,time:0},{tick:2,time:1000},{tick:7,time:6000},{tick:8,time:7000}],clockTime:2500,last:0,playing:false,endTime:7000,gaps:[[1000,6000]],visitor:false,syncLayout(){},stamp:String,fmt:String,$:()=>({value:1,checked:true})};
+ vm.runInNewContext(slice('function locateTime','function replayUI')+slice('function timelineStep','const canvas=')+';timelineStep(100)',env);
+ assert.equal(env.clockTime,2500);assert.equal(env.inGap,true);
+ env.playing=true;vm.runInNewContext('timelineStep(100)',env);assert.equal(env.clockTime,6100);assert.equal(env.inGap,false)
 });

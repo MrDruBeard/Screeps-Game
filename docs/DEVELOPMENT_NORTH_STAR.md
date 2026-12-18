@@ -482,6 +482,15 @@ Whenever a code or telemetry change creates a useful operator signal, update the
 
 These items are presentation, tooling, documentation, and operator-workflow improvements. They do not represent Screeps game-policy changes.
 
+### SquishyAJ Observatory · 2026-12-18
+
+- [x] Replace the public legacy viewer with one Three.js island shared by the Observatory and command centre. Remove the old renderer and redundant public GLB copies. Keep original art in docs.
+- [x] Open on a capybara welcome, guided camera tour, day and night scenery, clickable workers, a collection, milestones and a plain-language colony report.
+- [x] Keep per-worker nicknames on the device and offer a family link with a copy of the names. Visitors can adopt them locally. This is a snapshot, not a shared online account.
+- [x] Bundle public recording summaries at Pages build time, check for a newer compatible summary at startup, and keep movement gaps visible in technical replay.
+- [x] Keep dashboard packaging, Pages and dashboard regression changes independent of Screeps uploads. Mixed changes containing bot edits still trigger deployment.
+- [ ] Review visitor feedback, mobile performance and recording coverage before adding new camera stops.
+
 ### SquishyAJ command centre · 2026-12-18
 
 - [x] Establish SquishyAJ as the colony identity for the local Firefox prototype, with Mosslight by day, Moonwell by night and a capybara badge.
@@ -491,7 +500,7 @@ These items are presentation, tooling, documentation, and operator-workflow impr
 - [x] Add a North Star tab that reads this GitHub Markdown file and identifies offline copies.
 - [x] Give the largest active haulers a load-based Caddy to Nessie transformation in the local viewer. Require a recorded capacity of at least 250, equal to the largest hauler capacity in the frame, and a load above 50%. Keep smaller, half-full, empty and unknown haulers as Caddies.
 - [x] Separate Pages publishing from game uploads for roadmap and dashboard-only pushes. Mixed pushes containing bot changes still deploy normally.
-- [ ] Integrate the local prototype into the published dashboard after review. Preserve the existing telemetry and bot workflows.
+- [x] Integrate the SquishyAJ prototype into the published dashboard with a shared map and a dedicated visitor entrance.
 - [ ] Measure gaps between archives and improve recording coverage within CPU and Memory limits.
 
 These entries describe the local prototype. Publishing the roadmap does not publish the prototype or change game policy.

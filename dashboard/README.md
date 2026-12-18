@@ -1,40 +1,22 @@
-# Local Screeps telemetry dashboard
+# SquishyAJ Observatory
 
-The dashboard reads the public, human-readable backup summaries from the repository's \`telemetry-data\` branch. It does not access Screeps directly and does not need the Screeps token or telemetry encryption key.
+The public site opens on the guided island. The Command centre button keeps the same renderer and exposes historical playback, diagnostics and the North Star. Append #command to open that mode directly.
 
-## Run locally
+Nicknames are stored by individual worker ID in browser storage. Copy family link includes a snapshot of saved names in the URL fragment. Recipients can keep the names on their own device. Keep a bookmark as a backup and use nicknames only. Clearing browser data removes the device copy. A later edit needs a new link.
 
-Requirements: Node.js 18 or newer.
+## Preview
 
-1. Clone or pull the repository.
-2. Open a terminal in the repository folder.
-3. Run:
+Use Node 20 or later. From the project root, supply the folder of public telemetry-data summary files, then serve the prepared dashboard. Only summaries are needed. Never copy encrypted backups or tokens into public.
 
-   \`\`\`sh
-   npm run dashboard
-   \`\`\`
+~~~sh
+node dashboard/bundle.cjs /path/to/backups dashboard/public/colony.json.gz
+npm install --no-save --ignore-scripts three@0.164.1
+cp node_modules/three/build/three.module.min.js dashboard/public/
+cp node_modules/three/LICENSE dashboard/public/THREE-LICENSE.txt
+cp docs/DEVELOPMENT_NORTH_STAR.md dashboard/public/north-star.md
+npm run dashboard
+~~~
 
-4. Open http://localhost:4173 in your browser.
-5. Press Ctrl+C in the terminal to stop the dashboard.
+Open http://localhost:4173 in Firefox. The Pages workflow prepares the same files. The site also checks for a newer compatible W19N23 summary. The bundled replay represents the archive at publish time. Times between observations are estimates and gaps are marked.
 
-Optional: set \`DASHBOARD_PORT\` to use another local port.
-
-## Dashboard tabs
-
-- **Overview:** latest backup, room coverage, recent snapshots, and active economy rooms.
-- **Performance:** CPU, bucket, and serialized Memory history across backups.
-- **Room economy:** source energy, spawn energy, dropped/container energy, and workforce.
-- **Backup history:** all available snapshots, encrypted archive availability, and latest-vs-previous comparison.
-
-The dashboard refreshes on demand with the Refresh button. The local server caches GitHub backup listings for five minutes to avoid excessive API requests. Charts use hourly snapshots; performance fields will appear only in backups that contain performance telemetry. Older summaries remain supported.
-
-This is a read-only local viewer. It does not modify the game, GitHub branches, or backup data.
-
-
-## Published dashboard diagnostics
-
-The hosted dashboard reads summary JSON files from the public `telemetry-data` branch through GitHub's Contents API. If the header reports a connection or rendering problem, the status now includes the failing stage and a concise error message; the browser console records the full error object. A missing dashboard element is reported in the console and skipped rather than causing a null-element property access to stop the rest of the page.
-
-The published page declares its own SVG favicon at `./favicon.svg`, so browsers use the project-page asset instead of requesting a missing site-root `/favicon.ico`.
-
-If the archive is reachable but has no summary files, the dashboard reports that separately from a network/API failure. These changes affect dashboard presentation and diagnostics only; they do not alter Screeps bot behaviour or telemetry data.
+Run npm run validate before publishing. Check both visitor and technical modes, phone layout, link sharing in a fresh profile and the published Pages URL.
