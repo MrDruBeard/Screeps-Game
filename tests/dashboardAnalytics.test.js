@@ -13,6 +13,7 @@ test('dashboard summary exports bounded health, workforce, traffic, decisions an
           structureEnergy: { spawn: 100, extension: 50, tower: 0, controllerContainer: 200, storage: 500 },
           creeps: { total: 3, roles: { miner: 2, hauler: 1 }, workParts: 10, carryParts: 8, spawning: 1, nearReplacement: 0 },
           workforceDemand: { miners: { sources: [{ id: 'source-1', requiredWork: 5, activeWork: 5 }] }, haulers: { requiredCarry: 8, activeCarry: 8 } },
+          controllerUpgrade: { tick: 499, sourceCount: 2, estimatedIncomePerTick: 20, share: 0.1, budget: 2, spent: 1, remaining: 1 },
           controller: { level: 3, ticksToDowngrade: 20000 },
           performance: { cpuUsed: 4, cpuLimit: 20, cpuBucket: 8000, memoryBytes: 50000 },
         }] },
@@ -20,6 +21,7 @@ test('dashboard summary exports bounded health, workforce, traffic, decisions an
           totalMoves: 30, lastDashboardSnapshot: 450,
           tiles: { '10:11': { hits: 20 }, '12:13': { hits: 10 } },
           dashboardCandidates: [{ x: 10, y: 11, hits: 20, share: 0.6, score: 260 }],
+          dashboardDecisionTiles: [{ x: 10, y: 11, hits: 20, share: 0.6, score: 260, state: 'candidate', reason: 'Awaiting confidence' }],
         },
         diagnostics: { events: [{ tick: 480, type: 'spawn', summary: 'Spawned hauler' }] },
       },
@@ -30,9 +32,12 @@ test('dashboard summary exports bounded health, workforce, traffic, decisions an
   assert.equal(summary.schemaVersion, 2);
   assert.equal(room.health.ticksToDowngrade, 20000);
   assert.equal(room.workforceDemand.haulers.requiredCarry, 8);
+  assert.equal(room.controllerUpgrade.budget, 2);
+  assert.equal(room.controllerUpgrade.spent, 1);
   assert.equal(room.traffic.totalMoves, 30);
   assert.equal(room.traffic.tiles.length, 2);
   assert.equal(room.traffic.candidates[0].score, 260);
+  assert.equal(room.traffic.decisionTiles[0].state, 'candidate');
   assert.equal(room.decisions[0].type, 'spawn');
   assert.equal(room.economyHistory[0].tick, 500);
   assert.equal(JSON.stringify(summary).includes('source-1'), true);
@@ -46,4 +51,8 @@ test('dashboard client script parses as JavaScript', () => {
   const end = html.indexOf('</script>', start);
   assert.ok(start >= '<script>'.length && end > start);
   assert.doesNotThrow(() => new Function(html.slice(start, end)));
+  const moduleStart = html.indexOf('<script type="module">') + '<script type="module">'.length;
+  const moduleEnd = html.indexOf('</script>', moduleStart);
+  assert.ok(moduleStart >= '<script type="module">'.length && moduleEnd > moduleStart);
+  assert.doesNotThrow(() => new Function(html.slice(moduleStart, moduleEnd)));
 });
