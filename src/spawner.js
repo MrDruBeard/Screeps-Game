@@ -63,7 +63,7 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
       ['upgrader', upgraderCount(sources.length)],
     ];
     for (const [role, count] of wanted) {
-      if (creepsOf(room, role).length < count) return { role, body: bodyGeneralist(cap), memory: {} };
+      if (creepsOf(room, role).filter(alive).length < count) return { role, body: role === 'upgrader' ? bodyUpgrader(cap) : bodyGeneralist(cap), memory: {} };
     }
     return null;
   }
@@ -126,8 +126,8 @@ module.exports = {
     const sources = room.find(FIND_SOURCES);
     const siteCount = room.find(FIND_CONSTRUCTION_SITES).length;
     const containered = sources.length > 0 && sources.every(hasContainer);
-    const harvesters = creepsOf(room, 'harvester').length;
-    const haulers = creepsOf(room, 'hauler').length;
+    const harvesters = creepsOf(room, 'harvester').filter(alive).length;
+    const haulers = creepsOf(room, 'hauler').filter(alive).length;
     const stalled = containered ? harvesters + haulers === 0 : harvesters === 0;
     if (stalled) {
       const recovered = trySpawn(room, spawn, {
