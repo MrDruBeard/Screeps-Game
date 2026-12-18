@@ -221,10 +221,23 @@ test('map controls stay outside the viewport, legend is compact, and chart ignor
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
   assert.match(html, /points\)\?points:\[\]\)\.filter\(p=>p&&typeof p\.value==='number'/);
   assert.match(html, /\.iso-scene \.world3d-controls\{position:relative;inset:auto/);
-  assert.match(html, /<details class="map-key">/);
+  assert.match(html, /<details class="map-key" open>/);
   assert.doesNotMatch(html, /<div class="cryptid-legend"/);
   assert.match(html, /Traffic: On/);
   assert.match(html, /Roads: Off/);
   assert.match(html, /@media\(max-width:700px\)\{[\s\S]*?\.command-map-section\{padding:7px\}/);
   assert.match(html, /\.command-map-section\{width:calc\(100% \+ 10px\);margin-left:-5px;margin-right:-5px\}/);
+});
+
+test('Overview map key is visible, traffic heatmap redraws on tab activation, and selectors are guarded', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  assert.match(html, /<details class="map-key" open>/);
+  assert.doesNotMatch(html, /\.map-key\{display:inline-flex/);
+  assert.match(html, /function renderTrafficHeatmap\(roomName\)/);
+  assert.match(html, /if\(id==='traffic-workforce'\)requestAnimationFrame/);
+  assert.match(html, /id="trafficHeatLegend"/);
+  assert.match(html, /function fillSelect\(id,rooms\)\{const el=\$\(id\);if\(!el\)return/);
+  assert.match(html, /function selectedRoom\(id\)\{return \$\(id\)\?\.value/);
 });

@@ -406,3 +406,10 @@ The isometric 3D map now starts at a camera radius of 540 for viewports up to 70
 ### Full-bleed mobile map viewport — 2026-12-18
 
 At viewport widths up to 700 px, the Overview map section extends to the screen edges while the surrounding dashboard content retains its normal gutter. This removes the final outer side margins from the map without widening the rest of the page.
+
+### Overview and movement heatmap rendering fix — 2026-12-18
+
+- Removed a legacy inline-flex `.map-key` rule that conflicted with the expandable Overview map key; the concise key is now visible by default.
+- The Traffic & Workforce movement heatmap now redraws when its tab becomes visible, validates tile coordinates and counts, and displays a compact intensity legend plus active-tile count.
+- Room selectors now tolerate missing elements and empty room lists, preserve a valid selection, and use a safe selected-room helper instead of unguarded `.value` reads.
+- Dashboard rendering only; no bot logic or telemetry format changes.
