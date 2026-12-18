@@ -12,6 +12,9 @@ function bodyGeneralist(energy) {
   for (let i = 0; i < units; i++) body.push(WORK, CARRY, MOVE);
   return body;
 }
+function bodyUpgrader(energy) {
+  return energy >= UNIT_COST ? [WORK, CARRY, MOVE] : [];
+}
 function bodyMiner(energy) {
   const work = Math.min(5, Math.floor((energy - 50) / 100));
   if (work < 1) return [];
@@ -45,12 +48,20 @@ function sourceDistance(room, spawn, source) {
   }
   return room.memory.dist[source.id];
 }
-function builderCount(siteCount) { return siteCount === 0 ? 0 : siteCount > 5 ? 2 : 1; }
+function builderCount(siteCount) {
+  if (siteCount <= 0) return 0;
+  return siteCount >= 5 ? 3 : 2;
+}
+function upgraderCount(sourceCount) { return Math.max(1, Math.min(2, sourceCount)); }
 
 function nextPlan(room, spawn, sources, containered, siteCount) {
   const cap = room.energyCapacityAvailable;
   if (!containered) {
-    const wanted = [['harvester', sources.length * 2], ['upgrader', 2], ['builder', builderCount(siteCount)]];
+    const wanted = [
+      ['harvester', sources.length * 2],
+      ['builder', builderCount(siteCount)],
+      ['upgrader', upgraderCount(sources.length)],
+    ];
     for (const [role, count] of wanted) {
       if (creepsOf(room, role).length < count) return { role, body: bodyGeneralist(cap), memory: {} };
     }
@@ -66,18 +77,11 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   const haveCarry = creepsOf(room, 'hauler').filter(alive)
     .reduce((sum, h) => sum + h.body.filter(p => p.type === CARRY).length, 0);
   if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(cap), memory: {} };
-  let upgraders = 2;
-  const cc = utils.controllerContainer(room);
-  if (cc) {
-    const stored = cc.store[RESOURCE_ENERGY];
-    if (stored > 1000) upgraders++;
-    if (stored > 1800) upgraders++;
-  }
-  if (creepsOf(room, 'upgrader').length < upgraders) {
-    return { role: 'upgrader', body: bodyGeneralist(cap), memory: {} };
-  }
-  if (creepsOf(room, 'builder').length < builderCount(siteCount)) {
+  if (creepsOf(room, 'builder').filter(alive).length < builderCount(siteCount)) {
     return { role: 'builder', body: bodyGeneralist(cap), memory: {} };
+  }
+  if (creepsOf(room, 'upgrader').filter(alive).length < upgraderCount(sources.length)) {
+    return { role: 'upgrader', body: bodyUpgrader(cap), memory: {} };
   }
   return null;
 }
@@ -134,4 +138,8 @@ module.exports = {
     }
     trySpawn(room, spawn, nextPlan(room, spawn, sources, containered, siteCount));
   },
+  nextPlan,
+  bodyUpgrader,
+  builderCount,
+  upgraderCount,
 };
