@@ -476,3 +476,49 @@ Whenever a code or telemetry change creates a useful operator signal, update the
 - [x] Double the 3D floating-label text size and badge padding together while retaining text-measured backgrounds and fixed in-world sizing.
 - [x] Replace the uniform flat completed-road tile with individually varied paved surfaces, visible block joints, contrasting edge strips, and subtle per-tile wear. Road construction sites retain their separate amber work-in-progress appearance.
 - [x] Keep all changes in dashboard rendering; no bot policy, road placement, or telemetry behaviour changes.
+
+
+## Miscellaneous / Dashboard
+
+These items are presentation, tooling, documentation, and operator-workflow improvements. They do not represent Screeps game-policy changes.
+
+### Dashboard and 3D map changelog — 2026-12-18
+
+- [x] Make the native Three.js colony map the only map renderer. Remove the legacy SVG/isometric 2D/2.5D rendering and its separate animation, zoom, and pan code; retain only the minimal map data carrier required by the 3D renderer.
+- [x] Make the dashboard North Star a dedicated top-level tab, automatically rendered from this canonical Markdown file rather than a manually duplicated JavaScript checklist.
+- [x] Sort dashboard checklist entries automatically by status: completed, in progress, then planned.
+- [x] Keep dashboard-only changes in this Miscellaneous / Dashboard section, separate from game-function milestones.
+- [x] Double floating-label text and badge padding, and add visibly varied paving details to completed 3D road tiles (PR #107).
+- [x] Add a persistent project workflow guide covering North Star review, validation, merge, Screeps deployment, Pages deployment, and post-deployment verification.
+
+
+## Project operating contract
+
+These are standing rules for every future work session, not optional roadmap suggestions.
+
+### Before new work
+
+- [x] Read this North Star before planning or implementing a feature; review the latest completed work, active priorities, constraints, and open evidence gaps.
+- [x] Inspect the current `main` branch and relevant implementation before editing; prior chat context is not a substitute for repository state.
+- [x] Keep dashboard/tooling-only work in **Miscellaneous / Dashboard** and game-function work in its relevant milestone.
+- [x] Do not change game policy or creep behaviour without explicit approval.
+
+### Every feature and merge
+
+- [x] Add or update regression tests with each implementation change.
+- [x] Update this GitHub North Star with verified status changes and a dated changelog entry for every feature merge.
+- [x] Keep the dashboard North Star sourced from this Markdown file; never maintain a manually duplicated checklist.
+- [x] Sort the dashboard checklist automatically by status: completed, in progress, then planned.
+- [x] Reflect every useful new or changed game signal, feature, status, or project context in the dashboard UI where appropriate.
+
+### Deployment and post-merge verification
+
+- [x] Require the pull-request validation workflow (`npm install` and `npm run validate`) to pass before merging.
+- [x] Verify the main-branch Screeps deployment workflow, including validation, shard3 upload, 25-tick settling period, and encrypted post-deployment Memory snapshot.
+- [x] When `dashboard/public/**` changes, verify the GitHub Pages deployment workflow separately.
+- [x] Report deployment success only after the corresponding workflow jobs and post-deployment snapshot have completed.
+
+
+### Canonical North Star publishing — 2026-12-18
+
+- [x] Publish the canonical Markdown North Star as a same-origin dashboard asset during the Pages workflow; documentation-only roadmap updates now trigger a Pages deployment as well as dashboard code changes.

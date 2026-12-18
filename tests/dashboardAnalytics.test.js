@@ -251,14 +251,15 @@ test('colony diagnostics do not invent warnings when evidence is absent', () => 
   assert.equal(result.coveragePercent, null);
 });
 
-test('dashboard navigation is consolidated into two focused destinations', () => {
+test('dashboard navigation is consolidated into three focused destinations including the North Star', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
   const tabs = [...html.matchAll(/<button class="tab[^"]*" data-tab="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(tabs, ['overview', 'traffic-workforce']);
+  assert.deepEqual(tabs, ['overview', 'traffic-workforce', 'north-star']);
   assert.match(html, /id="overview"[^>]*aria-labelledby="overviewTitle"/);
   assert.match(html, /id="traffic-workforce"[^>]*aria-labelledby="trafficWorkforceTitle"/);
+  assert.match(html, /id="north-star"[^>]*aria-labelledby="northStarTitle"/);
   assert.match(html, /id="detail-traffic"[^>]* open/);
   assert.match(html, /id="detail-workforce"/);
   assert.match(html, /data-open-detail=/);
