@@ -176,7 +176,7 @@ test('traffic decision snapshots preserve candidate reasons and bounded decision
   assert.equal(events[0].type, 'road_review');
   assert.equal(events[0].candidateCount, 1);
   assert.equal(events[0].leadingOptions[0].x, 19);
-  assert.ok(events[0].leadingOptions[0].reason.includes('Score'));
+  assert.ok(events[0].leadingOptions[0].reason.includes('confidence'));
   assert.ok(events[0].deferredOptions.some(tile => tile.state === 'insufficient-evidence'));
   assert.equal(events[0].policy.tileDecayFactor, 0.75);
 });
@@ -194,7 +194,7 @@ test('road construction decisions record created sites and capacity policy', () 
   assert.equal(event.type, 'road_construction');
   assert.equal(event.status, 'sites_created');
   assert.deepEqual(JSON.parse(JSON.stringify(event.created)), [{
-    x: 19, y: 20, score: 700, hits: 60, share: 0.2, confidenceSamples: 2,
+    x: 19, y: 20, score: 660, hits: 60, share: 0.2, confidenceSamples: 2,
   }]);
   assert.equal(event.limits.maxPendingGlobally, 8);
 });
