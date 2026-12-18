@@ -64,6 +64,17 @@ function decryptSnapshot(encrypted, key) {
   return Buffer.concat([decipher.update(encrypted.subarray(dataStart)), decipher.final()]);
 }
 
+function summarizeHeartbeat(value) {
+  if (!value || typeof value !== 'object') return null;
+  const number = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
+  const str = (v, max) => typeof v === 'string' ? v.slice(0, max) : null;
+  const failure = value.lastFailure;
+  return { tick: number(value.tick), phase: str(value.phase, 120), lastSuccess: number(value.lastSuccess),
+    failureCount: number(value.failureCount), consecutiveFailures: number(value.consecutiveFailures),
+    lastRecovery: number(value.lastRecovery), lastFailure: failure && typeof failure === 'object' ? {
+      tick: number(failure.tick), phase: str(failure.phase, 120), message: str(failure.message, 200) } : null };
+}
+
 function buildSummary(memory, capturedAt, compressed) {
   const rooms = Object.entries(memory.rooms || {}).filter(([, roomMemory]) => {
     const samples = roomMemory && roomMemory.economy && roomMemory.economy.samples;
@@ -272,6 +283,7 @@ function buildSummary(memory, capturedAt, compressed) {
 
   return {
     schemaVersion: 2,
+    runtimeHeartbeat: summarizeHeartbeat(memory.runtimeHeartbeat),
     shard: SHARD,
     capturedAt,
     archiveFormat: 'SCT1 (AES-256-GCM encrypted Screeps gzip Memory payload)',
