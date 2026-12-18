@@ -829,7 +829,7 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
    return {root,bodyPivot,head,arms,legs,wings,ears,tailPivot,gear,crest,shadow,role,phase:Math.random()*6.28};
   }
   function buildEnvironment(svg,scene,cos){
-   const mat=(color,roughness=.72,metalness=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?0.22:0});
+   const mat=(color,roughness=.72,metalness=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?0.22:0,side:THREE.DoubleSide});
    const materials={
     ground:mat(0x76aeb0,.94),wallGround:mat(0x71818a,.9),swampGround:mat(0x426b61,.96),
     road:mat(0x887e6b,.92),edge:mat(0xdbc69b,.8),
