@@ -102,9 +102,14 @@ test('dashboard exposes all five read-only operations analyses', () => {
   ]) assert.ok(html.includes(heading), 'missing operations panel: ' + heading);
   assert.ok(html.includes('<script src="analytics.js"></script>'));
   assert.ok(html.includes('ScreepsAnalytics.analyzeRoom'));
+  assert.ok(html.includes('Observed / expected ticks'));
+  assert.ok(html.includes('Blocked action results'));
+  assert.ok(html.includes('API action returned a non-range error'));
   assert.ok(html.includes('function renderOperations('));
   assert.ok(analytics.includes('travelIntentPercent'));
   assert.ok(analytics.includes('roadRecords'));
   assert.ok(analytics.includes('idleWatchlist'));
+  assert.ok(analytics.includes('expectedTickCount'));
+  assert.ok(analytics.includes('blockedActions'));
   assert.ok(html.includes('does not issue spawn requests or alter role priorities'));
 });
