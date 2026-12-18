@@ -89,6 +89,16 @@ test('dashboard presents per-tick creep actions and animated energy transfers', 
   assert.match(html, /receiverGlow/);
   assert.match(html, /SphereGeometry\(2\.6,16,12\)/);
   assert.match(html, /transfer.*withdraw.*harvest.*pickup/);
+  assert.match(html, /'transfer','withdraw','harvest','pickup','build','upgrade'/);
+  assert.match(html, /orbColorFor/);
+  assert.match(html, /action==='build'.*return 0x55e68a/);
+  assert.match(html, /action==='upgrade'.*return 0xb58cff/);
+  assert.match(html, /container:0x46d9cf/);
+  assert.match(html, /spawn:0xffae55/);
+  assert.match(html, /extension:0xf5d66f/);
+  assert.match(html, /tower:0xff667a/);
+  assert.match(html, /particle.material.color.setHex\(item.effect.color\)/);
+  assert.match(html, /particleMaterial.clone\(\)/);
   assert.match(html, /target_to_creep/);
   assert.match(html, /source_to_creep/);
   assert.match(html, /item.effect=\{from:incoming\?targetPos:creepPos,to:incoming\?creepPos:targetPos/);
