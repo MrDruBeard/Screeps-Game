@@ -117,6 +117,10 @@ test('dashboard exposes all five read-only operations analyses', () => {
   assert.ok(analytics.includes('expectedTickCount'));
   assert.ok(analytics.includes('blockedActions'));
   assert.ok(analytics.includes('estimatedAmount'));
+  assert.ok(analytics.includes('amountCoveragePercent'));
+  assert.ok(analytics.includes('storeBalance'));
+  assert.ok(html.includes('Estimate coverage'));
+  assert.ok(html.includes('Source-container net change'));
   assert.ok(analytics.includes('energyAmountKind'));
   assert.ok(html.includes('does not issue spawn requests or alter role priorities'));
 });
@@ -148,6 +152,31 @@ test('energy logistics analytics sums explicitly estimated energy amounts', () =
   ] } });
   assert.equal(result.energy.estimatedAmount, 65);
   assert.equal(result.energy.amountSamples, 2);
+  assert.equal(result.energy.actionSamples, 2);
+  assert.equal(result.energy.amountCoveragePercent, 100);
   assert.equal(result.energyRoutes.length, 2);
   assert.equal(result.energyRoutes.find(route => route.action === 'transfer').estimatedAmount, 40);
+});
+
+
+test('energy logistics compares estimates with sampled net store balances in the playback window', () => {
+  const analytics = require('../dashboard/public/analytics');
+  const result = analytics.analyzeRoom({
+    layout: { creepFrames: [{ tick: 100, creeps: [
+      ['c1', 10, 10, 'hauler', 'transfer', null, 'spawn', 11, 10, 'spawn', 'creep_to_target', 40, 'estimated'],
+    ] }, { tick: 200, creeps: [] }] },
+    economyHistory: [
+      { tick: 100, sourceContainerEnergy: 500, droppedEnergy: 50, structureEnergy: { spawn: 100, extension: 0, tower: 0, controllerContainer: 0, storage: 0 } },
+      { tick: 200, sourceContainerEnergy: 420, droppedEnergy: 20, structureEnergy: { spawn: 130, extension: 10, tower: 0, controllerContainer: 0, storage: 0 } },
+      { tick: 300, sourceContainerEnergy: 900, droppedEnergy: 0, structureEnergy: { spawn: 300, extension: 0, tower: 0, controllerContainer: 0, storage: 0 } },
+    ],
+  });
+  assert.equal(result.energy.amountCoveragePercent, 100);
+  assert.deepEqual(result.storeBalance, {
+    sampleCount: 2, fromTick: 100, toTick: 200,
+    sourceContainerDelta: -80, droppedEnergyDelta: -30,
+    spawnDelta: 30, extensionDelta: 10, spawnAndExtensionDelta: 40,
+    towerDelta: 0, controllerContainerDelta: 0, storageDelta: 0,
+  });
+});
 });
