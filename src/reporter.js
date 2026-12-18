@@ -17,7 +17,6 @@ global.__reporter = global.__reporter || { cpuSum: 0, cpuTicks: 0, alerts: {} };
 const state = global.__reporter;
 
 const LAYOUT_INTERVAL = 100;
-const CREEP_FRAME_INTERVAL = 1;
 // Keep the same bounded frame count while capturing every tick (about 7.5 minutes).
 const CREEP_HISTORY_TICKS = 150;
 const MAX_CREEP_FRAMES = 151;
@@ -210,6 +209,7 @@ global.report = function () {
 };
 
 module.exports = {
+  captureRoomLayout,
   run() {
     state.cpuSum += Game.cpu.getUsed();
     state.cpuTicks++;
