@@ -449,6 +449,7 @@ The decay values are initial tuning parameters, not universal constants. Keep th
 ### Bot decision visibility
 
 - [x] Combine traffic review/construction events with existing spawn, defence, recovery, economic-state, and upgrade-budget diagnostics in the dashboard's recent-decision timeline.
+- [x] Record the selected spawn role and rationale, energy/body deferrals, unavailable/busy spawns, and no-request decisions. Identical spawn deferrals are rate-limited to avoid filling Memory with per-tick duplicates.
 - [x] Keep decision history bounded and summaries concise. Events report observations, rule outcomes, actions, and deferral reasons; they are an auditable decision trace, not a dump of private chain-of-thought.
 - [ ] Extend structured decision records to additional planners and role/workforce decisions as those systems become more adaptive. Every new record should identify its evidence, selected action, alternatives/constraints, and later outcome where measurable.
 
