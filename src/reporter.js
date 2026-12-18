@@ -17,9 +17,9 @@ global.__reporter = global.__reporter || { cpuSum: 0, cpuTicks: 0, alerts: {} };
 const state = global.__reporter;
 
 const LAYOUT_INTERVAL = 100;
-const CREEP_FRAME_INTERVAL = 2;
-// Screeps runs at roughly one tick per three seconds: 300 ticks is about 15 minutes.
-const CREEP_HISTORY_TICKS = 300;
+const CREEP_FRAME_INTERVAL = 1;
+// Keep the same bounded frame count while capturing every tick (about 7.5 minutes).
+const CREEP_HISTORY_TICKS = 150;
 const MAX_CREEP_FRAMES = 151;
 
 function captureRoomLayout(room) {
@@ -60,19 +60,27 @@ function captureRoomLayout(room) {
     layout.terrainMap = encoded;
   }
 
-  // Keep a short, name-free position history so the dashboard can animate
-  // actual movement without asking the bot to do extra pathfinding or logging.
-  if (Game.time % CREEP_FRAME_INTERVAL === 0 || !Array.isArray(layout.creeps)) {
-    const creeps = room.find(FIND_MY_CREEPS).slice(0, 100).map(object => ({
+  // Capture every tick. Keep a bounded 151-frame window to control Memory use.
+  const creeps = room.find(FIND_MY_CREEPS).slice(0, 100).map(object => {
+    const action = object.memory.__dashboardAction;
+    const current = action && action.tick === Game.time ? action : null;
+    return {
       key: object.id, x: object.pos.x, y: object.pos.y,
       role: object.memory.role || 'unassigned',
-    }));
-    layout.creeps = creeps;
-    if (!Array.isArray(layout.creepFrames)) layout.creepFrames = [];
-    layout.creepFrames.push({ tick: Game.time, creeps });
-    const oldestTick = Game.time - CREEP_HISTORY_TICKS;
-    layout.creepFrames = layout.creepFrames.filter(frame => frame.tick >= oldestTick).slice(-MAX_CREEP_FRAMES);
-  }
+      action: current ? current.action : 'idle',
+      detail: current ? current.detail : null,
+      targetId: current ? current.targetId : null,
+      targetX: current ? current.targetX : null,
+      targetY: current ? current.targetY : null,
+      targetType: current ? current.targetType : null,
+      direction: current ? current.direction : null,
+    };
+  });
+  layout.creeps = creeps;
+  if (!Array.isArray(layout.creepFrames)) layout.creepFrames = [];
+  layout.creepFrames.push({ tick: Game.time, creeps });
+  const oldestTick = Game.time - CREEP_HISTORY_TICKS;
+  layout.creepFrames = layout.creepFrames.filter(frame => frame.tick >= oldestTick).slice(-MAX_CREEP_FRAMES);
 }
 function myRooms() {
   return _.filter(Game.rooms, r => r.controller && r.controller.my);
