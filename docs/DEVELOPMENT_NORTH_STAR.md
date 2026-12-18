@@ -482,6 +482,20 @@ Whenever a code or telemetry change creates a useful operator signal, update the
 
 These items are presentation, tooling, documentation, and operator-workflow improvements. They do not represent Screeps game-policy changes.
 
+### SquishyAJ command centre · 2026-12-18
+
+- [x] Establish SquishyAJ as the colony identity for the local Firefox prototype, with Mosslight by day, Moonwell by night and a capybara badge.
+- [x] Add six role-specific cryptids, work animations, creep tags and a model viewer for structures and construction stages in the local prototype.
+- [x] Combine recorded movement and building layouts into an eight-hour replay window, starting 15 minutes from the last distinct recording. Offer optional gap skipping and playback up to 96×. Times are estimates and missing ticks remain marked.
+- [x] Add Colony insights to compare dropped energy with spawn reserves, check delivery capacity and hauling demand, and review road traffic before and after construction.
+- [x] Add a North Star tab that reads this GitHub Markdown file and identifies offline copies.
+- [x] Give the largest active haulers a load-based Caddy to Nessie transformation in the local viewer. Require a recorded capacity of at least 250, equal to the largest hauler capacity in the frame, and a load above 50%. Keep smaller, half-full, empty and unknown haulers as Caddies.
+- [x] Separate Pages publishing from game uploads for roadmap and dashboard-only pushes. Mixed pushes containing bot changes still deploy normally.
+- [ ] Integrate the local prototype into the published dashboard after review. Preserve the existing telemetry and bot workflows.
+- [ ] Measure gaps between archives and improve recording coverage within CPU and Memory limits.
+
+These entries describe the local prototype. Publishing the roadmap does not publish the prototype or change game policy.
+
 ### Dashboard and 3D map changelog — 2026-12-18
 
 - [x] Make the native Three.js colony map the only map renderer. Remove the legacy SVG/isometric 2D/2.5D rendering and its separate animation, zoom, and pan code; retain only the minimal map data carrier required by the 3D renderer.
@@ -514,7 +528,7 @@ These are standing rules for every future work session, not optional roadmap sug
 ### Deployment and post-merge verification
 
 - [x] Require the pull-request validation workflow (`npm install` and `npm run validate`) to pass before merging.
-- [x] Verify the main-branch Screeps deployment workflow, including validation, shard3 upload, 25-tick settling period, and encrypted post-deployment Memory snapshot.
+- [x] When gameplay deployment is triggered, verify the main-branch Screeps deployment workflow, including validation, shard3 upload, 25-tick settling period, and encrypted post-deployment Memory snapshot.
 - [x] When `dashboard/public/**` changes, verify the GitHub Pages deployment workflow separately.
 - [x] Report deployment success only after the corresponding workflow jobs and post-deployment snapshot have completed.
 

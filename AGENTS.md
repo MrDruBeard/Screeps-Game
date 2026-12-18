@@ -10,16 +10,16 @@ These instructions are part of the project and must be followed in every work se
 
 ## Every feature/change and every merge
 1. Update tests with the implementation.
-2. Update `docs/DEVELOPMENT_NORTH_STAR.md` with verified status changes and a dated changelog entry. Keep game-function work in its milestone and dashboard/tooling-only work in **Miscellaneous / Dashboard**.
+2. Update `docs/DEVELOPMENT_NORTH_STAR.md` with verified status changes and a dated changelog entry. Record local prototype additions too, explicitly labelling their deployment status. Keep game-function work in its milestone and dashboard/tooling-only work in **Miscellaneous / Dashboard**.
 3. The dashboard North Star must render from that canonical Markdown file; do not maintain a second hard-coded checklist. Its status ordering is automatic.
 4. Update the dashboard whenever a new or changed signal, feature, status, or useful project context can be reflected in the UI.
 5. Validate on a feature branch and use a pull request. Do not merge until the required validation checks pass.
 
 ## Deployment sequence and verification
 - Pull-request validation: GitHub Actions runs `npm install` and `npm run validate` (which runs `npm run check` and the Node test suite).
-- Every push to `main` or `master` triggers `.github/workflows/deploy.yml`. That workflow installs dependencies, validates again, deploys the bot to Screeps shard3 with `node scripts/deploy.js`, waits for 25 game ticks, fetches and encrypts the post-deployment Memory snapshot, and pushes the archive to `telemetry-data`.
+- Pushes to `main` or `master` that include files outside `dashboard/public/**`, `docs/DEVELOPMENT_NORTH_STAR.md`, `AGENTS.md` and `.github/workflows/deploy.yml` trigger `.github/workflows/deploy.yml`. That workflow installs dependencies, validates again, deploys the bot to Screeps shard3 with `node scripts/deploy.js`, waits for 25 game ticks, fetches and encrypts the post-deployment Memory snapshot, and pushes the archive to `telemetry-data`.
 - Changes under `dashboard/public/**` or `docs/DEVELOPMENT_NORTH_STAR.md` trigger `.github/workflows/dashboard-pages.yml`. The workflow copies the canonical North Star into the published dashboard artifact, then publishes `dashboard/public` to GitHub Pages. The Pages workflow can also be started manually.
-- After merge, inspect the actual workflow runs and job steps. Confirm Screeps deployment and its post-deployment snapshot completed; when dashboard files changed, also confirm the Pages deployment completed. Never report a deployment as successful while it is queued or running.
+- After merge, inspect the actual workflow runs and job steps. For pushes that trigger the bot workflow, confirm Screeps deployment and its post-deployment snapshot completed; when dashboard files changed, also confirm the Pages deployment completed. Never report a deployment as successful while it is queued or running.
 - Live dashboard: https://mrdrubeard.github.io/Screeps-Game/
 
 ## North Star dashboard source of truth

@@ -3,6 +3,12 @@ name: Deploy to Screeps
 on:
   push:
     branches: [main, master]
+    # Publishing presentation or project notes alone needs no bot upload.
+    paths-ignore:
+      - 'docs/DEVELOPMENT_NORTH_STAR.md'
+      - 'dashboard/public/**'
+      - 'AGENTS.md'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
