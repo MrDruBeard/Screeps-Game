@@ -96,3 +96,22 @@ test('records non-range action errors as blocked instead of idle', () => {
     direction: null, detail: 'withdraw:-8', energyAmount: null, energyAmountKind: null,
   });
 });
+
+test('classifies controller, construction site and source targets for animation', () => {
+  global.Game = { time: 45 };
+  global.OK = 0;
+  global.ERR_NOT_IN_RANGE = -9;
+  const activity = require('../src/activity');
+  const creep = { memory: {} };
+  const controller = { id: 'controller-1', pos: { x: 25, y: 25 }, level: 3, ticksToDowngrade: 10000 };
+  const site = { id: 'site-1', pos: { x: 12, y: 13 }, structureType: 'extension', progressTotal: 500 };
+  const source = { id: 'source-1', pos: { x: 8, y: 9 }, energy: 1500, energyCapacity: 3000 };
+  activity.recordResult(creep, 'upgrade', controller, OK, 'creep_to_target');
+  assert.equal(creep.memory.__dashboardAction.targetType, 'controller');
+  assert.equal(creep.memory.__dashboardAction.action, 'upgrade');
+  activity.recordResult(creep, 'build', site, OK, 'creep_to_target');
+  assert.equal(creep.memory.__dashboardAction.targetType, 'extension');
+  assert.equal(creep.memory.__dashboardAction.action, 'build');
+  activity.recordResult(creep, 'harvest', source, OK, 'source_to_creep');
+  assert.equal(creep.memory.__dashboardAction.targetType, 'source');
+});
