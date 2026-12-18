@@ -17,9 +17,9 @@ global.__reporter = global.__reporter || { cpuSum: 0, cpuTicks: 0, alerts: {} };
 const state = global.__reporter;
 
 const LAYOUT_INTERVAL = 100;
-// Keep the same bounded frame count while capturing every tick (about 7.5 minutes).
-const CREEP_HISTORY_TICKS = 150;
-const MAX_CREEP_FRAMES = 151;
+// Retain just over 15 minutes of consecutive game ticks at normal Screeps speed.
+const CREEP_HISTORY_TICKS = 300;
+const MAX_CREEP_FRAMES = 301;
 
 function captureRoomLayout(room) {
   const memory = room.memory;
@@ -59,7 +59,7 @@ function captureRoomLayout(room) {
     layout.terrainMap = encoded;
   }
 
-  // Capture every tick. Keep a bounded 151-frame window to control Memory use.
+  // Capture every tick. Store history as compact tuples to keep the 301-frame window Memory-safe.
   const creeps = room.find(FIND_MY_CREEPS).slice(0, 100).map(object => {
     const action = object.memory.__dashboardAction;
     const current = action && action.tick === Game.time ? action : null;
@@ -77,7 +77,11 @@ function captureRoomLayout(room) {
   });
   layout.creeps = creeps;
   if (!Array.isArray(layout.creepFrames)) layout.creepFrames = [];
-  layout.creepFrames.push({ tick: Game.time, creeps });
+  const compactCreeps = creeps.map(creep => [
+    creep.key, creep.x, creep.y, creep.role, creep.action, creep.detail,
+    creep.targetId, creep.targetX, creep.targetY, creep.targetType, creep.direction,
+  ]);
+  layout.creepFrames.push({ tick: Game.time, creeps: compactCreeps });
   const oldestTick = Game.time - CREEP_HISTORY_TICKS;
   layout.creepFrames = layout.creepFrames.filter(frame => frame.tick >= oldestTick).slice(-MAX_CREEP_FRAMES);
 }
