@@ -179,7 +179,7 @@ test('adaptive road placement requires repeated confidence and a high score', ()
   room.memory.traffic.candidateHistory['19:20'].firstSampleTick = 0;
   room.memory.traffic.candidateHistory['19:21'].samples = 3;
   room.memory.traffic.candidateHistory['19:21'].firstSampleTick = 0;
-  assert.deepEqual(traffic.getApprovedRoadCandidates(room, 10).map(c => c.x + ':' + c.y), ['19:20']);
+  assert.equal(traffic.getApprovedRoadCandidates(room, 10).map(c => c.x + ':' + c.y).join(','), '19:20');
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 1);
 });
@@ -207,6 +207,9 @@ test('adaptive construction respects per-interval, global, room, and pending-roa
 
   game.time = 2000;
   game.constructionSites = {};
+  Object.keys(room.memory.traffic.candidateHistory).forEach(key => {
+    room.memory.traffic.candidateHistory[key].lastSampleTick = game.time;
+  });
   room.sites.length = 8;
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 8); // room-wide reserve is preserved
