@@ -261,8 +261,11 @@ test('energy transfers use named throw and catch poses with a one-second arcing 
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
   assert.match(html, /THROWING ENERGY/);
   assert.match(html, /CATCHING ENERGY/);
-  assert.match(html, /duration:1000,arcHeight:24/);
+  assert.match(html, /duration:1000,arcHeight:68/);
   assert.match(html, /4\*item\.effect\.arcHeight\*t\*\(1-t\)/);
   assert.match(html, /item\.model\.arms\[0\]\.rotation\.x/);
+  assert.ok(html.includes('makeGlow(0x36a9ff),receiverGlow=makeGlow(0xa855f7)'));
+  assert.ok(html.includes('participantGlow=incoming?item.receiverGlow:item.senderGlow'));
+  assert.ok(html.includes('participantGlow.position.copy(creepPos)'));
   assert.match(html, /item\.effect\.pose==='throw'\?1:-1/);
 });
