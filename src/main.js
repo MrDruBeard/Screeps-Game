@@ -29,14 +29,14 @@ module.exports.loop = function () {
     const room = Game.rooms[roomName];
     if (room.controller && room.controller.my) {
       traffic.drawHeatmap(room);
-      const trafficCandidatesAvailable = traffic.hasRoadCandidates(room);
-      // Traffic-scored road candidates are report-only until separately approved.
-      planner.run(room, { skipFallbackRoads: trafficCandidatesAvailable });
-      traffic.reportCandidates(room);
-      // Outcome sampling is observational and remains active while road construction is disabled.
-      traffic.sampleRoadOutcomes(room);
-      // Confidence is sampled separately from per-tick candidate checks and remains report-only.
+      // Confidence snapshots feed the guarded road approval rule before the builder runs.
       traffic.recordCandidateSnapshot(room);
+      // Only repeated, high-scoring traffic candidates may create road sites; legacy bulk
+      // spawn-to-source road placement stays disabled so it cannot bypass the pending cap.
+      traffic.planAdaptiveRoads(room);
+      planner.run(room, { skipFallbackRoads: true });
+      traffic.reportCandidates(room);
+      traffic.sampleRoadOutcomes(room);
       economy.run(room);
       economicPolicy.run(room, economy);
       spawner.run(room);

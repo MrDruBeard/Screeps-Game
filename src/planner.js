@@ -1,5 +1,5 @@
 const MAX_PENDING_SITES = 5;
-const MAX_PENDING_ROAD_SITES = 10;
+const MAX_PENDING_ROAD_SITES = 8;
 const RUN_INTERVAL = 25;
 const ROAD_RECHECK = 1500;
 const ROAD_MIN_RCL = 3;
@@ -108,7 +108,8 @@ function planRoads(room, spawn) {
   const mem = room.memory.planner;
   if (mem.roadsDoneAt && Game.time - mem.roadsDoneAt < ROAD_RECHECK) return;
 
-  let pending = room.find(FIND_CONSTRUCTION_SITES).length;
+  let pending = room.find(FIND_CONSTRUCTION_SITES)
+    .filter(site => site.structureType === STRUCTURE_ROAD).length;
   if (pending >= MAX_PENDING_ROAD_SITES) return;
 
   const targets = room.find(FIND_SOURCES).map(s => ({ pos: s.pos, range: 1 }));
