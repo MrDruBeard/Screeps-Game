@@ -226,6 +226,7 @@ function scoreConnectivity(x, y, infrastructure) {
     score: (adjacentRoad ? 100 : 0) + (adjacentAnchor ? 60 : 0) + (nearAnchor ? 15 : 0),
     adjacentRoad,
     adjacentAnchor,
+    nearAnchor,
   };
 }
 
@@ -251,9 +252,18 @@ function getRoadCandidates(room, limit) {
 
     const connection = scoreConnectivity(x, y, infrastructure);
     if (!connection.connected) continue;
-    const score = Math.round(tile.hits * 10 + connection.score);
+    const trafficScore = Math.round(tile.hits * 10);
+    const connectivityScore = connection.score;
+    const score = trafficScore + connectivityScore;
+    const reasons = ['repeated movement'];
+    if (connection.adjacentRoad) reasons.push('adjacent to existing road');
+    if (connection.adjacentAnchor) reasons.push('adjacent to infrastructure');
+    else if (connection.nearAnchor) reasons.push('near infrastructure');
     candidates.push({
       x, y, hits: Math.round(tile.hits), share, score,
+      trafficScore,
+      connectivityScore,
+      reasons,
       adjacentRoad: connection.adjacentRoad,
       adjacentInfrastructure: connection.adjacentAnchor,
     });

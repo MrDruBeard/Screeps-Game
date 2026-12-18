@@ -258,3 +258,50 @@ test('heatmap shows a collecting indicator when no movement has been recorded ye
   assert.equal(drawn.texts.length, 1);
   assert.equal(drawn.texts[0].value, 'Traffic: collecting movement data');
 });
+
+
+test('movement is attributed only to the owned destination room', () => {
+  const owned = makeRoom('W1N1');
+  const neutral = makeRoom('W1N2');
+  neutral.controller.my = false;
+  const creep = { pos: { roomName: owned.name, x: 10, y: 10 }, room: owned, memory: {} };
+  const game = { time: 1, rooms: { W1N1: owned, W1N2: neutral }, creeps: { c1: creep } };
+  const traffic = loadTraffic(game);
+
+  traffic.run();
+  creep.pos = { roomName: neutral.name, x: 11, y: 10 };
+  creep.room = neutral;
+  game.time++;
+  traffic.run();
+  assert.equal(owned.memory.traffic.totalMoves, 0);
+  assert.equal(neutral.memory.traffic, undefined);
+
+  creep.pos = { roomName: owned.name, x: 12, y: 10 };
+  creep.room = owned;
+  game.time++;
+  traffic.run();
+  assert.equal(owned.memory.traffic.totalMoves, 1);
+  assert.equal(owned.memory.traffic.tiles['12:10'].hits, 1);
+});
+
+test('road candidates expose score components and human-readable reasons', () => {
+  const room = makeRoom();
+  room.structures.push(
+    { structureType: 'road', pos: { x: 10, y: 10 } },
+    { structureType: 'spawn', pos: { x: 20, y: 20 } }
+  );
+  seedTraffic(room, { '11:10': 30, '19:20': 25 });
+  const traffic = loadTraffic({ time: 1, rooms: { W1N1: room }, creeps: {} });
+  const candidates = traffic.getRoadCandidates(room, 10);
+  const roadAdjacent = candidates.find(c => c.x === 11 && c.y === 10);
+  const spawnAdjacent = candidates.find(c => c.x === 19 && c.y === 20);
+
+  assert.equal(roadAdjacent.trafficScore, 300);
+  assert.equal(roadAdjacent.connectivityScore, 100);
+  assert.equal(roadAdjacent.score, 400);
+  assert.deepEqual(Array.from(roadAdjacent.reasons), ['repeated movement', 'adjacent to existing road']);
+  assert.equal(spawnAdjacent.trafficScore, 250);
+  assert.equal(spawnAdjacent.connectivityScore, 60);
+  assert.equal(spawnAdjacent.score, 310);
+  assert.ok(spawnAdjacent.reasons.includes('adjacent to infrastructure'));
+});
