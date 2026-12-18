@@ -482,6 +482,18 @@ Whenever a code or telemetry change creates a useful operator signal, update the
 
 These items are presentation, tooling, documentation, and operator-workflow improvements. They do not represent Screeps game-policy changes.
 
+### SquishyAJ command centre · 2026-12-18
+
+- [x] Establish SquishyAJ as the colony identity for the local Firefox prototype, with Mosslight by day, Moonwell by night and a capybara badge.
+- [x] Add six role-specific cryptids, work animations, creep tags and a model viewer for structures and construction stages in the local prototype.
+- [x] Combine recorded movement and building layouts into an eight-hour replay window, starting 15 minutes from the last distinct recording. Offer optional gap skipping and playback up to 96×. Times are estimates and missing ticks remain marked.
+- [x] Add Colony insights to compare dropped energy with spawn reserves, check delivery capacity and hauling demand, and review road traffic before and after construction.
+- [x] Add a North Star tab that reads this GitHub Markdown file and identifies offline copies.
+- [ ] Integrate the local prototype into the published dashboard after review. Preserve the existing telemetry and bot workflows.
+- [ ] Measure gaps between archives and improve recording coverage within CPU and Memory limits.
+
+These entries describe the local prototype. Publishing the roadmap does not publish the prototype or change game policy.
+
 ### Dashboard and 3D map changelog — 2026-12-18
 
 - [x] Make the native Three.js colony map the only map renderer. Remove the legacy SVG/isometric 2D/2.5D rendering and its separate animation, zoom, and pan code; retain only the minimal map data carrier required by the 3D renderer.
