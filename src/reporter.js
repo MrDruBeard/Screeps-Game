@@ -17,32 +17,62 @@ global.__reporter = global.__reporter || { cpuSum: 0, cpuTicks: 0, alerts: {} };
 const state = global.__reporter;
 
 const LAYOUT_INTERVAL = 100;
+const CREEP_FRAME_INTERVAL = 5;
+const MAX_CREEP_FRAMES = 12;
 
 function captureRoomLayout(room) {
   const memory = room.memory;
-  if (memory.layout && Game.time - (memory.layout.tick || 0) < LAYOUT_INTERVAL) return;
-  const position = object => ({ x: object.pos.x, y: object.pos.y });
-  const structures = room.find(FIND_STRUCTURES).map(object => ({
-    x: object.pos.x, y: object.pos.y, type: object.structureType,
-    hits: typeof object.hits === 'number' ? object.hits : null,
-    hitsMax: typeof object.hitsMax === 'number' ? object.hitsMax : null,
-  })).slice(0, 500);
-  const sources = room.find(FIND_SOURCES).map(object => position(object));
-  const minerals = room.find(FIND_MINERALS).map(object => position(object));
-  const sites = room.find(FIND_CONSTRUCTION_SITES).map(object => ({
-    x: object.pos.x, y: object.pos.y, type: object.structureType,
-    progress: object.progress, progressTotal: object.progressTotal,
-  })).slice(0, 100);
-  const creeps = room.find(FIND_MY_CREEPS).map(object => ({
-    x: object.pos.x, y: object.pos.y, role: object.memory.role || 'unassigned',
-  })).slice(0, 100);
-  memory.layout = {
-    tick: Game.time,
-    controller: room.controller ? position(room.controller) : null,
-    structures, sources, minerals, sites, creeps,
-  };
-}
+  let layout = memory.layout;
+  if (!layout || Game.time - (layout.tick || 0) >= LAYOUT_INTERVAL) {
+    const position = object => ({ x: object.pos.x, y: object.pos.y });
+    const structures = room.find(FIND_STRUCTURES).map(object => ({
+      x: object.pos.x, y: object.pos.y, type: object.structureType,
+      hits: typeof object.hits === 'number' ? object.hits : null,
+      hitsMax: typeof object.hitsMax === 'number' ? object.hitsMax : null,
+    })).slice(0, 500);
+    const sources = room.find(FIND_SOURCES).map(object => position(object));
+    const minerals = room.find(FIND_MINERALS).map(object => position(object));
+    const sites = room.find(FIND_CONSTRUCTION_SITES).map(object => ({
+      x: object.pos.x, y: object.pos.y, type: object.structureType,
+      progress: object.progress, progressTotal: object.progressTotal,
+    })).slice(0, 100);
+    layout = memory.layout = {
+      tick: Game.time,
+      controller: room.controller ? position(room.controller) : null,
+      structures, sources, minerals, sites, creeps: [],
+      terrainMap: layout && layout.terrainMap,
+      creepFrames: layout && Array.isArray(layout.creepFrames) ? layout.creepFrames : [],
+    };
+  }
 
+  // Terrain is static for a room; capture the complete 50 × 50 grid once.
+  if (typeof layout.terrainMap !== 'string' || layout.terrainMap.length !== 2500) {
+    const terrain = room.getTerrain();
+    let encoded = '';
+    for (let y = 0; y < 50; y++) {
+      for (let x = 0; x < 50; x++) {
+        const tile = terrain.get(x, y);
+        encoded += (tile & TERRAIN_MASK_WALL) ? '1' : (tile & TERRAIN_MASK_SWAMP) ? '2' : '0';
+      }
+    }
+    layout.terrainMap = encoded;
+  }
+
+  // Keep a short, name-free position history so the dashboard can animate
+  // actual movement without asking the bot to do extra pathfinding or logging.
+  if (Game.time % CREEP_FRAME_INTERVAL === 0 || !Array.isArray(layout.creeps)) {
+    const creeps = room.find(FIND_MY_CREEPS).slice(0, 100).map(object => ({
+      key: object.id, x: object.pos.x, y: object.pos.y,
+      role: object.memory.role || 'unassigned',
+    }));
+    layout.creeps = creeps;
+    if (!Array.isArray(layout.creepFrames)) layout.creepFrames = [];
+    layout.creepFrames.push({ tick: Game.time, creeps });
+    if (layout.creepFrames.length > MAX_CREEP_FRAMES) {
+      layout.creepFrames.splice(0, layout.creepFrames.length - MAX_CREEP_FRAMES);
+    }
+  }
+}
 function myRooms() {
   return _.filter(Game.rooms, r => r.controller && r.controller.my);
 }
