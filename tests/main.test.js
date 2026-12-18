@@ -37,7 +37,7 @@ test('main loop runs migrations before other bot systems and keeps road candidat
     },
     'role.harvester': { run: creep => calls.push(['harvester', creep.name]) },
     'role.upgrader': { run() {} }, 'role.builder': { run() {} },
-    'role.miner': { run() {} }, 'role.hauler': { run() {} },
+    'role.miner': { run() {} }, 'role.hauler': { run() {} }, 'role.defender': { run() {} }, 'role.defender': { run() {} },
   };
   const ownedRoom = { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } };
   const neutralRoom = { name: 'W2N2', controller: { my: false } };
