@@ -13,8 +13,12 @@ function loadSpawner(creeps = {}) {
     WORK: 'work',
     CARRY: 'carry',
     MOVE: 'move',
+    TOUGH: 'tough',
+    RANGED_ATTACK: 'ranged_attack',
     RESOURCE_ENERGY: 'energy',
-    BODYPART_COST: { work: 100, carry: 50, move: 50 },
+    FIND_MY_STRUCTURES: 5,
+    OK: 0,
+    BODYPART_COST: { work: 100, carry: 50, move: 50, tough: 10, ranged_attack: 150 },
     _: { filter: (collection, fn) => Object.values(collection).filter(fn) },
     require(name) {
       if (name === 'utils') return { controllerContainer: () => null };
@@ -72,6 +76,57 @@ test('spawner fills builder demand before adding controller upgraders', () => {
   const upgraderPlan = spawner.nextPlan(room, {}, sources, true, 3);
   assert.equal(upgraderPlan.role, 'upgrader');
   assert.equal(upgraderPlan.body.length, 3);
+});
+
+
+test('reserve defender is a low-cost ranged unit', () => {
+  const spawner = loadSpawner();
+  assert.deepEqual(Array.from(spawner.bodyDefender(300)), ['tough', 'ranged_attack', 'move']);
+  assert.deepEqual(Array.from(spawner.bodyDefender(200)), []);
+});
+
+test('Safe Mode activates only when a hostile is close to a critical owned structure', () => {
+  const spawner = loadSpawner();
+  let activations = 0;
+  const structure = { structureType: 'spawn', pos: { x: 10, y: 10 } };
+  const room = {
+    controller: {
+      safeMode: 0,
+      safeModeAvailable: 1,
+      activateSafeMode() { activations++; return 0; },
+    },
+    find(type) { return type === 5 ? [structure] : []; },
+  };
+  const distant = { pos: { inRangeTo: () => false } };
+  const nearby = { pos: { inRangeTo: (pos, range) => range === 5 } };
+  assert.equal(spawner.activateSafeModeIfThreatened(room, [distant]), false);
+  assert.equal(activations, 0);
+  assert.equal(spawner.activateSafeModeIfThreatened(room, [nearby]), true);
+  assert.equal(activations, 1);
+});
+
+test('spawner creates one reserve defender after essential pre-container roles are staffed', () => {
+  const creeps = {};
+  for (let i = 0; i < 4; i++) creeps['harvester' + i] = creep('harvester', ['work', 'carry', 'move']);
+  for (let i = 0; i < 2; i++) creeps['upgrader' + i] = creep('upgrader', ['work', 'carry', 'move']);
+  const spawner = loadSpawner(creeps);
+  let spawned = null;
+  const spawn = { spawning: false, spawnCreep(body, name, options) { spawned = { body, name, options }; return 0; } };
+  const sources = [1, 2].map(id => ({ id: 's' + id, pos: { findInRange: () => [] } }));
+  const room = {
+    name: 'W1N1', energyCapacityAvailable: 300, energyAvailable: 210, memory: {},
+    find(type) {
+      if (type === 1) return [spawn];
+      if (type === 2) return [];
+      if (type === 3) return sources;
+      if (type === 4) return [];
+      return [];
+    },
+  };
+  spawner.run(room);
+  assert.ok(spawned);
+  assert.deepEqual(Array.from(spawned.body), ['tough', 'ranged_attack', 'move']);
+  assert.equal(spawned.options.memory.role, 'defender');
 });
 
 test('pre-container setup prioritises harvesters, then builders, then upgraders', () => {
