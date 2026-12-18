@@ -360,3 +360,12 @@ The same backup reported 8 completed roads, 3 pending road sites, and 11 total r
 - Add travel-intent versus actual movement stall durations and route-level journey summaries.
 - Collect enough post-build road samples before evaluating traffic changes; later add route-time/delivery comparisons if reliable measurements can be obtained.
 - Keep all five dashboards observational until their metrics have been validated against live examples.
+
+
+### Telemetry quality follow-up — 2026-12-18
+
+The first post-deployment snapshot for the operations dashboard covered a 301-tick span but contained 246 observed frames, leaving 55 missing ticks. The dashboard now reports observed ticks against the expected span, and role movement percentages use only consecutive observed intervals.
+
+The initial action recorder treated only successful actions and ERR_NOT_IN_RANGE as explicit intents; other API error results previously fell through to the default idle label. The recorder now marks those results as blocked with the attempted action and error code. The dashboard separates blocked action frames from idle frames and lists the recorded error codes. Older frames cannot be retroactively reclassified, so their idle figures must be interpreted as “no successful or out-of-range action intent recorded,” not definitive proof that the creep was intentionally idle.
+
+This is telemetry-only instrumentation. It does not change the action result, movement, task selection, spawning, or any other bot decision.

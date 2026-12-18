@@ -23,6 +23,7 @@ function record(creep, action, target, direction, detail) {
 function recordResult(creep, action, target, result, direction) {
   if (result === OK) record(creep, action, target, direction);
   else if (result === ERR_NOT_IN_RANGE) record(creep, 'travel', target, null, action);
+  else record(creep, 'blocked', target, null, action + ':' + result);
   return result;
 }
 function travel(creep, target, purpose) {
