@@ -1,3 +1,5 @@
+const activity = require('activity');
+
 module.exports = {
   run(creep) {
     const source = Game.getObjectById(creep.memory.sourceId);
@@ -8,10 +10,13 @@ module.exports = {
       filter: s => s.structureType === STRUCTURE_CONTAINER,
     })[0];
     if (container && !creep.pos.isEqualTo(container.pos)) {
+      activity.travel(creep, container, 'positioning');
       creep.moveTo(container.pos);
       return;
     }
 
-    if (creep.harvest(source) === ERR_NOT_IN_RANGE) creep.moveTo(source);
+    const result = creep.harvest(source);
+    activity.recordResult(creep, 'harvest', source, result, 'source_to_creep');
+    if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, source, 'harvest'); creep.moveTo(source); }
   },
 };
