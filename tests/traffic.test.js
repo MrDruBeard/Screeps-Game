@@ -199,7 +199,7 @@ test('traffic decision snapshots classify approved, emerging, waiting, disconnec
   assert.equal(room.memory.traffic.dashboardDecisionTiles.length, 8);
 });
 
-test('adaptive road placement requires repeated confidence and a high score', () => {
+test('policy B approves candidates at 0.35% share, two snapshots, and score 300', () => {
   const room = makeRoom();
   room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
   seedTraffic(room, { '19:20': 60, '19:21': 40 }, 100);
@@ -207,15 +207,9 @@ test('adaptive road placement requires repeated confidence and a high score', ()
   const game = { time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
   const traffic = loadTraffic(game);
 
-  assert.equal(traffic.planAdaptiveRoads(room), false);
-  assert.equal(room.sites.length, 0);
-  assert.equal(traffic.getApprovedRoadCandidates(room, 10).length, 0);
-
-  room.memory.traffic.candidateHistory['19:20'].samples = 3;
-  room.memory.traffic.candidateHistory['19:20'].firstSampleTick = 0;
-  room.memory.traffic.candidateHistory['19:21'].samples = 3;
-  room.memory.traffic.candidateHistory['19:21'].firstSampleTick = 0;
   assert.equal(traffic.getApprovedRoadCandidates(room, 10).map(c => c.x + ':' + c.y).join(','), '19:20');
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 1);
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 1);
 });
