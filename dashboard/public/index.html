@@ -173,6 +173,38 @@ main{max-width:1500px;padding:24px 28px 64px}
 .iso-map-wrap .map-dot.mineral{background:#c9a6d9}
 .iso-map-wrap .map-dot.wall{background:#8b969a;border:1px solid #d0b66c}
 
+/* Living colony motion: lightweight browser-side ambience */
+.iso-map{isolation:isolate}
+.iso-map .iso-ground-tile{animation:ground-shimmer 8s ease-in-out infinite alternate}
+.iso-map .iso-road-link{stroke-dasharray:2 8;animation:road-flow 5s linear infinite}
+.iso-map .iso-resource{transform-box:fill-box;transform-origin:center;animation:resource-breathe 3.8s ease-in-out infinite}
+.iso-map .iso-mineral{transform-box:fill-box;transform-origin:center;animation:mineral-glint 4.8s ease-in-out infinite}
+.iso-map .iso-creep{transform-box:fill-box;transform-origin:center;translate:0 0;animation:creep-idle 1.15s ease-in-out infinite}
+.iso-map .iso-creep:nth-of-type(2n){animation-delay:-.55s}
+.iso-map .iso-building-spawn{animation:spawn-heartbeat 3.2s ease-in-out infinite}
+.iso-map .iso-building-spawn>ellipse:nth-of-type(2){animation:spawn-core 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.iso-map .iso-building-extension>path:nth-of-type(3){animation:extension-charge 3.5s ease-in-out infinite}
+.iso-map .iso-building-tower>circle{animation:tower-scan 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.iso-map .iso-site{animation:construction-pulse 1.8s ease-in-out infinite}
+.iso-map .iso-rampart{animation:rampart-glow 4s ease-in-out infinite}
+.iso-map .iso-controller>circle:first-of-type{animation:controller-signal 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.iso-map .iso-scene-light{pointer-events:none}
+@keyframes ground-shimmer{from{fill-opacity:.16}to{fill-opacity:.25}}
+@keyframes road-flow{to{stroke-dashoffset:-20}}
+@keyframes resource-breathe{0%,100%{opacity:.88}50%{opacity:1;filter:drop-shadow(0 0 3px #d9e5a877)}}
+@keyframes mineral-glint{0%,100%{opacity:.9}45%{opacity:1;filter:drop-shadow(0 0 4px #e9c9f099)}}
+@keyframes creep-idle{0%,100%{translate:0 0}50%{translate:0 -1.35px}}
+@keyframes spawn-heartbeat{0%,100%{filter:drop-shadow(0 2px 1.5px #4b3b2b70)}50%{filter:drop-shadow(0 2px 5px #8ce5e0aa)}}
+@keyframes spawn-core{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes extension-charge{0%,100%{opacity:.68}50%{opacity:1}}
+@keyframes tower-scan{0%,100%{opacity:.75}50%{opacity:1;filter:drop-shadow(0 0 2px #ffd69a)}}
+@keyframes construction-pulse{0%,100%{opacity:.72}50%{opacity:1}}
+@keyframes rampart-glow{0%,100%{opacity:.75}50%{opacity:1;filter:drop-shadow(0 0 3px #f4d783aa)}}
+@keyframes controller-signal{0%,100%{opacity:.72}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .iso-map .iso-ground-tile,.iso-map .iso-road-link,.iso-map .iso-resource,.iso-map .iso-mineral,.iso-map .iso-creep,.iso-map .iso-building-spawn,.iso-map .iso-building-spawn>ellipse:nth-of-type(2),.iso-map .iso-building-extension>path:nth-of-type(3),.iso-map .iso-building-tower>circle,.iso-map .iso-site,.iso-map .iso-rampart,.iso-map .iso-controller>circle:first-of-type{animation:none!important;translate:none!important}
+}
+
 /* Isometric colony showcase treatment: warm, layered, but telemetry-only */
 .colony-map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:15px}
 .iso-scene-card{border:1px solid #d7e0e7;border-radius:13px;background:linear-gradient(160deg,#fff,#f7f9fb);overflow:hidden;box-shadow:0 4px 14px #253b5010;min-width:0}
