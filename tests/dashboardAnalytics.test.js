@@ -181,3 +181,34 @@ test('energy logistics compares estimates with sampled net store balances in the
     towerDelta: 0, controllerContainerDelta: 0, storageDelta: 0,
   });
 });
+
+
+test('dashboard navigation is consolidated into two focused destinations', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  const tabs = [...html.matchAll(/<button class="tab[^"]*" data-tab="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(tabs, ['overview', 'traffic-workforce']);
+  assert.match(html, /id="overview"[^>]*aria-labelledby="overviewTitle"/);
+  assert.match(html, /id="traffic-workforce"[^>]*aria-labelledby="trafficWorkforceTitle"/);
+  assert.match(html, /id="detail-traffic"[^>]* open/);
+  assert.match(html, /id="detail-workforce"/);
+  assert.match(html, /data-open-detail=/);
+  assert.match(html, /id="colonyMaps" class="colony-map-grid"/);
+  assert.match(html, /Traffic heatmap: On/);
+  assert.match(html, /Decision heatmap: Off/);
+  assert.match(html, /aria-pressed="false"/);
+  assert.match(html, /prefers-reduced-motion:reduce/);
+});
+
+test('dashboard exposes bounded telemetry loop errors without treating coverage gaps as errors', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  const backup = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'backup-telemetry.js'), 'utf8');
+  assert.match(html, /telemetryIntegrity/);
+  assert.match(html, /telemetryErrorTable/);
+  assert.match(html, /No game-loop errors recorded in this archived snapshot/);
+  assert.match(html, /Missing frames are still tracked separately as coverage gaps/);
+  assert.match(backup, /memory\.telemetryErrors\.slice\(-12\)/);
+});

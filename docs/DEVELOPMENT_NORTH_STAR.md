@@ -379,3 +379,11 @@ This is telemetry-only instrumentation. It does not change the action result, mo
 - The dashboard compares those estimates with periodic net stock changes for source containers, dropped energy, spawns, extensions, towers, controller containers, and storage when at least two economy samples fall inside the playback window. These are contextual balances, not exact per-creep delivery attribution, because production and consumption can occur between samples. The sum of harvest, pickup, withdrawal, and transfer estimates is gross action volume and may count the same energy at multiple stages.
 - 3D transfer playback uses a larger additive energy orb plus animated glow volumes at sender and receiver. Creep action labels have a higher render order and remain visible above ground overlays.
 - All additions are observational. No creep tasks, movement, role allocation, spawning, energy policy, defence, or road construction behaviour changes.
+
+
+### Telemetry resilience and dashboard command-centre follow-up
+
+- The main loop now attempts the reporter from a `finally` path when any earlier phase throws. The original game-loop exception is rethrown unchanged; a secondary reporter error is recorded where possible and does not replace an already-active original error.
+- Loop failures are stored as at most 12 compact records in `Memory.telemetryErrors` with tick, phase, error name, and a bounded message. Encrypted telemetry backups export only those bounded fields; no stack traces or creep names are included.
+- The dashboard navigation is consolidated into Overview and Traffic & Workforce. The 3D colony view is the primary Overview surface, with its traffic heatmap and decision overlays controlled directly on the map. Supporting analysis is grouped into collapsible topic sections.
+- This is observability and presentation only. It does not change creep task selection, movement, role allocation, spawning, economy policy, defence, or adaptive road construction.

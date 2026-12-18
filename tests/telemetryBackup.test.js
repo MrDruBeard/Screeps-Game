@@ -192,3 +192,19 @@ test('summary exports bounded road outcome records for later effectiveness analy
   assert.equal(roads[1].trafficAfter, null);
   assert.equal(JSON.stringify(summary).includes('secretCreepName'), false);
 });
+
+
+test('summary exports only the latest bounded telemetry loop errors', () => {
+  const telemetryErrors = Array.from({ length: 15 }, (_, index) => ({
+    tick: 1000 + index, phase: 'creep role execution', name: 'TypeError',
+    message: 'failure ' + index, stack: 'must not be exported',
+  }));
+  const summary = telemetry.buildSummary({
+    telemetryErrors,
+    rooms: { W1N1: { economy: { samples: [{ tick: 1500 }] } } },
+  }, '2026-12-18T00:00:00.000Z', Buffer.from('gzip'));
+  assert.equal(summary.telemetryErrors.length, 12);
+  assert.equal(summary.telemetryErrors[0].tick, 1003);
+  assert.equal(summary.telemetryErrors[11].tick, 1014);
+  assert.equal(JSON.stringify(summary.telemetryErrors).includes('must not be exported'), false);
+});

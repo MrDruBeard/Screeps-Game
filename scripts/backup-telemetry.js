@@ -232,6 +232,13 @@ function buildSummary(memory, capturedAt, compressed) {
     compressedMemoryBytes: compressed.length,
     compressedMemorySha256: crypto.createHash('sha256').update(compressed).digest('hex'),
     roomCount: rooms.length,
+    telemetryErrors: Array.isArray(memory.telemetryErrors)
+      ? memory.telemetryErrors.slice(-12).map(event => ({
+        tick: Number.isFinite(event.tick) ? event.tick : null,
+        phase: String(event.phase || 'unknown').slice(0, 80),
+        name: String(event.name || 'Error').slice(0, 80),
+        message: String(event.message || '').slice(0, 240),
+      })) : [],
     creepMemoryCount: Object.keys(memory.creeps || {}).length,
     flagCount: Object.keys(memory.flags || {}).length,
     rooms,
