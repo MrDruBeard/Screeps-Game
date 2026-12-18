@@ -264,7 +264,7 @@ test('dashboard navigation is consolidated into two focused destinations', () =>
   assert.match(html, /data-open-detail=/);
   assert.match(html, /id="colonyMaps" class="colony-map-grid"/);
   assert.match(html, /Traffic: On/);
-  assert.match(html, /Decisions: Off/);
+  assert.match(html, /Roads: Off/);
   assert.match(html, /sph=\{radius:window\.matchMedia\('\(max-width:700px\)'\)\.matches\?540:640/);
   assert.match(html, /aria-pressed="false"/);
   assert.match(html, /prefers-reduced-motion:reduce/);
@@ -292,7 +292,7 @@ test('map controls stay outside the viewport, legend is compact, and chart ignor
   assert.match(html, /<details class="map-key" open>/);
   assert.doesNotMatch(html, /<div class="cryptid-legend"/);
   assert.match(html, /Traffic: On/);
-  assert.match(html, /Decisions: Off/);
+  assert.match(html, /Roads: Off/);
   assert.match(html, /@media\(max-width:700px\)\{[\s\S]*?\.command-map-section\{padding:7px\}/);
   assert.match(html, /\.command-map-section\{width:calc\(100% \+ 10px\);margin-left:-5px;margin-right:-5px\}/);
 });
