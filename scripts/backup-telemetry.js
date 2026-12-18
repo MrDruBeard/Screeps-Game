@@ -115,6 +115,8 @@ function buildSummary(memory, capturedAt, compressed) {
           targetId: creep.targetId || null, targetX: Number.isInteger(creep.targetX) ? creep.targetX : null,
           targetY: Number.isInteger(creep.targetY) ? creep.targetY : null,
           targetType: creep.targetType || null, direction: creep.direction || null,
+          energyAmount: Number.isFinite(creep.energyAmount) ? creep.energyAmount : null,
+          energyAmountKind: creep.energyAmountKind || null,
         })) : [],
         creepFrames: Array.isArray(roomMemory.layout.creepFrames) ? roomMemory.layout.creepFrames.slice(-301).map(frame => ({
           tick: frame.tick,
@@ -122,7 +124,7 @@ function buildSummary(memory, capturedAt, compressed) {
             const item = Array.isArray(creep) ? {
               key: creep[0], x: creep[1], y: creep[2], role: creep[3], action: creep[4],
               detail: creep[5], targetId: creep[6], targetX: creep[7], targetY: creep[8],
-              targetType: creep[9], direction: creep[10],
+              targetType: creep[9], direction: creep[10], energyAmount: creep[11], energyAmountKind: creep[12],
             } : creep;
             return {
               key: item.key || null, x: item.x, y: item.y, role: item.role || 'unassigned',
@@ -130,6 +132,8 @@ function buildSummary(memory, capturedAt, compressed) {
               targetId: item.targetId || null, targetX: Number.isInteger(item.targetX) ? item.targetX : null,
               targetY: Number.isInteger(item.targetY) ? item.targetY : null,
               targetType: item.targetType || null, direction: item.direction || null,
+              energyAmount: Number.isFinite(item.energyAmount) ? item.energyAmount : null,
+              energyAmountKind: item.energyAmountKind || null,
             };
           }) : [],
         })) : [],
