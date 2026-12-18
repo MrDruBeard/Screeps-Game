@@ -476,3 +476,17 @@ Whenever a code or telemetry change creates a useful operator signal, update the
 - [x] Double the 3D floating-label text size and badge padding together while retaining text-measured backgrounds and fixed in-world sizing.
 - [x] Replace the uniform flat completed-road tile with individually varied paved surfaces, visible block joints, contrasting edge strips, and subtle per-tile wear. Road construction sites retain their separate amber work-in-progress appearance.
 - [x] Keep all changes in dashboard rendering; no bot policy, road placement, or telemetry behaviour changes.
+
+
+## Miscellaneous / Dashboard
+
+These items are presentation, tooling, documentation, and operator-workflow improvements. They do not represent Screeps game-policy changes.
+
+### Dashboard and 3D map changelog — 2026-12-18
+
+- [x] Make the native Three.js colony map the only map renderer. Remove the legacy SVG/isometric 2D/2.5D rendering and its separate animation, zoom, and pan code; retain only the minimal map data carrier required by the 3D renderer.
+- [x] Make the dashboard North Star a dedicated top-level tab, automatically rendered from this canonical Markdown file rather than a manually duplicated JavaScript checklist.
+- [x] Sort dashboard checklist entries automatically by status: completed, in progress, then planned.
+- [x] Keep dashboard-only changes in this Miscellaneous / Dashboard section, separate from game-function milestones.
+- [x] Double floating-label text and badge padding, and add visibly varied paving details to completed 3D road tiles (PR #107).
+- [x] Add a persistent project workflow guide covering North Star review, validation, merge, Screeps deployment, Pages deployment, and post-deployment verification.
