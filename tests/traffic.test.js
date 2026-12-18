@@ -324,19 +324,19 @@ test('road outcomes are sampled in report-only mode on a bounded cadence', () =>
     structureType: 'road', pos: { x: 19, y: 20 }, hits: 4000, hitsMax: 5000,
   });
   room.memory.traffic.tiles['19:20'].hits = 18;
-  const game = { time: 501, rooms: { W1N1: room }, creeps: {} };
+  const game = { time: 5001, rooms: { W1N1: room }, creeps: {} };
   const traffic = loadTraffic(game);
 
   assert.equal(traffic.sampleRoadOutcomes(room), true);
   const record = room.memory.adaptiveRoads.built[0];
-  assert.equal(record.completedAt, 501);
+  assert.equal(record.completedAt, 5001);
   assert.equal(record.trafficAfter, 18);
-  assert.equal(record.roadExistsAtSample, false);
+  assert.equal(record.roadExistsAtSample, true);
   assert.equal(record.roadHits, 4000);
 
-  game.time = 502;
+  game.time = 5002;
   assert.equal(traffic.sampleRoadOutcomes(room), false);
-  assert.equal(room.memory.adaptiveRoads.lastOutcomeSample, 501);
+  assert.equal(room.memory.adaptiveRoads.lastOutcomeSample, 5001);
 });
 
 test('traffic summary exposes candidate freshness and road outcome counts', () => {
