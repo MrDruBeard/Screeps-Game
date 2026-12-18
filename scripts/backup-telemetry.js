@@ -161,6 +161,8 @@ function buildSummary(memory, capturedAt, compressed) {
         confidenceTrackedTiles: Object.keys(trafficMemory.candidateHistory || {}).length,
         confidenceRepeatedCandidates: Array.isArray(trafficMemory.dashboardCandidates)
           ? trafficMemory.dashboardCandidates.filter(candidate => candidate.confidenceLabel === 'repeated').length : 0,
+        pendingRoadSites: Array.isArray(roomMemory.layout && roomMemory.layout.sites)
+          ? roomMemory.layout.sites.filter(site => site.type === 'road').length : 0,
         plannedInfrastructureSites: Array.isArray(roomMemory.layout && roomMemory.layout.sites)
           ? roomMemory.layout.sites.filter(site => ['spawn', 'extension', 'tower', 'storage', 'terminal', 'link', 'container'].includes(site.type))
             .slice(0, 20).map(site => ({ x: site.x, y: site.y, type: site.type })) : [],
