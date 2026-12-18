@@ -1337,12 +1337,26 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
   function addStructure(scene,p,anim){
    if(p.type==='road'){
     const root=new THREE.Group();root.position.set((p.x-HALF)*TILE,0,(p.y-HALF)*TILE);scene.add(root);
-    const base=new THREE.Mesh(new THREE.BoxGeometry(9.75,.34,9.75),new THREE.MeshStandardMaterial({color:0x716c61,roughness:.92}));
+    // Give each completed road tile a visible paved-stone pattern instead of one flat shared slab.
+    const seed=((p.x*73856093)^(p.y*19349663))>>>0,tone=(seed%19)-9;
+    const base=new THREE.Mesh(new THREE.BoxGeometry(9.75,.42,9.75),new THREE.MeshStandardMaterial({color:0x343f46,roughness:.98}));
     base.position.y=.02;root.add(base);
-    const surface=new THREE.Mesh(new THREE.BoxGeometry(8.9,.12,8.9),new THREE.MeshStandardMaterial({color:0xb4aa95,roughness:.82}));
-    surface.position.y=.25;root.add(surface);
-    const seam=new THREE.Mesh(new THREE.BoxGeometry(7.7,.035,.12),new THREE.MeshBasicMaterial({color:0xe5dac0}));
-    seam.position.y=.33;root.add(seam);return;
+    const surfaceMat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x929b9d).offsetHSL(0,0,tone/260),roughness:.88});
+    const surface=new THREE.Mesh(new THREE.BoxGeometry(8.95,.16,8.95),surfaceMat);
+    surface.position.y=.29;root.add(surface);
+    const jointMat=new THREE.MeshStandardMaterial({color:0x536267,roughness:1});
+    for(const offset of [-2.85,0,2.85]){
+     const joint=new THREE.Mesh(new THREE.BoxGeometry(8.98,.035,.13),jointMat);
+     joint.position.set(0,.385,offset);root.add(joint);
+    }
+    const edgeMat=new THREE.MeshStandardMaterial({color:0xc1cbca,roughness:.8});
+    for(const x of [-4.25,4.25]){
+     const edge=new THREE.Mesh(new THREE.BoxGeometry(.16,.045,8.25),edgeMat);
+     edge.position.set(x,.39,0);root.add(edge);
+    }
+    const wearMat=new THREE.MeshStandardMaterial({color:0x737f82,roughness:1});
+    const wear=new THREE.Mesh(new THREE.BoxGeometry(1.15,.025,1.15),wearMat);
+    wear.position.set(((seed>>>5)%5-2)*1.15,.405,((seed>>>9)%5-2)*1.15);root.add(wear);return;
    }
    if(p.type==='site'&&p.siteType==='road'){
     const root=new THREE.Group();root.position.set((p.x-HALF)*TILE,0,(p.y-HALF)*TILE);scene.add(root);
@@ -1396,7 +1410,7 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
    };
    const drawBadgeLabel=(label,text,kind='structure')=>{
     if(label.text===text)return;label.text=text;const c=label.canvas,ctx=label.ctx;
-    const fontSize=42,padX=24,padY=14;ctx.font='800 '+fontSize+'px Inter,system-ui,sans-serif';
+    const fontSize=84,padX=48,padY=28;ctx.font='800 '+fontSize+'px Inter,system-ui,sans-serif';
     const metrics=ctx.measureText(text),textWidth=Math.ceil(metrics.width),textHeight=Math.ceil((metrics.actualBoundingBoxAscent||fontSize*.8)+(metrics.actualBoundingBoxDescent||fontSize*.2));
     c.width=Math.max(8,textWidth+padX*2);c.height=Math.max(8,textHeight+padY*2);
     ctx.font='800 '+fontSize+'px Inter,system-ui,sans-serif';ctx.clearRect(0,0,c.width,c.height);
