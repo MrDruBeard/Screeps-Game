@@ -1,4 +1,4 @@
-const SHARD = process.env.SCREEPS_SHARD || 'shard1';
+const SHARD = process.env.SCREEPS_SHARD || 'shard3';
 const START_TICK = Number(process.env.SCREEPS_START_TICK);
 const TICKS_TO_WAIT = Number(process.env.SCREEPS_TICKS_TO_WAIT || 25);
 const POLL_MS = 5000;
