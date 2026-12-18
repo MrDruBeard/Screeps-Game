@@ -1,26 +1,36 @@
-const planner = require('planner');
-const spawner = require('spawner');
-const reporter = require('reporter');
-const traffic = require('traffic');
-const economy = require('economy');
-const economicPolicy = require('economicPolicy');
-const migrations = require('migrations');
-
-const roles = {
-  harvester: require('role.harvester'),
-  upgrader: require('role.upgrader'),
-  builder: require('role.builder'),
-  miner: require('role.miner'),
-  hauler: require('role.hauler'),
-  defender: require('role.defender'),
-};
-
+let planner, spawner, reporter, traffic, economy, economicPolicy, migrations, roles;
+let loaded = false;
 module.exports.loop = function () {
   let phase = 'migrations';
   let loopError = null;
   let reporterAttempted = false;
 
+  const heartbeat = { tick: Game.time, phase: 'module loading', lastSuccess: Memory.runtimeHeartbeat && Memory.runtimeHeartbeat.lastSuccess || null };
+  Memory.runtimeHeartbeat = heartbeat;
+  const load = name => { phase = 'module loading: ' + name; return require(name); };
   try {
+    if (!loaded) {
+      planner = load('planner');
+      spawner = load('spawner');
+      reporter = load('reporter');
+      traffic = load('traffic');
+      economy = load('economy');
+      economicPolicy = load('economicPolicy');
+      migrations = load('migrations');
+      
+      roles = {
+        harvester: load('role.harvester'),
+        upgrader: load('role.upgrader'),
+        builder: load('role.builder'),
+        miner: load('role.miner'),
+        hauler: load('role.hauler'),
+        defender: load('role.defender'),
+      };
+      
+      
+      loaded = true;
+    }
+    phase = 'migrations';
     // Runs on the first tick after a code/global reset; migrations are version-gated.
     migrations.run();
 
@@ -63,8 +73,12 @@ module.exports.loop = function () {
     phase = 'telemetry capture';
     reporterAttempted = true;
     reporter.run();
+    heartbeat.phase = 'complete';
+    heartbeat.lastSuccess = Game.time;
   } catch (error) {
     loopError = error;
+    heartbeat.phase = phase.slice(0, 120);
+    heartbeat.error = String(error && error.message || error).slice(0, 200);
     try {
       reporter.recordLoopError(phase, error);
     } catch (_) {
@@ -76,7 +90,7 @@ module.exports.loop = function () {
     // If the game loop already failed, never replace that original exception with a
     // secondary telemetry failure; record the latter when possible and let the next
     // tick retry normally.
-    if (!reporterAttempted) {
+    if (!reporterAttempted && reporter) {
       reporterAttempted = true;
       try {
         reporter.run();
