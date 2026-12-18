@@ -45,6 +45,13 @@ function bodyHauler(energy) {
   for (let i = 0; i < pairs; i++) body.push(MOVE);
   return body;
 }
+function recordSpawnDecision(room, key, summary) {
+  const previous = room.memory.spawnDecisionTrace || {};
+  if (previous.key === key && Game.time - (previous.tick || 0) < 100) return;
+  room.memory.spawnDecisionTrace = { key, tick: Game.time };
+  diagnostics.record(room, 'spawn-decision', summary);
+}
+
 function creepsOf(room, role) {
   return _.filter(Game.creeps, c => c.memory.home === room.name && c.memory.role === role);
 }
@@ -84,7 +91,12 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
       if (creepsOf(room, role).filter(alive).length < count) {
         const body = role === 'upgrader' ? bodyUpgrader(available) :
           role === 'builder' ? bodyBuilder(available) : bodyGeneralist(available);
-        return { role, body, memory: {} };
+        const reason = role === 'harvester'
+          ? 'Source containers are incomplete; maintain starter harvesting coverage per source'
+          : role === 'builder'
+            ? 'Source infrastructure is incomplete; prioritize builders to establish mining positions'
+            : 'Maintain starter controller-upgrade coverage while source infrastructure is established';
+        return { role, body, memory: {}, reason };
       }
     }
     return null;
@@ -92,18 +104,22 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   const miners = creepsOf(room, 'miner').filter(alive);
   for (const source of sources) {
     if (!miners.some(m => m.memory.sourceId === source.id)) {
-      return { role: 'miner', body: bodyMiner(available), memory: { sourceId: source.id } };
+      return { role: 'miner', body: bodyMiner(available), memory: { sourceId: source.id },
+        reason: 'Source ' + source.id + ' has no active assigned miner' };
     }
   }
   const needCarry = sources.reduce((sum, s) => sum + Math.ceil(sourceDistance(room, spawn, s) * 0.4) + 1, 0);
   const haveCarry = creepsOf(room, 'hauler').filter(alive)
     .reduce((sum, h) => sum + h.body.filter(p => p.type === CARRY).length, 0);
-  if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(available), memory: {} };
+  if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(available), memory: {},
+    reason: 'Active hauler CARRY capacity ' + haveCarry + ' is below distance-based need ' + needCarry };
   if (creepsOf(room, 'builder').filter(alive).length < builderCount(siteCount)) {
-    return { role: 'builder', body: bodyBuilder(available), memory: {} };
+    return { role: 'builder', body: bodyBuilder(available), memory: {},
+      reason: 'Construction workload has ' + siteCount + ' site(s); builder coverage is below target' };
   }
   if (creepsOf(room, 'upgrader').filter(alive).length < upgraderCount(sources.length)) {
-    return { role: 'upgrader', body: bodyUpgrader(available), memory: {} };
+    return { role: 'upgrader', body: bodyUpgrader(available), memory: {},
+      reason: 'Active upgrader count is below the source-count baseline' };
   }
   return null;
 }
@@ -136,15 +152,31 @@ function activateSafeModeIfThreatened(room, hostiles) {
 }
 
 function trySpawn(room, spawn, plan) {
-  if (!plan || plan.body.length === 0) return false;
+  if (!plan) return false;
+  if (plan.body.length === 0) {
+    recordSpawnDecision(room, 'empty-body:' + plan.role,
+      'Spawn plan for ' + plan.role + ' deferred: no useful body is affordable at the current energy level. ' +
+      (plan.reason || 'Role demand remains under review') + '.');
+    return false;
+  }
   const cost = bodyCost(plan.body);
-  if (room.energyAvailable < cost) return false;
+  if (room.energyAvailable < cost) {
+    recordSpawnDecision(room, 'energy:' + plan.role + ':' + cost,
+      'Spawn plan for ' + plan.role + ' deferred: body cost ' + cost +
+      ', room energy ' + room.energyAvailable + '. ' + (plan.reason || 'Role demand remains under review') + '.');
+    return false;
+  }
   const name = plan.role + '_' + Game.time;
   const memory = Object.assign({ role: plan.role, home: room.name }, plan.memory);
   const result = spawn.spawnCreep(plan.body, name, { memory });
   if (result === OK) {
-    diagnostics.record(room, 'spawn', 'Spawned ' + plan.role + ' (' + plan.body.length + ' parts, ' + cost + ' energy)');
+    diagnostics.record(room, 'spawn', 'Spawned ' + plan.role + ' (' + plan.body.length + ' parts, ' + cost + ' energy). ' +
+      (plan.reason || 'Selected by current role-demand priority') + '.');
     console.log('Spawning', name, '(' + plan.body.length + ' parts)');
+  } else {
+    recordSpawnDecision(room, 'spawn-error:' + plan.role + ':' + result,
+      'Spawn request for ' + plan.role + ' was rejected by Screeps with result ' + result + '. ' +
+      (plan.reason || 'Selected by current role-demand priority') + '.');
   }
   return result === OK;
 }
@@ -153,14 +185,25 @@ module.exports = {
   run(room) {
     const hostiles = room.find(FIND_HOSTILE_CREEPS);
     if (hostiles.length > 0) activateSafeModeIfThreatened(room, hostiles);
-    const spawn = room.find(FIND_MY_SPAWNS).find(s => !s.spawning);
-    if (!spawn) return;
+    const spawns = room.find(FIND_MY_SPAWNS);
+    const spawn = spawns.find(s => !s.spawning);
+    if (!spawn) {
+      recordSpawnDecision(room, spawns.length ? 'spawn-busy' : 'no-spawn',
+        spawns.length ? 'Spawn decision deferred: all owned spawns are currently busy.'
+          : 'Spawn decision deferred: no owned spawn is available in this room.');
+      return;
+    }
     if (hostiles.length > 0) {
       const defenders = creepsOf(room, 'defender').filter(alive);
       if (defenders.length === 0) {
         const body = bodyDefender(room.energyAvailable);
-        if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {} });
-        else diagnostics.record(room, 'defence', 'Hostile detected; waiting for enough energy to spawn a defender');
+        if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {},
+          reason: 'Hostiles are present and no active defender covers the room' });
+        else recordSpawnDecision(room, 'defender-energy',
+          'Hostiles are present, but the current room energy cannot afford a defender body.');
+      } else {
+        recordSpawnDecision(room, 'defender-present',
+          'Hostiles are present; existing active defender coverage is retained and no additional defender is requested.');
       }
       return;
     }
@@ -174,6 +217,7 @@ module.exports = {
     if (stalled) {
       const recovered = trySpawn(room, spawn, {
         role: 'harvester', body: bodyGeneralist(room.energyAvailable), memory: {},
+        reason: 'No effective harvesting/hauling workforce remains; restore emergency energy production',
       });
       if (recovered) diagnostics.record(room, 'recovery', 'Emergency harvester spawned because energy delivery workforce was absent');
       return;
@@ -183,13 +227,16 @@ module.exports = {
       trySpawn(room, spawn, plan);
       return;
     }
-
     // Keep one inexpensive ranged guard in reserve once essential economy roles
     // are staffed. It waits near the spawn and only engages detected hostiles.
     const defenders = creepsOf(room, 'defender').filter(alive);
     if (defenders.length < 1) {
       const body = bodyDefender(room.energyAvailable);
-      if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {} });
+      trySpawn(room, spawn, { role: 'defender', body, memory: {},
+        reason: 'Essential role targets are met; maintain one low-cost ranged reserve defender' });
+    } else {
+      recordSpawnDecision(room, 'no-plan',
+        'No spawn request: core role targets and reserve defender coverage are currently satisfied.');
     }
   },
   activateSafeModeIfThreatened,

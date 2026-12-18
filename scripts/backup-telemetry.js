@@ -84,6 +84,7 @@ function buildSummary(memory, capturedAt, compressed) {
     const policy = roomMemory && roomMemory.economicPolicy || {};
     const trafficMemory = roomMemory && roomMemory.traffic || {};
     const diagnostics = roomMemory && roomMemory.diagnostics || {};
+    const trafficDecisionEvents = Array.isArray(trafficMemory.decisionEvents) ? trafficMemory.decisionEvents : [];
     const history = samples.slice(-250).map(sample => ({
       tick: sample.tick,
       sourceEnergy: sample.sourceEnergy,
@@ -97,7 +98,9 @@ function buildSummary(memory, capturedAt, compressed) {
     const tiles = Object.entries(trafficMemory.tiles || {})
       .map(([key, tile]) => {
         const parts = key.split(':').map(Number);
-        return { x: parts[0], y: parts[1], hits: Math.round(tile.hits || 0) };
+        return { x: parts[0], y: parts[1], hits: Math.round(tile.hits || 0),
+          lastSeen: Number(tile.lastSeen) || null,
+          ageTicks: latest && Number(tile.lastSeen) ? Math.max(0, latest.tick - tile.lastSeen) : null };
       })
       .sort((a, b) => b.hits - a.hits).slice(0, 100);
     return {
@@ -184,6 +187,25 @@ function buildSummary(memory, capturedAt, compressed) {
           ? trafficMemory.dashboardCandidates.slice(0, 10) : [],
         decisionTiles: Array.isArray(trafficMemory.dashboardDecisionTiles)
           ? trafficMemory.dashboardDecisionTiles.slice(0, 200) : [],
+        decisionEvents: Array.isArray(trafficMemory.decisionEvents)
+          ? trafficMemory.decisionEvents.slice(-48).map(event => ({
+            tick: Number.isFinite(event.tick) ? event.tick : null,
+            type: String(event.type || 'unknown').slice(0, 40),
+            status: event.status || null,
+            totalMoves: Number.isFinite(event.totalMoves) ? event.totalMoves : null,
+            trackedTiles: Number.isFinite(event.trackedTiles) ? event.trackedTiles : null,
+            candidateCount: Number.isFinite(event.candidateCount) ? event.candidateCount : null,
+            stateCounts: event.stateCounts && typeof event.stateCounts === 'object' ? event.stateCounts : {},
+            leadingOptions: Array.isArray(event.leadingOptions) ? event.leadingOptions.slice(0, 5) : [],
+            deferredOptions: Array.isArray(event.deferredOptions) ? event.deferredOptions.slice(0, 5) : [],
+            candidatesConsidered: Number.isFinite(event.candidatesConsidered) ? event.candidatesConsidered : null,
+            created: Array.isArray(event.created) ? event.created.slice(0, 3) : [],
+            deferredReason: event.deferredReason || null,
+            policy: event.policy || null,
+            limits: event.limits || null,
+          })) : [],
+        decisionEventCount: Array.isArray(trafficMemory.decisionEvents) ? trafficMemory.decisionEvents.length : 0,
+        decay: trafficMemory.decayConfig || { interval: 250, aggregateFactor: 0.95, tileFactor: 0.75 },
         candidateSampleTick: trafficMemory.lastDashboardSnapshot || null,
         candidateSampleAge: trafficMemory.lastDashboardSnapshot
           ? Math.max(0, (latest ? latest.tick : 0) - trafficMemory.lastDashboardSnapshot) : null,
@@ -218,7 +240,22 @@ function buildSummary(memory, capturedAt, compressed) {
             roadHits: Number.isFinite(record.roadHits) ? record.roadHits : null,
           })) : [],
       },
-      decisions: Array.isArray(diagnostics.events) ? diagnostics.events.slice(-40) : [],
+      decisions: (Array.isArray(diagnostics.events) ? diagnostics.events.slice(-40) : [])
+        .concat(trafficDecisionEvents.map(event => {
+          const counts = event.stateCounts || {};
+          const top = Array.isArray(event.leadingOptions) ? event.leadingOptions[0] : null;
+          const summary = event.type === 'road_construction'
+            ? 'Adaptive road construction: ' + (event.status || 'reviewed') + '; ' +
+              (Array.isArray(event.created) ? event.created.length : 0) + ' site(s) created from ' +
+              (event.candidatesConsidered || 0) + ' approved candidate(s).' +
+              (event.deferredReason ? ' Deferred: ' + event.deferredReason : '')
+            : 'Road review: ' + (event.candidateCount || 0) + ' candidate(s); ' +
+              (counts.approved || 0) + ' approved; ' + (counts.emerging || 0) + ' emerging; ' +
+              (counts.disconnected || 0) + ' disconnected; ' + (counts.blocked || 0) + ' blocked.' +
+              (top ? ' Leading option ' + top.x + ',' + top.y + ' (' + top.state + '): ' + top.reason : '');
+          return { tick: Number.isFinite(event.tick) ? event.tick : null, type: 'traffic', summary: summary.slice(0, 180) };
+        }))
+        .sort((a, b) => (a.tick || 0) - (b.tick || 0)).slice(-40),
       economyHistory: history,
       performance: latest && latest.performance ? {
         latest: latest.performance,

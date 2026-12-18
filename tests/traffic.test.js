@@ -127,6 +127,87 @@ test('traffic decays old observations and keeps stored tile count bounded', () =
   assert.ok(room.memory.traffic.totalMoves < before);
 });
 
+test('new routes overtake inactive routes through stronger tile-level decay', () => {
+  const room = makeRoom();
+  seedTraffic(room, { '10:10': 80 }, 100);
+  const creeps = {};
+  const game = { time: 251, rooms: { W1N1: room }, creeps };
+  const traffic = loadTraffic(game);
+
+  traffic.run();
+  assert.equal(Math.round(room.memory.traffic.tiles['10:10'].hits), 60);
+  assert.equal(Math.round(room.memory.traffic.totalMoves), 95);
+
+  for (let i = 0; i < 40; i++) {
+    creeps['new-' + i] = {
+      pos: { roomName: room.name, x: 19, y: 20 }, room,
+      memory: { __trafficLastPos: { roomName: room.name, x: 18, y: 20 } },
+    };
+  }
+  traffic.run();
+  assert.equal(room.memory.traffic.tiles['19:20'].hits, 40);
+
+  game.time = 501;
+  traffic.run();
+  assert.equal(Math.round(room.memory.traffic.tiles['10:10'].hits), 45);
+  assert.equal(Math.round(room.memory.traffic.tiles['19:20'].hits), 30);
+
+  game.time = 502;
+  Object.values(creeps).forEach(creep => { creep.pos = { roomName: room.name, x: 18, y: 20 }; });
+  traffic.run();
+  game.time = 503;
+  Object.values(creeps).forEach(creep => { creep.pos = { roomName: room.name, x: 19, y: 20 }; });
+  traffic.run();
+
+  assert.equal(room.memory.traffic.tiles['19:20'].hits, 70);
+  assert.ok(room.memory.traffic.tiles['19:20'].hits > room.memory.traffic.tiles['10:10'].hits);
+});
+
+test('traffic decision snapshots preserve candidate reasons and bounded decision history', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  seedTraffic(room, { '19:20': 30, '1:1': 2 }, 100);
+  const game = { time: 500, rooms: { W1N1: room }, creeps: {} };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.recordCandidateSnapshot(room), true);
+  const events = room.memory.traffic.decisionEvents;
+  assert.equal(events.length, 1);
+  assert.equal(events[0].type, 'road_review');
+  assert.equal(events[0].candidateCount, 1);
+  assert.equal(events[0].leadingOptions[0].x, 19);
+  assert.ok(events[0].leadingOptions[0].reason.includes('confidence'));
+  assert.ok(events[0].deferredOptions.some(tile => tile.state === 'insufficient-evidence'));
+  assert.equal(events[0].policy.tileDecayFactor, 0.75);
+  assert.deepEqual(JSON.parse(JSON.stringify(room.memory.traffic.decayConfig)), {
+    interval: 250, aggregateFactor: 0.95, tileFactor: 0.75,
+  });
+
+  for (let index = 1; index <= 50; index++) {
+    game.time = 500 + index * 500;
+    traffic.recordCandidateSnapshot(room);
+  }
+  assert.equal(room.memory.traffic.decisionEvents.length, 48);
+});
+
+test('road construction decisions record created sites and capacity policy', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  seedTraffic(room, { '19:20': 60 }, 300);
+  seedConfidence(room, ['19:20'], 2, 1000);
+  const game = { time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
+  const traffic = loadTraffic(game);
+
+  traffic.planAdaptiveRoads(room);
+  const event = room.memory.traffic.decisionEvents[0];
+  assert.equal(event.type, 'road_construction');
+  assert.equal(event.status, 'sites_created');
+  assert.deepEqual(JSON.parse(JSON.stringify(event.created)), [{
+    x: 19, y: 20, score: 660, hits: 60, share: 0.2, confidenceSamples: 2,
+  }]);
+  assert.equal(event.limits.maxPendingGlobally, 8);
+});
+
 test('road candidates require repeated movement, valid tiles, and infrastructure connectivity', () => {
   const room = makeRoom();
   room.structures.push(

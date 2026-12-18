@@ -207,6 +207,40 @@ test('summary exports bounded road outcome records for later effectiveness analy
 });
 
 
+test('summary exports bounded, name-free traffic decision events and tile freshness', () => {
+  const events = Array.from({ length: 55 }, (_, index) => ({
+    tick: 1000 + index * 500, type: 'road_review', totalMoves: 90,
+    trackedTiles: 2, candidateCount: 1,
+    stateCounts: { candidate: 1, 'insufficient-evidence': 1 },
+    leadingOptions: [{ x: 19, y: 20, state: 'candidate', reason: 'Waiting for repeated confidence observations',
+      hits: 20, share: 0.2, score: 260, ageTicks: 0, freshness: 'fresh', confidenceSamples: 1 }],
+    deferredOptions: [{ x: 1, y: 1, state: 'insufficient-evidence', reason: 'Below weighted hit threshold' }],
+    policy: { minHits: 8, tileDecayFactor: 0.75, aggregateDecayFactor: 0.95 },
+    creepName: 'must-not-export',
+  }));
+  const summary = telemetry.buildSummary({ rooms: { W1N1: {
+    economy: { samples: [{ tick: 30000 }] },
+    traffic: {
+      totalMoves: 90, tiles: { '19:20': { hits: 20, lastSeen: 29990 } },
+      decisionEvents: events,
+    },
+    diagnostics: { events: [
+      { tick: 29900, type: 'spawn', summary: 'Spawned miner' },
+      { tick: 29950, type: 'spawn-decision', summary: 'Hauler plan deferred due to insufficient energy' },
+    ] },
+  } } }, '2026-12-18T00:00:00.000Z', Buffer.from('gzip'));
+  const traffic = summary.rooms[0].traffic;
+  assert.equal(traffic.decisionEvents.length, 48);
+  assert.equal(traffic.decisionEvents[0].tick, 4500);
+  assert.equal(traffic.tiles[0].lastSeen, 29990);
+  assert.equal(traffic.tiles[0].ageTicks, 10);
+  assert.equal(traffic.decay.tileFactor, 0.75);
+  assert.ok(summary.rooms[0].decisions.some(event => event.type === 'traffic' && event.summary.includes('Road review')));
+  assert.ok(summary.rooms[0].decisions.some(event => event.type === 'spawn'));
+  assert.ok(summary.rooms[0].decisions.some(event => event.type === 'spawn-decision' && event.summary.includes('insufficient energy')));
+  assert.equal(JSON.stringify(traffic).includes('must-not-export'), false);
+});
+
 test('summary exports only the latest bounded telemetry loop errors', () => {
   const telemetryErrors = Array.from({ length: 15 }, (_, index) => ({
     tick: 1000 + index, phase: 'creep role execution', name: 'TypeError',

@@ -34,6 +34,7 @@ Low spawn reserves take precedence over surplus signals.
 - Failed and out-of-range upgrade actions do not consume the budget.
 - Existing creep role selection, spawning, hauling, and energy-target priorities are unchanged.
 - The telemetry summary exposes the selected share, reason, spawn reserve ratio, source-container fill ratio, dropped energy, and delivery capacity.
+- A bounded diagnostic event is recorded when the selected share/reason/budget changes, with the evidence values that explain the new allocation. Repeated identical decisions do not create one event per tick.
 - Thresholds are constants in `src/upgradeBudget.js` and covered by unit tests.
 
 This is an incremental economy-policy change aligned with the North Star's demand-driven allocation of upgraders according to controller needs and available surplus.

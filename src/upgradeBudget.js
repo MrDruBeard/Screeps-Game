@@ -13,6 +13,7 @@ const SOURCE_ENERGY_CAPACITY = 3000;
 const SOURCE_REGEN_TICKS = 300;
 const E = RESOURCE_ENERGY;
 const activity = require('activity');
+const diagnostics = require('diagnostics');
 
 function energyCapacity(store) {
   return store && typeof store.getCapacity === 'function' ? (store.getCapacity(E) || 0) : 0;
@@ -96,7 +97,8 @@ function calculateBudget(room) {
 
 function stateFor(room) {
   const estimate = calculateBudget(room);
-  let state = room.memory.controllerUpgradeBudget;
+  const previous = room.memory.controllerUpgradeBudget;
+  let state = previous;
   if (!state || state.tick !== Game.time) {
     state = {
       tick: Game.time,
@@ -113,6 +115,16 @@ function stateFor(room) {
       deliveryCapacity: estimate.deliveryCapacity,
     };
     room.memory.controllerUpgradeBudget = state;
+    if (!previous || previous.reason !== state.reason || previous.share !== state.share ||
+        previous.budget !== state.budget) {
+      diagnostics.record(room, 'upgrade-budget',
+        'Controller upgrade budget set to ' + state.budget + '/' +
+        state.estimatedIncomePerTick + ' energy/tick (' + Math.round(state.share * 100) +
+        '%): ' + state.reason + '; spawn reserve ' + Math.round(state.reserveRatio * 100) +
+        '%; source-container fill ' + Math.round(state.sourceContainerRatio * 100) +
+        '%; dropped energy ' + state.droppedEnergy + '; delivery free capacity ' +
+        state.deliveryFreeCapacity + '/' + state.deliveryCapacity + '.');
+    }
   }
   return state;
 }

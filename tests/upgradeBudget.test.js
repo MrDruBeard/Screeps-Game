@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const moduleObject = { exports: {} };
 const game = { time: 100 };
+const diagnosticEvents = [];
 const context = {
   module: moduleObject,
   exports: moduleObject.exports,
@@ -23,6 +24,7 @@ const context = {
   ERR_NOT_IN_RANGE: -9,
   require(name) {
     if (name === 'activity') return { recordResult() {}, travel() {} };
+    if (name === 'diagnostics') return { record(room, type, summary) { diagnosticEvents.push({ type, summary }); } };
     if (name === 'utils') {
       return {
         sourceContainers: room => room.sourceContainers || [],
@@ -83,6 +85,23 @@ test('balanced controller upgrade budget retains the ten-percent baseline', () =
   assert.equal(summary.budget, 2);
   assert.equal(summary.share, 0.1);
   assert.equal(summary.reason, 'balanced');
+});
+
+test('adaptive upgrade budget changes are recorded with the evidence behind the choice', () => {
+  diagnosticEvents.length = 0;
+  const room = makeRoom(2, {
+    sourceContainers: [{ store: makeStore(3000, 4000) }],
+    structures: [{ structureType: 'spawn', store: makeStore(100, 300) }],
+  });
+  budget.run(makeCreep(room, 1, 1));
+  assert.equal(diagnosticEvents.length, 1);
+  assert.equal(diagnosticEvents[0].type, 'upgrade-budget');
+  assert.match(diagnosticEvents[0].summary, /20%/);
+  assert.match(diagnosticEvents[0].summary, /source-container fill 75%/);
+
+  game.time++;
+  budget.run(makeCreep(room, 1, 1));
+  assert.equal(diagnosticEvents.length, 1);
 });
 
 test('all upgraders share one room-wide per-tick energy cap', () => {
