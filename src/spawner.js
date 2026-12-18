@@ -15,6 +15,21 @@ function bodyGeneralist(energy) {
 function bodyUpgrader(energy) {
   return energy >= UNIT_COST ? [WORK, CARRY, MOVE] : [];
 }
+function bodyBuilder(energy) {
+  // Builders benefit from extra WORK; add balanced CARRY/MOVE support as energy allows.
+  for (let work = 5; work >= 1; work--) {
+    const support = Math.ceil(work / 2);
+    const cost = work * BODYPART_COST[WORK] + support * BODYPART_COST[CARRY] + support * BODYPART_COST[MOVE];
+    if (cost <= energy) {
+      return [].concat(
+        Array(work).fill(WORK),
+        Array(support).fill(CARRY),
+        Array(support).fill(MOVE)
+      );
+    }
+  }
+  return [];
+}
 function bodyMiner(energy) {
   const work = Math.min(5, Math.floor((energy - 50) / 100));
   if (work < 1) return [];
@@ -48,8 +63,10 @@ function sourceDistance(room, spawn, source) {
   }
   return room.memory.dist[source.id];
 }
-function builderCount(siteCount) {
+function builderCount(siteCount, sourceInfrastructureIncomplete) {
   if (siteCount <= 0) return 0;
+  // Temporarily concentrate labour on the source containers that unlock mining/hauling.
+  if (sourceInfrastructureIncomplete) return 4;
   return siteCount >= 5 ? 3 : 2;
 }
 function upgraderCount(sourceCount) { return Math.max(1, Math.min(2, sourceCount)); }
@@ -58,12 +75,17 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   const available = Math.min(room.energyCapacityAvailable, room.energyAvailable || 0);
   if (!containered) {
     const wanted = [
-      ['harvester', sources.length * 2],
-      ['builder', builderCount(siteCount)],
+      // One starter harvester per source is enough while builders establish source infrastructure.
+      ['harvester', sources.length],
+      ['builder', builderCount(siteCount, true)],
       ['upgrader', upgraderCount(sources.length)],
     ];
     for (const [role, count] of wanted) {
-      if (creepsOf(room, role).filter(alive).length < count) return { role, body: role === 'upgrader' ? bodyUpgrader(available) : bodyGeneralist(available), memory: {} };
+      if (creepsOf(room, role).filter(alive).length < count) {
+        const body = role === 'upgrader' ? bodyUpgrader(available) :
+          role === 'builder' ? bodyBuilder(available) : bodyGeneralist(available);
+        return { role, body, memory: {} };
+      }
     }
     return null;
   }
@@ -78,7 +100,7 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
     .reduce((sum, h) => sum + h.body.filter(p => p.type === CARRY).length, 0);
   if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(available), memory: {} };
   if (creepsOf(room, 'builder').filter(alive).length < builderCount(siteCount)) {
-    return { role: 'builder', body: bodyGeneralist(available), memory: {} };
+    return { role: 'builder', body: bodyBuilder(available), memory: {} };
   }
   if (creepsOf(room, 'upgrader').filter(alive).length < upgraderCount(sources.length)) {
     return { role: 'upgrader', body: bodyUpgrader(available), memory: {} };
@@ -174,6 +196,7 @@ module.exports = {
   nextPlan,
   bodyDefender,
   bodyUpgrader,
+  bodyBuilder,
   builderCount,
   upgraderCount,
 };
