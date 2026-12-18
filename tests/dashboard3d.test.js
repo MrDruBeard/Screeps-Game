@@ -44,11 +44,13 @@ test('3D structure badges show bounded store summaries and construction progress
   assert.ok(html.includes("const names={container:'CONT',storage:'STOR',terminal:'TERM',link:'LINK',lab:'LAB',factory:'FACT',spawn:'SPAWN',extension:'EXT',tower:'TOWER',powerSpawn:'PWR',nuker:'NUKE'}"));
   assert.ok(html.includes("formatStoreValue(p.storeUsed)+' / '+formatStoreValue(p.storeCapacity)"));
   assert.ok(html.includes("'BUILD '+name+' '+Math.round(100*p.progress/p.progressTotal)+'%'"));
-  assert.ok(html.includes('camera.position.distanceTo(label.sprite.position)'));
+  assert.ok(html.includes('ctx.measureText(text)'));
 });
 
-test('3D labels use high-resolution textures and stable screen-space sizing', () => {
-  assert.ok(html.includes('c.width=1024;c.height=128'));
-  assert.ok(html.includes('label.pixelWidth*worldPerPixel,label.pixelHeight*worldPerPixel'));
-  assert.ok(html.includes("ctx.font='800 48px Inter,system-ui,sans-serif'"));
+test('3D labels use fixed in-world sizing and tight text-fit badges', () => {
+  assert.ok(html.includes('label.sprite.scale.set(c.width*.025,c.height*.025,1)'));
+  assert.ok(html.includes('c.width=Math.max(8,textWidth+padX*2)'));
+  assert.ok(html.includes('c.height=Math.max(8,textHeight+padY*2)'));
+  assert.ok(!html.includes('worldPerPixel'));
+  assert.ok(!html.includes('camera.position.distanceTo(label.sprite.position)'));
 });
