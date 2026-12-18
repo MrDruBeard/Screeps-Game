@@ -1,0 +1,6705 @@
+{
+  "schemaVersion": 2,
+  "shard": "shard3",
+  "capturedAt": "2026-12-18T04:58:44.922Z",
+  "archiveFormat": "SCT1 (AES-256-GCM encrypted Screeps gzip Memory payload)",
+  "compressedMemoryBytes": 14889,
+  "compressedMemorySha256": "8175072cf7f4b5c5109c67026766c06e5646ba3dec199256b3bf4d2b746030d0",
+  "roomCount": 1,
+  "creepMemoryCount": 7,
+  "flagCount": 3,
+  "rooms": [
+    {
+      "room": "W19N23",
+      "layout": {
+        "tick": 84934719,
+        "controller": {
+          "x": 26,
+          "y": 25
+        },
+        "structures": [
+          {
+            "x": 10,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8870321,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 11,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 16828521,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 8,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8670301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 9,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8490341,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 24,
+            "type": "constructedWall",
+            "hits": 13466801,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 26,
+            "type": "constructedWall",
+            "hits": 8490071,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8490061,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8490141,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 30,
+            "type": "constructedWall",
+            "hits": 8490191,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 8490001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8490161,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 42,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 8490001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 43,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 8490301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 41,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 8572401,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 42,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 39,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8646101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 40,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8490071,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 41,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8490241,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 38,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8519041,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 37,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 36,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8922601,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 23,
+            "type": "constructedWall",
+            "hits": 16777981,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 22,
+            "type": "constructedWall",
+            "hits": 16836001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 20,
+            "type": "constructedWall",
+            "hits": 16803421,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 21,
+            "type": "constructedWall",
+            "hits": 16819201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 21,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8486601,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 22,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 23,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 24,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 25,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 26,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 27,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 28,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 29,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8645801,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 30,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 31,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 32,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 6,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8459691,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 7,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8460321,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 7,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8460001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 8,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8460261,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 9,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 10,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8925701,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 11,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8495001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 11,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8460051,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 11,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 11143591,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 10,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8067481,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 9,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8447391,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 11,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 8452271,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 8,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8371981,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 11,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 5303601,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 7,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8457111,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 6,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8790901,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 5,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 7900101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 6,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8332441,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 5,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 7494181,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 13,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8458371,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 14,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8460101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 15,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8486801,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 19,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 8456201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 19,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8459601,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 20,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 8459981,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 20,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8459981,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 14,
+            "y": 7,
+            "type": "constructedWall",
+            "hits": 8452201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 14,
+            "y": 6,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 14,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 8463101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 14,
+            "y": 4,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 14,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 8460401,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 14,
+            "y": 2,
+            "type": "constructedWall",
+            "hits": 8460201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 5,
+            "y": 26,
+            "type": "constructedWall",
+            "hits": 1441281,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 19,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 19,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 8460101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 26,
+            "type": "constructedWall",
+            "hits": 5551281,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 24,
+            "type": "constructedWall",
+            "hits": 5550991,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 23,
+            "type": "constructedWall",
+            "hits": 5551271,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 5550811,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 22,
+            "type": "constructedWall",
+            "hits": 5550931,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 21,
+            "type": "constructedWall",
+            "hits": 5550051,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 5550301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 30,
+            "type": "constructedWall",
+            "hits": 5551001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 5550801,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 5550101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 45,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5551301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 43,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 5550801,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 43,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5551001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 42,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5550901,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 42,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 41,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 40,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5550601,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 37,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5537801,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 38,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 39,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5521501,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 36,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5520801,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 10,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 5513481,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 10,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 5505771,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 10,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 5506121,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 10,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 3526501,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 12,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521541,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 13,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521051,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 14,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5520171,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 15,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5520951,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 16,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521371,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 17,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521561,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 18,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 30,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 31,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 32,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 29,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520701,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 28,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 27,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 26,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520801,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 25,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 24,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 23,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 22,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520101,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 21,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520671,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 19,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 5520861,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 20,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 20,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 5520351,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 20,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5520901,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 16,
+            "y": 7,
+            "type": "constructedWall",
+            "hits": 5521341,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 16,
+            "y": 2,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 15,
+            "y": 7,
+            "type": "constructedWall",
+            "hits": 5521371,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 15,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 15,
+            "y": 6,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 15,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 15,
+            "y": 4,
+            "type": "constructedWall",
+            "hits": 5520901,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 15,
+            "y": 2,
+            "type": "constructedWall",
+            "hits": 5520801,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 16,
+            "y": 6,
+            "type": "constructedWall",
+            "hits": 5521201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 16,
+            "y": 4,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 16,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 5521201,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 16,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 44,
+            "y": 19,
+            "type": "constructedWall",
+            "hits": 152259341,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 38,
+            "y": 15,
+            "type": "constructedWall",
+            "hits": 152296451,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 40,
+            "y": 15,
+            "type": "constructedWall",
+            "hits": 152302351,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 36,
+            "y": 15,
+            "type": "constructedWall",
+            "hits": 152313511,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 32,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 152311381,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 32,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 152323301,
+            "hitsMax": 300000000
+          },
+          {
+            "x": 35,
+            "y": 38,
+            "type": "terminalNode",
+            "hits": 2000000,
+            "hitsMax": 2000000
+          },
+          {
+            "x": 26,
+            "y": 25,
+            "type": "controller",
+            "hits": null,
+            "hitsMax": null
+          },
+          {
+            "x": 25,
+            "y": 17,
+            "type": "spawn",
+            "hits": 5000,
+            "hitsMax": 5000
+          }
+        ],
+        "sources": [
+          {
+            "x": 42,
+            "y": 17
+          },
+          {
+            "x": 11,
+            "y": 18
+          }
+        ],
+        "minerals": [
+          {
+            "x": 21,
+            "y": 3
+          }
+        ],
+        "sites": [
+          {
+            "x": 42,
+            "y": 18,
+            "type": "container",
+            "progress": 1500,
+            "progressTotal": 5000
+          },
+          {
+            "x": 12,
+            "y": 19,
+            "type": "container",
+            "progress": 2050,
+            "progressTotal": 5000
+          },
+          {
+            "x": 23,
+            "y": 15,
+            "type": "extension",
+            "progress": 0,
+            "progressTotal": 3000
+          },
+          {
+            "x": 23,
+            "y": 17,
+            "type": "extension",
+            "progress": 0,
+            "progressTotal": 3000
+          },
+          {
+            "x": 23,
+            "y": 19,
+            "type": "extension",
+            "progress": 0,
+            "progressTotal": 3000
+          }
+        ],
+        "terrainMap": "1111111111111111111111111111111111111111111111111111000000011111111111111000000011111111000111111111100000000000000001111110000000000000000000111101111000000000000000000001100000000000000000000000001110000000000000000000001100000000000000000000000011100000100000000000000001002220000000000000000000111000011100000000000000000001111111000000000000000110000011000000000000000000001111111000000100000001000000000000000000110000000011111100000000100000010000020000000011101100000000000011000000000000000100002220000000011110000000000000111000000000000011000022200000001111000000000000001111000000000000110000000000000011110000000000002211110000000000000100000000011111101110000000000022111110000000000001000001000111110001110000000000000111100000000000010000000000111100001000000000000000110000000000000100000000001111000000000000000000000000001110000001000000000011110000000000000000000000000011100000111000000001111000000000000000000000000000010000111110000001111000000000000000000000000000000000011111100000111100000000000111100000000000000000000111001000011110000000000111111100000000000000000000000010000111000000000001111111100011000000000000000000100001100000000000001111111100110000000000000000001000000000000000000000111111000000000000000000000011000000000000000000000010111000000000000000000000110000000000000000002200000011000000000000000000111100000000000000000000000000111000000000000000001111000000000000000000000000001111000000000000000001100000000000000000000000000011110000000000000000010000000000000000000000000001111000000000000000000100000000000000000000000000011111110000000000000001000000000000000000011110000111111100000000000000010000000000000000001111110000001111000000000000000000000000000000000001111000000001100000000000000000100000000000000000000000000000000000000000000000001000000000000000000000000000000000110000000000000010000002200000000000000000000000011100000000000000100000000000000000000000000000000111100000000011111100000000000000000000000000000001110000000001111111000000000000011110000000000000011100000000001111111000000000001111110000000000000000000000000011111111000000000001111100000000000000000000000000011111110000000000001111000000001110000000111000000011110000000000000011100001000001000000001110000000111000000000000000000000111000000000000011100000000110000000000000000000011100000000000000000000000001100001100000000000011110000000000000000000000000111100111100000011111111110000011100000000000000111111111111111111111111111111111111111111111111111111",
+        "creeps": [
+          {
+            "key": "6b24ad0b30d0d9823d17cf88",
+            "x": 43,
+            "y": 18,
+            "role": "harvester"
+          },
+          {
+            "key": "6b24aea2fe1c170c91bc639d",
+            "x": 23,
+            "y": 25,
+            "role": "harvester"
+          },
+          {
+            "key": "6b24b02628ee53aa673dce79",
+            "x": 25,
+            "y": 28,
+            "role": "harvester"
+          },
+          {
+            "key": "6b24b1731600aa53405104e4",
+            "x": 11,
+            "y": 19,
+            "role": "harvester"
+          },
+          {
+            "key": "6b24b313ce0a246176d457a1",
+            "x": 23,
+            "y": 26,
+            "role": "upgrader"
+          },
+          {
+            "key": "6b24b37a6a65dcde0b876eab",
+            "x": 24,
+            "y": 28,
+            "role": "upgrader"
+          },
+          {
+            "key": "6b24b63465922eab53f4da0b",
+            "x": 12,
+            "y": 19,
+            "role": "builder"
+          }
+        ],
+        "creepFrames": [
+          {
+            "tick": 84934442,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 25,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 34,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934444,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 27,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 34,
+                "y": 29,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934446,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 29,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 34,
+                "y": 30,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934448,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 31,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 34,
+                "y": 31,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934450,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 33,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 34,
+                "y": 32,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934452,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 35,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 34,
+                "y": 33,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934454,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 37,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 33,
+                "y": 34,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934456,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 39,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 32,
+                "y": 35,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934458,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 41,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 31,
+                "y": 35,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934460,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 22,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 30,
+                "y": 34,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934462,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 20,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 29,
+                "y": 33,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934464,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 18,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 28,
+                "y": 33,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934466,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 16,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 33,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934468,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 12,
+                "y": 20,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 14,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 26,
+                "y": 32,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934470,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 13,
+                "y": 21,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 12,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 25,
+                "y": 31,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934472,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 14,
+                "y": 22,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 23,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 26,
+                "y": 30,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934474,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 15,
+                "y": 23,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 30,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 21,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 29,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934476,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 16,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 32,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934478,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 17,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 28,
+                "y": 34,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934480,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 18,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 30,
+                "y": 35,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934482,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 19,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 32,
+                "y": 35,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934484,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 20,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 34,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934538,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 41,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 21,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 36,
+                "y": 31,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934540,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 40,
+                "y": 20,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 22,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 38,
+                "y": 29,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 26,
+                "y": 29,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934542,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 39,
+                "y": 21,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 40,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 26,
+                "y": 31,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934544,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 38,
+                "y": 22,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 27,
+                "y": 33,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934546,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 37,
+                "y": 23,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 43,
+                "y": 23,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 29,
+                "y": 35,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934548,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 36,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 43,
+                "y": 21,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 31,
+                "y": 35,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934550,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 35,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 43,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 33,
+                "y": 34,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934552,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 34,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 35,
+                "y": 32,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934554,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 34,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 12,
+                "y": 20,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 37,
+                "y": 30,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934556,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 34,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 13,
+                "y": 21,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 39,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934558,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 34,
+                "y": 29,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 14,
+                "y": 22,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 41,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934560,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 34,
+                "y": 30,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 15,
+                "y": 23,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 24,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934562,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 34,
+                "y": 31,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 16,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 22,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934564,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 34,
+                "y": 32,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 17,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 20,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934566,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 34,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 18,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934568,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 33,
+                "y": 34,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 19,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934570,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 32,
+                "y": 35,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 20,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934572,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 31,
+                "y": 35,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 21,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934574,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 30,
+                "y": 34,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 22,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934576,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 29,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 42,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 27,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934578,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 28,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 41,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 26,
+                "y": 27,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934580,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 27,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 40,
+                "y": 20,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 24,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934582,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 32,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 39,
+                "y": 21,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 22,
+                "y": 25,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934584,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 31,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 38,
+                "y": 22,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 20,
+                "y": 24,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934586,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 30,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 37,
+                "y": 23,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 18,
+                "y": 22,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934588,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 29,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 36,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 16,
+                "y": 20,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934590,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 35,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 14,
+                "y": 20,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 43,
+                "y": 18,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934592,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 22,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 34,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 12,
+                "y": 20,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 42,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934594,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 20,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 34,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 41,
+                "y": 20,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934596,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 18,
+                "y": 22,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 34,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 40,
+                "y": 21,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934598,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 16,
+                "y": 22,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 34,
+                "y": 29,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 39,
+                "y": 22,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934600,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 14,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 34,
+                "y": 30,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 38,
+                "y": 23,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934602,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 12,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 34,
+                "y": 31,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 37,
+                "y": 24,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934604,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 10,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 34,
+                "y": 32,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 36,
+                "y": 25,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934606,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 8,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 34,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 35,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934608,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 6,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 33,
+                "y": 34,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 35,
+                "y": 27,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934610,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 6,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 32,
+                "y": 35,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 34,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934612,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 8,
+                "y": 22,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 31,
+                "y": 35,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 34,
+                "y": 29,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934614,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 10,
+                "y": 20,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 30,
+                "y": 34,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 34,
+                "y": 30,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934616,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 20,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 29,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 34,
+                "y": 31,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934618,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 20,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 28,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 11,
+                "y": 19,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 34,
+                "y": 32,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934620,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 20,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 27,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 12,
+                "y": 20,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 34,
+                "y": 33,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934622,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 32,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 13,
+                "y": 21,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 33,
+                "y": 34,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934624,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 26,
+                "y": 31,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 14,
+                "y": 22,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 32,
+                "y": 35,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934626,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 30,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 23,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 15,
+                "y": 23,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 31,
+                "y": 35,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934628,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 29,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 21,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 16,
+                "y": 24,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 30,
+                "y": 34,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934630,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 19,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 17,
+                "y": 25,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 29,
+                "y": 33,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934632,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 17,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 18,
+                "y": 25,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 28,
+                "y": 33,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934634,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 15,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 19,
+                "y": 25,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 27,
+                "y": 33,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934636,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 13,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 20,
+                "y": 25,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 26,
+                "y": 32,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934638,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 21,
+                "y": 25,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 25,
+                "y": 31,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934640,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 29,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 9,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 22,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 30,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934642,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 26,
+                "y": 31,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 7,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 29,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934644,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 27,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 5,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934646,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 29,
+                "y": 35,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 7,
+                "y": 23,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934720,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 32,
+                "y": 35,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 13,
+                "y": 21,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 10,
+                "y": 20,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934722,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 34,
+                "y": 33,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 14,
+                "y": 22,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934724,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 36,
+                "y": 31,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 15,
+                "y": 23,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934726,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 38,
+                "y": 29,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 16,
+                "y": 24,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934728,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 40,
+                "y": 27,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 17,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934730,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 42,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 18,
+                "y": 26,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934732,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 43,
+                "y": 23,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 19,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934734,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 43,
+                "y": 21,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 20,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934736,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 43,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 21,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934738,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 43,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 22,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934740,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 43,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          },
+          {
+            "tick": 84934742,
+            "creeps": [
+              {
+                "key": "6b24ad0b30d0d9823d17cf88",
+                "x": 43,
+                "y": 18,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24aea2fe1c170c91bc639d",
+                "x": 23,
+                "y": 25,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b02628ee53aa673dce79",
+                "x": 25,
+                "y": 28,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b1731600aa53405104e4",
+                "x": 11,
+                "y": 19,
+                "role": "harvester"
+              },
+              {
+                "key": "6b24b313ce0a246176d457a1",
+                "x": 23,
+                "y": 26,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b37a6a65dcde0b876eab",
+                "x": 24,
+                "y": 28,
+                "role": "upgrader"
+              },
+              {
+                "key": "6b24b63465922eab53f4da0b",
+                "x": 12,
+                "y": 19,
+                "role": "builder"
+              }
+            ]
+          }
+        ]
+      },
+      "economySampleCount": 40,
+      "firstSampleTick": 84930694,
+      "latestSampleTick": 84934719,
+      "sourceEnergy": 5850,
+      "sourceContainerEnergy": 0,
+      "sourceContainerCapacity": 0,
+      "droppedEnergy": 0,
+      "spawnEnergyAvailable": 300,
+      "spawnEnergyCapacity": 300,
+      "workforce": {
+        "total": 7,
+        "roles": {
+          "harvester": 4,
+          "upgrader": 2,
+          "builder": 1
+        },
+        "workParts": 7,
+        "carryParts": 7,
+        "spawning": 0,
+        "nearReplacement": 0
+      },
+      "workforceDemand": {
+        "miners": {
+          "requiredWorkPerSource": 5,
+          "sources": [
+            {
+              "id": "5bbcabd39099fc012e634547",
+              "hasContainer": false,
+              "requiredWork": 5,
+              "activeWork": 0,
+              "spawningWork": 0,
+              "nearReplacementWork": 0,
+              "totalWork": 0,
+              "activeMiners": 0,
+              "spawningMiners": 0,
+              "nearReplacementMiners": 0,
+              "workGap": 5
+            },
+            {
+              "id": "5bbcabd39099fc012e634548",
+              "hasContainer": false,
+              "requiredWork": 5,
+              "activeWork": 0,
+              "spawningWork": 0,
+              "nearReplacementWork": 0,
+              "totalWork": 0,
+              "activeMiners": 0,
+              "spawningMiners": 0,
+              "nearReplacementMiners": 0,
+              "workGap": 5
+            }
+          ],
+          "unassignedMiners": 0
+        },
+        "haulers": {
+          "requiredCarry": null,
+          "requiredCarryBySource": [
+            {
+              "id": "5bbcabd39099fc012e634547",
+              "distance": null,
+              "requiredCarry": null
+            },
+            {
+              "id": "5bbcabd39099fc012e634548",
+              "distance": null,
+              "requiredCarry": null
+            }
+          ],
+          "activeCarry": 0,
+          "spawningCarry": 0,
+          "nearReplacementCarry": 0,
+          "totalCarry": 0,
+          "carryGap": null,
+          "unmeasuredSources": 2
+        }
+      },
+      "controller": {
+        "level": 2,
+        "ticksToDowngrade": 9929,
+        "progress": 4352,
+        "progressTotal": 45000
+      },
+      "health": {
+        "ticksToDowngrade": 9929,
+        "spawnEnergyRatio": 1,
+        "sourceContainerEnergy": 0,
+        "sourceContainerCapacity": 0,
+        "droppedEnergy": 0,
+        "economicState": "setup/transition"
+      },
+      "traffic": {
+        "totalMoves": 4501,
+        "trackedTiles": 200,
+        "tiles": [
+          {
+            "x": 12,
+            "y": 20,
+            "hits": 79
+          },
+          {
+            "x": 21,
+            "y": 25,
+            "hits": 60
+          },
+          {
+            "x": 22,
+            "y": 26,
+            "hits": 59
+          },
+          {
+            "x": 20,
+            "y": 24,
+            "hits": 56
+          },
+          {
+            "x": 41,
+            "y": 19,
+            "hits": 52
+          },
+          {
+            "x": 31,
+            "y": 35,
+            "hits": 52
+          },
+          {
+            "x": 13,
+            "y": 20,
+            "hits": 51
+          },
+          {
+            "x": 34,
+            "y": 33,
+            "hits": 51
+          },
+          {
+            "x": 33,
+            "y": 34,
+            "hits": 51
+          },
+          {
+            "x": 32,
+            "y": 35,
+            "hits": 51
+          },
+          {
+            "x": 23,
+            "y": 18,
+            "hits": 49
+          },
+          {
+            "x": 26,
+            "y": 32,
+            "hits": 49
+          },
+          {
+            "x": 27,
+            "y": 33,
+            "hits": 48
+          },
+          {
+            "x": 18,
+            "y": 22,
+            "hits": 47
+          },
+          {
+            "x": 11,
+            "y": 19,
+            "hits": 44
+          },
+          {
+            "x": 19,
+            "y": 23,
+            "hits": 44
+          },
+          {
+            "x": 22,
+            "y": 25,
+            "hits": 43
+          },
+          {
+            "x": 19,
+            "y": 20,
+            "hits": 42
+          },
+          {
+            "x": 16,
+            "y": 24,
+            "hits": 38
+          },
+          {
+            "x": 13,
+            "y": 21,
+            "hits": 37
+          },
+          {
+            "x": 21,
+            "y": 18,
+            "hits": 36
+          },
+          {
+            "x": 18,
+            "y": 21,
+            "hits": 36
+          },
+          {
+            "x": 15,
+            "y": 23,
+            "hits": 35
+          },
+          {
+            "x": 26,
+            "y": 31,
+            "hits": 35
+          },
+          {
+            "x": 14,
+            "y": 22,
+            "hits": 34
+          },
+          {
+            "x": 20,
+            "y": 25,
+            "hits": 33
+          },
+          {
+            "x": 26,
+            "y": 30,
+            "hits": 33
+          },
+          {
+            "x": 22,
+            "y": 19,
+            "hits": 32
+          },
+          {
+            "x": 16,
+            "y": 20,
+            "hits": 32
+          },
+          {
+            "x": 17,
+            "y": 25,
+            "hits": 31
+          },
+          {
+            "x": 21,
+            "y": 19,
+            "hits": 30
+          },
+          {
+            "x": 20,
+            "y": 19,
+            "hits": 30
+          },
+          {
+            "x": 14,
+            "y": 20,
+            "hits": 30
+          },
+          {
+            "x": 16,
+            "y": 23,
+            "hits": 30
+          },
+          {
+            "x": 21,
+            "y": 24,
+            "hits": 29
+          },
+          {
+            "x": 34,
+            "y": 32,
+            "hits": 29
+          },
+          {
+            "x": 42,
+            "y": 19,
+            "hits": 29
+          },
+          {
+            "x": 12,
+            "y": 19,
+            "hits": 28
+          },
+          {
+            "x": 17,
+            "y": 21,
+            "hits": 28
+          },
+          {
+            "x": 19,
+            "y": 25,
+            "hits": 28
+          },
+          {
+            "x": 34,
+            "y": 31,
+            "hits": 28
+          },
+          {
+            "x": 30,
+            "y": 34,
+            "hits": 28
+          },
+          {
+            "x": 17,
+            "y": 24,
+            "hits": 28
+          },
+          {
+            "x": 13,
+            "y": 19,
+            "hits": 27
+          },
+          {
+            "x": 15,
+            "y": 20,
+            "hits": 27
+          },
+          {
+            "x": 14,
+            "y": 21,
+            "hits": 27
+          },
+          {
+            "x": 34,
+            "y": 30,
+            "hits": 27
+          },
+          {
+            "x": 28,
+            "y": 33,
+            "hits": 26
+          },
+          {
+            "x": 18,
+            "y": 25,
+            "hits": 26
+          },
+          {
+            "x": 42,
+            "y": 18,
+            "hits": 25
+          },
+          {
+            "x": 23,
+            "y": 26,
+            "hits": 25
+          },
+          {
+            "x": 23,
+            "y": 16,
+            "hits": 25
+          },
+          {
+            "x": 26,
+            "y": 29,
+            "hits": 25
+          },
+          {
+            "x": 29,
+            "y": 33,
+            "hits": 25
+          },
+          {
+            "x": 27,
+            "y": 18,
+            "hits": 24
+          },
+          {
+            "x": 21,
+            "y": 27,
+            "hits": 24
+          },
+          {
+            "x": 34,
+            "y": 28,
+            "hits": 24
+          },
+          {
+            "x": 34,
+            "y": 29,
+            "hits": 24
+          },
+          {
+            "x": 33,
+            "y": 19,
+            "hits": 23
+          },
+          {
+            "x": 39,
+            "y": 19,
+            "hits": 23
+          },
+          {
+            "x": 20,
+            "y": 27,
+            "hits": 23
+          },
+          {
+            "x": 28,
+            "y": 34,
+            "hits": 23
+          },
+          {
+            "x": 35,
+            "y": 32,
+            "hits": 23
+          },
+          {
+            "x": 15,
+            "y": 22,
+            "hits": 23
+          },
+          {
+            "x": 24,
+            "y": 17,
+            "hits": 22
+          },
+          {
+            "x": 40,
+            "y": 19,
+            "hits": 22
+          },
+          {
+            "x": 20,
+            "y": 20,
+            "hits": 22
+          },
+          {
+            "x": 18,
+            "y": 20,
+            "hits": 22
+          },
+          {
+            "x": 29,
+            "y": 35,
+            "hits": 22
+          },
+          {
+            "x": 30,
+            "y": 35,
+            "hits": 22
+          },
+          {
+            "x": 36,
+            "y": 31,
+            "hits": 22
+          },
+          {
+            "x": 37,
+            "y": 30,
+            "hits": 22
+          },
+          {
+            "x": 38,
+            "y": 29,
+            "hits": 22
+          },
+          {
+            "x": 39,
+            "y": 28,
+            "hits": 22
+          },
+          {
+            "x": 40,
+            "y": 27,
+            "hits": 22
+          },
+          {
+            "x": 41,
+            "y": 26,
+            "hits": 22
+          },
+          {
+            "x": 28,
+            "y": 18,
+            "hits": 21
+          },
+          {
+            "x": 34,
+            "y": 19,
+            "hits": 21
+          },
+          {
+            "x": 35,
+            "y": 19,
+            "hits": 21
+          },
+          {
+            "x": 36,
+            "y": 19,
+            "hits": 21
+          },
+          {
+            "x": 37,
+            "y": 19,
+            "hits": 21
+          },
+          {
+            "x": 22,
+            "y": 17,
+            "hits": 21
+          },
+          {
+            "x": 11,
+            "y": 20,
+            "hits": 21
+          },
+          {
+            "x": 42,
+            "y": 25,
+            "hits": 21
+          },
+          {
+            "x": 43,
+            "y": 18,
+            "hits": 21
+          },
+          {
+            "x": 34,
+            "y": 27,
+            "hits": 21
+          },
+          {
+            "x": 32,
+            "y": 19,
+            "hits": 20
+          },
+          {
+            "x": 38,
+            "y": 19,
+            "hits": 20
+          },
+          {
+            "x": 22,
+            "y": 18,
+            "hits": 20
+          },
+          {
+            "x": 19,
+            "y": 24,
+            "hits": 20
+          },
+          {
+            "x": 43,
+            "y": 19,
+            "hits": 20
+          },
+          {
+            "x": 25,
+            "y": 16,
+            "hits": 19
+          },
+          {
+            "x": 24,
+            "y": 18,
+            "hits": 19
+          },
+          {
+            "x": 18,
+            "y": 26,
+            "hits": 19
+          },
+          {
+            "x": 40,
+            "y": 18,
+            "hits": 18
+          },
+          {
+            "x": 29,
+            "y": 19,
+            "hits": 18
+          },
+          {
+            "x": 30,
+            "y": 19,
+            "hits": 18
+          },
+          {
+            "x": 31,
+            "y": 19,
+            "hits": 18
+          },
+          {
+            "x": 20,
+            "y": 18,
+            "hits": 18
+          },
+          {
+            "x": 43,
+            "y": 24,
+            "hits": 18
+          }
+        ],
+        "candidates": [],
+        "candidateSampleTick": 84934742,
+        "candidateSampleAge": 0,
+        "candidateCount": 0,
+        "candidateTopScore": null,
+        "confidenceTrackedTiles": 0,
+        "confidenceRepeatedCandidates": 0,
+        "pendingRoadSites": 0,
+        "plannedInfrastructureSites": [
+          {
+            "x": 42,
+            "y": 18,
+            "type": "container"
+          },
+          {
+            "x": 12,
+            "y": 19,
+            "type": "container"
+          },
+          {
+            "x": 23,
+            "y": 15,
+            "type": "extension"
+          },
+          {
+            "x": 23,
+            "y": 17,
+            "type": "extension"
+          },
+          {
+            "x": 23,
+            "y": 19,
+            "type": "extension"
+          }
+        ],
+        "roadSitesRecorded": 0,
+        "roadsCompleted": 0,
+        "roadOutcomePending": 0,
+        "roadOutcomeSamples": 0
+      },
+      "decisions": [
+        {
+          "tick": 84930694,
+          "type": "policy",
+          "summary": "Economic state changed to setup/transition: Source-container infrastructure is not established"
+        },
+        {
+          "tick": 84930755,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84930854,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84930938,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84931020,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84931070,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84931249,
+          "type": "spawn",
+          "summary": "Spawned builder (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84932142,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84932263,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84932362,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84932446,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84932528,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84932578,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84932757,
+          "type": "spawn",
+          "summary": "Spawned builder (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84933666,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84933771,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84933870,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84933954,
+          "type": "spawn",
+          "summary": "Spawned harvester (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84934060,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84934086,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84934265,
+          "type": "spawn",
+          "summary": "Spawned builder (3 parts, 200 energy)"
+        }
+      ],
+      "economyHistory": [
+        {
+          "tick": 84930694,
+          "sourceEnergy": 2992,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 160,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 160,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84930818,
+          "sourceEnergy": 2922,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 134,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 134,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84930918,
+          "sourceEnergy": 2762,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 134,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 134,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931018,
+          "sourceEnergy": 5836,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 184,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 184,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931118,
+          "sourceEnergy": 5616,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 134,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 134,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931218,
+          "sourceEnergy": 5300,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931318,
+          "sourceEnergy": 5888,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 266,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 266,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931418,
+          "sourceEnergy": 5496,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931518,
+          "sourceEnergy": 5272,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931623,
+          "sourceEnergy": 5888,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931723,
+          "sourceEnergy": 5570,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931823,
+          "sourceEnergy": 5302,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84931923,
+          "sourceEnergy": 5762,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932024,
+          "sourceEnergy": 5708,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932124,
+          "sourceEnergy": 5380,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932224,
+          "sourceEnergy": 5808,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 261,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 261,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932324,
+          "sourceEnergy": 5756,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932424,
+          "sourceEnergy": 5426,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 2,
+          "spawnEnergyAvailable": 283,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 283,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932524,
+          "sourceEnergy": 5604,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932624,
+          "sourceEnergy": 5652,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 214,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 214,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932724,
+          "sourceEnergy": 5290,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932824,
+          "sourceEnergy": 5592,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 273,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 273,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84932924,
+          "sourceEnergy": 5814,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933045,
+          "sourceEnergy": 5424,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933145,
+          "sourceEnergy": 5542,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933245,
+          "sourceEnergy": 5796,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933345,
+          "sourceEnergy": 5566,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933468,
+          "sourceEnergy": 5706,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933575,
+          "sourceEnergy": 5832,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933675,
+          "sourceEnergy": 5544,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 29,
+          "spawnEnergyAvailable": 109,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 109,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933775,
+          "sourceEnergy": 5536,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 97,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 97,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933875,
+          "sourceEnergy": 5568,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 105,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 105,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84933975,
+          "sourceEnergy": 5346,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 5,
+          "spawnEnergyAvailable": 130,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 130,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84934075,
+          "sourceEnergy": 5544,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 11,
+          "spawnEnergyAvailable": 115,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 115,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84934175,
+          "sourceEnergy": 5618,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 265,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 265,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84934275,
+          "sourceEnergy": 5408,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 110,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 110,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84934375,
+          "sourceEnergy": 5528,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84934475,
+          "sourceEnergy": 5698,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84934575,
+          "sourceEnergy": 5502,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        },
+        {
+          "tick": 84934719,
+          "sourceEnergy": 5850,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          }
+        }
+      ],
+      "performance": {
+        "latest": {
+          "cpuUsed": 8.477156999999991,
+          "cpuLimit": 20,
+          "cpuBucket": 10000,
+          "memoryBytes": 154407
+        },
+        "averageCpuUsed": 3.13,
+        "minimumCpuBucket": 1124,
+        "maximumMemoryBytes": 154407,
+        "samples": 40
+      },
+      "economicState": "setup/transition",
+      "economicReasons": [
+        "Source-container infrastructure is not established"
+      ],
+      "lastPolicyChangeTick": 84930694
+    }
+  ]
+}
