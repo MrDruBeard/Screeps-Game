@@ -179,4 +179,3 @@ test('energy logistics compares estimates with sampled net store balances in the
     towerDelta: 0, controllerContainerDelta: 0, storageDelta: 0,
   });
 });
-});
