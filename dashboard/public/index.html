@@ -1333,7 +1333,30 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
   const names={spawn:'Asset_Spawn',extension:'Asset_Extension',storage:'Asset_Storage',container:'Asset_Container',tower:'Asset_Tower',lab:'Asset_Lab',link:'Asset_Link',rampart:'Asset_Rampart',source:'Asset_Source',controller:'Asset_Controller',site:'Asset_Construction_Site',mineral:'Asset_Mineral',constructedWall:'Asset_Wall',wall:'Asset_Wall'};
   const pos=p=>new THREE.Vector3((p.x-HALF)*TILE,0,(p.y-HALF)*TILE);
   function addTiles(scene,w){const full=typeof w.terrainMap==='string'&&w.terrainMap.length===2500,g={plain:[],swamp:[],wall:[],unknown:[]};for(let y=0;y<50;y++)for(let x=0;x<50;x++){const c=full?w.terrainMap.charAt(y*50+x):'u',k=c==='1'?'wall':c==='2'?'swamp':c==='0'?'plain':'unknown';g[k].push({x:(x-HALF)*TILE,z:(y-HALF)*TILE});}const geo=new THREE.BoxGeometry(TILE,.36,TILE);for(const [k,a] of Object.entries(g)){const mesh=new THREE.InstancedMesh(geo,mats[k],a.length),o=new THREE.Object3D();a.forEach((p,n)=>{o.position.set(p.x,-.18,p.z);o.updateMatrix();mesh.setMatrixAt(n,o.matrix);});mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;scene.add(mesh);}const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(500,.06,500)),new THREE.LineBasicMaterial({color:0x8cb8b0,transparent:true,opacity:.35}));edge.position.y=-.36;scene.add(edge);}
-  function addStructure(scene,p,anim){if(p.type==='road'){const road=new THREE.Mesh(new THREE.BoxGeometry(9.75,.12,9.75),mats.road);road.position.set((p.x-HALF)*TILE,.08,(p.y-HALF)*TILE);scene.add(road);return;}const root=new THREE.Group();root.position.copy(pos(p));scene.add(root);const template=names[p.type]&&structureTemplates.get(names[p.type]);if(template){const fitted=fittedAsset(template,p.type==='constructedWall'||p.type==='wall'?8.2:6.8);root.add(fitted.wrapper);const patterns={spawn:/EggEnergyCore|WarmEgg/i,tower:/OwlHead/i,extension:/GlowSpot/i,lab:/PotionVial/i,link:/EnergyCrystal|OrbitingShard/i,controller:/ControllerOrb/i,rampart:/WardDome/i,source:/SourceCrystal/i,site:/BuilderSpirit/i},clips=structureClips.filter(c=>patterns[p.type]?.test(c.name));if(clips.length){const mixer=new THREE.AnimationMixer(fitted.source);clips.forEach(c=>mixer.clipAction(c).play());anim.push(mixer);}return;}const block=new THREE.Mesh(new THREE.BoxGeometry(7,5,7),new THREE.MeshStandardMaterial({color:0x8296a0}));block.position.y=2.5;root.add(block);}
+  function addStructure(scene,p,anim){
+   if(p.type==='road'){
+    const root=new THREE.Group();root.position.set((p.x-HALF)*TILE,0,(p.y-HALF)*TILE);scene.add(root);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(9.75,.34,9.75),new THREE.MeshStandardMaterial({color:0x716c61,roughness:.92}));
+    base.position.y=.02;root.add(base);
+    const surface=new THREE.Mesh(new THREE.BoxGeometry(8.9,.12,8.9),new THREE.MeshStandardMaterial({color:0xb4aa95,roughness:.82}));
+    surface.position.y=.25;root.add(surface);
+    const seam=new THREE.Mesh(new THREE.BoxGeometry(7.7,.035,.12),new THREE.MeshBasicMaterial({color:0xe5dac0}));
+    seam.position.y=.33;root.add(seam);return;
+   }
+   if(p.type==='site'&&p.siteType==='road'){
+    const root=new THREE.Group();root.position.set((p.x-HALF)*TILE,0,(p.y-HALF)*TILE);scene.add(root);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(9.35,.2,9.35),new THREE.MeshStandardMaterial({color:0x4d4b46,roughness:1}));
+    base.position.y=.02;root.add(base);
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(8.4,.12,8.4),new THREE.MeshStandardMaterial({color:0xe4a33e,roughness:.9,transparent:true,opacity:.72}));
+    deck.position.y=.2;root.add(deck);
+    const stripeMaterial=new THREE.MeshBasicMaterial({color:0x553b21});
+    for(let i=-1;i<=1;i++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.05,.14,8.5),stripeMaterial);stripe.position.set(i*2.35,.29,0);stripe.rotation.y=Math.PI/4;root.add(stripe);}
+    const postMaterial=new THREE.MeshStandardMaterial({color:0xffcf70,emissive:0x5b3510,roughness:.7});
+    for(const x of [-3.8,3.8])for(const z of [-3.8,3.8]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.38,.48,2.1,6),postMaterial);post.position.set(x,1.1,z);root.add(post);}
+    return;
+   }
+   const root=new THREE.Group();root.position.copy(pos(p));scene.add(root);const template=names[p.type]&&structureTemplates.get(names[p.type]);if(template){const fitted=fittedAsset(template,p.type==='constructedWall'||p.type==='wall'?8.2:6.8);root.add(fitted.wrapper);const patterns={spawn:/EggEnergyCore|WarmEgg/i,tower:/OwlHead/i,extension:/GlowSpot/i,lab:/PotionVial/i,link:/EnergyCrystal|OrbitingShard/i,controller:/ControllerOrb/i,rampart:/WardDome/i,source:/SourceCrystal/i,site:/BuilderSpirit/i},clips=structureClips.filter(c=>patterns[p.type]?.test(c.name));if(clips.length){const mixer=new THREE.AnimationMixer(fitted.source);clips.forEach(c=>mixer.clipAction(c).play());anim.push(mixer);}return;}const block=new THREE.Mesh(new THREE.BoxGeometry(7,5,7),new THREE.MeshStandardMaterial({color:0x8296a0}));block.position.y=2.5;root.add(block);
+  }
   function addResource(scene,p,kind){const root=new THREE.Group();root.position.copy(pos(p));scene.add(root);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(3.2,1),new THREE.MeshStandardMaterial({color:kind==='mineral'?0xc5a2db:0x9cce7d,emissive:kind==='mineral'?0x39234b:0x253d19,emissiveIntensity:.35}));gem.position.y=3;root.add(gem);const base=new THREE.Mesh(new THREE.CylinderGeometry(3.6,4.2,.7,8),mats.edge);base.position.y=.35;root.add(base);}
   function addController(scene,p){const root=new THREE.Group();root.position.copy(pos(p));scene.add(root);const base=new THREE.Mesh(new THREE.CylinderGeometry(3.5,4.5,1.2,8),mats.edge);base.position.y=.6;root.add(base);const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(2.5,1),new THREE.MeshStandardMaterial({color:0x9c83d6,emissive:0x493078,emissiveIntensity:.8}));orb.position.y=5;root.add(orb);}
   function setup(svg){if(maps.has(svg)||!svg.isConnected)return;const host=svg.parentElement;if(!host)return;let world;try{world=JSON.parse(svg.getAttribute('data-world-layout')||'{}');}catch(e){console.warn('Invalid room world data',e);return;}
