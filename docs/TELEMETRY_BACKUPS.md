@@ -11,6 +11,7 @@ In-game economy observations are sampled every 100 ticks and retain the latest 2
 Each economy sample includes:
 - Source energy, source-container energy/capacity, dropped energy, spawn energy, and stored energy by structure category.
 - Workforce totals, roles, WORK/CARRY parts, spawning creeps, and near-replacement creeps.
+- Per-tick creep cargo energy/capacity and collection/delivery mode, plus a 12-pile dropped-energy location sample and grouped delivery free capacity every 100 ticks.
 - CPU used at sampling time, CPU limit, CPU bucket, and serialized Memory size.
 
 The room report exposes the latest performance sample, average sampled CPU use, minimum sampled CPU bucket, and maximum sampled Memory size across the retained window.
@@ -23,7 +24,7 @@ The workflow stores:
 - Latest and rolling performance measurements where available.
 - Capture timestamp, archive format, compressed size, and SHA-256 digest.
 
-The summary deliberately avoids creep names and other per-creep Memory details. The encrypted archive preserves the complete Memory object for later recovery or deeper analysis.
+The summary deliberately avoids creep names and other per-creep Memory details. Per-tick creep playback includes only bounded cargo balances and the working-mode flag needed to distinguish observed collection- and delivery-mode idle frames. The encrypted archive preserves the complete Memory object for later recovery or deeper analysis.
 
 ## Important limitations
 
