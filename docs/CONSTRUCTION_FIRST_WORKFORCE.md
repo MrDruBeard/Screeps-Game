@@ -19,7 +19,7 @@
 5. Builder target is 2 when 1–4 construction sites are pending and 3 when 5 or more are pending.
 6. Upgrader target is capped at 2, or the number of sources if lower.
 
-The policy does not starve the miner/hauler pipeline to create more builders. Construction throughput is increased after core energy delivery is covered.
+New creep bodies are sized to current available spawn energy rather than waiting for full room capacity, allowing smaller miners, haulers and builders to enter service sooner. The policy does not starve the miner/hauler pipeline to create more builders. Construction throughput is increased after core energy delivery is covered.
 
 ## Measurement
 
