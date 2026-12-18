@@ -490,3 +490,30 @@ These items are presentation, tooling, documentation, and operator-workflow impr
 - [x] Keep dashboard-only changes in this Miscellaneous / Dashboard section, separate from game-function milestones.
 - [x] Double floating-label text and badge padding, and add visibly varied paving details to completed 3D road tiles (PR #107).
 - [x] Add a persistent project workflow guide covering North Star review, validation, merge, Screeps deployment, Pages deployment, and post-deployment verification.
+
+
+## Project operating contract
+
+These are standing rules for every future work session, not optional roadmap suggestions.
+
+### Before new work
+
+- [x] Read this North Star before planning or implementing a feature; review the latest completed work, active priorities, constraints, and open evidence gaps.
+- [x] Inspect the current `main` branch and relevant implementation before editing; prior chat context is not a substitute for repository state.
+- [x] Keep dashboard/tooling-only work in **Miscellaneous / Dashboard** and game-function work in its relevant milestone.
+- [x] Do not change game policy or creep behaviour without explicit approval.
+
+### Every feature and merge
+
+- [x] Add or update regression tests with each implementation change.
+- [x] Update this GitHub North Star with verified status changes and a dated changelog entry for every feature merge.
+- [x] Keep the dashboard North Star sourced from this Markdown file; never maintain a manually duplicated checklist.
+- [x] Sort the dashboard checklist automatically by status: completed, in progress, then planned.
+- [x] Reflect every useful new or changed game signal, feature, status, or project context in the dashboard UI where appropriate.
+
+### Deployment and post-merge verification
+
+- [x] Require the pull-request validation workflow (`npm install` and `npm run validate`) to pass before merging.
+- [x] Verify the main-branch Screeps deployment workflow, including validation, shard3 upload, 25-tick settling period, and encrypted post-deployment Memory snapshot.
+- [x] When `dashboard/public/**` changes, verify the GitHub Pages deployment workflow separately.
+- [x] Report deployment success only after the corresponding workflow jobs and post-deployment snapshot have completed.
