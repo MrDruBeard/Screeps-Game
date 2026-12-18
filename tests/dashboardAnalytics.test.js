@@ -83,6 +83,7 @@ test('dashboard presents per-tick creep actions and animated energy transfers', 
   assert.match(html, /makeActionLabel/);
   assert.match(html, /transfer.*withdraw.*harvest.*pickup/);
   assert.match(html, /target_to_creep/);
-  assert.match(html, /creep_to_target/);
+  assert.match(html, /source_to_creep/);
+  assert.match(html, /item.effect=\{from:incoming\?targetPos:creepPos,to:incoming\?creepPos:targetPos/);
   assert.doesNotMatch(html, /creep positions sampled every 2 ticks/);
 });
