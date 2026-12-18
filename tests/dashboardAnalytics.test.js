@@ -73,3 +73,16 @@ test('dashboard describes the active adaptive road policy B without stale thresh
   assert.doesNotMatch(html, /3 distinct snapshots/);
   assert.doesNotMatch(html, /maximum 2 new sites per 500 ticks/);
 });
+
+test('dashboard presents per-tick creep actions and animated energy transfers', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  assert.match(html, /Creep activity timeline/);
+  assert.match(html, /sampled every tick/);
+  assert.match(html, /makeActionLabel/);
+  assert.match(html, /transfer.*withdraw.*harvest.*pickup/);
+  assert.match(html, /target_to_creep/);
+  assert.match(html, /creep_to_target/);
+  assert.doesNotMatch(html, /creep positions sampled every 2 ticks/);
+});
