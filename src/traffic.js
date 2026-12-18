@@ -312,7 +312,7 @@ function recordCandidateSnapshot(room) {
   const mem = getMemory(room);
   if (Game.time - (mem.lastDashboardSnapshot || 0) < CONFIDENCE_SAMPLE_INTERVAL) return false;
 
-  const candidates = getRoadCandidates(room, 10);
+  const candidates = getRoadCandidates(room, MAX_TILES);
   const history = mem.candidateHistory;
   candidates.forEach(candidate => {
     const key = candidate.x + ':' + candidate.y;
@@ -342,7 +342,7 @@ function recordCandidateSnapshot(room) {
     keys.slice(0, keys.length - MAX_CONFIDENCE_RECORDS).forEach(key => delete history[key]);
   }
 
-  mem.dashboardCandidates = candidates;
+  mem.dashboardCandidates = candidates.slice(0, 10);
   mem.lastDashboardSnapshot = Game.time;
   return true;
 }
