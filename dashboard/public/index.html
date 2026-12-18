@@ -957,7 +957,8 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
    const fill=new THREE.DirectionalLight(0x8ddce8,1.25);fill.position.set(100,75,100);scene.add(fill);
    const rim=new THREE.DirectionalLight(0x72d7e8,1.7);rim.position.set(120,90,-120);scene.add(rim);
    const camera=new THREE.OrthographicCamera(-250,250,165,-165,.1,2000);const angle=Math.atan2(38,10),cos=Math.cos(angle);camera.up.set(0,Math.sin(angle),-Math.cos(angle));camera.position.set(250,10,165/cos+38);camera.lookAt(250,0,165/cos);
-   const environment=buildEnvironment(svg,scene,cos);\n   const entries=new Map();
+   const environment=buildEnvironment(svg,scene,cos);
+   const entries=new Map();
    svg.querySelectorAll('.iso-creep[data-creep-key]').forEach(el=>{const key=el.getAttribute('data-creep-key');if(!key||entries.has(key))return;const sprite=el.querySelector('.cryptid-sprite');const role=[...(sprite?.classList||[])].find(c=>c.startsWith('cryptid-')&&c!=='cryptid-sprite')?.slice(8)||'other';const model=makeCreature(role);scene.add(model.root);entries.set(key,{el,model});});
    if(!entries.size){renderer.dispose();canvas.remove();badge.remove();sceneEl.classList.remove('three-ready');return;}
    const state={svg,sceneEl,canvas,badge,renderer,scene,camera,entries,environment,angle,cos,raf:0,resize:null,disposed:false};maps.set(svg,state);
