@@ -537,7 +537,7 @@ These are standing rules for every future work session, not optional roadmap sug
 ### Deployment and post-merge verification
 
 - [x] Require the pull-request validation workflow (`npm install` and `npm run validate`) to pass before merging.
-- [x] When gameplay deployment is triggered, verify the main-branch Screeps deployment workflow, including validation, shard3 upload, 25-tick settling period, and encrypted post-deployment Memory snapshot.
+- [x] When gameplay deployment is triggered, verify the main-branch Screeps deployment workflow, including validation, shard3 upload, 10-tick settling period, and encrypted post-deployment Memory snapshot.
 - [x] When `dashboard/public/**` changes, verify the GitHub Pages deployment workflow separately.
 - [x] Report deployment success only after the corresponding workflow jobs and post-deployment snapshot have completed.
 
@@ -559,3 +559,7 @@ These are standing rules for every future work session, not optional roadmap sug
 - Pending PR validation, merge and fresh archive verification. P01 remains open.
 
 - 2026-12-18 owner-approved workflow maintenance: wait 10 game ticks after upload rather than 25; poll PR/deployment checks until terminal, fix failures and revalidate before merge. Pending validation and deployment.
+
+### P01 runtime diagnostics — 2026-12-18
+- PR #112 freshness export merged; live frame freshness remains unverified.
+- Feature branch adds bounded runtime heartbeat, persistent last failure, failure counters, recovery tick and summary export. No gameplay policy or scheduled backup interval changes. Validation and deployment pending; P01 remains open.
