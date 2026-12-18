@@ -11,7 +11,7 @@ if (!token) {
 }
 
 async function getCurrentTick() {
-  const response = await fetch('https://screeps.com/api/game/time?shard=' + encodeURIComponent(SHARD) + '', {
+  const response = await fetch('https://screeps.com/api/game/time?shard=' + encodeURIComponent(SHARD), {
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error('Could not read Screeps game tick: HTTP ' + response.status);
