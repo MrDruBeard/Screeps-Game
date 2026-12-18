@@ -335,7 +335,12 @@ main{max-width:1500px;padding:24px 28px 64px}
 @keyframes cryptid-antler-glow{0%,100%{rotate:-1deg;opacity:.9}50%{rotate:2deg;opacity:1}}
 @keyframes cryptid-crest-flick{0%,100%{rotate:0deg}35%{rotate:-4deg}70%{rotate:3deg}}@media(prefers-reduced-motion:reduce){.iso-map .iso-creep,.iso-map .cryptid-sprite,.iso-map .cryptid-head,.iso-map .cryptid-body,.iso-map .cryptid-shadow,.iso-map .cryptid-eyes,.iso-map .cryptid-arm,.iso-map .cryptid-appendage,.iso-map .cryptid-gear{animation:none!important;will-change:auto;filter:none}}
 
-/* True 3D creep layer: the telemetry map remains SVG; observed creeps are WebGL models. */
+/* Full 3D colony renderer: the SVG remains a hidden telemetry/control surface only. */
+.iso-scene.three-rendered .iso-map{opacity:0!important;pointer-events:auto!important}
+.iso-scene.three-rendered .creep-3d-canvas{background:#123f58;pointer-events:none}
+.iso-scene.three-rendered .iso-map-toolbar{position:relative;z-index:5}
+.iso-scene.three-rendered .iso-scene{background:#123f58}
+.iso-scene.three-rendered .iso-map .iso-creep>*,.iso-scene.three-rendered .iso-map .iso-creep-trail{visibility:hidden!important}
 .iso-scene{position:relative}
 .iso-scene .creep-3d-canvas{position:absolute;z-index:3;pointer-events:none;display:block}
 .iso-scene.three-ready .iso-map .iso-creep>*,.iso-scene.three-ready .iso-map .iso-creep-trail{transition:none}
@@ -457,7 +462,11 @@ function renderRoomMap(layout,roomName='Colony',traffic={}){
  const diamond=(x,y,w,h)=>'M'+x.toFixed(2)+' '+(y-h).toFixed(2)+'L'+(x+w).toFixed(2)+' '+y.toFixed(2)+'L'+x.toFixed(2)+' '+(y+h).toFixed(2)+'L'+(x-w).toFixed(2)+' '+y.toFixed(2)+'Z';
  const unit=Math.max(.58,Math.min(1.55,scale)),tw=8*scale,th=4*scale;
  const floor=[];
- for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const q=pt({x,y});floor.push('<path d="'+diamond(q.x,q.y,tw,th)+'" class="iso-ground-tile"/>');}
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+  const q=pt({x,y}),terrainCode=fullTerrain?layout.terrainMap.charAt(y*50+x):'0';
+  const terrainClass=terrainCode==='1'?' iso-terrain-wall':terrainCode==='2'?' iso-terrain-swamp':' iso-terrain-plain';
+  floor.push('<path d="'+diamond(q.x,q.y,tw,th)+'" class="iso-ground-tile'+terrainClass+'" data-terrain="'+terrainCode+'"/>');
+ }
  const heatTiles=(traffic?.tiles||[]).filter(t=>valid(t)&&Number.isFinite(t.hits)&&t.hits>0);
  const maxHeat=Math.max(1,...heatTiles.map(t=>t.hits));
  const heatSvg=heatTiles.map(t=>{const q=pt(t),intensity=t.hits/maxHeat;return '<path d="'+diamond(q.x,q.y,tw*.9,th*.9)+'" fill="#e66d45" fill-opacity="'+(.12+intensity*.48).toFixed(3)+'" stroke="#f5a16c" stroke-opacity=".45" stroke-width=".45"><title>Traffic · '+t.hits+' recorded moves at ('+t.x+', '+t.y+')</title></path>';}).join('');
@@ -789,19 +798,27 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
   const assetBase=new URL('assets/',document.baseURI).href;
   const assetResults=await Promise.allSettled([
    loader.loadAsync(assetBase+'screeps_cryptid_creeps.glb'),
-   loader.loadAsync(assetBase+'screeps_animated_structures_nessie.glb')
+   loader.loadAsync(assetBase+'screeps_animated_structures_nessie.glb'),
+   loader.loadAsync(assetBase+'screeps_structures_nessie.glb'),
+   loader.loadAsync(assetBase+'screeps_environment_assets.glb')
   ]);
   const creepGLTF=assetResults[0].status==='fulfilled'?assetResults[0].value:null;
   const structureGLTF=assetResults[1].status==='fulfilled'?assetResults[1].value:null;
-  if(!creepGLTF)console.warn('Cryptid GLB unavailable; using the built-in SVG/3D fallback.',assetResults[0].reason);
-  if(!structureGLTF)console.warn('Structure GLB unavailable; using built-in 3D structure fallbacks.',assetResults[1].reason);
+  const staticStructureGLTF=assetResults[2].status==='fulfilled'?assetResults[2].value:null;
+  const environmentGLTF=assetResults[3].status==='fulfilled'?assetResults[3].value:null;
+  if(!creepGLTF)console.warn('Cryptid GLB unavailable; using built-in 3D fallback models.',assetResults[0].reason);
+  if(!structureGLTF&&!staticStructureGLTF)console.warn('Structure GLBs unavailable; using built-in 3D structure fallbacks.',assetResults[1].reason,assetResults[2].reason);
+  if(!environmentGLTF)console.warn('Environment GLB unavailable; using 3D terrain geometry fallback.',assetResults[3].reason);
   const creepTemplates=new Map();
   creepGLTF?.scene.children.forEach(node=>creepTemplates.set(node.name.replace(/^Creep_/,'').toLowerCase(),node));
   const structureTemplates=new Map();
+  staticStructureGLTF?.scene.children.forEach(node=>structureTemplates.set(node.name,node));
   structureGLTF?.scene.children.forEach(node=>structureTemplates.set(node.name,node));
+  const environmentTemplates=new Map();
+  environmentGLTF?.scene.children.forEach(node=>environmentTemplates.set(node.name,node));
   const structureClips=structureGLTF?.animations||[];
   const creepModelNames={harvester:'thunderbird',miner:'molekin',hauler:'caddy',builder:'dogman',upgrader:'wendigo',defender:'basilisk'};
-  const structureModelNames={spawn:'Asset_Spawn',extension:'Asset_Extension',storage:'Asset_Storage',container:'Asset_Container',tower:'Asset_Tower',lab:'Asset_Lab',link:'Asset_Link',rampart:'Asset_Rampart',source:'Asset_Source',controller:'Asset_Controller',site:'Asset_Construction_Site'};
+  const structureModelNames={spawn:'Asset_Spawn',extension:'Asset_Extension',storage:'Asset_Storage',container:'Asset_Container',tower:'Asset_Tower',lab:'Asset_Lab',link:'Asset_Link',rampart:'Asset_Rampart',source:'Asset_Source',controller:'Asset_Controller',site:'Asset_Construction_Site',mineral:'Asset_Mineral',wall:'Asset_Wall'};
   function fittedAsset(template,targetSpan){
    const source=template.clone(true),box=new THREE.Box3().setFromObject(source),size=new THREE.Vector3(),center=new THREE.Vector3();
    box.getSize(size);box.getCenter(center);
@@ -893,18 +910,50 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
     g.computeVertexNormals();return g;
    };
    const tileGeo=makeTileGeometry(hx,hz,.42);
+   const addInstancedAsset=(template,records,spanX,spanZ)=>{
+    if(!template||!records.length)return false;
+    const root=template.clone(true),bounds=new THREE.Box3().setFromObject(root),size=new THREE.Vector3(),center=new THREE.Vector3();
+    bounds.getSize(size);bounds.getCenter(center);
+    root.position.set(-center.x,-bounds.min.y,-center.z);
+    root.scale.set(spanX/Math.max(size.x,.001),1,spanZ/Math.max(size.z,.001));
+    root.updateMatrixWorld(true);
+    const inverse=root.matrixWorld.clone().invert(),parts=[];
+    root.traverse(node=>{
+     if(!node.isMesh||!node.geometry||!node.material)return;
+     const local=inverse.clone().multiply(node.matrixWorld);
+     parts.push({geometry:node.geometry,material:node.material,local});
+    });
+    for(const part of parts){
+     const inst=new THREE.InstancedMesh(part.geometry,part.material,records.length),place=new THREE.Matrix4();
+     records.forEach((record,i)=>{
+      place.makeTranslation(record.x,record.y||0,record.z).multiply(part.local);
+      inst.setMatrixAt(i,place);
+     });
+     inst.instanceMatrix.needsUpdate=true;inst.castShadow=true;inst.receiveShadow=true;scene.add(inst);
+    }
+    return parts.length>0;
+   };
    for(const type of ['ground','wall','swamp']){
     const records=tileRecords.filter(t=>t.type===type);if(!records.length)continue;
-    const mesh=new THREE.InstancedMesh(tileGeo,materials[type==='wall'?'wallGround':type==='swamp'?'swampGround':'ground'],records.length);
-    const dummy=new THREE.Object3D();
-    records.forEach((t,i)=>{dummy.position.set(t.x,0,t.z);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
-    mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;scene.add(mesh);
+    const templateName=type==='wall'?'Ground_Rocky_Tile':type==='swamp'?'Ground_Moss_Tile':'Ground_Forest_Floor_Tile';
+    const template=assets.environmentTemplates?.get(templateName);
+    if(!addInstancedAsset(template,records,hx*2,hz*2)){
+     const mesh=new THREE.InstancedMesh(tileGeo,materials[type==='wall'?'wallGround':type==='swamp'?'swampGround':'ground'],records.length);
+     const dummy=new THREE.Object3D();
+     records.forEach((t,i)=>{dummy.position.set(t.x,0,t.z);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
+     mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;scene.add(mesh);
+    }
    }
    const tileTop=makeTileGeometry(hx*.83,hz*.83,.12);
    const roads=[...svg.querySelectorAll('.iso-road')];
-   const roadMesh=roads.length?new THREE.InstancedMesh(tileTop,materials.road,roads.length):null;
    const readPos=el=>{const tr=el.getAttribute('transform')||'',m=tr.match(/translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/);return m?{x:Number(m[1]),z:Number(m[2])/cos}:{x:0,z:0};};
-   if(roadMesh){const dummy=new THREE.Object3D();roads.forEach((el,i)=>{const p=readPos(el);dummy.position.set(p.x,.12,p.z);dummy.updateMatrix();roadMesh.setMatrixAt(i,dummy.matrix);});roadMesh.instanceMatrix.needsUpdate=true;scene.add(roadMesh);}
+   const roadRecords=roads.map(el=>readPos(el));
+   const roadTemplate=assets.structureTemplates?.get('Asset_Road');
+   if(!addInstancedAsset(roadTemplate,roadRecords,hx*1.9,hz*1.9)&&roadRecords.length){
+    const roadMesh=new THREE.InstancedMesh(tileTop,materials.road,roadRecords.length),dummy=new THREE.Object3D();
+    roadRecords.forEach((p,i)=>{dummy.position.set(p.x,.12,p.z);dummy.updateMatrix();roadMesh.setMatrixAt(i,dummy.matrix);});
+    roadMesh.instanceMatrix.needsUpdate=true;scene.add(roadMesh);
+   }
    const animated=[];
    const box=(parent,geo,material,pos,scale)=>{const m=new THREE.Mesh(geo,material);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
    const cylinder=(parent,r1,r2,h,material,pos,segments=8)=>box(parent,new THREE.CylinderGeometry(r1,r2,h,segments),material,pos);
@@ -997,16 +1046,16 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
    const canvas=document.createElement('canvas');canvas.className='creep-3d-canvas';canvas.setAttribute('aria-hidden','true');sceneEl.appendChild(canvas);
    const badge=document.createElement('span');badge.className='creep-3d-badge';badge.textContent='LIVE 3D';sceneEl.appendChild(badge);
    let renderer;
-   try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});}catch(e){canvas.remove();badge.remove();return;}
+   try{renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance'});}catch(e){canvas.remove();badge.remove();return;}
    sceneEl.classList.add('three-ready');
-   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-   const scene=new THREE.Scene();
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setClearColor(0x123f58,1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+   const scene=new THREE.Scene();scene.background=new THREE.Color(0x123f58);
    scene.add(new THREE.HemisphereLight(0xe5f6ff,0x26384c,2.45));
    const key=new THREE.DirectionalLight(0xfff0d7,3.1);key.position.set(-110,180,90);scene.add(key);
    const fill=new THREE.DirectionalLight(0x8ddce8,1.25);fill.position.set(100,75,100);scene.add(fill);
    const rim=new THREE.DirectionalLight(0x72d7e8,1.7);rim.position.set(120,90,-120);scene.add(rim);
    const camera=new THREE.OrthographicCamera(-250,250,165,-165,.1,2000);const angle=Math.atan2(38,10),cos=Math.cos(angle);camera.up.set(0,Math.sin(angle),-Math.cos(angle));camera.position.set(250,10,165/cos+38);camera.lookAt(250,0,165/cos);
-   const assets={creepTemplates,structureTemplates,structureClips,structureModelNames,fittedAsset};
+   const assets={creepTemplates,structureTemplates,structureClips,structureModelNames,environmentTemplates,fittedAsset};
    const environment=buildEnvironment(svg,scene,cos,assets);
    const entries=new Map();
    svg.querySelectorAll('.iso-creep[data-creep-key]').forEach(el=>{const key=el.getAttribute('data-creep-key');if(!key||entries.has(key))return;const sprite=el.querySelector('.cryptid-sprite');const role=[...(sprite?.classList||[])].find(c=>c.startsWith('cryptid-')&&c!=='cryptid-sprite')?.slice(8)||'other';const model=makeAssetCreature(role)||makeCreature(role);scene.add(model.root);entries.set(key,{el,model});});
