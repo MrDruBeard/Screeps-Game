@@ -19,7 +19,7 @@ This audit covers movement observation, road-candidate scoring, construction saf
 - Candidate confidence is tracked every 500 ticks: `new`, `emerging`, or `repeated` according to one, two, or at least three distinct snapshots. A gap greater than 750 ticks prevents approval. Per-tile history is capped at 200 records and stale records are pruned after 1,500 ticks.
 - Automatic approval requires a candidate score of at least 500 and at least three confidence samples. Scores and confidence are unchanged by the construction action.
 - Planned infrastructure construction sites are exported separately from completed structures. They are diagnostic context only and never satisfy the candidate connectivity requirement.
-- Road construction records and outcome sampling are bounded to 50 records. `sampleRoadOutcomes` is called independently from the live main loop and remains observational while adaptive construction is disabled.
+- Road construction records and outcome sampling are bounded to 50 records. `sampleRoadOutcomes` is called independently from the live main loop and remains observational; it does not create sites.
 
 ## Guarded construction rollout
 
@@ -33,7 +33,7 @@ This audit covers movement observation, road-candidate scoring, construction saf
 ## Gaps addressed in this PR
 
 - Candidate scores expose their existing traffic and connectivity components, plus concise human-readable reasons. The numeric scoring formula and candidate eligibility are unchanged.
-- Candidate confidence is tracked across distinct 500-tick snapshots without changing eligibility, scores, or construction behaviour.
+- Candidate confidence is tracked across distinct 500-tick snapshots. It is now used as an additional construction gate, without changing candidate scoring or eligibility.
 - Planned infrastructure sites are identified separately; they are not treated as completed connectivity anchors.
 - Telemetry and dashboard explain confidence, its sampling window, and pending infrastructure.
 - Tests cover movement attribution across owned/non-owned room boundaries, score explanations, confidence progression/reset, and separation of planned infrastructure.
