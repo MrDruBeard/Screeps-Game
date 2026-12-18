@@ -96,3 +96,18 @@ test('decodes compact creep tuples and reports missing tick intervals', () => {
   assert.equal(result.uniqueTickCount, 2);
   assert.equal(result.gaps[0].missing, 1);
 });
+
+
+test('blocked action intents are counted separately from idle time', () => {
+  const frames = Array.from({ length: 35 }, (_, tick) => ({
+    tick,
+    creeps: [{ key: 'hauler', x: 10, y: 10, role: 'hauler',
+      action: 'blocked', detail: 'withdraw:-8', targetType: 'container' }],
+  }));
+  const result = analytics.analyzeRoom({ layout: { creepFrames: frames } });
+  assert.equal(result.creeps[0].idleTicks, 0);
+  assert.equal(result.creeps[0].blockedTicks, 35);
+  assert.equal(result.roleStats.hauler.blockedTicks, 35);
+  assert.equal(result.blockedActions[0].detail, 'withdraw:-8');
+  assert.equal(result.idleWatchlist.length, 0);
+});
