@@ -55,6 +55,7 @@ test('reporter captures creep positions and actions on consecutive game ticks', 
     memory: { role: 'hauler', __dashboardAction: {
       tick: 100, action: 'transfer', targetId: 'spawn-1',
       targetX: 12, targetY: 11, direction: 'creep_to_target',
+      energyAmount: 37, energyAmountKind: 'estimated',
     } },
   };
   const room = {
@@ -72,9 +73,12 @@ test('reporter captures creep positions and actions on consecutive game ticks', 
   assert.deepEqual(Array.from(room.memory.layout.creepFrames, frame => frame.tick), [100, 101]);
   assert.equal(room.memory.layout.creepFrames[0].creeps[0][4], 'transfer');
   assert.equal(room.memory.layout.creepFrames[0].creeps[0][7], 12);
+  assert.equal(room.memory.layout.creepFrames[0].creeps[0][11], 37);
+  assert.equal(room.memory.layout.creepFrames[0].creeps[0][12], 'estimated');
   assert.equal(room.memory.layout.creepFrames[1].creeps[0][4], 'travel');
   assert.equal(room.memory.layout.creepFrames[0].creeps[0].length, 13);
   assert.equal(room.memory.layout.creeps[0].x, 11);
+  assert.equal(room.memory.layout.creeps[0].energyAmount, null);
 });
 
 

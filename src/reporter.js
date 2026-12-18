@@ -73,6 +73,8 @@ function captureRoomLayout(room) {
       targetY: current ? current.targetY : null,
       targetType: current ? current.targetType : null,
       direction: current ? current.direction : null,
+      energyAmount: current && Number.isFinite(current.energyAmount) ? current.energyAmount : null,
+      energyAmountKind: current ? current.energyAmountKind || null : null,
     };
   });
   layout.creeps = creeps;
