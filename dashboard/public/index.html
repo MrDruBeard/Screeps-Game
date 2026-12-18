@@ -807,7 +807,8 @@ function renderRoomMap(layout,roomName='Colony',traffic={}){
  }).join('');
  const decodeCreepFrame=frame=>(Array.isArray(frame.creeps)?frame.creeps:[]).map(p=>Array.isArray(p)?({
   key:p[0],x:p[1],y:p[2],role:p[3],action:p[4],detail:p[5],targetId:p[6],
-  targetX:p[7],targetY:p[8],targetType:p[9],direction:p[10],energyAmount:p[11],energyAmountKind:p[12]
+  targetX:p[7],targetY:p[8],targetType:p[9],direction:p[10],energyAmount:p[11],energyAmountKind:p[12],
+  cargoEnergy:p[13],cargoCapacity:p[14],working:p[15]
  }):p);
  const decodedFrames=(Array.isArray(layout.creepFrames)?layout.creepFrames:[]).map(frame=>({
   tick:frame.tick,creeps:decodeCreepFrame(frame)
@@ -816,7 +817,7 @@ function renderRoomMap(layout,roomName='Colony',traffic={}){
   tick:frame.tick,
   creeps:frame.creeps.filter(p=>valid(p)&&p.key).map(p=>{const q=pt(p);return {
    key:p.key,x:q.x,y:q.y-2.1*Math.max(1.65,Math.min(2.35,unit*1.85)),
-   action:p.action||'idle',detail:p.detail||null,targetX:p.targetX,targetY:p.targetY,direction:p.direction||null
+   action:p.action||'idle',detail:p.detail||null,role:p.role||'other',cargoEnergy:p.cargoEnergy,cargoCapacity:p.cargoCapacity,working:p.working,targetX:p.targetX,targetY:p.targetY,direction:p.direction||null
   };})
  }));
  const boundary=[{x:minX-.5,y:minY-.5},{x:maxX+.5,y:minY-.5},{x:maxX+.5,y:maxY+.5},{x:minX-.5,y:maxY+.5}].map(p=>{const q=pt(p);return q.x.toFixed(2)+','+q.y.toFixed(2)}).join(' ');
