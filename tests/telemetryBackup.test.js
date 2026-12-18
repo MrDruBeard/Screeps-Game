@@ -114,23 +114,37 @@ test('summary exports bounded room layout coordinates without creep names', () =
   assert.equal(JSON.stringify(summary).includes('private-name'), false);
 });
 
-test('summary preserves 151 consecutive per-tick creep frames', () => {
-  const frames = Array.from({ length: 301 }, (_, index) => ({
+test('summary expands 301 compact per-tick creep frames for 15-minute playback', () => {
+  const frames = Array.from({ length: 350 }, (_, index) => ({
     tick: index,
-    creeps: [{ key: 'creep-id', x: index % 50, y: 10, role: 'hauler', action: 'travel', detail: 'transfer' }],
+    creeps: [['creep-id', index % 50, 10, 'hauler', 'travel', 'transfer', null, 20, 10, 'container', null]],
   }));
   const memory = { rooms: { W1N1: {
-    layout: { tick: 300, structures: [], sources: [], creepFrames: frames },
-    economy: { samples: [{ tick: 300 }] },
+    layout: { tick: 349, structures: [], sources: [], creepFrames: frames },
+    economy: { samples: [{ tick: 349 }] },
   } } };
   const summary = telemetry.buildSummary(memory, '2026-12-17T12:00:00.000Z', Buffer.from('gzip'));
   const retained = summary.rooms[0].layout.creepFrames;
-  assert.equal(retained.length, 151);
-  assert.equal(retained[0].tick, 150);
-  assert.equal(retained[150].tick, 300);
-  assert.equal(retained[150].creeps[0].action, 'travel');
-  assert.equal(retained[150].creeps[0].detail, 'transfer');
+  assert.equal(retained.length, 301);
+  assert.equal(retained[0].tick, 49);
+  assert.equal(retained[300].tick, 349);
+  assert.equal(retained[300].creeps[0].action, 'travel');
+  assert.equal(retained[300].creeps[0].detail, 'transfer');
+  assert.equal(retained[300].creeps[0].targetX, 20);
   assert.equal(JSON.stringify(retained).includes('creep-name'), false);
+});
+
+
+test('summary preserves all 250 retained economy samples for longer-term analysis', () => {
+  const samples = Array.from({ length: 250 }, (_, index) => ({
+    tick: index * 100, sourceEnergy: 3000 - index, sourceContainerEnergy: index,
+    droppedEnergy: 0, spawnEnergyAvailable: 300, spawnEnergyCapacity: 800,
+  }));
+  const summary = telemetry.buildSummary({ rooms: { W1N1: { economy: { samples } } } },
+    '2026-12-17T12:00:00.000Z', Buffer.from('gzip'));
+  assert.equal(summary.rooms[0].economyHistory.length, 250);
+  assert.equal(summary.rooms[0].economyHistory[0].tick, 0);
+  assert.equal(summary.rooms[0].economyHistory[249].tick, 24900);
 });
 
 test('backup writes an encrypted full archive and a readable summary', async () => {
