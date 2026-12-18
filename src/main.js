@@ -12,6 +12,7 @@ const roles = {
   builder: require('role.builder'),
   miner: require('role.miner'),
   hauler: require('role.hauler'),
+  defender: require('role.defender'),
 };
 
 module.exports.loop = function () {
