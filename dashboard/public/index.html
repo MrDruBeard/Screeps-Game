@@ -296,7 +296,8 @@ function renderNorthStar(){
 }
 function latestRoomLayout(roomName){
  for(let i=backups.length-1;i>=0;i--){
-  const summary=backups[i].summary;\n  const room=(summary.rooms||[]).find(r=>r.room===roomName&&isCurrentColonyRoom(r,summary));
+  const summary=backups[i].summary;
+  const room=(summary.rooms||[]).find(r=>r.room===roomName&&isCurrentColonyRoom(r,summary));
   if(room?.layout&&Array.isArray(room.layout.structures)&&Array.isArray(room.layout.sources))return room.layout;
  }
  return null;
