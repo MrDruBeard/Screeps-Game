@@ -95,7 +95,7 @@ test('summary exports bounded room layout coordinates without creep names', () =
       structures: [{ x: 10, y: 12, type: 'road' }, { x: 11, y: 12, type: 'spawn' }],
       sources: [{ x: 5, y: 8 }], minerals: [{ x: 40, y: 40 }],
       sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
-      creeps: [{ x: 13, y: 12, role: 'hauler', name: 'private-name' }],
+      creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', name: 'private-name' }],\n      terrainMap: '0'.repeat(2500),\n      creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler' }] }],
     },
     economy: { samples: [{ tick: 900 }] },
   } } };
