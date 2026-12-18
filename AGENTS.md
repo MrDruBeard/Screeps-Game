@@ -18,7 +18,7 @@ These instructions are part of the project and must be followed in every work se
 ## Deployment sequence and verification
 - Pull-request validation: GitHub Actions runs `npm install` and `npm run validate` (which runs `npm run check` and the Node test suite).
 - Every push to `main` or `master` triggers `.github/workflows/deploy.yml`. That workflow installs dependencies, validates again, deploys the bot to Screeps shard3 with `node scripts/deploy.js`, waits for 25 game ticks, fetches and encrypts the post-deployment Memory snapshot, and pushes the archive to `telemetry-data`.
-- Changes under `dashboard/public/**` trigger `.github/workflows/dashboard-pages.yml`, which publishes `dashboard/public` to GitHub Pages. The Pages workflow can also be started manually.
+- Changes under `dashboard/public/**` or `docs/DEVELOPMENT_NORTH_STAR.md` trigger `.github/workflows/dashboard-pages.yml`. The workflow copies the canonical North Star into the published dashboard artifact, then publishes `dashboard/public` to GitHub Pages. The Pages workflow can also be started manually.
 - After merge, inspect the actual workflow runs and job steps. Confirm Screeps deployment and its post-deployment snapshot completed; when dashboard files changed, also confirm the Pages deployment completed. Never report a deployment as successful while it is queued or running.
 - Live dashboard: https://mrdrubeard.github.io/Screeps-Game/
 
