@@ -469,3 +469,10 @@ Whenever a code or telemetry change creates a useful operator signal, update the
 - [x] Capture aggregate structure-store usage and capacity in the existing bounded room-layout snapshot; structures without a store remain unlabelled. Layouts refresh every 100 ticks, so new fields appear after the next refreshed layout is archived.
 - [x] Render badges with strong contrast and compact text-measured backgrounds at a fixed in-world size; do not auto-scale them with camera zoom.
 - [x] Keep labels observational and dashboard-only; no game decisions or structure interactions are changed.
+
+
+### 3D label and completed-road visual refinement — 2026-12-18
+
+- [x] Double the 3D floating-label text size and badge padding together while retaining text-measured backgrounds and fixed in-world sizing.
+- [x] Replace the uniform flat completed-road tile with individually varied paved surfaces, visible block joints, contrasting edge strips, and subtle per-tile wear. Road construction sites retain their separate amber work-in-progress appearance.
+- [x] Keep all changes in dashboard rendering; no bot policy, road placement, or telemetry behaviour changes.
