@@ -91,6 +91,10 @@ test('dashboard presents per-tick creep actions and animated energy transfers', 
   assert.match(html, /transfer.*withdraw.*harvest.*pickup/);
   assert.match(html, /'transfer','withdraw','harvest','pickup','build','upgrade'/);
   assert.match(html, /orbColorFor/);
+  assert.doesNotMatch(html, /senderGlow|receiverGlow|glowGeometry|makeGlow/);
+  assert.match(html, /orbScaleFor=amount=>Number\\.isFinite\\(amount\\)/);
+  assert.match(html, /orbScale:orbScaleFor\\(p\\.energyAmount\\)/);
+  assert.match(html, /item\\.effect\\.orbScale\\*\\(1\\+Math\\.sin\\(t\\*Math\\.PI\\)\\*\\.08\\)/);
   assert.match(html, /action==='build'.*return 0x55e68a/);
   assert.match(html, /action==='upgrade'.*return 0xb58cff/);
   assert.match(html, /container:0x46d9cf/);
