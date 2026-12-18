@@ -1380,7 +1380,7 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
       const states=[...new Set(decisionData.map(p=>p.state).filter(state=>state in overlayPalette))];
       entries=states.map(state=>['#'+overlayPalette[state].toString(16).padStart(6,'0'),overlayNames[state]||state]);
       if(!entries.length)entries=[['#91a4ba','No road decisions in this snapshot']];
-    }else entries=[['#b4aa95','Completed road'],['#e4a33e','Road under construction'],['#6c91a6','Structures'],['#9cce7d','Resources'],['#438b9b','Creeps']];
+    }else entries=[['#b4aa95','Completed road'],['#e4a33e','Road under construction'],['#6c91a6','Structures'],['#a9d7e5','Store labels: used / capacity'],['#9cce7d','Resources'],['#438b9b','Creeps']];
     const heading=activeOverlay==='heat'?'TRAFFIC HEATMAP':activeOverlay==='decisions'?'ROAD DECISION STATES':'3D MAP KEY';
     legend.innerHTML='<strong>'+heading+'</strong>'+entries.map(([color,label])=>'<span><i style="background:'+color+'"></i>'+label+'</span>').join('');
    };
