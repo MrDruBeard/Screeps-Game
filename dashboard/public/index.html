@@ -909,5 +909,6 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
   }
   const scan=()=>document.querySelectorAll('.iso-map[data-world-layout]').forEach(setup);scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});window.addEventListener('pagehide',()=>{for(const s of maps.values()){cancelAnimationFrame(s.raf);s.ro.disconnect();s.renderer.dispose();s.canvas.remove();s.badge.remove();s.controls.remove();}maps.clear();},{once:true});
  }catch(error){console.warn('3D room renderer unavailable; retaining SVG fallback.',error);document.querySelectorAll('.iso-scene.three-ready').forEach(el=>el.classList.remove('three-ready'));}
+})();
 </script>
 </body></html>
