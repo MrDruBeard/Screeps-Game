@@ -777,11 +777,23 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
    for(const side of [-1,1]){const l=new THREE.Group();l.position.set(side*1.55,.8,.7);bodyPivot.add(l);orb(l,dark,[0,-.35,0],[.75,1.05,.8]);orb(l,light,[0,-.9,.35],[.9,.35,1]);legs.push(l);}
    const appendage=new THREE.Group();appendage.position.set(0,2.8,-.8);root.add(appendage);
    const wings=[];
-   for(const side of [-1,1]){const wing=new THREE.Group();wing.position.set(side*2.35,2.7,-.3);appendage.add(wing);orb(wing,dark,[side*1.45,0,-.2],[2.1,.32,1.5]);orb(wing,light,[side*1.45,.18,-.35],[1.35,.16,.85]);wings.push(wing);}
+   for(const side of [-1,1]){const wing=new THREE.Group();wing.position.set(side*2.35,2.7,-.3);appendage.add(wing);
+    const span=role==='harvester'?2.8:role==='defender'?1.65:1.9,depth=role==='harvester'?2.1:1.25;
+    orb(wing,dark,[side*span*.55,0,-.2],[span,.32,depth]);orb(wing,light,[side*span*.55,.18,-.35],[span*.66,.16,depth*.56]);
+    if(role==='harvester')for(let j=0;j<3;j++)orb(wing,gold,[side*(span*.35+j*.65),.1,-1.05-j*.2],[.34,.12,.72]);
+    wings.push(wing);}
    const ears=[];
-   for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.78,2.4,8),dark);ear.position.set(side*1.75,1.7,-1.2);ear.rotation.z=side*-.42;head.add(ear);ears.push(ear);}
-   const tailPivot=new THREE.Group();tailPivot.position.set(0,1.8,3);bodyPivot.add(tailPivot);orb(tailPivot,base,[0,0,1.55],[.85,.75,2]);orb(tailPivot,light,[0,.15,2.7],[.55,.5,.65]);
-   const gear=new THREE.Group();gear.position.set(2.25,3.2,.2);root.add(gear);orb(gear,gold,[0,0,0],[.85,.85,.85]);orb(gear,light,[0,.45,.05],[.48,.18,.48]);
+   for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(role==='miner'?1: .68,role==='miner'?3.3:2.0,9),dark);ear.position.set(side*1.75,role==='miner'?2.1:1.55,-1.2);ear.rotation.z=side*-.42;head.add(ear);ears.push(ear);}
+   if(role==='defender'){for(const side of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.72,2.5,8),gold);horn.position.set(side*1.45,2.1,-.9);horn.rotation.z=side*-.65;head.add(horn);}}
+   if(role==='upgrader'){for(let i=-1;i<=1;i++){const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.72),light);crystal.position.set(i*1.05,2.5,-1.1);crystal.rotation.z=i*.3;head.add(crystal);}}
+   const tailPivot=new THREE.Group();tailPivot.position.set(0,1.8,3);bodyPivot.add(tailPivot);
+   orb(tailPivot,base,[0,0,role==='hauler'?2:1.45],[role==='hauler'?1.15:.85,.75,role==='hauler'?2.7:1.9]);
+   orb(tailPivot,role==='hauler'?gold:light,[0,.15,role==='hauler'?3.75:2.7],[.7,.55,.7]);
+   const gear=new THREE.Group();gear.position.set(role==='builder'?2.8:2.25,3.2,.2);root.add(gear);
+   orb(gear,gold,[0,0,0],[role==='builder'?.58:.85,.85,.85]);orb(gear,light,[0,.45,.05],[.48,.18,.48]);
+   if(role==='builder'){const handle=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,2.9,8),dark);handle.rotation.z=-.3;handle.position.set(.7,-.7,.1);gear.add(handle);const hammer=new THREE.Mesh(new THREE.BoxGeometry(1.8,.62,.75),gold);hammer.position.set(.95,.75,.1);gear.add(hammer);}
+   if(role==='miner'){const pick=new THREE.Mesh(new THREE.TorusGeometry(1.0,.18,6,12,Math.PI),gold);pick.position.set(2.4,4.6,-.8);pick.rotation.z=Math.PI;root.add(pick);}
+   if(role==='defender'){const shield=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.35,.45,6),gold);shield.rotation.x=Math.PI/2;shield.position.set(-4,2.4,.3);root.add(shield);}
    const crest=new THREE.Group();crest.position.set(0,5.2,-2.8);root.add(crest);for(let i=-1;i<=1;i++)orb(crest,gold,[i*.65,.35,-.15],[.32,1.05,.32]);
    return {root,bodyPivot,head,arms,legs,wings,ears,tailPivot,gear,crest,shadow,role,phase:Math.random()*6.28};
   }
