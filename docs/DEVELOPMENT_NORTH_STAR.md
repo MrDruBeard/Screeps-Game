@@ -396,3 +396,8 @@ This is telemetry-only instrumentation. It does not change the action result, mo
 - Mobile map layout reduces nested horizontal padding and increases the map's usable width. The initial 3D camera framing is closer on mobile and desktop.
 - Historical chart rendering now skips null or malformed data points before reading their values, preventing a single missing sample from breaking the Overview.
 - Presentation and defensive dashboard rendering only; no Screeps bot behaviour or telemetry schema changed.
+
+
+### Responsive map framing detail — 2026-12-18
+
+The isometric 3D map now starts at a camera radius of 540 for viewports up to 700 px wide and 640 for wider screens, with a 38-degree field of view. The user can still zoom, orbit, pan and reset the view. A regression test pins the mobile/desktop camera breakpoints so future styling changes do not silently restore the more distant framing.
