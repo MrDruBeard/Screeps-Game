@@ -1,0 +1,76 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+test('records successful creep actions with target and energy direction', () => {
+  global.Game = { time: 42 };
+  global.OK = 0;
+  global.ERR_NOT_IN_RANGE = -9;
+  const activity = require('../src/activity');
+  const creep = { memory: {} };
+  const target = { id: 'target-1', pos: { x: 18, y: 22 }, structureType: 'storage' };
+  activity.recordResult(creep, 'transfer', target, OK, 'creep_to_target');
+  assert.deepEqual(creep.memory.__dashboardAction, {
+    tick: 42, action: 'transfer', targetId: 'target-1',
+    targetX: 18, targetY: 22, targetType: 'storage',
+    direction: 'creep_to_target', detail: null,
+  });
+});
+
+test('records out-of-range actions as travel with the intended action', () => {
+  global.Game = { time: 43 };
+  global.OK = 0;
+  global.ERR_NOT_IN_RANGE = -9;
+  const activity = require('../src/activity');
+  const creep = { memory: {} };
+  const target = { id: 'source-1', pos: { x: 7, y: 9 } };
+  activity.recordResult(creep, 'harvest', target, ERR_NOT_IN_RANGE, 'source_to_creep');
+  assert.equal(creep.memory.__dashboardAction.action, 'travel');
+  assert.equal(creep.memory.__dashboardAction.detail, 'harvest');
+  assert.equal(creep.memory.__dashboardAction.targetX, 7);
+  assert.equal(creep.memory.__dashboardAction.targetY, 9);
+});
+
+test('reporter captures creep positions and actions on consecutive game ticks', () => {
+  const filename = path.join(__dirname, '..', 'src', 'reporter.js');
+  const source = fs.readFileSync(filename, 'utf8');
+  const module = { exports: {} };
+  const game = { time: 100 };
+  const constants = {
+    FIND_STRUCTURES: 'structures', FIND_SOURCES: 'sources',
+    FIND_MINERALS: 'minerals', FIND_CONSTRUCTION_SITES: 'sites',
+    FIND_MY_CREEPS: 'creeps', TERRAIN_MASK_WALL: 1, TERRAIN_MASK_SWAMP: 2,
+  };
+  const context = {
+    module, exports: module.exports, Game: game, global: {},
+    RESOURCE_ENERGY: 'energy', ...constants,
+    require: () => ({}),
+  };
+  vm.runInNewContext(source, context, { filename });
+  const creep = {
+    id: 'creep-1', pos: { x: 10, y: 11, roomName: 'W1N1' },
+    memory: { role: 'hauler', __dashboardAction: {
+      tick: 100, action: 'transfer', targetId: 'spawn-1',
+      targetX: 12, targetY: 11, direction: 'creep_to_target',
+    } },
+  };
+  const room = {
+    name: 'W1N1', memory: {}, controller: { pos: { x: 25, y: 25 } },
+    find(type) {
+      return ({ structures: [], sources: [], minerals: [], sites: [], creeps: [creep] })[type] || [];
+    },
+    getTerrain() { return { get: () => 0 }; },
+  };
+  module.exports.captureRoomLayout(room);
+  game.time = 101;
+  creep.pos.x = 11;
+  creep.memory.__dashboardAction = { tick: 101, action: 'travel', detail: 'transfer', targetX: 12, targetY: 11 };
+  module.exports.captureRoomLayout(room);
+  assert.deepEqual(room.memory.layout.creepFrames.map(frame => frame.tick), [100, 101]);
+  assert.equal(room.memory.layout.creepFrames[0].creeps[0].action, 'transfer');
+  assert.equal(room.memory.layout.creepFrames[0].creeps[0].targetX, 12);
+  assert.equal(room.memory.layout.creepFrames[1].creeps[0].action, 'travel');
+  assert.equal(room.memory.layout.creeps[0].x, 11);
+});
