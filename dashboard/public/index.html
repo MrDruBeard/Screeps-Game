@@ -307,7 +307,26 @@ main{max-width:1500px;padding:24px 28px 64px}
 @keyframes cryptid-sway{0%,100%{rotate:-1deg}50%{rotate:1deg}}
 @keyframes cryptid-look{0%,38%,100%{rotate:0deg}46%,56%{rotate:4deg}62%{rotate:-2deg}}
 @keyframes cryptid-breathe{0%,100%{scale:1 1}50%{scale:1.018 1.035}}
-@keyframes cryptid-shadow{0%,100%{opacity:.28;scale:1 1}50%{opacity:.17;scale:.9 .9}}@media(prefers-reduced-motion:reduce){.iso-map .iso-creep,.iso-map .cryptid-sprite,.iso-map .cryptid-head,.iso-map .cryptid-body,.iso-map .cryptid-shadow{animation:none!important}}
+@keyframes cryptid-shadow{0%,100%{opacity:.28;scale:1 1}50%{opacity:.17;scale:.9 .9}}
+.iso-map .cryptid-eyes{transform-box:fill-box;transform-origin:center;animation:cryptid-blink 5.8s ease-in-out infinite}
+.iso-map .cryptid-arm{transform-box:fill-box;transform-origin:center;animation:cryptid-arm-swing 2.8s ease-in-out infinite}
+.iso-map .cryptid-appendage{transform-box:fill-box;transform-origin:center;animation:cryptid-appendage 3.7s ease-in-out infinite}
+.iso-map .cryptid-gear{transform-box:fill-box;transform-origin:center;animation:cryptid-gear-bob 2.4s ease-in-out infinite}
+.iso-map .cryptid-harvester .cryptid-appendage{animation-name:cryptid-wing-flutter;animation-duration:2.1s}
+.iso-map .cryptid-miner .cryptid-appendage{animation-name:cryptid-ear-twitch;animation-duration:4.4s}
+.iso-map .cryptid-hauler .cryptid-appendage{animation-name:cryptid-tail-swish;animation-duration:3.2s}
+.iso-map .cryptid-builder .cryptid-gear{animation-duration:1.8s}
+.iso-map .cryptid-upgrader .cryptid-appendage{animation-name:cryptid-antler-glow;animation-duration:3.8s}
+.iso-map .cryptid-defender .cryptid-appendage{animation-name:cryptid-crest-flick;animation-duration:2.6s}
+@keyframes cryptid-blink{0%,42%,46%,100%{scale:1 1}44%{scale:1 .12}}
+@keyframes cryptid-arm-swing{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+@keyframes cryptid-appendage{0%,100%{rotate:-1deg}50%{rotate:2deg}}
+@keyframes cryptid-wing-flutter{0%,78%,100%{rotate:0deg}84%{rotate:-8deg}90%{rotate:7deg}95%{rotate:-3deg}}
+@keyframes cryptid-ear-twitch{0%,82%,100%{rotate:0deg}86%{rotate:8deg}90%{rotate:-4deg}}
+@keyframes cryptid-tail-swish{0%,100%{rotate:-7deg}50%{rotate:8deg}}
+@keyframes cryptid-gear-bob{0%,100%{translate:0 0}50%{translate:0 -1.2px}}
+@keyframes cryptid-antler-glow{0%,100%{rotate:-1deg;opacity:.9}50%{rotate:2deg;opacity:1}}
+@keyframes cryptid-crest-flick{0%,100%{rotate:0deg}35%{rotate:-4deg}70%{rotate:3deg}}@media(prefers-reduced-motion:reduce){.iso-map .iso-creep,.iso-map .cryptid-sprite,.iso-map .cryptid-head,.iso-map .cryptid-body,.iso-map .cryptid-shadow{animation:none!important}}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="mark">⌁</div><div><div class="eyebrow">Shard 3 · Operations</div><h1>SCREEPS / TELEMETRY</h1></div></div><div class="actions"><span class="status"><i class="dot"></i><span id="connection">Connecting to backup archive…</span></span><button class="btn" id="refresh">↻ Refresh</button></div></header>
