@@ -84,6 +84,7 @@ function buildSummary(memory, capturedAt, compressed) {
     const policy = roomMemory && roomMemory.economicPolicy || {};
     const trafficMemory = roomMemory && roomMemory.traffic || {};
     const diagnostics = roomMemory && roomMemory.diagnostics || {};
+    const trafficDecisionEvents = Array.isArray(trafficMemory.decisionEvents) ? trafficMemory.decisionEvents : [];
     const history = samples.slice(-250).map(sample => ({
       tick: sample.tick,
       sourceEnergy: sample.sourceEnergy,
@@ -239,7 +240,22 @@ function buildSummary(memory, capturedAt, compressed) {
             roadHits: Number.isFinite(record.roadHits) ? record.roadHits : null,
           })) : [],
       },
-      decisions: Array.isArray(diagnostics.events) ? diagnostics.events.slice(-40) : [],
+      decisions: (Array.isArray(diagnostics.events) ? diagnostics.events.slice(-40) : [])
+        .concat(trafficDecisionEvents.map(event => {
+          const counts = event.stateCounts || {};
+          const top = Array.isArray(event.leadingOptions) ? event.leadingOptions[0] : null;
+          const summary = event.type === 'road_construction'
+            ? 'Adaptive road construction: ' + (event.status || 'reviewed') + '; ' +
+              (Array.isArray(event.created) ? event.created.length : 0) + ' site(s) created from ' +
+              (event.candidatesConsidered || 0) + ' approved candidate(s).' +
+              (event.deferredReason ? ' Deferred: ' + event.deferredReason : '')
+            : 'Road review: ' + (event.candidateCount || 0) + ' candidate(s); ' +
+              (counts.approved || 0) + ' approved; ' + (counts.emerging || 0) + ' emerging; ' +
+              (counts.disconnected || 0) + ' disconnected; ' + (counts.blocked || 0) + ' blocked.' +
+              (top ? ' Leading option ' + top.x + ',' + top.y + ' (' + top.state + '): ' + top.reason : '');
+          return { tick: Number.isFinite(event.tick) ? event.tick : null, type: 'traffic', summary: summary.slice(0, 180) };
+        }))
+        .sort((a, b) => (a.tick || 0) - (b.tick || 0)).slice(-40),
       economyHistory: history,
       performance: latest && latest.performance ? {
         latest: latest.performance,
