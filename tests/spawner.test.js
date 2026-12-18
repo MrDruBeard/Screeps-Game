@@ -60,11 +60,12 @@ test('spawner fills builder demand before adding controller upgraders', () => {
   const hauler = creep('hauler', Array(10).fill('carry'));
   const gameCreeps = Object.assign({}, miners, { hauler });
   const spawner = loadSpawner(gameCreeps);
-  const room = { name: 'W1N1', energyCapacityAvailable: 300, memory: { dist: { s1: 10, s2: 10 } } };
+  const room = { name: 'W1N1', energyCapacityAvailable: 800, energyAvailable: 300, memory: { dist: { s1: 10, s2: 10 } } };
   const sources = [{ id: 's1' }, { id: 's2' }];
 
   const builderPlan = spawner.nextPlan(room, {}, sources, true, 3);
   assert.equal(builderPlan.role, 'builder');
+  assert.equal(builderPlan.body.length, 3); // body uses currently available energy, not full capacity
 
   gameCreeps.builder1 = creep('builder', ['work', 'carry', 'move']);
   gameCreeps.builder2 = creep('builder', ['work', 'carry', 'move']);
@@ -75,7 +76,7 @@ test('spawner fills builder demand before adding controller upgraders', () => {
 
 test('pre-container setup prioritises harvesters, then builders, then upgraders', () => {
   const spawner = loadSpawner();
-  const room = { name: 'W1N1', energyCapacityAvailable: 300, memory: {} };
+  const room = { name: 'W1N1', energyCapacityAvailable: 300, energyAvailable: 300, memory: {} };
   const sources = [{ id: 's1' }, { id: 's2' }];
   assert.equal(spawner.nextPlan(room, {}, sources, false, 2).role, 'harvester');
 });
