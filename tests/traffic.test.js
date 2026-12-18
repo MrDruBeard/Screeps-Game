@@ -136,13 +136,13 @@ test('road candidates require repeated movement, valid tiles, and infrastructure
   seedTraffic(room, {
     '11:10': 30, // adjacent to existing road
     '19:20': 25, // adjacent to spawn
-    '12:10': 20, // no direct useful connection
+    '12:10': 20, // within two tiles of existing road
     '13:10': 7,  // below minimum
     '21:20': 10, // adjacent to spawn
   });
   const traffic = loadTraffic({ time: 1, rooms: { W1N1: room }, creeps: {} });
   const candidates = traffic.getRoadCandidates(room, 10);
-  assert.equal(candidates.map(c => c.x + ':' + c.y).sort().join(','), '11:10,19:20,21:20');
+  assert.equal(candidates.map(c => c.x + ':' + c.y).sort().join(','), '11:10,12:10,19:20,21:20');
 });
 
 test('road candidates protect miner work tiles and reject walls, occupied tiles, and sites', () => {
@@ -190,8 +190,8 @@ test('traffic decision snapshots classify approved, emerging, waiting, disconnec
   const states = Object.fromEntries(decisions.map(tile => [tile.x + ':' + tile.y, tile.state]));
   assert.equal(states['19:20'], 'approved');
   assert.equal(states['20:19'], 'candidate');
-  assert.equal(states['21:20'], 'emerging');
-  assert.equal(states['22:20'], 'waiting');
+  assert.equal(states['21:20'], 'approved');
+  assert.equal(states['22:20'], 'candidate');
   assert.equal(states['10:10'], 'disconnected');
   assert.equal(states['5:5'], 'blocked');
   assert.equal(states['30:30'], 'pending');
@@ -199,22 +199,14 @@ test('traffic decision snapshots classify approved, emerging, waiting, disconnec
   assert.equal(room.memory.traffic.dashboardDecisionTiles.length, 8);
 });
 
-test('adaptive road placement requires repeated confidence and a high score', () => {
+test('policy B accepts 0.35% share and two snapshots but rejects 0.34% share', () => {
   const room = makeRoom();
   room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
-  seedTraffic(room, { '19:20': 60, '19:21': 40 }, 100);
+  seedTraffic(room, { '19:20': 35, '19:21': 34 }, 10000);
   seedConfidence(room, ['19:20', '19:21'], 2, 1000);
   const game = { time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
   const traffic = loadTraffic(game);
 
-  assert.equal(traffic.planAdaptiveRoads(room), false);
-  assert.equal(room.sites.length, 0);
-  assert.equal(traffic.getApprovedRoadCandidates(room, 10).length, 0);
-
-  room.memory.traffic.candidateHistory['19:20'].samples = 3;
-  room.memory.traffic.candidateHistory['19:20'].firstSampleTick = 0;
-  room.memory.traffic.candidateHistory['19:21'].samples = 3;
-  room.memory.traffic.candidateHistory['19:21'].firstSampleTick = 0;
   assert.equal(traffic.getApprovedRoadCandidates(room, 10).map(c => c.x + ':' + c.y).join(','), '19:20');
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 1);
@@ -230,10 +222,10 @@ test('adaptive construction respects per-interval, global, room, and pending-roa
   const traffic = loadTraffic(game);
 
   assert.equal(traffic.planAdaptiveRoads(room), true);
-  assert.equal(room.sites.length, 2);
-  assert.equal(room.memory.adaptiveRoads.totalSites, 2);
+  assert.equal(room.sites.length, 3);
+  assert.equal(room.memory.adaptiveRoads.totalSites, 3);
   assert.equal(traffic.planAdaptiveRoads(room), true);
-  assert.equal(room.sites.length, 2);
+  assert.equal(room.sites.length, 3);
 
   game.time = 1500;
   room.sites.length = 0;
@@ -256,6 +248,25 @@ test('adaptive construction respects per-interval, global, room, and pending-roa
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 8); // eight pending road sites is the hard cap
 
+});
+
+test('adaptive road policy keeps the global pending-road ceiling at eight across rooms', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  seedTraffic(room, { '19:20': 60, '20:19': 55, '21:20': 50 }, 300);
+  seedConfidence(room, ['19:20', '20:19', '21:20']);
+  const constructionSites = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [
+    'global-road-' + i,
+    { structureType: 'road' },
+  ]));
+  const game = {
+    time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites,
+  };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 1);
+  assert.equal(room.sites[0].structureType, 'road');
 });
 
 test('adaptive builder reserves capacity for sites created earlier in the same tick', () => {

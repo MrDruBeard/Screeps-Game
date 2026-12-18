@@ -3,7 +3,7 @@ const DECAY_INTERVAL = 1000;
 const DECAY_FACTOR = 0.9;
 const MAX_TILES = 200;
 const MIN_TILE_HITS = 8;
-const MIN_TRAFFIC_SHARE = 0.01;
+const MIN_TRAFFIC_SHARE = 0.0035;
 const REPORT_INTERVAL = 500;
 const CONFIDENCE_SAMPLE_INTERVAL = 500;
 const CONFIDENCE_MAX_SAMPLE_GAP = 750;
@@ -11,10 +11,10 @@ const CONFIDENCE_STALE_TICKS = 1500;
 const MAX_CONFIDENCE_RECORDS = 200;
 
 const ROAD_PLAN_INTERVAL = 500;
-const MAX_ROADS_PER_INTERVAL = 2;
+const MAX_ROADS_PER_INTERVAL = 3;
 const MAX_PENDING_ROAD_SITES = 8;
-const MIN_AUTO_ROAD_SCORE = 500;
-const MIN_AUTO_ROAD_CONFIDENCE = 3;
+const MIN_AUTO_ROAD_SCORE = 300;
+const MIN_AUTO_ROAD_CONFIDENCE = 2;
 const GLOBAL_SITE_LIMIT = 100;
 const ROOM_SITE_LIMIT = 10;
 const GLOBAL_SITE_RESERVE = 5;
@@ -235,22 +235,28 @@ function getInfrastructure(room) {
 function scoreConnectivity(x, y, infrastructure) {
   let adjacentRoad = false;
   let adjacentAnchor = false;
+  let nearRoad = false;
   let nearAnchor = false;
   for (const road of infrastructure.roads) {
     const range = Math.max(Math.abs(road.pos.x - x), Math.abs(road.pos.y - y));
     if (range <= 1) adjacentRoad = true;
+    else if (range <= 2) nearRoad = true;
   }
   for (const anchor of infrastructure.anchors) {
     const range = Math.max(Math.abs(anchor.pos.x - x), Math.abs(anchor.pos.y - y));
     if (range <= 1) adjacentAnchor = true;
     else if (range <= 2) nearAnchor = true;
   }
+  const withinTwoTiles = nearRoad || nearAnchor;
   return {
-    connected: adjacentRoad || adjacentAnchor,
-    score: (adjacentRoad ? 100 : 0) + (adjacentAnchor ? 60 : 0) + (nearAnchor ? 15 : 0),
+    connected: adjacentRoad || adjacentAnchor || withinTwoTiles,
+    score: (adjacentRoad ? 100 : 0) + (adjacentAnchor ? 60 : 0) +
+      (nearRoad ? 30 : 0) + (nearAnchor ? 15 : 0),
     adjacentRoad,
     adjacentAnchor,
+    nearRoad,
     nearAnchor,
+    withinTwoTiles,
   };
 }
 
@@ -282,7 +288,7 @@ function getRoadCandidates(room, limit) {
     const reasons = ['repeated movement'];
     if (connection.adjacentRoad) reasons.push('adjacent to existing road');
     if (connection.adjacentAnchor) reasons.push('adjacent to infrastructure');
-    else if (connection.nearAnchor) reasons.push('near infrastructure');
+    else if (connection.withinTwoTiles) reasons.push('within two tiles of infrastructure');
     candidates.push({
       x, y, hits: Math.round(tile.hits), share, score,
       trafficScore,
@@ -377,7 +383,7 @@ function getDecisionTiles(room, candidates) {
           state = awaitsPlanned ? 'waiting' : 'disconnected';
           reason = awaitsPlanned
             ? 'Waiting for adjacent planned infrastructure to be completed'
-            : 'No direct connection to completed roads or infrastructure';
+            : 'More than two tiles from completed roads or infrastructure';
         } else {
           state = 'candidate';
           reason = 'Eligible traffic tile; awaiting candidate refresh';
@@ -578,7 +584,8 @@ function planAdaptiveRoads(room) {
     console.log(room.name + ' adaptive roads: created ' + built + ' site(s) from ' +
       candidates.length + ' repeated high-confidence candidate(s); score >= ' +
       MIN_AUTO_ROAD_SCORE + ', confidence >= ' + MIN_AUTO_ROAD_CONFIDENCE +
-      ' snapshots; cap ' + MAX_ROADS_PER_INTERVAL + '/' + ROAD_PLAN_INTERVAL +
+      ' snapshots, traffic share >= ' + (MIN_TRAFFIC_SHARE * 100).toFixed(2) +
+      '%; cap ' + MAX_ROADS_PER_INTERVAL + '/' + ROAD_PLAN_INTERVAL +
       ' ticks and ' + MAX_PENDING_ROAD_SITES + ' pending globally.');
   }
   reportRoadResults(room);
