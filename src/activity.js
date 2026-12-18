@@ -48,7 +48,10 @@ function record(creep, action, target, direction, detail) {
     tick: Game.time, action,
     targetId: target && target.id || null,
     targetX: pos ? pos.x : null, targetY: pos ? pos.y : null,
-    targetType: target && (target.structureType || target.resourceType) || null,
+    targetType: target && (target.structureType || target.resourceType ||
+      (target.progressTotal !== undefined ? 'constructionSite' :
+        target.ticksToDowngrade !== undefined ? 'controller' :
+          target.energyCapacity !== undefined && target.energy !== undefined ? 'source' : null)) || null,
     direction: direction || null, detail: detail || null,
     energyAmount: Number.isFinite(energyAmount) ? energyAmount : null,
     energyAmountKind: Number.isFinite(energyAmount) ? 'estimated' : null,
