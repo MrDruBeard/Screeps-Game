@@ -143,6 +143,7 @@ function summarize(memory) {
     netReplenishment,
     creeps: latest.creeps,
     workforceDemand: latest.workforceDemand || null,
+    controllerUpgrade: latest.controllerUpgrade || null,
     controller: latest.controller || null,
     performance: summarizePerformance(samples),
   };
