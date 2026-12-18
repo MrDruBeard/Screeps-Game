@@ -31,9 +31,12 @@ test('main loop runs migrations before other bot systems and keeps road candidat
     economicPolicy: { run: room => calls.push(['economic-policy', room.name]) },
     reporter: { run: () => calls.push(['reporter']) },
     traffic: {
-      run() {}, hasRoadCandidates: () => true,
+      run() {},
       drawHeatmap: room => calls.push(['heatmap', room.name]),
-      getRoadCandidates: () => [], recordCandidateSnapshot() {}, reportCandidates() {}, sampleRoadOutcomes: room => calls.push(['road-outcome-sample', room.name]),
+      planAdaptiveRoads: room => calls.push(['adaptive-roads', room.name]),
+      recordCandidateSnapshot: room => calls.push(['candidate-snapshot', room.name]),
+      reportCandidates: room => calls.push(['report-candidates', room.name]),
+      sampleRoadOutcomes: room => calls.push(['road-outcome-sample', room.name]),
     },
     'role.harvester': { run: creep => calls.push(['harvester', creep.name]) },
     'role.upgrader': { run() {} }, 'role.builder': { run() {} },
@@ -47,32 +50,34 @@ test('main loop runs migrations before other bot systems and keeps road candidat
   loadMain(stubs, game, memory).loop();
   assert.deepEqual(Object.keys(memory.creeps), ['alive']);
   assert.deepEqual(calls, [
-    ['migrations'], ['heatmap', 'W1N1'], ['planner', 'W1N1', true], ['road-outcome-sample', 'W1N1'],
+    ['migrations'], ['heatmap', 'W1N1'], ['candidate-snapshot', 'W1N1'],
+    ['adaptive-roads', 'W1N1'], ['planner', 'W1N1', true], ['report-candidates', 'W1N1'],
+    ['road-outcome-sample', 'W1N1'],
     ['economy', 'W1N1'], ['economic-policy', 'W1N1'], ['spawner', 'W1N1'],
     ['harvester', 'alive'], ['reporter'],
   ]);
 });
 
-test('main loop falls back to original road planner when adaptive candidates are unavailable', () => {
+test('main loop keeps legacy bulk road placement disabled when traffic candidates are unavailable', () => {
   const calls = [];
   const stubs = {
     migrations: migrationStub(calls),
     memoryManager: { run: () => calls.push(['memory-manager']) },
     planner: { run: (room, options) => calls.push(['planner', options.skipFallbackRoads]) },
     spawner: { run() {} }, economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
-    traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], recordCandidateSnapshot() {}, reportCandidates() {}, sampleRoadOutcomes() {}, drawHeatmap() {} },
+    traffic: { run() {}, planAdaptiveRoads() {}, recordCandidateSnapshot() {}, reportCandidates() {}, sampleRoadOutcomes() {}, drawHeatmap() {} },
     'role.harvester': { run() {} }, 'role.upgrader': { run() {} }, 'role.builder': { run() {} },
     'role.miner': { run() {} }, 'role.hauler': { run() {} }, 'role.defender': { run() {} },
   };
   loadMain(stubs, { time: 1000, rooms: { W1N1: { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } } }, creeps: {} }, { creeps: {} }).loop();
-  assert.deepEqual(calls, [['migrations'], ['planner', false]]);
+  assert.deepEqual(calls, [['migrations'], ['planner', true]]);
 });
 
 test('main loop registers the defender role', () => {
   const stubs = {
     migrations: { run() {} }, planner: { run() {} }, spawner: { run() {} },
     economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
-    traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], reportCandidates() {}, drawHeatmap() {} },
+    traffic: { run() {}, planAdaptiveRoads() {}, recordCandidateSnapshot() {}, sampleRoadOutcomes() {}, reportCandidates() {}, drawHeatmap() {} },
     'role.harvester': { run() {} }, 'role.upgrader': { run() {} }, 'role.builder': { run() {} },
     'role.miner': { run() {} }, 'role.hauler': { run() {} },
     'role.defender': { run: creep => { creep.defenderRan = true; } },
