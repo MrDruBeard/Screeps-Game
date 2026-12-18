@@ -176,7 +176,7 @@ test('traffic decision snapshots classify approved, emerging, waiting, disconnec
   );
   seedTraffic(room, {
     '19:20': 60, '20:19': 40, '22:20': 50, '10:10': 50,
-    '21:21': 50, '30:30': 50, '31:30': 50,
+    '5:5': 50, '30:30': 50, '31:30': 50,
   }, 100);
   seedConfidence(room, ['19:20'], 2, 1000);
   room.memory.traffic.candidateHistory['19:20'].firstSampleTick = 500;
@@ -190,7 +190,7 @@ test('traffic decision snapshots classify approved, emerging, waiting, disconnec
   assert.equal(states['20:19'], 'candidate');
   assert.equal(states['22:20'], 'waiting');
   assert.equal(states['10:10'], 'disconnected');
-  assert.equal(states['21:21'], 'blocked');
+  assert.equal(states['5:5'], 'blocked');
   assert.equal(states['30:30'], 'pending');
   assert.equal(states['31:30'], 'built');
   assert.equal(room.memory.traffic.dashboardDecisionTiles.length, 7);
