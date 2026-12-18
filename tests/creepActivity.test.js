@@ -68,7 +68,7 @@ test('reporter captures creep positions and actions on consecutive game ticks', 
   creep.pos.x = 11;
   creep.memory.__dashboardAction = { tick: 101, action: 'travel', detail: 'transfer', targetX: 12, targetY: 11 };
   module.exports.captureRoomLayout(room);
-  assert.deepEqual(room.memory.layout.creepFrames.map(frame => frame.tick), [100, 101]);
+  assert.deepEqual(Array.from(room.memory.layout.creepFrames, frame => frame.tick), [100, 101]);
   assert.equal(room.memory.layout.creepFrames[0].creeps[0].action, 'transfer');
   assert.equal(room.memory.layout.creepFrames[0].creeps[0].targetX, 12);
   assert.equal(room.memory.layout.creepFrames[1].creeps[0].action, 'travel');
