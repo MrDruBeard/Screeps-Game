@@ -120,6 +120,8 @@ test('dashboard exposes all five read-only operations analyses', () => {
   assert.ok(analytics.includes('amountCoveragePercent'));
   assert.ok(analytics.includes('storeBalance'));
   assert.ok(html.includes('Estimate coverage'));
+  assert.ok(html.includes('Gross estimated action volume'));
+  assert.ok(html.includes('same energy may be counted more than once'));
   assert.ok(html.includes('Source-container net change'));
   assert.ok(analytics.includes('energyAmountKind'));
   assert.ok(html.includes('does not issue spawn requests or alter role priorities'));
