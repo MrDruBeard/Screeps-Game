@@ -110,7 +110,7 @@ function buildSummary(memory, capturedAt, compressed) {
         sites: Array.isArray(roomMemory.layout.sites) ? roomMemory.layout.sites.slice(0, 100) : [],
         terrainMap: typeof roomMemory.layout.terrainMap === 'string' && roomMemory.layout.terrainMap.length === 2500 ? roomMemory.layout.terrainMap : null,
         creeps: Array.isArray(roomMemory.layout.creeps) ? roomMemory.layout.creeps.slice(0, 100).map(creep => ({ key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned' })) : [],
-        creepFrames: Array.isArray(roomMemory.layout.creepFrames) ? roomMemory.layout.creepFrames.slice(-12).map(frame => ({
+        creepFrames: Array.isArray(roomMemory.layout.creepFrames) ? roomMemory.layout.creepFrames.slice(-151).map(frame => ({
           tick: frame.tick,
           creeps: Array.isArray(frame.creeps) ? frame.creeps.slice(0, 100).map(creep => ({
             key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned',

@@ -229,6 +229,13 @@ main{max-width:1500px;padding:24px 28px 64px}
 .iso-rampart{filter:drop-shadow(0 0 2px #d7b85c88)}
 .iso-resource,.iso-mineral,.iso-controller,.iso-creep,.iso-site{filter:drop-shadow(0 1px 1px #594b3670)}
 .iso-scene-footer{padding:10px 14px 12px}
+.movement-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px;padding:8px 9px;background:#f4eddf;border:1px solid #ddceb0;border-radius:8px;color:#66583f;font-size:10px}
+.movement-controls label{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
+.movement-slider{width:100%;accent-color:#438b9b;cursor:pointer}
+.movement-tick{font-variant-numeric:tabular-nums;white-space:nowrap}
+.movement-play{border:1px solid #a99a7c;border-radius:6px;padding:5px 10px;background:#fff9ed;color:#66583f;font-size:10px;cursor:pointer}
+.iso-creep-trail{fill:none;stroke:#287e91;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3 2;opacity:.68;pointer-events:none}
+
 .iso-legend{display:flex;flex-wrap:wrap;gap:7px 13px;color:#637487;font-size:10px}
 .iso-legend span{display:inline-flex;align-items:center;gap:5px}
 .iso-legend i{width:9px;height:9px;display:inline-block;border-radius:3px}
@@ -409,31 +416,63 @@ function renderRoomMap(layout,roomName='Colony',traffic={}){
  const boundary=[{x:minX-.5,y:minY-.5},{x:maxX+.5,y:minY-.5},{x:maxX+.5,y:maxY+.5},{x:minX-.5,y:maxY+.5}].map(p=>{const q=pt(p);return q.x.toFixed(2)+','+q.y.toFixed(2)}).join(' ');
  const bounds=(maxX-minX+1)+' × '+(maxY-minY+1)+' tiles';
  const hasWalls=others.some(p=>p.type==='constructedWall'||p.type==='rampart');
- return '<article class="iso-scene-card"><div class="iso-scene-head"><div><strong>'+escapeHtml(roomName)+'</strong><span>RECORDED COLONY · '+bounds+'</span></div><div class="iso-scene-meta"><i class="iso-status">OBSERVED</i><span>Tick '+fmt(layout.tick)+'</span></div></div><div class="iso-scene"><svg class="iso-map" viewBox="0 0 500 330" role="img" data-creep-frames="'+escapeHtml(JSON.stringify(motionFrames))+'" aria-label="Isometric colony map for '+escapeHtml(roomName)+' showing recorded room terrain and objects"><defs><linearGradient id="sandBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead8b5"/><stop offset=".55" stop-color="#d9bf91"/><stop offset="1" stop-color="#c3a575"/></linearGradient><linearGradient id="roadTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c0ad"/><stop offset=".55" stop-color="#a69b85"/><stop offset="1" stop-color="#817764"/></linearGradient><linearGradient id="sourceRock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2d58c"/><stop offset="1" stop-color="#7e9b72"/></linearGradient><linearGradient id="mineralRock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ead2eb"/><stop offset="1" stop-color="#795c8c"/></linearGradient><filter id="sceneShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><rect width="500" height="330" rx="9" fill="#d6c19a"/><path d="M'+boundary.replace(/ /g,' L')+' Z" fill="url(#sandBase)" stroke="#8d7959" stroke-width="2.5"/><path d="M'+boundary.replace(/ /g,' L')+' Z" fill="none" stroke="#f1dfba" stroke-width=".8" stroke-dasharray="3 3"/>'+floor.join('')+heatSvg+'<path d="M'+boundary.replace(/ /g,' L')+' Z" fill="none" stroke="#8f7a58" stroke-width="1.5"/>'+roadPairs.join('')+roadSvg+sourceSvg+mineralSvg+siteSvg+structureSvg+controllerSvg+creepSvg+'</svg></div><div class="iso-scene-footer"><div class="iso-legend"><span><i class="legend-road"></i>Road</span><span><i class="legend-building"></i>Structure</span><span><i class="legend-source"></i>Source</span><span><i class="legend-controller"></i>Controller</span><span><i class="legend-creep"></i>Creep</span><span><i class="legend-wall"></i>Wall terrain</span><span><i style="background:#526f5c;width:9px;height:9px;display:inline-block;border-radius:3px"></i>Swamp</span>'+(heatTiles.length?'<span><i style="background:#e66d45;width:9px;height:9px;display:inline-block;border-radius:3px"></i>Traffic heat</span>':'')+(sites.length?'<span><i class="legend-site"></i>Construction</span>':'')+(hasWalls?'<span><i class="legend-wall"></i>Defence</span>':'')+'</div><small>Full 50 × 50 terrain from Screeps · creep positions sampled every 5 ticks · heat overlay uses recorded traffic only</small></div></article>';
+ return '<article class="iso-scene-card"><div class="iso-scene-head"><div><strong>'+escapeHtml(roomName)+'</strong><span>RECORDED COLONY · '+bounds+'</span></div><div class="iso-scene-meta"><i class="iso-status">OBSERVED</i><span>Tick '+fmt(layout.tick)+'</span></div></div><div class="iso-scene"><svg class="iso-map" viewBox="0 0 500 330" role="img" data-creep-frames="'+escapeHtml(JSON.stringify(motionFrames))+'" aria-label="Isometric colony map for '+escapeHtml(roomName)+' showing recorded room terrain and objects"><defs><linearGradient id="sandBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead8b5"/><stop offset=".55" stop-color="#d9bf91"/><stop offset="1" stop-color="#c3a575"/></linearGradient><linearGradient id="roadTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c0ad"/><stop offset=".55" stop-color="#a69b85"/><stop offset="1" stop-color="#817764"/></linearGradient><linearGradient id="sourceRock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2d58c"/><stop offset="1" stop-color="#7e9b72"/></linearGradient><linearGradient id="mineralRock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ead2eb"/><stop offset="1" stop-color="#795c8c"/></linearGradient><filter id="sceneShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><rect width="500" height="330" rx="9" fill="#d6c19a"/><path d="M'+boundary.replace(/ /g,' L')+' Z" fill="url(#sandBase)" stroke="#8d7959" stroke-width="2.5"/><path d="M'+boundary.replace(/ /g,' L')+' Z" fill="none" stroke="#f1dfba" stroke-width=".8" stroke-dasharray="3 3"/>'+floor.join('')+heatSvg+'<path d="M'+boundary.replace(/ /g,' L')+' Z" fill="none" stroke="#8f7a58" stroke-width="1.5"/>'+roadPairs.join('')+roadSvg+sourceSvg+mineralSvg+siteSvg+structureSvg+controllerSvg+creepSvg+'</svg></div><div class="iso-scene-footer"><div class="iso-legend"><span><i class="legend-road"></i>Road</span><span><i class="legend-building"></i>Structure</span><span><i class="legend-source"></i>Source</span><span><i class="legend-controller"></i>Controller</span><span><i class="legend-creep"></i>Creep</span><span><i class="legend-wall"></i>Wall terrain</span><span><i style="background:#526f5c;width:9px;height:9px;display:inline-block;border-radius:3px"></i>Swamp</span>'+(heatTiles.length?'<span><i style="background:#e66d45;width:9px;height:9px;display:inline-block;border-radius:3px"></i>Traffic heat</span>':'')+(sites.length?'<span><i class="legend-site"></i>Construction</span>':'')+(hasWalls?'<span><i class="legend-wall"></i>Defence</span>':'')+'</div><div class="movement-controls"><label>Movement timeline <input class="movement-slider" type="range" min="0" max="'+Math.max(0,motionFrames.length-1)+'" value="'+Math.max(0,motionFrames.length-1)+'" step="1" aria-label="Rewind creep movement history"></label><span class="movement-tick">'+(motionFrames.length?('Tick '+fmt(motionFrames[motionFrames.length-1].tick)):'No movement history yet')+'</span><button class="movement-play" type="button">Pause</button></div><small>Full 50 × 50 terrain from Screeps · creep positions sampled every 2 ticks · up to 15 minutes of movement · heat overlay uses recorded traffic only</small></div></article>';
 }
 
 function animateColonyCreeps(){
- if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  document.querySelectorAll('.iso-map[data-creep-frames]').forEach(svg=>{
   let frames;try{frames=JSON.parse(svg.getAttribute('data-creep-frames')||'[]')}catch(_){return}
-  if(!Array.isArray(frames)||frames.length<2)return;
+  if(!Array.isArray(frames)||!frames.length)return;
+  const card=svg.closest('.iso-scene-card');
+  const slider=card?.querySelector('.movement-slider');
+  const tickLabel=card?.querySelector('.movement-tick');
+  const playButton=card?.querySelector('.movement-play');
   const sprites=[...svg.querySelectorAll('.iso-creep[data-creep-key]')];
-  if(!sprites.length)return;
-  const duration=320,cycle=duration*(frames.length-1),started=performance.now();
+  if(!sprites.length||!slider||!playButton)return;
+  const ns='http://www.w3.org/2000/svg';
+  const trails=new Map();
+  const trailHistory=new Map(sprites.map(sprite=>{
+   const key=sprite.getAttribute('data-creep-key');
+   return [key,frames.map(sample=>{const p=(sample.creeps||[]).find(item=>String(item.key)===key);return p?p.x.toFixed(2)+','+p.y.toFixed(2):null})];
+  }));
+  sprites.forEach(sprite=>{
+   const line=document.createElementNS(ns,'polyline');
+   line.setAttribute('class','iso-creep-trail');
+   line.setAttribute('data-trail-key',sprite.getAttribute('data-creep-key'));
+   svg.insertBefore(line,sprite);
+   trails.set(sprite.getAttribute('data-creep-key'),line);
+  });
+  const state={index:frames.length-1,playing:frames.length>1,last:performance.now()};
+  const setFrame=index=>{
+   state.index=Math.max(0,Math.min(frames.length-1,index));
+   const frame=frames[state.index],positions=new Map((frame.creeps||[]).map(p=>[String(p.key),p]));
+   for(const sprite of sprites){
+    const key=sprite.getAttribute('data-creep-key'),position=positions.get(key);
+    if(position){sprite.setAttribute('transform','translate('+position.x.toFixed(2)+' '+position.y.toFixed(2)+')');sprite.style.opacity='1'}
+    else sprite.style.opacity='.18';
+    const line=trails.get(key);
+    if(line){
+     const points=(trailHistory.get(key)||[]).slice(Math.max(0,state.index-150),state.index+1).filter(Boolean);
+     line.setAttribute('points',points.join(' '));
+    }
+   }
+   slider.value=String(state.index);
+   if(tickLabel)tickLabel.textContent='Tick '+fmt(frame.tick);
+  };
+  slider.max=String(frames.length-1);
+  slider.addEventListener('input',()=>{state.playing=false;playButton.textContent='Play';setFrame(Number(slider.value))});
+  playButton.addEventListener('click',()=>{state.playing=!state.playing;state.last=performance.now();playButton.textContent=state.playing?'Pause':'Play'});
+  setFrame(state.index);
   const animate=now=>{
    if(!svg.isConnected)return;
-   const elapsed=(now-started)%cycle,index=Math.min(frames.length-2,Math.floor(elapsed/duration)),mix=(elapsed-index*duration)/duration;
-   const left=new Map((frames[index].creeps||[]).map(p=>[String(p.key),p]));
-   const right=new Map((frames[index+1].creeps||[]).map(p=>[String(p.key),p]));
-   for(const sprite of sprites){
-    const key=sprite.getAttribute('data-creep-key'),a=left.get(key),b=right.get(key);
-    if(!a&&!b)continue;const from=a||b,to=b||a;
-    const x=from.x+(to.x-from.x)*mix,y=from.y+(to.y-from.y)*mix;
-    sprite.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');
+   if(state.playing&&frames.length>1&&now-state.last>=500){
+    const steps=Math.floor((now-state.last)/500);state.last+=steps*500;
+    setFrame((state.index+steps)%frames.length);
    }
    requestAnimationFrame(animate);
   };
-  requestAnimationFrame(animate);
+  if(!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))requestAnimationFrame(animate);
+  else {state.playing=false;playButton.textContent='Play'}
  });
 }
 

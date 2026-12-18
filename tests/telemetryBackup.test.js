@@ -114,6 +114,23 @@ test('summary exports bounded room layout coordinates without creep names', () =
   assert.equal(JSON.stringify(summary).includes('private-name'), false);
 });
 
+test('summary preserves up to 15 minutes of creep frames', () => {
+  const frames = Array.from({ length: 180 }, (_, index) => ({
+    tick: index * 2,
+    creeps: [{ key: 'creep-id', x: index % 50, y: 10, role: 'hauler' }],
+  }));
+  const memory = { rooms: { W1N1: {
+    layout: { tick: 358, structures: [], sources: [], creepFrames: frames },
+    economy: { samples: [{ tick: 358 }] },
+  } } };
+  const summary = telemetry.buildSummary(memory, '2026-12-17T12:00:00.000Z', Buffer.from('gzip'));
+  const retained = summary.rooms[0].layout.creepFrames;
+  assert.equal(retained.length, 151);
+  assert.equal(retained[0].tick, 58);
+  assert.equal(retained[150].tick, 358);
+  assert.equal(JSON.stringify(retained).includes('creep-name'), false);
+});
+
 test('backup writes an encrypted full archive and a readable summary', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'screeps-telemetry-'));
   const key = crypto.randomBytes(32);
