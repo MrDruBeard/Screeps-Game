@@ -80,6 +80,8 @@ test('dashboard presents per-tick creep actions and animated energy transfers', 
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
   assert.match(html, /Creep activity timeline/);
   assert.match(html, /sampled every tick/);
+  assert.match(html, /up to 301 ticks \/ ~15 minutes/);
+  assert.match(html, /decodeCreepFrame/);
   assert.match(html, /makeActionLabel/);
   assert.match(html, /transfer.*withdraw.*harvest.*pickup/);
   assert.match(html, /target_to_creep/);
