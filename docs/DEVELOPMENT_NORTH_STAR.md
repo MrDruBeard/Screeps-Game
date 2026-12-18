@@ -253,10 +253,11 @@ Make population decisions understandable and measure whether they improve the ro
 
 - [x] Capture owned-creep positions once per game tick after role intents are selected.
 - [x] Record the current action intent and target coordinates for travel, harvesting, pickup, withdrawal, transfer, building, upgrading, healing, and attacking.
-- [x] Keep the dashboard frame history bounded to 151 consecutive ticks per room (roughly 7.5 minutes at normal tick speed) to limit persistent Memory growth.
-- [x] Export the action timeline through encrypted telemetry backups without exposing creep names.
+- [x] Keep the dashboard frame history bounded to 301 consecutive ticks per room (roughly 15 minutes at normal tick speed); compact tuple records reduce persistent Memory overhead.
+- [x] Export the 301-tick action timeline through encrypted telemetry backups without exposing creep names.
+- [x] Preserve the full 250-sample economy window in readable telemetry summaries (about 6.9 hours at the 100-tick sample interval).
 - [x] Show each creep's current action in the 3D scene and animate energy movement between creeps and their interaction targets.
-- [ ] Monitor Memory size and CPU after deployment; adjust the frame cap if the additional per-tick records become material.
+- [ ] Monitor Memory size and CPU after deployment; compact records and the bounded frame cap should keep the additional per-tick history within budget.
 
 ## Cross-cutting engineering work
 

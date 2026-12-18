@@ -84,7 +84,7 @@ function buildSummary(memory, capturedAt, compressed) {
     const policy = roomMemory && roomMemory.economicPolicy || {};
     const trafficMemory = roomMemory && roomMemory.traffic || {};
     const diagnostics = roomMemory && roomMemory.diagnostics || {};
-    const history = samples.slice(-50).map(sample => ({
+    const history = samples.slice(-250).map(sample => ({
       tick: sample.tick,
       sourceEnergy: sample.sourceEnergy,
       sourceContainerEnergy: sample.sourceContainerEnergy,
@@ -116,15 +116,22 @@ function buildSummary(memory, capturedAt, compressed) {
           targetY: Number.isInteger(creep.targetY) ? creep.targetY : null,
           targetType: creep.targetType || null, direction: creep.direction || null,
         })) : [],
-        creepFrames: Array.isArray(roomMemory.layout.creepFrames) ? roomMemory.layout.creepFrames.slice(-151).map(frame => ({
+        creepFrames: Array.isArray(roomMemory.layout.creepFrames) ? roomMemory.layout.creepFrames.slice(-301).map(frame => ({
           tick: frame.tick,
-          creeps: Array.isArray(frame.creeps) ? frame.creeps.slice(0, 100).map(creep => ({
-            key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned',
-            action: creep.action || 'idle', detail: creep.detail || null,
-            targetId: creep.targetId || null, targetX: Number.isInteger(creep.targetX) ? creep.targetX : null,
-            targetY: Number.isInteger(creep.targetY) ? creep.targetY : null,
-            targetType: creep.targetType || null, direction: creep.direction || null,
-          })) : [],
+          creeps: Array.isArray(frame.creeps) ? frame.creeps.slice(0, 100).map(creep => {
+            const item = Array.isArray(creep) ? {
+              key: creep[0], x: creep[1], y: creep[2], role: creep[3], action: creep[4],
+              detail: creep[5], targetId: creep[6], targetX: creep[7], targetY: creep[8],
+              targetType: creep[9], direction: creep[10],
+            } : creep;
+            return {
+              key: item.key || null, x: item.x, y: item.y, role: item.role || 'unassigned',
+              action: item.action || 'idle', detail: item.detail || null,
+              targetId: item.targetId || null, targetX: Number.isInteger(item.targetX) ? item.targetX : null,
+              targetY: Number.isInteger(item.targetY) ? item.targetY : null,
+              targetType: item.targetType || null, direction: item.direction || null,
+            };
+          }) : [],
         })) : [],
       } : null,
       economySampleCount: samples.length,
