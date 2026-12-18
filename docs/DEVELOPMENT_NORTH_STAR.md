@@ -563,3 +563,5 @@ These are standing rules for every future work session, not optional roadmap sug
 ### P01 runtime diagnostics — 2026-12-18
 - PR #112 freshness export merged; live frame freshness remains unverified.
 - Feature branch adds bounded runtime heartbeat, persistent last failure, failure counters, recovery tick and summary export. No gameplay policy or scheduled backup interval changes. Validation and deployment pending; P01 remains open.
+
+- PR #113 merged and deployed; archive 50410914422 confirms heartbeat tick 84951910 and 11 consecutive module-load failures caused by utils/upgradeBudget circular dependency. Repair defers the upgradeBudget import until use, preserving policy. Freshness verification pending.
