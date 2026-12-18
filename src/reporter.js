@@ -17,8 +17,10 @@ global.__reporter = global.__reporter || { cpuSum: 0, cpuTicks: 0, alerts: {} };
 const state = global.__reporter;
 
 const LAYOUT_INTERVAL = 100;
-const CREEP_FRAME_INTERVAL = 5;
-const MAX_CREEP_FRAMES = 12;
+const CREEP_FRAME_INTERVAL = 2;
+// Screeps runs at roughly one tick per three seconds: 300 ticks is about 15 minutes.
+const CREEP_HISTORY_TICKS = 300;
+const MAX_CREEP_FRAMES = 151;
 
 function captureRoomLayout(room) {
   const memory = room.memory;
@@ -68,9 +70,8 @@ function captureRoomLayout(room) {
     layout.creeps = creeps;
     if (!Array.isArray(layout.creepFrames)) layout.creepFrames = [];
     layout.creepFrames.push({ tick: Game.time, creeps });
-    if (layout.creepFrames.length > MAX_CREEP_FRAMES) {
-      layout.creepFrames.splice(0, layout.creepFrames.length - MAX_CREEP_FRAMES);
-    }
+    const oldestTick = Game.time - CREEP_HISTORY_TICKS;
+    layout.creepFrames = layout.creepFrames.filter(frame => frame.tick >= oldestTick).slice(-MAX_CREEP_FRAMES);
   }
 }
 function myRooms() {
