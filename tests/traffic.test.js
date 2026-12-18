@@ -339,6 +339,56 @@ test('road outcomes are sampled in report-only mode on a bounded cadence', () =>
   assert.equal(room.memory.adaptiveRoads.lastOutcomeSample, 5001);
 });
 
+test('candidate confidence requires repeated distinct snapshots and resets after a stale gap', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  seedTraffic(room, { '19:20': 30 });
+  const game = { time: 500, rooms: { W1N1: room }, creeps: {} };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.recordCandidateSnapshot(room), true);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceSamples, 1);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceLabel, 'new');
+
+  game.time = 1000;
+  assert.equal(traffic.recordCandidateSnapshot(room), true);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceSamples, 2);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceLabel, 'emerging');
+
+  game.time = 1500;
+  assert.equal(traffic.recordCandidateSnapshot(room), true);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceSamples, 3);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceLabel, 'repeated');
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceWindowTicks, 1000);
+
+  game.time = 2000;
+  assert.equal(traffic.recordCandidateSnapshot(room), true);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceSamples, 4);
+
+  game.time = 3000;
+  assert.equal(traffic.recordCandidateSnapshot(room), true);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceSamples, 1);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceLabel, 'new');
+});
+
+test('candidate confidence snapshots are throttled and planned infrastructure stays separate', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  room.sites.push({ structureType: 'container', pos: { x: 11, y: 20 } });
+  seedTraffic(room, { '19:20': 30 });
+  const game = { time: 500, rooms: { W1N1: room }, creeps: {} };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.recordCandidateSnapshot(room), true);
+  assert.equal(traffic.recordCandidateSnapshot(room), false);
+  const summary = traffic.getSummary(room);
+  assert.equal(summary.plannedInfrastructureSites, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(summary.plannedInfrastructure)), [
+    { x: 11, y: 20, type: 'container' },
+  ]);
+  assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceSamples, 1);
+});
+
 test('traffic summary exposes candidate freshness and road outcome counts', () => {
   const room = makeRoom();
   seedTraffic(room, { '19:20': 30 });
