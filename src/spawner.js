@@ -197,7 +197,8 @@ module.exports = {
       const defenders = creepsOf(room, 'defender').filter(alive);
       if (defenders.length === 0) {
         const body = bodyDefender(room.energyAvailable);
-        if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {} });
+        if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {},
+          reason: 'Hostiles are present and no active defender covers the room' });
         else diagnostics.record(room, 'defence', 'Hostile detected; waiting for enough energy to spawn a defender');
       }
       return;
@@ -212,6 +213,7 @@ module.exports = {
     if (stalled) {
       const recovered = trySpawn(room, spawn, {
         role: 'harvester', body: bodyGeneralist(room.energyAvailable), memory: {},
+        reason: 'No effective harvesting/hauling workforce remains; restore emergency energy production',
       });
       if (recovered) diagnostics.record(room, 'recovery', 'Emergency harvester spawned because energy delivery workforce was absent');
       return;
