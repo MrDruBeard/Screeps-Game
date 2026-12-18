@@ -92,6 +92,7 @@ function buildSummary(memory, capturedAt, compressed) {
       spawnEnergyAvailable: sample.spawnEnergyAvailable,
       spawnEnergyCapacity: sample.spawnEnergyCapacity,
       structureEnergy: sample.structureEnergy || null,
+      logistics: sample.logistics || null,
     }));
     const tiles = Object.entries(trafficMemory.tiles || {})
       .map(([key, tile]) => {
@@ -117,6 +118,9 @@ function buildSummary(memory, capturedAt, compressed) {
           targetType: creep.targetType || null, direction: creep.direction || null,
           energyAmount: Number.isFinite(creep.energyAmount) ? creep.energyAmount : null,
           energyAmountKind: creep.energyAmountKind || null,
+          cargoEnergy: Number.isFinite(creep.cargoEnergy) ? creep.cargoEnergy : null,
+          cargoCapacity: Number.isFinite(creep.cargoCapacity) ? creep.cargoCapacity : null,
+          working: typeof creep.working === 'boolean' ? creep.working : null,
         })) : [],
         creepFrames: Array.isArray(roomMemory.layout.creepFrames) ? roomMemory.layout.creepFrames.slice(-301).map(frame => ({
           tick: frame.tick,
@@ -125,6 +129,7 @@ function buildSummary(memory, capturedAt, compressed) {
               key: creep[0], x: creep[1], y: creep[2], role: creep[3], action: creep[4],
               detail: creep[5], targetId: creep[6], targetX: creep[7], targetY: creep[8],
               targetType: creep[9], direction: creep[10], energyAmount: creep[11], energyAmountKind: creep[12],
+              cargoEnergy: creep[13], cargoCapacity: creep[14], working: creep[15],
             } : creep;
             return {
               key: item.key || null, x: item.x, y: item.y, role: item.role || 'unassigned',
@@ -134,6 +139,9 @@ function buildSummary(memory, capturedAt, compressed) {
               targetType: item.targetType || null, direction: item.direction || null,
               energyAmount: Number.isFinite(item.energyAmount) ? item.energyAmount : null,
               energyAmountKind: item.energyAmountKind || null,
+              cargoEnergy: Number.isFinite(item.cargoEnergy) ? item.cargoEnergy : null,
+              cargoCapacity: Number.isFinite(item.cargoCapacity) ? item.cargoCapacity : null,
+              working: typeof item.working === 'boolean' ? item.working : null,
             };
           }) : [],
         })) : [],
@@ -145,6 +153,7 @@ function buildSummary(memory, capturedAt, compressed) {
       sourceContainerEnergy: latest ? latest.sourceContainerEnergy : null,
       sourceContainerCapacity: latest ? latest.sourceContainerCapacity : null,
       droppedEnergy: latest ? latest.droppedEnergy : null,
+      logistics: latest ? latest.logistics || null : null,
       spawnEnergyAvailable: latest ? latest.spawnEnergyAvailable : null,
       spawnEnergyCapacity: latest ? latest.spawnEnergyCapacity : null,
       workforce: latest && latest.creeps ? {

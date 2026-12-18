@@ -12,6 +12,7 @@
       key: item[0], x: item[1], y: item[2], role: item[3], action: item[4],
       detail: item[5], targetId: item[6], targetX: item[7], targetY: item[8],
       targetType: item[9], direction: item[10], energyAmount: item[11], energyAmountKind: item[12],
+      cargoEnergy: item[13], cargoCapacity: item[14], working: item[15],
     };
   }
 
@@ -31,6 +32,7 @@
     const energy = { harvest: 0, pickup: 0, withdraw: 0, transfer: 0, incoming: 0, outgoing: 0, estimatedAmount: 0, amountSamples: 0, actionSamples: 0, amountCoveragePercent: null };
     const energyRoutes = new Map();
     const blockedActions = new Map();
+    const haulerIdle = { deliveryMode: 0, collectionMode: 0, unknownMode: 0, cargoObserved: 0 };
 
     frames.forEach(frame => {
       (frame.creeps || []).forEach(raw => {
@@ -49,7 +51,17 @@
         }
         stats.observedTicks++;
         stats.actionCounts[action] = (stats.actionCounts[action] || 0) + 1;
-        if (action === 'idle') stats.idleTicks++;
+        if (action === 'idle') {
+          stats.idleTicks++;
+          if (role === 'hauler') {
+            if (Number.isFinite(creep.cargoEnergy)) {
+              haulerIdle.cargoObserved++;
+              if (creep.cargoEnergy > 0 && creep.working === true) haulerIdle.deliveryMode++;
+              else if (creep.cargoEnergy === 0 && creep.working === false) haulerIdle.collectionMode++;
+              else haulerIdle.unknownMode++;
+            } else haulerIdle.unknownMode++;
+          }
+        }
         if (action === 'travel') stats.travelIntentTicks++;
         if (WORK_ACTIONS.has(action)) stats.workTicks++;
         if (['pickup', 'withdraw', 'transfer'].includes(action)) stats.logisticsTicks++;
@@ -197,6 +209,7 @@
       roleStats,
       blockedActions: Array.from(blockedActions.entries()).map(([detail, ticks]) => ({ detail, ticks })).sort((a, b) => b.ticks - a.ticks),
       energy,
+      haulerIdle,
       storeBalance,
       energyRoutes: Array.from(energyRoutes.values()).sort((a, b) => b.ticks - a.ticks),
       idleWatchlist: creepList.filter(stats => stats.highIdle).sort((a, b) => b.idlePercent - a.idlePercent),
@@ -241,6 +254,8 @@
     const demand = room && room.workforceDemand || {};
     const history = Array.isArray(room && room.economyHistory) ? room.economyHistory : [];
     const signals = [];
+    const logistics = room && room.logistics || {};
+    const deliveryCapacity = logistics.deliveryCapacity || {};
     const add = (category, severity, title, evidence, recommendation) =>
       signals.push({ category, severity, title, evidence, recommendation });
 
@@ -266,6 +281,25 @@
         Math.round(containerEnergy / containerCapacity * 100) + '% source-container fill; dropped energy ' +
           dropped + '; estimated hauler CARRY gap ' + (Number.isFinite(haulerGap) ? haulerGap : 'unknown') + '.',
         'Inspect source pickup coverage and hauling routes; these stock levels do not prove delivery throughput.');
+    }
+    if (analysis.haulerIdle.deliveryMode > 0 || analysis.haulerIdle.collectionMode > 0) {
+      const idle = analysis.haulerIdle;
+      const free = Number(deliveryCapacity.totalFree);
+      if (idle.deliveryMode > 0 && Number.isFinite(free)) {
+        add('Energy logistics', free === 0 ? 'warning' : 'info',
+          free === 0 ? 'Haulers observed carrying energy with no delivery capacity' : 'Haulers observed idle in delivery mode',
+          idle.deliveryMode + ' idle hauler frame(s) had cargo and delivery mode set; latest sampled delivery free capacity is ' + free + ' energy.',
+          'Compare the sampled destination capacities with the per-tick cargo and working-state frames. This is a correlation, not proof that a specific creep was blocked.');
+      } else if (idle.deliveryMode > 0) {
+        add('Energy logistics', 'info', 'Haulers observed idle while carrying energy',
+          idle.deliveryMode + ' idle hauler frame(s) had cargo and delivery mode set; delivery-capacity telemetry is unavailable.',
+          'Collect a newer logistics sample before concluding that destination saturation caused the idle time.');
+      }
+      if (idle.collectionMode > 0) {
+        add('Energy logistics', 'info', 'Haulers observed idle in collection mode',
+          idle.collectionMode + ' idle hauler frame(s) had no cargo and collection mode set.',
+          'Inspect the dropped-energy pile list and source-container reserves to see whether pickup opportunities were available. No-target status is not directly recorded.');
+      }
     }
     if (dropped >= 100) {
       add('Energy logistics', 'warning', 'Dropped energy is accumulating',

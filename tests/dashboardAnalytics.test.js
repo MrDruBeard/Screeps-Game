@@ -108,6 +108,15 @@ test('dashboard presents per-tick creep actions and animated energy transfers', 
 });
 
 
+test('hauler delivery saturation diagnostic requires explicit cargo and capacity evidence', () => {
+  const analytics = require('../dashboard/public/analytics');
+  const room = { logistics: { deliveryCapacity: { totalFree: 0 } }, layout: { creepFrames: [
+    { tick: 1, creeps: [['h1', 10, 10, 'hauler', 'idle', null, null, null, null, null, null, null, null, 50, 100, true]] },
+  ] } };
+  const result = analytics.diagnoseRoom(room);
+  assert.ok(result.signals.some(signal => signal.title === 'Haulers observed carrying energy with no delivery capacity'));
+});
+
 test('dashboard exposes all five read-only operations analyses', () => {
   const fs = require('node:fs');
   const path = require('node:path');
@@ -223,6 +232,16 @@ test('colony diagnostics identify energy, workforce, logistics and infrastructur
   assert.ok(result.signals.some(signal => signal.title === 'Road construction-site cap reached'));
   assert.ok(result.signals.some(signal => signal.title === 'Serialized Memory is elevated'));
   assert.ok(result.signals.every(signal => signal.evidence && signal.recommendation));
+});
+
+test('hauler idle diagnostics distinguish cargo delivery mode from empty collection mode', () => {
+  const analytics = require('../dashboard/public/analytics');
+  const result = analytics.analyzeRoom({ layout: { creepFrames: [
+    { tick: 1, creeps: [['h1', 10, 10, 'hauler', 'idle', null, null, null, null, null, null, null, null, 50, 100, true]] },
+    { tick: 2, creeps: [['h1', 10, 10, 'hauler', 'idle', null, null, null, null, null, null, null, null, 0, 100, false]] },
+  ] } });
+  assert.equal(result.haulerIdle.deliveryMode, 1);
+  assert.equal(result.haulerIdle.collectionMode, 1);
 });
 
 test('colony diagnostics do not invent warnings when evidence is absent', () => {

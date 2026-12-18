@@ -119,6 +119,13 @@ test('summary remains compatible with legacy samples without performance data', 
   assert.equal(result.performance, null);
 });
 
+test('summary preserves bounded dropped-pile and delivery-capacity observations', () => {
+  const logistics = { droppedPiles: [{ x: 4, y: 5, amount: 250 }], droppedPilesOmitted: 2,
+    deliveryCapacity: { free: { spawn: 0 }, capacity: { spawn: 300 }, totalFree: 0, totalCapacity: 300 } };
+  const result = economy.summarize({ samples: [Object.assign(sample(10, 100, 250, {}), { logistics })] });
+  assert.deepEqual(JSON.parse(JSON.stringify(result.logistics)), logistics);
+});
+
 test('summary safely handles a missing or empty history', () => {
   assert.equal(economy.summarize(undefined), null);
   assert.equal(economy.summarize({ samples: [] }), null);

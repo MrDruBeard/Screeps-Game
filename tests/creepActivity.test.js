@@ -76,7 +76,7 @@ test('reporter captures creep positions and actions on consecutive game ticks', 
   assert.equal(room.memory.layout.creepFrames[0].creeps[0][11], 37);
   assert.equal(room.memory.layout.creepFrames[0].creeps[0][12], 'estimated');
   assert.equal(room.memory.layout.creepFrames[1].creeps[0][4], 'travel');
-  assert.equal(room.memory.layout.creepFrames[0].creeps[0].length, 13);
+  assert.equal(room.memory.layout.creepFrames[0].creeps[0].length, 16);
   assert.equal(room.memory.layout.creeps[0].x, 11);
   assert.equal(room.memory.layout.creeps[0].energyAmount, null);
 });

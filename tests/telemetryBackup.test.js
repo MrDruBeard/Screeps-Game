@@ -97,7 +97,7 @@ test('summary exports bounded room layout coordinates without creep names', () =
       sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
       creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', targetX: 20, targetY: 12, direction: 'creep_to_target', name: 'private-name' }],
       terrainMap: '0'.repeat(2500),
-      creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', targetX: 20, targetY: 12, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null }] }],
+      creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', targetX: 20, targetY: 12, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null, cargoEnergy: null, cargoCapacity: null, working: null }] }],
     },
     economy: { samples: [{ tick: 900 }] },
   } } };
@@ -108,10 +108,23 @@ test('summary exports bounded room layout coordinates without creep names', () =
     sources: [{ x: 5, y: 8 }], minerals: [{ x: 40, y: 40 }],
     sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
     terrainMap: '0'.repeat(2500),
-    creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null }],
-    creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null }] }],
+    creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null, cargoEnergy: null, cargoCapacity: null, working: null }],
+    creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null, cargoEnergy: null, cargoCapacity: null, working: null }] }],
   });
   assert.equal(JSON.stringify(summary).includes('private-name'), false);
+});
+
+test('summary exports cargo balance and working mode from compact creep tuples', () => {
+  const memory = { rooms: { W1N1: {
+    layout: { creepFrames: [{ tick: 1, creeps: [['id', 1, 2, 'hauler', 'idle', null, null, null, null, null, null, null, null, 40, 100, true]] }] },
+    economy: { samples: [{ tick: 1, logistics: { droppedPiles: [{ x: 3, y: 4, amount: 120 }], droppedPilesOmitted: 0, deliveryCapacity: { totalFree: 0 } } }] },
+  } } };
+  const room = telemetry.buildSummary(memory, '2026-12-17T12:00:00.000Z', Buffer.from('gzip')).rooms[0];
+  assert.equal(room.layout.creepFrames[0].creeps[0].cargoEnergy, 40);
+  assert.equal(room.layout.creepFrames[0].creeps[0].cargoCapacity, 100);
+  assert.equal(room.layout.creepFrames[0].creeps[0].working, true);
+  assert.equal(room.logistics.droppedPiles[0].amount, 120);
+  assert.equal(room.logistics.deliveryCapacity.totalFree, 0);
 });
 
 test('summary expands 301 compact per-tick creep frames for 15-minute playback', () => {
