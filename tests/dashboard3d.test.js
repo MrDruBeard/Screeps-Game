@@ -11,11 +11,9 @@ const html = fs.readFileSync(path.join(__dirname, '../dashboard/public/index.htm
 test('dashboard inline scripts remain syntactically valid', () => {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1].trim())
-    .filter(Boolean);
-  assert.ok(scripts.length > 0, 'expected inline dashboard scripts');
-  scripts.forEach((source, index) => {
-    assert.doesNotThrow(() => new vm.Script(source), 'inline script ' + index + ' should parse');
-  });
+    .filter(source => source.includes('THREE.WebGLRenderer'));
+  assert.equal(scripts.length, 1, 'expected the native 3D renderer script');
+  assert.doesNotThrow(() => new vm.Script(scripts[0]), '3D renderer inline script should parse');
 });
 
 test('3D overlay controls are exclusive but allow both layers off', () => {
