@@ -1,5 +1,4 @@
 const E = RESOURCE_ENERGY;
-const upgradeBudget = require('upgradeBudget');
 const activity = require('activity');
 
 // Tiny per-tick cache so repeated room.find calls don't cost CPU for every creep
@@ -88,7 +87,7 @@ const utils = {
   },
 
   upgrade(creep) {
-    return upgradeBudget.run(creep);
+    return require('upgradeBudget').run(creep);
   },
 };
 
