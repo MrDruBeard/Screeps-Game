@@ -43,7 +43,7 @@
           stats = {
             key: String(creep.key), role, observedTicks: 0, idleTicks: 0, travelIntentTicks: 0,
             workTicks: 0, logisticsTicks: 0, blockedTicks: 0, actionCounts: {}, movedTicks: 0,
-            movementSteps: 0, travelNoMoveTicks: 0, last: null,
+            movementSteps: 0, consecutiveIntervals: 0, travelNoMoveTicks: 0, last: null,
           };
           creeps.set(String(creep.key), stats);
         }
