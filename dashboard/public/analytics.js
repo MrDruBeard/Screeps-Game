@@ -54,6 +54,7 @@
         if (['pickup', 'withdraw', 'transfer'].includes(action)) stats.logisticsTicks++;
 
         if (stats.last && frame.tick - stats.last.tick === 1) {
+          stats.consecutiveIntervals++;
           const moved = creep.x !== stats.last.x || creep.y !== stats.last.y;
           if (moved) {
             stats.movedTicks++;
@@ -84,7 +85,7 @@
       const observed = Math.max(1, stats.observedTicks);
       stats.idlePercent = stats.idleTicks / observed * 100;
       stats.travelIntentPercent = stats.travelIntentTicks / observed * 100;
-      stats.movementPercent = stats.movedTicks / Math.max(1, observed - 1) * 100;
+      stats.movementPercent = stats.movedTicks / Math.max(1, stats.consecutiveIntervals) * 100;
       stats.workPercent = stats.workTicks / observed * 100;
       stats.logisticsPercent = stats.logisticsTicks / observed * 100;
       stats.highIdle = stats.observedTicks >= 30 && stats.idlePercent >= 50 && stats.role !== 'defender';
@@ -98,7 +99,7 @@
         workTicks: 0, logisticsTicks: 0, movedTicks: 0, movementSteps: 0,
       });
       aggregate.creeps++;
-      ['observedTicks', 'idleTicks', 'travelIntentTicks', 'workTicks', 'logisticsTicks', 'movedTicks', 'movementSteps']
+      ['observedTicks', 'idleTicks', 'travelIntentTicks', 'workTicks', 'logisticsTicks', 'movedTicks', 'movementSteps', 'consecutiveIntervals']
         .forEach(key => aggregate[key] += stats[key]);
     });
     Object.keys(roleStats).forEach(role => {
@@ -108,7 +109,7 @@
       stats.travelIntentPercent = stats.travelIntentTicks / observed * 100;
       stats.workPercent = stats.workTicks / observed * 100;
       stats.logisticsPercent = stats.logisticsTicks / observed * 100;
-      stats.movementPercent = stats.movedTicks / Math.max(1, observed - stats.creeps) * 100;
+      stats.movementPercent = stats.movedTicks / Math.max(1, stats.consecutiveIntervals) * 100;
     });
 
     const workforce = room && room.workforce || {};
@@ -147,6 +148,7 @@
       firstTick: uniqueTicks.length ? uniqueTicks[0] : null,
       lastTick: uniqueTicks.length ? uniqueTicks[uniqueTicks.length - 1] : null,
       uniqueTickCount: uniqueTicks.length,
+      expectedTickCount: uniqueTicks.length ? uniqueTicks[uniqueTicks.length - 1] - uniqueTicks[0] + 1 : 0,
       missingTicks: gaps.reduce((sum, gap) => sum + gap.missing, 0),
       gaps,
       creeps: creepList,
