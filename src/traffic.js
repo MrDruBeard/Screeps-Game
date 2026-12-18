@@ -399,7 +399,15 @@ function getDecisionTiles(room, candidates) {
 function recordCandidateSnapshot(room) {
   if (!ownedRoom(room)) return false;
   const mem = getMemory(room);
-  if (Game.time - (mem.lastDashboardSnapshot || 0) < CONFIDENCE_SAMPLE_INTERVAL) return false;
+  if (Game.time - (mem.lastDashboardSnapshot || 0) < CONFIDENCE_SAMPLE_INTERVAL) {
+    // Older Memory versions predate dashboardDecisionTiles. Backfill the first
+    // decision overlay immediately without consuming a confidence sample.
+    if (Array.isArray(mem.dashboardDecisionTiles)) return false;
+    const existingCandidates = Array.isArray(mem.dashboardCandidates)
+      ? mem.dashboardCandidates : getRoadCandidates(room, MAX_TILES);
+    mem.dashboardDecisionTiles = getDecisionTiles(room, existingCandidates);
+    return true;
+  }
 
   const candidates = getRoadCandidates(room, MAX_TILES);
   const history = mem.candidateHistory;
