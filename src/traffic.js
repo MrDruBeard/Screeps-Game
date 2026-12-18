@@ -192,6 +192,7 @@ function getSummary(room) {
     candidateCount: Array.isArray(mem.dashboardCandidates) ? mem.dashboardCandidates.length : 0,
     candidateTopScore: Array.isArray(mem.dashboardCandidates) && mem.dashboardCandidates.length
       ? mem.dashboardCandidates[0].score : null,
+    decisionTileCount: Array.isArray(mem.dashboardDecisionTiles) ? mem.dashboardDecisionTiles.length : 0,
   };
 }
 
@@ -311,6 +312,90 @@ function getPlannedInfrastructure(room) {
     }));
 }
 
+function getDecisionTiles(room, candidates) {
+  const mem = getMemory(room);
+  const candidateMap = {};
+  (candidates || getRoadCandidates(room, MAX_TILES)).forEach(candidate => {
+    candidateMap[candidate.x + ':' + candidate.y] = candidate;
+  });
+  const planned = getPlannedInfrastructure(room);
+  const pendingRoads = room.find(FIND_CONSTRUCTION_SITES)
+    .filter(site => site.structureType === STRUCTURE_ROAD);
+  const decisions = [];
+  const workTiles = getProtectedWorkTiles(room);
+  const terrain = room.getTerrain();
+  const infrastructure = getInfrastructure(room);
+
+  for (const key in mem.tiles) {
+    const tile = mem.tiles[key];
+    const share = mem.totalMoves > 0 ? tile.hits / mem.totalMoves : 0;
+    if (tile.hits < MIN_TILE_HITS || share < MIN_TRAFFIC_SHARE) continue;
+    const parts = key.split(':');
+    const x = Number(parts[0]);
+    const y = Number(parts[1]);
+    let state = '';
+    let reason = '';
+    let score = null;
+    let confidenceSamples = 0;
+
+    if (pendingRoads.some(site => site.pos.x === x && site.pos.y === y)) {
+      state = 'pending';
+      reason = 'Road construction site is awaiting completion';
+    } else if (infrastructure.roads.some(road => road.pos.x === x && road.pos.y === y)) {
+      state = 'built';
+      reason = 'Road is completed on this tile';
+    } else {
+      const candidate = candidateMap[key];
+      const history = mem.candidateHistory[key];
+      confidenceSamples = history ? history.samples || 1 : 0;
+      if (candidate) {
+        score = candidate.score;
+        const confident = history && history.samples >= MIN_AUTO_ROAD_CONFIDENCE &&
+          Game.time - history.lastSampleTick <= CONFIDENCE_MAX_SAMPLE_GAP;
+        if (candidate.score >= MIN_AUTO_ROAD_SCORE && confident) {
+          state = 'approved';
+          reason = 'Score and repeated-confidence requirements passed';
+        } else if (confidenceSamples >= 2) {
+          state = 'emerging';
+          reason = candidate.score < MIN_AUTO_ROAD_SCORE
+            ? 'Connected candidate is below the automatic score threshold'
+            : 'Candidate needs one more qualifying confidence snapshot';
+        } else {
+          state = 'candidate';
+          reason = candidate.score < MIN_AUTO_ROAD_SCORE
+            ? 'Connected candidate is below the automatic score threshold'
+            : 'Waiting for repeated confidence observations';
+        }
+      } else if (!isRoadEligible(room, x, y, workTiles, terrain)) {
+        state = 'blocked';
+        reason = 'Protected work tile, wall, occupied tile or construction site';
+      } else {
+        const connection = scoreConnectivity(x, y, infrastructure);
+        if (!connection.connected) {
+          const awaitsPlanned = planned.some(site =>
+            Math.max(Math.abs(site.x - x), Math.abs(site.y - y)) <= 1);
+          state = awaitsPlanned ? 'waiting' : 'disconnected';
+          reason = awaitsPlanned
+            ? 'Waiting for adjacent planned infrastructure to be completed'
+            : 'No direct connection to completed roads or infrastructure';
+        } else {
+          state = 'candidate';
+          reason = 'Eligible traffic tile; awaiting candidate refresh';
+        }
+      }
+    }
+
+    decisions.push({
+      x, y, hits: Math.round(tile.hits), share, score,
+      confidenceSamples, state, reason,
+    });
+  }
+
+  const priority = { approved: 0, pending: 1, built: 2, emerging: 3, candidate: 4, waiting: 5, disconnected: 6, blocked: 7 };
+  decisions.sort((a, b) => (priority[a.state] - priority[b.state]) || (b.hits - a.hits));
+  return decisions.slice(0, MAX_TILES);
+}
+
 function recordCandidateSnapshot(room) {
   if (!ownedRoom(room)) return false;
   const mem = getMemory(room);
@@ -347,6 +432,7 @@ function recordCandidateSnapshot(room) {
   }
 
   mem.dashboardCandidates = candidates.slice(0, 10);
+  mem.dashboardDecisionTiles = getDecisionTiles(room, candidates);
   mem.lastDashboardSnapshot = Game.time;
   return true;
 }
@@ -505,7 +591,7 @@ function reportCandidates(room) {
 }
 
 module.exports = {
-  run, getSummary, getRoadCandidates, reportCandidates, drawHeatmap,
+  run, getSummary, getRoadCandidates, getDecisionTiles, reportCandidates, drawHeatmap,
   planAdaptiveRoads, getApprovedRoadCandidates, hasRoadCandidates, getRoadMemory, sampleRoadOutcomes,
   recordCandidateSnapshot,
 };
