@@ -436,7 +436,7 @@ a{color:#8ecbd7}
 <body><main>
 <header class="top"><div class="brand"><div class="mark">⌁</div><div><div class="eyebrow">Shard 3 · Operations</div><h1>SCREEPS / TELEMETRY</h1></div></div><div class="actions"><span class="status"><i class="dot"></i><span id="connection">Connecting to backup archive…</span></span><button class="btn" id="refresh">↻ Refresh</button></div></header>
 <div class="hero"><div><h2>Command overview</h2><p>Hourly Memory snapshots · Economy telemetry · Performance history</p></div><div class="sub" id="updated">Waiting for data</div></div>
-<nav class="tabs" aria-label="Dashboard sections"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="northstar">North Star</button><button class="tab" data-tab="performance">Performance</button><button class="tab" data-tab="economy">Room economy</button><button class="tab" data-tab="history">Backup history</button><button class="tab" data-tab="health">Room health</button><button class="tab" data-tab="workforce">Workforce</button><button class="tab" data-tab="traffic">Traffic</button><button class="tab" data-tab="decisions">Decisions</button><button class="tab" data-tab="flow">Energy flow</button></nav>
+<nav class="tabs" aria-label="Dashboard sections"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="northstar">North Star</button><button class="tab" data-tab="performance">Performance</button><button class="tab" data-tab="economy">Room economy</button><button class="tab" data-tab="history">Backup history</button><button class="tab" data-tab="health">Room health</button><button class="tab" data-tab="workforce">Workforce</button><button class="tab" data-tab="traffic">Traffic</button><button class="tab" data-tab="decisions">Decisions</button><button class="tab" data-tab="flow">Energy flow</button><button class="tab" data-tab="operations">Operations analysis</button></nav>
 <section class="panel active" id="overview">
 <div class="colony-heading"><div><div class="eyebrow">Shard 3 · Colony status</div><h2>Your colonies</h2><p>Room-by-room operating picture from the latest archived Screeps Memory snapshot.</p></div><div class="snapshot-stamp" id="colonySnapshot">Waiting for telemetry</div></div>
 <div class="grid colony-summary" id="overviewMetrics"><div class="loading">Loading colony telemetry…</div></div>
@@ -457,7 +457,16 @@ a{color:#8ecbd7}
 <section class="panel" id="traffic"><div class="section"><div class="section-head"><h3>Movement heatmap</h3><div class="controls"><label class="muted" for="trafficRoom">Room</label><select class="select" id="trafficRoom"></select></div></div><div class="grid" id="trafficMetrics"></div><canvas class="heatmap" id="trafficCanvas" width="500" height="500"></canvas><p class="note" id="trafficNote">Tile intensity is based on recorded creep movement, not stationary occupancy.</p><div class="traffic-policy" style="margin:12px 0;padding:12px 14px;border:1px solid var(--line,#334155);border-radius:10px;background:var(--panel-soft,rgba(127,127,127,.08))"><strong>Live road construction policy · B</strong><div class="muted" style="margin-top:5px">Traffic share ≥ 0.35% · movement hits ≥ 8 · 2 qualifying snapshots · within 2 tiles of completed roads or owned infrastructure · score ≥ 300 · up to 3 new sites per 500 ticks · 8 pending sites maximum globally.</div><div class="muted" style="margin-top:5px">Safety filters still exclude walls, protected work tiles, occupied structures and existing construction sites. Placement also respects Screeps construction capacity and the room-level cap.</div></div></div><div class="section"><div class="section-head"><h3>Road candidates</h3><small>Live adaptive placement · guarded by the policy below</small></div><div id="roadCandidates"></div></div></section>
 <section class="panel" id="decisions"><div class="section"><div class="section-head"><h3>Recent AI decisions</h3><small>Bounded event history from Screeps Memory</small></div><div id="decisionTable"></div></div></section>
 <section class="panel" id="flow"><div class="section"><div class="section-head"><h3>Energy stores over time</h3><div class="controls"><label class="muted" for="flowRoom">Room</label><select class="select" id="flowRoom"></select></div></div><div id="flowChart"></div><p class="note">These are sampled stock levels and net changes between samples, not exact harvested, carried, or delivered totals. Short-lived changes between 100-tick samples may be missed.</p></div><div class="section"><div class="section-head"><h3>Net stock changes</h3><small>First vs latest retained sample</small></div><div id="flowTable"></div></div></section>
+<section class="panel" id="operations">
+ <div class="section"><div class="section-head"><div><h3>Colony operations analysis</h3><small>Read-only analysis of the latest per-tick creep window</small></div><div class="controls"><label class="muted" for="operationRoom">Room</label><select class="select" id="operationRoom"></select></div></div><div id="operationCoverage" class="grid"></div><p class="note">These are observed action intents and position changes, not energy quantities or guaranteed task completion. Travel intents are measured separately from actual movement. No bot decisions are changed by this analysis.</p></div>
+ <div class="section"><div class="section-head"><h3>1 · Creep efficiency</h3><small>Work, travel intent, movement and idle time by role</small></div><div id="creepEfficiencyMetrics" class="grid"></div><div id="creepEfficiencyTable"></div></div>
+ <div class="section"><div class="section-head"><h3>2 · Energy logistics</h3><small>Recorded harvest, pickup, withdrawal and transfer action ticks</small></div><div id="energyLogisticsMetrics" class="grid"></div><div id="energyLogisticsTable"></div></div>
+ <div class="section"><div class="section-head"><h3>3 · Idle-time watchlist</h3><small>Non-defender creeps with at least 30 observed ticks and 50% idle action frames</small></div><div id="idleMetrics" class="grid"></div><div id="idleTable"></div></div>
+ <div class="section"><div class="section-head"><h3>4 · Road effectiveness</h3><small>Completion and later tile-traffic proxy samples</small></div><div id="roadEffectMetrics" class="grid"></div><div id="roadEffectTable"></div><p id="roadEffectNote" class="note"></p></div>
+ <div class="section"><div class="section-head"><h3>5 · Workforce balance</h3><small>Observed roster compared with current report-only demand estimates</small></div><div id="operationsWorkforceMetrics" class="grid"></div><div id="operationsWorkforceTable"></div><div id="operationsRecommendations"></div></div>
+</section>
 </main>
+<script src="analytics.js"></script>
 <script>
 const $=id=>document.getElementById(id);let backups=[];
 const fmt=(v,unit='')=>v==null?'—':Number(v).toLocaleString()+unit;const timeLabel=v=>typeof v==='number'?'Tick '+fmt(v):date(v);
@@ -824,8 +833,8 @@ function render(){
  $('coverage').innerHTML=metric('Owned rooms',fmt(active.length),'Rooms with a controller you own')+metric('Samples in latest room',fmt(Math.max(0,...active.map(r=>r.economySampleCount))),'Maximum per-room sample count');
  
  $('performanceMetrics').innerHTML=metric('Latest sampled CPU',fmt(cpu[0],''),'First room with a performance sample')+metric('Average CPU',fmt(perf[0]?.averageCpuUsed),'Rolling sample average')+metric('Minimum bucket',fmt(perf[0]?.minimumCpuBucket),'Across retained samples')+metric('Maximum Memory',fmt(perf[0]?.maximumMemoryBytes,' B'),'Across retained samples');
- renderNorthStar();renderCommandOverview(s,active);const rooms=allRooms();fillSelect('perfRoom',rooms);fillSelect('econRoom',rooms);fillSelect('workRoom',rooms);fillSelect('trafficRoom',rooms);fillSelect('flowRoom',rooms);
- renderPerformance();renderEconomy();renderAnalytics();
+ renderNorthStar();renderCommandOverview(s,active);const rooms=allRooms();fillSelect('perfRoom',rooms);fillSelect('econRoom',rooms);fillSelect('workRoom',rooms);fillSelect('trafficRoom',rooms);fillSelect('flowRoom',rooms);fillSelect('operationRoom',rooms);
+ renderPerformance();renderEconomy();renderAnalytics();renderOperations();
  $('historyCount').textContent=backups.length+' snapshots loaded';
  $('historyTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>Rooms</th><th>Creep memory entries</th><th>Compressed size</th><th>Encrypted archive</th><th>File</th></tr></thead><tbody>'+backups.slice().reverse().map(b=>'<tr><td>'+date(b.summary.capturedAt)+'</td><td>'+fmt(ownedRooms(b.summary).length)+'</td><td>'+fmt(b.summary.creepMemoryCount)+'</td><td>'+fmt(b.summary.compressedMemoryBytes,' B')+'</td><td><span class="pill '+(b.archiveAvailable?'':'warn')+'">'+(b.archiveAvailable?'Available':'Missing')+'</span></td><td>'+b.file+'</td></tr>').join('')+'</tbody></table></div>';
  const pair=backups.slice(-2);$('comparison').innerHTML=pair.length<2?'<div class="empty">A second backup is needed for comparison.</div>':compare(pair[0].summary,pair[1].summary);
@@ -899,6 +908,59 @@ function renderAnalytics(){
   ['Storage',first.structureEnergy?.storage,last.structureEnergy?.storage]
  ];$('flowTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Pool</th><th>First</th><th>Latest</th><th>Net change</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+fmt(x[1])+'</td><td>'+fmt(x[2])+'</td><td>'+delta(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>'}else $('flowTable').innerHTML='<div class="empty">More 100-tick samples are needed to calculate net changes.</div>';
 }
+
+function renderOperations(){
+ const roomName=$('operationRoom').value,room=latestRoom(roomName);
+ if(!room){['operationCoverage','creepEfficiencyMetrics','creepEfficiencyTable','energyLogisticsMetrics','energyLogisticsTable','idleMetrics','idleTable','roadEffectMetrics','roadEffectTable','operationsWorkforceMetrics','operationsWorkforceTable','operationsRecommendations'].forEach(id=>$(id).innerHTML='<div class="empty">No operation telemetry for this room yet.</div>');return}
+ const a=window.ScreepsAnalytics.analyzeRoom(room),fmtPct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
+ $('operationCoverage').innerHTML=metric('Creep frames',fmt(a.frameCount),'Latest archived window')+metric('Tick coverage',fmt(a.uniqueTickCount)+' / '+fmt(a.frameCount),'Unique ticks · missing '+fmt(a.missingTicks))+
+  metric('Window',a.firstTick!==null?fmt(a.lastTick-a.firstTick+1)+' ticks':'—','From '+fmt(a.firstTick)+' to '+fmt(a.lastTick))+
+  metric('Creeps observed',fmt(a.creeps.length),'Unique creep IDs in this window');
+ const roles=Object.keys(a.roleStats).sort().map(role=>{const x=a.roleStats[role];return '<tr><td>'+escapeHtml(role)+'</td><td>'+fmt(x.creeps)+'</td><td>'+fmtPct(x.workPercent)+'</td><td>'+fmtPct(x.travelIntentPercent)+'</td><td>'+fmtPct(x.movementPercent)+'</td><td>'+fmtPct(x.idlePercent)+'</td></tr>'}).join('');
+ $('creepEfficiencyMetrics').innerHTML=metric('Work action frames',fmt(a.creeps.reduce((n,c)=>n+c.workTicks,0)),'Harvest, build, upgrade and repair')+
+  metric('Travel-intent frames',fmt(a.creeps.reduce((n,c)=>n+c.travelIntentTicks,0)),'Out-of-range task intents')+
+  metric('Actual movement ticks',fmt(a.creeps.reduce((n,c)=>n+c.movedTicks,0)),'Position changed from prior consecutive tick')+
+  metric('Idle action frames',fmt(a.creeps.reduce((n,c)=>n+c.idleTicks,0)),'No recorded work or travel intent');
+ $('creepEfficiencyTable').innerHTML=roles?'<div class="table-wrap"><table><thead><tr><th>Role</th><th>Creeps</th><th>Work</th><th>Travel intent</th><th>Moved</th><th>Idle</th></tr></thead><tbody>'+roles+'</tbody></table></div>':'<div class="empty">No creep frames were captured.</div>';
+ $('energyLogisticsMetrics').innerHTML=metric('Harvest action ticks',fmt(a.energy.harvest),'Source-to-creep interactions')+
+  metric('Pickup + withdrawal',fmt(a.energy.incoming),'Recorded incoming energy actions')+
+  metric('Transfers',fmt(a.energy.outgoing),'Recorded creep-to-target actions')+
+  metric('Tracked logistics actions',fmt(a.energy.harvest+a.energy.incoming+a.energy.outgoing),'Action ticks, not energy amounts');
+ const routeRows=a.energyRoutes.slice(0,20).map(route=>'<tr><td>'+escapeHtml(route.action)+'</td><td>'+escapeHtml(route.targetType||'unknown')+'</td><td>'+(route.x===null?'—':route.x+','+route.y)+'</td><td>'+escapeHtml(route.direction||'—')+'</td><td>'+fmt(route.ticks)+'</td></tr>').join('');
+ $('energyLogisticsTable').innerHTML=routeRows?'<div class="table-wrap"><table><thead><tr><th>Action</th><th>Target</th><th>Tile</th><th>Direction</th><th>Action ticks</th></tr></thead><tbody>'+routeRows+'</tbody></table></div>':'<div class="empty">No energy interactions were recorded in this window.</div>';
+ $('idleMetrics').innerHTML=metric('High-idle creeps',fmt(a.idleWatchlist.length),'Non-defenders meeting the watchlist threshold')+
+  metric('Idle frames',fmt(a.idleWatchlist.reduce((n,c)=>n+c.idleTicks,0)),'Across watchlisted creeps')+
+  metric('Defender role',fmt(a.roleStats.defender?.idlePercent||0)+'%','Idle time is expected standby, not flagged');
+ const idleRows=a.idleWatchlist.map((c,i)=>'<tr><td>Creep '+(i+1)+'</td><td>'+escapeHtml(c.role)+'</td><td>'+fmt(c.observedTicks)+'</td><td>'+fmtPct(c.idlePercent)+'</td><td>'+fmtPct(c.travelIntentPercent)+'</td><td>'+fmtPct(c.movementPercent)+'</td><td>'+fmt(c.travelNoMoveTicks)+'</td></tr>').join('');
+ $('idleTable').innerHTML=idleRows?'<div class="table-wrap"><table><thead><tr><th>Creep</th><th>Role</th><th>Frames</th><th>Idle</th><th>Travel intent</th><th>Moved</th><th>Travel / no move</th></tr></thead><tbody>'+idleRows+'</tbody></table></div>':'<div class="empty">No non-defender creeps crossed the idle watchlist threshold in this window.</div>';
+ const roads=a.roads;
+ $('roadEffectMetrics').innerHTML=metric('Road sites placed',fmt(roads.placed),'Recorded adaptive placements')+
+  metric('Completed roads',fmt(roads.completed),'Confirmed completion')+
+  metric('Pending road sites',fmt(roads.pending),'Global pending cap remains 8')+
+  metric('Outcome samples',fmt(roads.sampled),'Awaiting 5,000-tick sample where not yet available');
+ const roadRows=roads.results.map(r=>'<tr><td>'+r.x+','+r.y+'</td><td>'+fmt(r.createdAt)+'</td><td>'+fmt(r.completedAt)+'</td><td>'+fmt(r.before)+'</td><td>'+fmt(r.after)+'</td><td>'+(r.changePercent===null?'—':fmtPct(r.changePercent))+'</td><td>'+(r.roadExistsAtSample?'Present':'Missing')+'</td></tr>').join('');
+ $('roadEffectTable').innerHTML=roadRows?'<div class="table-wrap"><table><thead><tr><th>Tile</th><th>Created tick</th><th>Completed tick</th><th>Before</th><th>After</th><th>Proxy change</th><th>Road at sample</th></tr></thead><tbody>'+roadRows+'</tbody></table></div>':'<div class="empty">No 5,000-tick road outcome samples have been exported yet. Completion counts are available, but benefit measurement is still pending.</div>';
+ $('roadEffectNote').textContent='Traffic-before/after values are tile-hit proxies affected by the traffic system’s decay and sampling windows. They are not normalized rates, travel times, delivery speed or proof that a road improved efficiency. We need more outcome samples before drawing conclusions.';
+ const w=a.workforce,roleNames=Object.keys(w.roles).sort();
+ $('operationsWorkforceMetrics').innerHTML=metric('Total workforce',fmt(w.total),'Role count from latest economy sample')+
+  metric('Miner WORK gap',fmt(w.minerDemand.gap),'Estimated per-source requirement')+
+  metric('Hauler CARRY gap',fmt(w.haulerDemand.gap),'Distance-based estimate')+
+  metric('Construction workload',fmt(w.buildSites)+' sites','Remaining progress '+fmt(w.remainingBuildProgress))+
+  metric('Spawning / near replacement',fmt(w.spawning)+' / '+fmt(w.nearReplacement),'Lifecycle counts');
+ const sourceRows=(room.workforceDemand?.miners?.sources||[]).map((s,i)=>'<tr><td>Source '+(i+1)+'</td><td>'+fmt(s.activeWork)+'</td><td>'+fmt(s.spawningWork)+'</td><td>'+fmt(s.requiredWork)+'</td><td>'+fmt(s.workGap)+'</td></tr>').join('');
+ const roleRows=roleNames.map(role=>'<tr><td>'+escapeHtml(role)+'</td><td>'+fmt(w.roles[role])+'</td></tr>').join('');
+ const upgrade=w.controllerUpgrade||{};
+ $('operationsWorkforceTable').innerHTML='<h4>Current role mix</h4><div class="table-wrap"><table><thead><tr><th>Role</th><th>Creeps</th></tr></thead><tbody>'+roleRows+'</tbody></table></div><h4>Miner demand by source</h4><div class="table-wrap"><table><thead><tr><th>Source</th><th>Active WORK</th><th>Spawning WORK</th><th>Required WORK</th><th>Gap</th></tr></thead><tbody>'+sourceRows+'</tbody></table></div><p class="note">Hauler estimate: '+fmt(w.haulerDemand.activeCarry)+' active + '+fmt(w.haulerDemand.spawningCarry)+' spawning CARRY against '+fmt(w.haulerDemand.requiredCarry)+' estimated required. Controller upgrade budget: '+fmt(upgrade.spent)+' / '+fmt(upgrade.budget)+' energy per tick.</p>';
+ const notes=[];
+ if(w.minerDemand.gap>0)notes.push('Miner capacity is '+fmt(w.minerDemand.gap)+' WORK below the current per-source estimate. Check each source’s miner coverage before adjusting the roster.');
+ if(w.haulerDemand.gap>0)notes.push('Hauling capacity is '+fmt(w.haulerDemand.gap)+' CARRY below the distance-based estimate.');
+ if(w.haulerDemand.gap===0&&w.haulerDemand.requiredCarry>0)notes.push('Hauler CARRY capacity currently meets the distance-based estimate; compare this with the action log and container trends before adding more.');
+ if(a.idleWatchlist.some(c=>c.role==='hauler'))notes.push('At least one hauler crossed the recorded-idle threshold. Inspect its pickup/transfer assignment and actual movement before deciding whether capacity is excess.');
+ if(w.buildSites>0)notes.push('Builders have '+fmt(w.buildSites)+' recorded construction sites. Remaining progress is a workload indicator, not a direct builder-count target.');
+ if(w.nearReplacement>0)notes.push(fmt(w.nearReplacement)+' creep(s) are near replacement; keep this in view when interpreting apparent role shortages.');
+ $('operationsRecommendations').innerHTML='<h4>Evidence-based review notes</h4><ul>'+(notes.length?notes.map(n=>'<li>'+escapeHtml(n)+'</li>').join(''):'<li>No strong workforce imbalance is indicated by the current report-only estimates.</li>')+'</ul><p class="note">These are diagnostic prompts only. The analysis does not issue spawn requests or alter role priorities.</p>';
+}
+
 function totalStored(x){const e=x.structureEnergy||{};return (x.sourceContainerEnergy||0)+(x.droppedEnergy||0)+(e.spawn||0)+(e.extension||0)+(e.tower||0)+(e.controllerContainer||0)+(e.storage||0)}
 
 function compare(a,b){const ar=activeRooms(a),br=activeRooms(b),map=new Map(ar.map(r=>[r.room,r]));const rows=br.map(r=>{const old=map.get(r.room);return '<tr><td>'+r.room+'</td><td>'+fmt(old?.spawnEnergyAvailable)+'</td><td>'+fmt(r.spawnEnergyAvailable)+'</td><td>'+delta(old?.spawnEnergyAvailable,r.spawnEnergyAvailable)+'</td><td>'+fmt(old?.sourceEnergy)+'</td><td>'+fmt(r.sourceEnergy)+'</td></tr>'}).join('');return '<table><thead><tr><th>Room</th><th>Prior spawn</th><th>Latest spawn</th><th>Change</th><th>Prior source</th><th>Latest source</th></tr></thead><tbody>'+rows+'</tbody></table><p class="note">'+date(a.capturedAt)+' → '+date(b.capturedAt)+'</p>'}
@@ -908,7 +970,7 @@ function activateTab(id){document.querySelectorAll('.tab').forEach(b=>b.classLis
 document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>activateTab(button.dataset.tab)));
 document.addEventListener('click',event=>{const button=event.target.closest('[data-go-tab]');if(button)activateTab(button.dataset.goTab)});
 initializeColonyMapControls();
-$('refresh').addEventListener('click',load);$('perfRoom').addEventListener('change',renderPerformance);$('econRoom').addEventListener('change',renderEconomy);['workRoom','trafficRoom','flowRoom'].forEach(id=>$(id).addEventListener('change',renderAnalytics));load();
+$('refresh').addEventListener('click',load);$('perfRoom').addEventListener('change',renderPerformance);$('econRoom').addEventListener('change',renderEconomy);['workRoom','trafficRoom','flowRoom'].forEach(id=>$(id).addEventListener('change',renderAnalytics));$('operationRoom').addEventListener('change',renderOperations);load();
 </script>
 <script type="module">
 // Actual Three.js creatures. The SVG remains the authoritative map and timeline source.

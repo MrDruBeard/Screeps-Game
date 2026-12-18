@@ -1,0 +1,191 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ScreepsAnalytics = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const WORK_ACTIONS = new Set(['harvest', 'build', 'upgrade', 'repair']);
+  const ENERGY_ACTIONS = new Set(['harvest', 'pickup', 'withdraw', 'transfer']);
+
+  function decodeCreep(item) {
+    if (!Array.isArray(item)) return item || {};
+    return {
+      key: item[0], x: item[1], y: item[2], role: item[3], action: item[4],
+      detail: item[5], targetId: item[6], targetX: item[7], targetY: item[8],
+      targetType: item[9], direction: item[10],
+    };
+  }
+
+  function analyzeRoom(room) {
+    const layout = room && room.layout || {};
+    const frames = Array.isArray(layout.creepFrames) ? layout.creepFrames.slice().sort((a, b) => a.tick - b.tick) : [];
+    const ticks = frames.map(frame => frame.tick).filter(Number.isFinite);
+    const uniqueTicks = Array.from(new Set(ticks));
+    const gaps = [];
+    for (let i = 1; i < uniqueTicks.length; i++) {
+      const gap = uniqueTicks[i] - uniqueTicks[i - 1];
+      if (gap > 1) gaps.push({ from: uniqueTicks[i - 1], to: uniqueTicks[i], missing: gap - 1 });
+    }
+
+    const creeps = new Map();
+    const roleStats = {};
+    const energy = { harvest: 0, pickup: 0, withdraw: 0, transfer: 0, incoming: 0, outgoing: 0 };
+    const energyRoutes = new Map();
+
+    frames.forEach(frame => {
+      (frame.creeps || []).forEach(raw => {
+        const creep = decodeCreep(raw);
+        if (!creep.key || !Number.isFinite(creep.x) || !Number.isFinite(creep.y)) return;
+        const role = String(creep.role || 'unassigned').toLowerCase();
+        const action = String(creep.action || 'idle').toLowerCase();
+        let stats = creeps.get(String(creep.key));
+        if (!stats) {
+          stats = {
+            key: String(creep.key), role, observedTicks: 0, idleTicks: 0, travelIntentTicks: 0,
+            workTicks: 0, logisticsTicks: 0, actionCounts: {}, movedTicks: 0,
+            movementSteps: 0, travelNoMoveTicks: 0, last: null,
+          };
+          creeps.set(String(creep.key), stats);
+        }
+        stats.observedTicks++;
+        stats.actionCounts[action] = (stats.actionCounts[action] || 0) + 1;
+        if (action === 'idle') stats.idleTicks++;
+        if (action === 'travel') stats.travelIntentTicks++;
+        if (WORK_ACTIONS.has(action)) stats.workTicks++;
+        if (['pickup', 'withdraw', 'transfer'].includes(action)) stats.logisticsTicks++;
+
+        if (stats.last && frame.tick - stats.last.tick === 1) {
+          const moved = creep.x !== stats.last.x || creep.y !== stats.last.y;
+          if (moved) {
+            stats.movedTicks++;
+            stats.movementSteps += Math.max(Math.abs(creep.x - stats.last.x), Math.abs(creep.y - stats.last.y));
+          } else if (action === 'travel') {
+            stats.travelNoMoveTicks++;
+          }
+        }
+        stats.last = { tick: frame.tick, x: creep.x, y: creep.y };
+
+        if (ENERGY_ACTIONS.has(action)) {
+          energy[action]++;
+          if (action === 'pickup' || action === 'withdraw') energy.incoming++;
+          if (action === 'transfer') energy.outgoing++;
+          const x = Number.isInteger(creep.targetX) ? creep.targetX : null;
+          const y = Number.isInteger(creep.targetY) ? creep.targetY : null;
+          const target = creep.targetType || (action === 'harvest' ? 'source' : 'unknown');
+          const direction = creep.direction || (action === 'transfer' ? 'creep_to_target' : 'target_to_creep');
+          const key = action + ':' + target + ':' + x + ':' + y;
+          const route = energyRoutes.get(key) || { action, targetType: target, x, y, direction, ticks: 0 };
+          route.ticks++;
+          energyRoutes.set(key, route);
+        }
+      });
+    });
+
+    const creepList = Array.from(creeps.values()).map(stats => {
+      const observed = Math.max(1, stats.observedTicks);
+      stats.idlePercent = stats.idleTicks / observed * 100;
+      stats.travelIntentPercent = stats.travelIntentTicks / observed * 100;
+      stats.movementPercent = stats.movedTicks / Math.max(1, observed - 1) * 100;
+      stats.workPercent = stats.workTicks / observed * 100;
+      stats.logisticsPercent = stats.logisticsTicks / observed * 100;
+      stats.highIdle = stats.observedTicks >= 30 && stats.idlePercent >= 50 && stats.role !== 'defender';
+      return stats;
+    });
+
+    creepList.forEach(stats => {
+      const role = stats.role;
+      const aggregate = roleStats[role] || (roleStats[role] = {
+        creeps: 0, observedTicks: 0, idleTicks: 0, travelIntentTicks: 0,
+        workTicks: 0, logisticsTicks: 0, movedTicks: 0, movementSteps: 0,
+      });
+      aggregate.creeps++;
+      ['observedTicks', 'idleTicks', 'travelIntentTicks', 'workTicks', 'logisticsTicks', 'movedTicks', 'movementSteps']
+        .forEach(key => aggregate[key] += stats[key]);
+    });
+    Object.keys(roleStats).forEach(role => {
+      const stats = roleStats[role];
+      const observed = Math.max(1, stats.observedTicks);
+      stats.idlePercent = stats.idleTicks / observed * 100;
+      stats.travelIntentPercent = stats.travelIntentTicks / observed * 100;
+      stats.workPercent = stats.workTicks / observed * 100;
+      stats.logisticsPercent = stats.logisticsTicks / observed * 100;
+      stats.movementPercent = stats.movedTicks / Math.max(1, observed - stats.creeps) * 100;
+    });
+
+    const workforce = room && room.workforce || {};
+    const demand = room && room.workforceDemand || {};
+    const sourceDemand = demand.miners && Array.isArray(demand.miners.sources) ? demand.miners.sources : [];
+    const minerDemand = sourceDemand.reduce((sum, source) => {
+      sum.required += Number(source.requiredWork) || 0;
+      sum.active += Number(source.activeWork) || 0;
+      sum.spawning += Number(source.spawningWork) || 0;
+      sum.gap += Number(source.workGap) || 0;
+      return sum;
+    }, { required: 0, active: 0, spawning: 0, gap: 0 });
+    const haulers = demand.haulers || {};
+    const sites = Array.isArray(layout.sites) ? layout.sites : [];
+    const buildSites = sites.filter(site => ['road', 'container', 'extension', 'spawn', 'tower', 'storage', 'link'].includes(site.type));
+    const remainingBuildProgress = buildSites.reduce((sum, site) =>
+      sum + Math.max(0, (Number(site.progressTotal) || 0) - (Number(site.progress) || 0)), 0);
+
+    const roadRecords = room && room.traffic && Array.isArray(room.traffic.roadRecords)
+      ? room.traffic.roadRecords : [];
+    const sampledRoads = roadRecords.filter(record => Number(record.sampledAt) > 0);
+    const roadResults = sampledRoads.map(record => {
+      const before = Number(record.trafficBefore) || 0;
+      const after = Number(record.trafficAfter) || 0;
+      return {
+        x: record.x, y: record.y, createdAt: record.siteCreatedAt,
+        completedAt: record.completedAt || null, sampledAt: record.sampledAt,
+        before, after, delta: after - before,
+        changePercent: before > 0 ? (after - before) / before * 100 : null,
+        roadExistsAtSample: record.roadExistsAtSample !== false,
+      };
+    });
+
+    return {
+      frameCount: frames.length,
+      firstTick: uniqueTicks.length ? uniqueTicks[0] : null,
+      lastTick: uniqueTicks.length ? uniqueTicks[uniqueTicks.length - 1] : null,
+      uniqueTickCount: uniqueTicks.length,
+      missingTicks: gaps.reduce((sum, gap) => sum + gap.missing, 0),
+      gaps,
+      creeps: creepList,
+      roleStats,
+      energy,
+      energyRoutes: Array.from(energyRoutes.values()).sort((a, b) => b.ticks - a.ticks),
+      idleWatchlist: creepList.filter(stats => stats.highIdle).sort((a, b) => b.idlePercent - a.idlePercent),
+      workforce: {
+        total: Number(workforce.total) || 0,
+        roles: workforce.roles || {},
+        workParts: Number(workforce.workParts) || 0,
+        carryParts: Number(workforce.carryParts) || 0,
+        spawning: Number(workforce.spawning) || 0,
+        nearReplacement: Number(workforce.nearReplacement) || 0,
+        minerDemand,
+        haulerDemand: {
+          requiredCarry: Number(haulers.requiredCarry) || 0,
+          activeCarry: Number(haulers.activeCarry) || 0,
+          spawningCarry: Number(haulers.spawningCarry) || 0,
+          gap: Number(haulers.carryGap) || 0,
+          unmeasuredSources: Number(haulers.unmeasuredSources) || 0,
+        },
+        buildSites: buildSites.length,
+        remainingBuildProgress,
+        controllerUpgrade: room && room.controllerUpgrade || null,
+      },
+      roads: {
+        placed: Number(room && room.traffic && room.traffic.roadSitesRecorded) || 0,
+        completed: Number(room && room.traffic && room.traffic.roadsCompleted) || 0,
+        pending: Number(room && room.traffic && room.traffic.pendingRoadSites) || 0,
+        sampled: sampledRoads.length,
+        results: roadResults,
+        averageTrafficChangePercent: roadResults.length
+          ? roadResults.reduce((sum, result) => sum + (result.changePercent === null ? 0 : result.changePercent), 0) /
+            roadResults.filter(result => result.changePercent !== null).length || null
+          : null,
+      },
+    };
+  }
+
+  return { analyzeRoom, decodeCreep };
+});

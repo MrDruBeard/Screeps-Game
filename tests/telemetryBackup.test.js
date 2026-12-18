@@ -167,3 +167,27 @@ test('backup writes an encrypted full archive and a readable summary', async () 
   assert.deepEqual(JSON.parse(restored.toString('utf8')), memory);
   fs.rmSync(temp, { recursive: true, force: true });
 });
+
+
+test('summary exports bounded road outcome records for later effectiveness analysis', () => {
+  const memory = { rooms: { W1N1: {
+    economy: { samples: [{ tick: 6000 }] },
+    adaptiveRoads: {
+      totalSites: 2,
+      built: [
+        { x: 12, y: 13, siteCreatedAt: 100, completedAt: 200, sampledAt: 5100,
+          trafficBefore: 100, trafficAfter: 80, roadExistsAtSample: true, roadHits: 4500 },
+        { x: 15, y: 16, siteCreatedAt: 200, sampledAt: 0, trafficBefore: 60, trafficAfter: null },
+      ],
+    },
+  } } };
+  const summary = telemetry.buildSummary(memory, '2026-12-18T12:00:00.000Z', Buffer.from('gzip'));
+  const roads = summary.rooms[0].traffic.roadRecords;
+  assert.equal(roads.length, 2);
+  assert.deepEqual(roads[0], {
+    x: 12, y: 13, siteCreatedAt: 100, completedAt: 200, sampledAt: 5100,
+    trafficBefore: 100, trafficAfter: 80, roadExistsAtSample: true, roadHits: 4500,
+  });
+  assert.equal(roads[1].trafficAfter, null);
+  assert.equal(JSON.stringify(summary).includes('secretCreepName'), false);
+});
