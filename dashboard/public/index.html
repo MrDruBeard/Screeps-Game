@@ -842,7 +842,7 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
    const paths=[...svg.querySelectorAll('path.iso-ground-tile')];
    let hx=4,hz=2.5;
    const tileRecords=paths.map(el=>{
-    const nums=(el.getAttribute('d')||'').match(/-?\\d+(?:\\.\\d+)?/g)?.map(Number)||[];
+    const nums=(el.getAttribute('d')||'').match(/-?\d+(?:\.\d+)?/g)?.map(Number)||[];
     if(nums.length<8)return null;
     const xs=[nums[0],nums[2],nums[4],nums[6]],ys=[nums[1],nums[3],nums[5],nums[7]];
     const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
@@ -870,7 +870,7 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
    const tileTop=makeTileGeometry(hx*.83,hz*.83,.12);
    const roads=[...svg.querySelectorAll('.iso-road')];
    const roadMesh=roads.length?new THREE.InstancedMesh(tileTop,materials.road,roads.length):null;
-   const readPos=el=>{const tr=el.getAttribute('transform')||'',m=tr.match(/translate\\(\\s*(-?[\\d.]+)[ ,]+(-?[\\d.]+)/);return m?{x:Number(m[1]),z:Number(m[2])/cos}:{x:0,z:0};};
+   const readPos=el=>{const tr=el.getAttribute('transform')||'',m=tr.match(/translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/);return m?{x:Number(m[1]),z:Number(m[2])/cos}:{x:0,z:0};};
    if(roadMesh){const dummy=new THREE.Object3D();roads.forEach((el,i)=>{const p=readPos(el);dummy.position.set(p.x,.12,p.z);dummy.updateMatrix();roadMesh.setMatrixAt(i,dummy.matrix);});roadMesh.instanceMatrix.needsUpdate=true;scene.add(roadMesh);}
    const animated=[];
    const box=(parent,geo,material,pos,scale)=>{const m=new THREE.Mesh(geo,material);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
@@ -939,7 +939,7 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
     if(!['wall','rampart'].includes(type))animated.push({root,type,phase:Math.random()*6.28});
    }
    const heat=[...svg.querySelectorAll('.iso-heat-tile')];
-   if(heat.length){const heatMat=new THREE.MeshStandardMaterial({color:0xe77c4e,transparent:true,opacity:.34,roughness:1,depthWrite:false});const geo=makeTileGeometry(hx*.72,hz*.72,.05);const hm=new THREE.InstancedMesh(geo,heatMat,heat.length);const dummy=new THREE.Object3D();heat.forEach((el,i)=>{const nums=(el.getAttribute('d')||'').match(/-?\\d+(?:\\.\\d+)?/g)?.map(Number)||[];if(nums.length>=8){dummy.position.set((nums[0]+nums[2]+nums[4]+nums[6])/4,.2,(nums[1]+nums[3]+nums[5]+nums[7])/(4*cos));dummy.updateMatrix();hm.setMatrixAt(i,dummy.matrix);}});hm.instanceMatrix.needsUpdate=true;scene.add(hm);}
+   if(heat.length){const heatMat=new THREE.MeshStandardMaterial({color:0xe77c4e,transparent:true,opacity:.34,roughness:1,depthWrite:false});const geo=makeTileGeometry(hx*.72,hz*.72,.05);const hm=new THREE.InstancedMesh(geo,heatMat,heat.length);const dummy=new THREE.Object3D();heat.forEach((el,i)=>{const nums=(el.getAttribute('d')||'').match(/-?\d+(?:\.\d+)?/g)?.map(Number)||[];if(nums.length>=8){dummy.position.set((nums[0]+nums[2]+nums[4]+nums[6])/4,.2,(nums[1]+nums[3]+nums[5]+nums[7])/(4*cos));dummy.updateMatrix();hm.setMatrixAt(i,dummy.matrix);}});hm.instanceMatrix.needsUpdate=true;scene.add(hm);}
    return {animated};
   }
   function setup(svg){
