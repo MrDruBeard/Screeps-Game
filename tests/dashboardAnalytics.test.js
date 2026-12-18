@@ -195,8 +195,8 @@ test('dashboard navigation is consolidated into two focused destinations', () =>
   assert.match(html, /id="detail-workforce"/);
   assert.match(html, /data-open-detail=/);
   assert.match(html, /id="colonyMaps" class="colony-map-grid"/);
-  assert.match(html, /Traffic heatmap: On/);
-  assert.match(html, /Decision heatmap: Off/);
+  assert.match(html, /Traffic: On/);
+  assert.match(html, /Roads: Off/);
   assert.match(html, /aria-pressed="false"/);
   assert.match(html, /prefers-reduced-motion:reduce/);
 });
