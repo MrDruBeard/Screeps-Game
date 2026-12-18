@@ -31,6 +31,15 @@ main{max-width:1500px;padding-top:24px}
 .progress-track{height:8px;background:#26374a;border-radius:20px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(90deg,#56c9c7,#88dfad);border-radius:20px}
 .roadmap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .roadmap-card{background:#0d1926;border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}
+.traffic-decision-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.traffic-room-card{border:1px solid var(--line);border-radius:10px;padding:13px;background:var(--panel2);min-width:0}
+.traffic-room-card h4{margin:0;font-size:14px}.traffic-room-card .sub{margin-top:3px}
+.traffic-stage{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:12px}
+.traffic-stage:first-child{border-top:0}.traffic-stage strong{display:block}.traffic-stage small{display:block;color:var(--muted);margin-top:2px;line-height:1.4}
+.traffic-stage-mark{flex:0 0 20px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#e5f1eb;color:#267a54;font-weight:800;font-size:11px}
+.traffic-stage-mark.wait{background:#fff2dc;color:#986018}.traffic-candidate{padding:8px 0;border-top:1px solid var(--line);font-size:12px}
+.traffic-candidate strong{display:block}.traffic-candidate small{display:block;color:var(--muted);margin-top:3px;line-height:1.4}
+.traffic-disclaimer{padding:10px 12px;border-radius:8px;background:#f1f5f9;color:#52657a;font-size:12px;margin-top:10px}
 .roadmap-card h4{font-size:13px;margin:0 0 4px}.roadmap-card p{font-size:11px;color:var(--muted);margin:0 0 12px}
 .roadmap-item{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-top:1px solid #233448;font-size:12px}
 .roadmap-mark{width:19px;height:19px;flex:0 0 19px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:#1b3a30;color:var(--green)}
@@ -366,6 +375,7 @@ main{max-width:1500px;padding:24px 28px 64px}
 <div class="colony-heading"><div><div class="eyebrow">Shard 3 · Colony status</div><h2>Your colonies</h2><p>Room-by-room operating picture from the latest archived Screeps Memory snapshot.</p></div><div class="snapshot-stamp" id="colonySnapshot">Waiting for telemetry</div></div>
 <div class="grid colony-summary" id="overviewMetrics"><div class="loading">Loading colony telemetry…</div></div>
 <div class="section colony-section"><div class="section-head"><div><h3>Colony maps</h3><small>Isometric views built only from recorded room objects</small></div><span class="pill info" id="colonyMapCount"></span></div><div id="colonyMaps" class="colony-map-grid"></div></div>
+<div class="section colony-section traffic-decisions"><div class="section-head"><div><h3>Traffic decisions</h3><small>What the bot is observing, recommending and measuring — and why</small></div><span class="pill info">Report-only · road building off</span></div><div id="overviewTrafficDecisions"><div class="empty">Waiting for traffic telemetry.</div></div></div>
 <div class="section colony-section"><div class="section-head"><div><h3>Colony overview</h3><small>Owned rooms with sampled economy data</small></div><span class="pill info" id="colonyRoomCount"></span></div><div class="colony-grid" id="colonyRooms"></div></div>
 <div class="two"><div class="section"><div class="section-head"><h3>Recent backup activity</h3><small>Latest captures</small></div><div id="recentBackups"></div></div><div class="section"><div class="section-head"><h3>Telemetry coverage</h3><small>Rooms with samples</small></div><div id="coverage"></div></div></div>
 <div class="overview-lower"><div class="section"><div class="section-head"><h3>Colony signals</h3><small>Sampled diagnostics · not live alerts</small></div><div id="overviewSignals"></div></div><div class="section"><div class="section-head"><h3>Development North Star</h3><small id="northStarOverviewCount"></small></div><div id="northStarOverview"></div><button class="text-link" data-go-tab="northstar">View development roadmap →</button></div></div>
@@ -686,6 +696,7 @@ function renderCommandOverview(s,rooms){
  $('colonyRoomCount').textContent=rooms.length+' '+(rooms.length===1?'colony':'colonies');
  $('colonyMapCount').textContent=rooms.length+' '+(rooms.length===1?'room':'rooms');
  $('colonyMaps').innerHTML=rooms.length?rooms.map(r=>renderRoomMap(r.layout||latestRoomLayout(r.room),r.room,r.traffic||{})).join(''):'<div class="map-empty">No owned rooms are available in this snapshot.</div>';
+ $('overviewTrafficDecisions').innerHTML=renderOverviewTrafficDecisions(rooms);
  animateColonyCreeps();
  $('overviewMetrics').innerHTML=metric('Owned colonies',fmt(rooms.length),'Rooms with sampled economy data')+metric('Active workforce',fmt(creeps),'Creeps assigned to owned rooms')+metric('Spawn energy',fmt(totalEnergy)+' / '+fmt(totalCapacity),'Available energy across sampled rooms');
  $('colonyRooms').innerHTML=rooms.length?rooms.map(r=>{
@@ -698,6 +709,21 @@ function renderCommandOverview(s,rooms){
  $('overviewSignals').innerHTML='<div class="status-row"><span>Sampled room warnings</span><strong>'+fmt(warnings)+'</strong></div><div class="status-row"><span>Emergency policy rooms</span><strong>'+fmt(rooms.filter(r=>r.economicState==='emergency recovery').length)+'</strong></div><div class="status-row"><span>Rooms with traffic data</span><strong>'+fmt(rooms.filter(r=>(r.traffic?.totalMoves||0)>0).length)+'</strong></div><div class="status-row"><span>Rooms with workforce demand</span><strong>'+fmt(rooms.filter(r=>r.workforceDemand).length)+'</strong></div><p class="note">All signals come from the latest archived summary and may lag the live game by the backup interval.</p>';
  const links=[['performance','Performance','CPU, bucket and Memory trends'],['economy','Room economy','Energy stocks and workforce'],['health','Room health','Warnings and recovery states'],['workforce','Workforce','Role capacity and estimated demand'],['traffic','Traffic','Movement heatmap and road candidates'],['decisions','Decisions','Recent AI decision history'],['history','Backup history','Snapshot archive and comparisons']];
  $('dashboardLinks').innerHTML=links.map(x=>'<button class="quick-link" data-go-tab="'+x[0]+'"><strong>'+x[1]+'</strong><span>'+x[2]+'</span></button>').join('');
+}
+function renderOverviewTrafficDecisions(rooms){
+ if(!rooms.length)return '<div class="empty">No owned-room traffic telemetry is available in this snapshot.</div>';
+ const cards=rooms.map(r=>{
+  const t=r.traffic||{},moves=Number(t.totalMoves)||0,tiles=Number(t.trackedTiles)||0,candidates=Array.isArray(t.candidates)?t.candidates:[];
+  const age=Number.isFinite(t.candidateSampleAge)?t.candidateSampleAge:null;
+  const fresh=t.candidateSampleTick?('Candidate snapshot '+fmt(age)+' ticks ago · tick '+fmt(t.candidateSampleTick)):'No candidate snapshot recorded yet';
+  const top=candidates.slice(0,3).map(c=>'<div class="traffic-candidate"><strong>Tile '+fmt(c.x)+','+fmt(c.y)+' · score '+fmt(c.score)+'</strong><small>'+fmt(c.hits)+' movement hits · '+((Number(c.share)||0)*100).toFixed(1)+'% of recorded moves · traffic '+fmt(c.trafficScore)+' + connectivity '+fmt(c.connectivityScore)+'</small><small>'+escapeHtml(Array.isArray(c.reasons)&&c.reasons.length?c.reasons.join(' · '):'Repeated movement with a valid infrastructure connection')+'</small></div>').join('');
+  const candidateStatus=candidates.length?candidates.length+' eligible candidate'+(candidates.length===1?'':'s')+' in the latest snapshot':'No eligible candidates in the latest snapshot';
+  const observation=moves===0?'No movement observations recorded yet.':fmt(moves)+' recorded moves across '+fmt(tiles)+' retained tiles.';
+  const screening='A tile needs at least 8 movement hits and 1% of the room’s recorded moves, must be a valid road tile, and must connect to existing infrastructure.';
+  const outcome='Recorded road sites: '+fmt(t.roadSitesRecorded)+' · completed: '+fmt(t.roadsCompleted)+' · outcome samples: '+fmt(t.roadOutcomeSamples)+' · pending: '+fmt(t.roadOutcomePending)+'.';
+  return '<article class="traffic-room-card"><h4>'+escapeHtml(r.room)+'</h4><div class="sub">'+escapeHtml(fresh)+'</div><div class="traffic-stage"><span class="traffic-stage-mark">1</span><div><strong>Observe movement</strong><small>'+escapeHtml(observation)+' Stationary creeps do not add movement traffic.</small></div></div><div class="traffic-stage"><span class="traffic-stage-mark">2</span><div><strong>Screen and rank road options</strong><small>'+escapeHtml(screening)+' '+escapeHtml(candidateStatus)+'.</small></div></div>'+(top?'<div style="padding:3px 0 8px"><strong style="font-size:12px">Top recommendations</strong>'+top+'</div>':'<div class="traffic-stage"><span class="traffic-stage-mark wait">…</span><div><strong>Why no recommendation?</strong><small>None of the retained movement tiles currently passed every traffic, terrain, protection and connectivity filter. The bot continues collecting observations.</small></div></div>')+'<div class="traffic-stage"><span class="traffic-stage-mark wait">3</span><div><strong>Build roads?</strong><small>Not currently. Candidate generation is report-only; adaptive road construction is not enabled in the live loop.</small></div></div><div class="traffic-stage"><span class="traffic-stage-mark">4</span><div><strong>Measure outcomes</strong><small>'+escapeHtml(outcome)+' Sampling is observational and does not trigger construction.</small></div></div></article>';
+ }).join('');
+ return '<div class="traffic-decision-grid">'+cards+'</div><div class="traffic-disclaimer"><strong>How to read this:</strong> traffic scores reward repeated movement; connectivity scores reward useful links to existing roads and infrastructure. A high score is a recommendation, not proof of congestion or permission to build. Candidate snapshots and movement totals come from the latest archived telemetry.</div>';
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 
