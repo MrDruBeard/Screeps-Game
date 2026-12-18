@@ -165,8 +165,8 @@ test('road candidates protect miner work tiles and reject walls, occupied tiles,
 test('adaptive road placement requires repeated confidence and a high score', () => {
   const room = makeRoom();
   room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
-  seedTraffic(room, { '19:20': 60 }, 100);
-  seedConfidence(room, ['19:20'], 2, 1000);
+  seedTraffic(room, { '19:20': 60, '19:21': 40 }, 100);
+  seedConfidence(room, ['19:20', '19:21'], 2, 1000);
   const game = { time: 1000, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
   const traffic = loadTraffic(game);
 
@@ -176,7 +176,9 @@ test('adaptive road placement requires repeated confidence and a high score', ()
 
   room.memory.traffic.candidateHistory['19:20'].samples = 3;
   room.memory.traffic.candidateHistory['19:20'].firstSampleTick = 0;
-  assert.equal(traffic.getApprovedRoadCandidates(room, 10).length, 1);
+  room.memory.traffic.candidateHistory['19:21'].samples = 3;
+  room.memory.traffic.candidateHistory['19:21'].firstSampleTick = 0;
+  assert.deepEqual(traffic.getApprovedRoadCandidates(room, 10).map(c => c.x + ':' + c.y), ['19:20']);
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 1);
 });
@@ -239,7 +241,7 @@ test('adaptive road construction records build details and later outcome samples
 
   traffic.planAdaptiveRoads(room);
   const record = room.memory.adaptiveRoads.built[0];
-  assert.equal(record.trafficBefore, 30);
+  assert.equal(record.trafficBefore, 60);
   assert.equal(record.siteCreatedAt, 1000);
   assert.equal(record.sampledAt, 0);
 
