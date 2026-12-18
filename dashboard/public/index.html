@@ -968,7 +968,8 @@ function chart(target,points,label,unit=''){
  const labels=[valid[0],valid[Math.floor((valid.length-1)/2)],valid[valid.length-1]].map((p,i)=>'<text x="'+[left,(left+w-right)/2,w-right][i]+'" y="'+(h-7)+'" text-anchor="'+['start','middle','end'][i]+'">'+timeLabel(p.at)+'</text>').join('');
  $(target).innerHTML='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+' chart">'+ticks+'<polyline class="line" points="'+pts+'"/>'+valid.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.value)+'" r="3" fill="#59d5d0"><title>'+timeLabel(p.at)+': '+fmt(p.value,unit)+'</title></circle>').join('')+labels+'</svg>';
 }
-function fillSelect(id,rooms){const el=$(id);if(!el)return;const old=el.value,list=Array.isArray(rooms)?rooms:[];el.innerHTML=list.length?list.map(r=>'<option value="'+escapeHtml(r)+'">'+escapeHtml(r)+'</option>').join(''):'<option value="">No owned rooms</option>';if(list.includes(old))el.value=old;else if(list.length)el.value=list[0]}\n function selectedRoom(id){return $(id)?.value||allRooms()[0]||''}
+function fillSelect(id,rooms){const el=$(id);if(!el)return;const old=el.value,list=Array.isArray(rooms)?rooms:[];el.innerHTML=list.length?list.map(r=>'<option value="'+escapeHtml(r)+'">'+escapeHtml(r)+'</option>').join(''):'<option value="">No owned rooms</option>';if(list.includes(old))el.value=old;else if(list.length)el.value=list[0]}
+ function selectedRoom(id){return $(id)?.value||allRooms()[0]||''}
 function render(){
  const s=latest();if(!s)return;
  const active=activeRooms(s),perf=active.map(r=>r.performance).filter(Boolean),cpu=perf.map(p=>p.latest?.cpuUsed).filter(Number.isFinite),mem=perf.map(p=>p.latest?.memoryBytes).filter(Number.isFinite),bucket=perf.map(p=>p.latest?.cpuBucket).filter(Number.isFinite);
