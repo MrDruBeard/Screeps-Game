@@ -65,5 +65,5 @@ test('main loop falls back to original road planner when adaptive candidates are
     'role.miner': { run() {} }, 'role.hauler': { run() {} },
   };
   loadMain(stubs, { time: 1000, rooms: { W1N1: { name: 'W1N1', controller: { my: true }, memory: { traffic: { lastDashboardSnapshot: 1000 } } } }, creeps: {} }, { creeps: {} }).loop();
-  assert.deepEqual(calls, [['migrations'], ['memory-manager'], ['planner', false]]);
+  assert.deepEqual(calls, [['migrations'], ['planner', false]]);
 });
