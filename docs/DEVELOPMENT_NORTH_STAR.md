@@ -460,3 +460,12 @@ The decay values are initial tuning parameters, not universal constants. Keep th
 ### Dashboard maintenance rule
 
 Whenever a code or telemetry change creates a useful operator signal, update the dashboard in the same implementation so the new signal can be inspected without manually decoding Memory. Update the North Star dashboard checklist alongside this document when roadmap status changes.
+
+
+### 3D structure labels and zoom-legible badges — 2026-12-18
+
+- [x] Add floating labels for energy/resource stores: containers, storage, terminals, links, labs, factories, spawns, extensions, towers, power spawns, and nukers show compact used/capacity values.
+- [x] Construction sites for labelled structure types show a build-progress percentage.
+- [x] Capture aggregate structure-store usage and capacity in the existing bounded room-layout snapshot; structures without a store remain unlabelled.
+- [x] Render badges from higher-resolution canvas textures with stronger contrast and screen-space sizing, keeping their on-screen footprint legible while zooming.
+- [x] Keep labels observational and dashboard-only; no game decisions or structure interactions are changed.

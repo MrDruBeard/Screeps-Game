@@ -39,3 +39,16 @@ test('road construction sites retain their structure type and use a distinct 3D 
   assert.ok(html.includes("p.type==='site'&&p.siteType==='road'"));
   assert.ok(html.includes("if(p.type==='road')"));
 });
+
+test('3D structure badges show bounded store summaries and construction progress', () => {
+  assert.ok(html.includes("const names={container:'CONT',storage:'STOR',terminal:'TERM',link:'LINK',lab:'LAB',factory:'FACT',spawn:'SPAWN',extension:'EXT',tower:'TOWER',powerSpawn:'PWR',nuker:'NUKE'}"));
+  assert.ok(html.includes("formatStoreValue(p.storeUsed)+' / '+formatStoreValue(p.storeCapacity)"));
+  assert.ok(html.includes("'BUILD '+name+' '+Math.round(100*p.progress/p.progressTotal)+'%'"));
+  assert.ok(html.includes('camera.position.distanceTo(label.sprite.position)'));
+});
+
+test('3D labels use high-resolution textures and stable screen-space sizing', () => {
+  assert.ok(html.includes('c.width=1024;c.height=128'));
+  assert.ok(html.includes('label.pixelWidth*worldPerPixel,label.pixelHeight*worldPerPixel'));
+  assert.ok(html.includes("ctx.font='800 48px Inter,system-ui,sans-serif'"));
+});
