@@ -153,7 +153,7 @@ function buildSummary(memory, capturedAt, compressed) {
           ? trafficMemory.dashboardCandidates.slice(0, 10) : [],
         candidateSampleTick: trafficMemory.lastDashboardSnapshot || null,
         candidateSampleAge: trafficMemory.lastDashboardSnapshot
-          ? Math.max(0, (roomMemory.tick || 0) - trafficMemory.lastDashboardSnapshot) : null,
+          ? Math.max(0, (latest ? latest.tick : 0) - trafficMemory.lastDashboardSnapshot) : null,
         candidateCount: Array.isArray(trafficMemory.dashboardCandidates)
           ? trafficMemory.dashboardCandidates.length : 0,
         candidateTopScore: Array.isArray(trafficMemory.dashboardCandidates) && trafficMemory.dashboardCandidates.length
