@@ -1342,16 +1342,20 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
         const creepPos=new THREE.Vector3((p.x-HALF)*TILE,5,(p.y-HALF)*TILE);
         const targetPos=new THREE.Vector3((p.targetX-HALF)*TILE,5,(p.targetY-HALF)*TILE);
         const incoming=p.direction==='target_to_creep'||p.direction==='source_to_creep';
-        item.effect={from:incoming?targetPos:creepPos,to:incoming?creepPos:targetPos,start:now,duration:1000,arcHeight:68,sender:incoming?targetPos:creepPos,receiver:incoming?creepPos:targetPos,action:p.action,pose:incoming?'catch':'throw',amount:p.energyAmount};
-        item.particle.visible=true;
-        const participantGlow=incoming?item.receiverGlow:item.senderGlow;participantGlow.position.copy(creepPos);participantGlow.position.y+=7;participantGlow.visible=true;(incoming?item.senderGlow:item.receiverGlow).visible=false;
-       }else{item.particle.visible=false;item.effect=null;}
+        // Let an in-flight transfer finish even if playback advances to another tick.
+        if(!item.effect||!item.particle.visible){
+         item.effect={from:incoming?targetPos:creepPos,to:incoming?creepPos:targetPos,start:now,duration:1000,arcHeight:34,sender:incoming?targetPos:creepPos,receiver:incoming?creepPos:targetPos,action:p.action,pose:incoming?'catch':'throw',amount:p.energyAmount};
+         item.particle.visible=true;
+         const participantGlow=incoming?item.receiverGlow:item.senderGlow;participantGlow.position.copy(creepPos);participantGlow.position.y+=7;participantGlow.visible=true;(incoming?item.senderGlow:item.receiverGlow).visible=false;
+        }
+       }
       }
      }
      for(const item of creeps.values()){
       if(item.effect&&item.particle.visible){
        const t=Math.min(1,(now-item.effect.start)/item.effect.duration),pulse=.5+.5*Math.sin(t*Math.PI*5);
-       const arc=4*item.effect.arcHeight*t*(1-t);
+       // A sine arc guarantees a visible ascent and descent, landing exactly at the target.
+       const arc=Math.sin(Math.PI*t)*item.effect.arcHeight;
        item.particle.position.copy(item.effect.from).lerp(item.effect.to,t);item.particle.position.y+=arc;
        item.particle.scale.setScalar(1.05+Math.sin(t*Math.PI)*.8);
        item.senderGlow.scale.setScalar(1.15+pulse*.7);item.receiverGlow.scale.setScalar(1.15+pulse*.7);
