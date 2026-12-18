@@ -517,3 +517,8 @@ These are standing rules for every future work session, not optional roadmap sug
 - [x] Verify the main-branch Screeps deployment workflow, including validation, shard3 upload, 25-tick settling period, and encrypted post-deployment Memory snapshot.
 - [x] When `dashboard/public/**` changes, verify the GitHub Pages deployment workflow separately.
 - [x] Report deployment success only after the corresponding workflow jobs and post-deployment snapshot have completed.
+
+
+### Canonical North Star publishing — 2026-12-18
+
+- [x] Publish the canonical Markdown North Star as a same-origin dashboard asset during the Pages workflow; documentation-only roadmap updates now trigger a Pages deployment as well as dashboard code changes.
