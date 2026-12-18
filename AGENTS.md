@@ -4,7 +4,10 @@ These instructions are part of the project and must be followed in every work se
 
 
 ## Mandatory development storyboard handover
-Before planning or implementing development, read `AI_START_HERE.md` and `SCREEPS_AI_DEVELOPMENT_HANDOVER.md` from the default branch of https://github.com/MrDruBeard/Screeps-Storyboard. These contain the owner's strategic decisions, development assignments and continuation instructions. Reconcile assignment status with the current main repository and latest telemetry. The storyboard supplements, but does not replace, the canonical North Star or explicit approval requirements for gameplay changes.
+Before planning or implementing development, read `DEVELOPMENT_CHECKPOINT.md` first, then `AI_START_HERE.md` and `SCREEPS_AI_DEVELOPMENT_HANDOVER.md` from the default branch of https://github.com/MrDruBeard/Screeps-Storyboard. These contain the owner's strategic decisions, development assignments and continuation instructions. Reconcile assignment status with the current main repository and latest telemetry. The storyboard supplements, but does not replace, the canonical North Star or explicit approval requirements for gameplay changes.
+
+## Rolling development checkpoint
+At the end of every development session, including incomplete or blocked work, update `DEVELOPMENT_CHECKPOINT.md` in the storyboard repository's default branch. Keep it preferably under 100 lines: active assignment, verified progress, exact next action, remaining work, commit/branch/PR, tests, telemetry, CPU/Memory, deployment verification, blockers and approvals. Replace the current snapshot rather than accumulating history. Verify it against current main at startup; it never overrides the North Star or approval requirements. If the update fails, disclose that and provide the intended checkpoint in the session response.
 
 ## Before any feature or maintenance work
 1. Read `docs/DEVELOPMENT_NORTH_STAR.md` in full enough to understand the current goals, completed work, active work, constraints, and latest implementation notes.
