@@ -71,3 +71,22 @@ test('reporter records compact bounded loop errors in Memory', () => {
   assert.equal(memory.telemetryErrors[11].phase, 'creep role execution');
   assert.equal(Object.keys(memory.telemetryErrors[0]).sort().join(','), 'message,name,phase,tick');
 });
+
+test('module load failure persists after recovery and exports bounded diagnostics', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+  const module = { exports: {} };
+  let fail = true;
+  const error = new Error('x'.repeat(300));
+  const context = { module, Memory: { creeps: {} }, Game: { time: 1, rooms: {}, creeps: {} },
+    require(name) { if (fail && name === 'planner') throw error; return { run() {} }; } };
+  vm.runInNewContext(source, context);
+  assert.throws(() => module.exports.loop(), e => e === error);
+  assert.equal(context.Memory.runtimeHeartbeat.lastFailure.phase, 'module loading: planner');
+  fail = false; context.Game.time = 2; module.exports.loop();
+  const h = context.Memory.runtimeHeartbeat;
+  assert.equal(h.lastSuccess, 2); assert.equal(h.lastRecovery, 2);
+  assert.equal(h.failureCount, 1); assert.equal(h.consecutiveFailures, 0);
+  const summary = require('../scripts/backup-telemetry').buildSummary(context.Memory, 'test', Buffer.from('test'));
+  assert.equal(summary.runtimeHeartbeat.lastFailure.message.length, 200);
+  assert.equal(summary.runtimeHeartbeat.lastFailure.tick, 1);
+});
