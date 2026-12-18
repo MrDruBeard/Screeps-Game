@@ -102,7 +102,8 @@
       const role = stats.role;
       const aggregate = roleStats[role] || (roleStats[role] = {
         creeps: 0, observedTicks: 0, idleTicks: 0, travelIntentTicks: 0,
-        workTicks: 0, logisticsTicks: 0, movedTicks: 0, movementSteps: 0,
+        workTicks: 0, logisticsTicks: 0, blockedTicks: 0, movedTicks: 0,
+        movementSteps: 0, consecutiveIntervals: 0,
       });
       aggregate.creeps++;
       ['observedTicks', 'idleTicks', 'travelIntentTicks', 'workTicks', 'logisticsTicks', 'blockedTicks', 'movedTicks', 'movementSteps', 'consecutiveIntervals']
