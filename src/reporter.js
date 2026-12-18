@@ -30,6 +30,10 @@ function captureRoomLayout(room) {
       x: object.pos.x, y: object.pos.y, type: object.structureType,
       hits: typeof object.hits === 'number' ? object.hits : null,
       hitsMax: typeof object.hitsMax === 'number' ? object.hitsMax : null,
+      storeUsed: object.store && typeof object.store.getUsedCapacity === 'function'
+        ? object.store.getUsedCapacity() : null,
+      storeCapacity: object.store && typeof object.store.getCapacity === 'function'
+        ? object.store.getCapacity() : null,
     })).slice(0, 500);
     const sources = room.find(FIND_SOURCES).map(object => position(object));
     const minerals = room.find(FIND_MINERALS).map(object => position(object));
