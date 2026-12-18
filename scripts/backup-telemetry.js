@@ -152,6 +152,19 @@ function buildSummary(memory, capturedAt, compressed) {
         candidates: Array.isArray(trafficMemory.dashboardCandidates)
           ? trafficMemory.dashboardCandidates.slice(0, 10) : [],
         candidateSampleTick: trafficMemory.lastDashboardSnapshot || null,
+        candidateSampleAge: trafficMemory.lastDashboardSnapshot
+          ? Math.max(0, (latest ? latest.tick : 0) - trafficMemory.lastDashboardSnapshot) : null,
+        candidateCount: Array.isArray(trafficMemory.dashboardCandidates)
+          ? trafficMemory.dashboardCandidates.length : 0,
+        candidateTopScore: Array.isArray(trafficMemory.dashboardCandidates) && trafficMemory.dashboardCandidates.length
+          ? trafficMemory.dashboardCandidates[0].score : null,
+        roadSitesRecorded: roomMemory.adaptiveRoads && roomMemory.adaptiveRoads.totalSites || 0,
+        roadsCompleted: roomMemory.adaptiveRoads && Array.isArray(roomMemory.adaptiveRoads.built)
+          ? roomMemory.adaptiveRoads.built.filter(record => !!record.completedAt).length : 0,
+        roadOutcomePending: roomMemory.adaptiveRoads && Array.isArray(roomMemory.adaptiveRoads.built)
+          ? roomMemory.adaptiveRoads.built.filter(record => !record.sampledAt).length : 0,
+        roadOutcomeSamples: roomMemory.adaptiveRoads && Array.isArray(roomMemory.adaptiveRoads.built)
+          ? roomMemory.adaptiveRoads.built.filter(record => !!record.sampledAt).length : 0,
       },
       decisions: Array.isArray(diagnostics.events) ? diagnostics.events.slice(-40) : [],
       economyHistory: history,

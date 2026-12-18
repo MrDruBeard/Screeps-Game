@@ -305,3 +305,62 @@ test('road candidates expose score components and human-readable reasons', () =>
   assert.equal(spawnAdjacent.score, 310);
   assert.ok(spawnAdjacent.reasons.includes('adjacent to infrastructure'));
 });
+
+
+test('road outcomes are sampled in report-only mode on a bounded cadence', () => {
+  const room = makeRoom();
+  seedTraffic(room, { '19:20': 30 });
+  room.memory.adaptiveRoads = {
+    lastRun: 0,
+    lastReport: 0,
+    lastOutcomeSample: 0,
+    totalSites: 1,
+    built: [{
+      x: 19, y: 20, siteCreatedAt: 1, trafficBefore: 30,
+      sampledAt: 0, trafficAfter: null,
+    }],
+  };
+  room.structures.push({
+    structureType: 'road', pos: { x: 19, y: 20 }, hits: 4000, hitsMax: 5000,
+  });
+  room.memory.traffic.tiles['19:20'].hits = 18;
+  const game = { time: 5001, rooms: { W1N1: room }, creeps: {} };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.sampleRoadOutcomes(room), true);
+  const record = room.memory.adaptiveRoads.built[0];
+  assert.equal(record.completedAt, 5001);
+  assert.equal(record.trafficAfter, 18);
+  assert.equal(record.roadExistsAtSample, true);
+  assert.equal(record.roadHits, 4000);
+
+  game.time = 5002;
+  assert.equal(traffic.sampleRoadOutcomes(room), false);
+  assert.equal(room.memory.adaptiveRoads.lastOutcomeSample, 5001);
+});
+
+test('traffic summary exposes candidate freshness and road outcome counts', () => {
+  const room = makeRoom();
+  seedTraffic(room, { '19:20': 30 });
+  room.memory.traffic.lastDashboardSnapshot = 450;
+  room.memory.traffic.dashboardCandidates = [{ score: 360 }, { score: 300 }];
+  room.memory.adaptiveRoads = {
+    totalSites: 3,
+    built: [
+      { completedAt: 400, sampledAt: 500 },
+      { completedAt: 450, sampledAt: 0 },
+      { sampledAt: 0 },
+    ],
+  };
+  const traffic = loadTraffic({ time: 600, rooms: { W1N1: room }, creeps: {} });
+  const summary = traffic.getSummary(room);
+
+  assert.equal(summary.candidateSampleTick, 450);
+  assert.equal(summary.candidateSampleAge, 150);
+  assert.equal(summary.candidateCount, 2);
+  assert.equal(summary.candidateTopScore, 360);
+  assert.equal(summary.roadSitesRecorded, 3);
+  assert.equal(summary.roadsCompleted, 2);
+  assert.equal(summary.roadOutcomePending, 2);
+  assert.equal(summary.roadOutcomeSamples, 1);
+});

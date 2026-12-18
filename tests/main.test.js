@@ -33,7 +33,7 @@ test('main loop runs migrations before other bot systems and keeps road candidat
     traffic: {
       run() {}, hasRoadCandidates: () => true,
       drawHeatmap: room => calls.push(['heatmap', room.name]),
-      getRoadCandidates: () => [], reportCandidates() {},
+      getRoadCandidates: () => [], reportCandidates() {}, sampleRoadOutcomes: room => calls.push(['road-outcome-sample', room.name]),
     },
     'role.harvester': { run: creep => calls.push(['harvester', creep.name]) },
     'role.upgrader': { run() {} }, 'role.builder': { run() {} },
@@ -47,7 +47,7 @@ test('main loop runs migrations before other bot systems and keeps road candidat
   loadMain(stubs, game, memory).loop();
   assert.deepEqual(Object.keys(memory.creeps), ['alive']);
   assert.deepEqual(calls, [
-    ['migrations'], ['heatmap', 'W1N1'], ['planner', 'W1N1', true],
+    ['migrations'], ['heatmap', 'W1N1'], ['planner', 'W1N1', true], ['road-outcome-sample', 'W1N1'],
     ['economy', 'W1N1'], ['economic-policy', 'W1N1'], ['spawner', 'W1N1'],
     ['harvester', 'alive'], ['reporter'],
   ]);
@@ -60,7 +60,7 @@ test('main loop falls back to original road planner when adaptive candidates are
     memoryManager: { run: () => calls.push(['memory-manager']) },
     planner: { run: (room, options) => calls.push(['planner', options.skipFallbackRoads]) },
     spawner: { run() {} }, economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
-    traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], reportCandidates() {}, drawHeatmap() {} },
+    traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], reportCandidates() {}, sampleRoadOutcomes() {}, drawHeatmap() {} },
     'role.harvester': { run() {} }, 'role.upgrader': { run() {} }, 'role.builder': { run() {} },
     'role.miner': { run() {} }, 'role.hauler': { run() {} }, 'role.defender': { run() {} },
   };

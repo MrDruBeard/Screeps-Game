@@ -33,6 +33,8 @@ module.exports.loop = function () {
       // Traffic-scored road candidates are report-only until separately approved.
       planner.run(room, { skipFallbackRoads: trafficCandidatesAvailable });
       traffic.reportCandidates(room);
+      // Outcome sampling is observational and remains active while road construction is disabled.
+      traffic.sampleRoadOutcomes(room);
       // Keep a bounded, periodic candidate snapshot for the external dashboard.
       const trafficMemory = room.memory.traffic;
       if (trafficMemory && Game.time - (trafficMemory.lastDashboardSnapshot || 0) >= 500) {
