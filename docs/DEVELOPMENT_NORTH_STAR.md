@@ -557,3 +557,5 @@ These are standing rules for every future work session, not optional roadmap sug
 - Feature branch prototype (not deployed): backup summaries and logs record an independent shard clock, latest valid per-room creep frame and economy ticks, and signed frame lag. Missing clock or frames remain unknown; archives still succeed when the clock is unavailable.
 - No gameplay policy, game-loop code, or Memory format changed. No arbitrary freshness threshold introduced. This detects lag but cannot identify the root cause by itself.
 - Pending PR validation, merge and fresh archive verification. P01 remains open.
+
+- 2026-12-18 owner-approved workflow maintenance: wait 10 game ticks after upload rather than 25; poll PR/deployment checks until terminal, fix failures and revalidate before merge. Pending validation and deployment.
