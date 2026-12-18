@@ -215,8 +215,24 @@ global.report = function () {
   return 'report printed';
 };
 
+function recordLoopError(phase, error) {
+  const events = Array.isArray(Memory.telemetryErrors) ? Memory.telemetryErrors : [];
+  const entry = {
+    tick: Game.time,
+    phase: String(phase || 'unknown').slice(0, 80),
+    name: String(error && error.name || 'Error').slice(0, 80),
+    message: String(error && error.message || error || 'Unknown error').slice(0, 240),
+  };
+  events.push(entry);
+  Memory.telemetryErrors = events.slice(-12);
+  console.log('TELEMETRY LOOP ERROR [' + entry.tick + '] ' + entry.phase +
+    ' · ' + entry.name + ': ' + entry.message);
+  return entry;
+}
+
 module.exports = {
   captureRoomLayout,
+  recordLoopError,
   run() {
     state.cpuSum += Game.cpu.getUsed();
     state.cpuTicks++;
