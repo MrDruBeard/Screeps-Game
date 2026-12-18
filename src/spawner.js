@@ -231,7 +231,8 @@ module.exports = {
     const defenders = creepsOf(room, 'defender').filter(alive);
     if (defenders.length < 1) {
       const body = bodyDefender(room.energyAvailable);
-      if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {} });
+      if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {},
+        reason: 'Essential role targets are met; maintain one low-cost ranged reserve defender' });
     }
   },
   activateSafeModeIfThreatened,
