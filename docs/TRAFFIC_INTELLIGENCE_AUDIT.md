@@ -4,7 +4,7 @@ Date: 2026-12-18
 
 ## Scope
 
-This audit covers the existing movement-observation, road-candidate, construction-safety, telemetry, and dashboard pipeline. It does not activate adaptive road construction.
+This audit covers movement observation, road-candidate scoring, construction safety, telemetry, and the first guarded adaptive-road rollout.
 
 ## Existing behaviour verified by source inspection
 
@@ -14,11 +14,21 @@ This audit covers the existing movement-observation, road-candidate, constructio
 - Tile observations and the aggregate move count decay every 1,000 ticks by a factor of 0.9.
 - Tile records are pruned below one hit and capped at 200.
 - Candidate generation applies minimum hit/share thresholds, terrain/structure/site checks, protected work-tile checks, and infrastructure connectivity.
-- Candidate generation is dry-run. The live main loop calls candidate reporting and snapshots, but does not call `planAdaptiveRoads`.
+- Candidate generation remains constrained by traffic, terrain, structure/site, protected work-tile, and completed-infrastructure connectivity checks. The live main loop now calls `planAdaptiveRoads` only through a confidence- and score-gated approval filter.
 - Candidate snapshots are recorded every 500 ticks and exported by the telemetry backup.
-- Candidate confidence is report-only: a candidate is labelled `new`, `emerging`, or `repeated` according to whether it appears in one, two, or at least three distinct snapshots. A gap greater than 750 ticks resets its streak. Per-tile history is capped at 200 records and stale records are pruned after 1,500 ticks.
+- Candidate confidence is tracked every 500 ticks: `new`, `emerging`, or `repeated` according to one, two, or at least three distinct snapshots. A gap greater than 750 ticks prevents approval. Per-tile history is capped at 200 records and stale records are pruned after 1,500 ticks.
+- Automatic approval requires a candidate score of at least 500 and at least three confidence samples. Scores and confidence are unchanged by the construction action.
 - Planned infrastructure construction sites are exported separately from completed structures. They are diagnostic context only and never satisfy the candidate connectivity requirement.
 - Road construction records and outcome sampling are bounded to 50 records. `sampleRoadOutcomes` is called independently from the live main loop and remains observational while adaptive construction is disabled.
+
+## Guarded construction rollout
+
+- Traffic-scored road placement is enabled only for candidates with score >= 500 and confidence >= 3 distinct 500-tick snapshots.
+- At most 2 road sites may be created per 500 ticks.
+- At most 8 road construction sites may be pending globally; the builder also preserves the existing global and room construction-site reserves.
+- Legacy bulk spawn-to-source/controller road placement is disabled in the live loop so it cannot bypass the approval rule or pending-site cap.
+- Candidate tiles still must be directly connected to completed infrastructure and pass all existing road-eligibility and protected-work-tile checks. Planned construction sites do not count as anchors.
+- Construction sites are not completed roads; the bot measures completion and later traffic outcomes separately.
 
 ## Gaps addressed in this PR
 
@@ -37,4 +47,4 @@ This audit covers the existing movement-observation, road-candidate, constructio
 
 ## Safety status
 
-Adaptive road construction remains disabled in the live loop. No planner behaviour, road-placement limits, candidate thresholds, or construction permissions are changed by this audit PR.
+Guarded traffic-road construction is enabled under the limits above. The system does not build low-confidence or disconnected candidates, and legacy bulk road placement remains disabled. Expansion beyond these limits requires another explicit approval.
