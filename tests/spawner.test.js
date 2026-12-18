@@ -57,6 +57,10 @@ test('builder workforce scales with active construction sites', () => {
   assert.equal(spawner.builderCount(2), 2);
   assert.equal(spawner.builderCount(4), 2);
   assert.equal(spawner.builderCount(5), 3);
+  assert.equal(spawner.builderCount(5, true), 4);
+  assert.deepEqual(Array.from(spawner.bodyBuilder(300)), ['work', 'work', 'carry', 'move']);
+  assert.deepEqual(Array.from(spawner.bodyBuilder(200)), ['work', 'carry', 'move']);
+  assert.deepEqual(Array.from(spawner.bodyBuilder(150)), []);
   assert.equal(spawner.upgraderCount(2), 2);
   assert.equal(spawner.upgraderCount(1), 1);
 });
@@ -74,7 +78,7 @@ test('spawner fills builder demand before adding controller upgraders', () => {
 
   const builderPlan = spawner.nextPlan(room, {}, sources, true, 3);
   assert.equal(builderPlan.role, 'builder');
-  assert.equal(builderPlan.body.length, 3); // body uses currently available energy, not full capacity
+  assert.equal(builderPlan.body.length, 4); // 2 WORK + 1 CARRY + 1 MOVE at 300 energy
 
   gameCreeps.builder1 = creep('builder', ['work', 'carry', 'move']);
   gameCreeps.builder2 = creep('builder', ['work', 'carry', 'move']);
@@ -139,4 +143,22 @@ test('pre-container setup prioritises harvesters, then builders, then upgraders'
   const room = { name: 'W1N1', energyCapacityAvailable: 300, energyAvailable: 300, memory: {} };
   const sources = [{ id: 's1' }, { id: 's2' }];
   assert.equal(spawner.nextPlan(room, {}, sources, false, 2).role, 'harvester');
+});
+
+
+test('pre-container setup keeps one harvester per source and prioritises four builders', () => {
+  const creeps = {
+    harvester1: creep('harvester', ['work', 'carry', 'move']),
+    harvester2: creep('harvester', ['work', 'carry', 'move']),
+    builder1: creep('builder', ['work', 'carry', 'move']),
+    builder2: creep('builder', ['work', 'carry', 'move']),
+    builder3: creep('builder', ['work', 'carry', 'move']),
+    upgrader1: creep('upgrader', ['work', 'carry', 'move']),
+    upgrader2: creep('upgrader', ['work', 'carry', 'move']),
+  };
+  const spawner = loadSpawner(creeps);
+  const room = { name: 'W1N1', energyCapacityAvailable: 300, energyAvailable: 300, memory: {} };
+  const plan = spawner.nextPlan(room, {}, [{ id: 's1' }, { id: 's2' }], false, 5);
+  assert.equal(plan.role, 'builder');
+  assert.deepEqual(Array.from(plan.body), ['work', 'work', 'carry', 'move']);
 });
