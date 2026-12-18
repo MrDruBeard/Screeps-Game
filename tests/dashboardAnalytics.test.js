@@ -83,6 +83,11 @@ test('dashboard presents per-tick creep actions and animated energy transfers', 
   assert.match(html, /up to 301 ticks \/ ~15 minutes/);
   assert.match(html, /decodeCreepFrame/);
   assert.match(html, /makeActionLabel/);
+  assert.match(html, /sprite.renderOrder=20/);
+  assert.match(html, /depthTest:false,depthWrite:false/);
+  assert.match(html, /senderGlow/);
+  assert.match(html, /receiverGlow/);
+  assert.match(html, /SphereGeometry\(2\.6,16,12\)/);
   assert.match(html, /transfer.*withdraw.*harvest.*pickup/);
   assert.match(html, /target_to_creep/);
   assert.match(html, /source_to_creep/);
@@ -111,6 +116,8 @@ test('dashboard exposes all five read-only operations analyses', () => {
   assert.ok(analytics.includes('idleWatchlist'));
   assert.ok(analytics.includes('expectedTickCount'));
   assert.ok(analytics.includes('blockedActions'));
+  assert.ok(analytics.includes('estimatedAmount'));
+  assert.ok(analytics.includes('energyAmountKind'));
   assert.ok(html.includes('does not issue spawn requests or alter role priorities'));
 });
 
@@ -130,4 +137,17 @@ test('3D decision overlay is ground-level and depth-occluded like the heatmap', 
   assert.ok(!decisions.includes('depthTest:false'));
   assert.ok(!decisions.includes('mesh.renderOrder=10'));
   assert.ok(!decisions.includes('TILE*.96,.16'));
+});
+
+
+test('energy logistics analytics sums explicitly estimated energy amounts', () => {
+  const analytics = require('../dashboard/public/analytics');
+  const result = analytics.analyzeRoom({ layout: { creepFrames: [
+    { tick: 1, creeps: [['c1', 10, 10, 'hauler', 'transfer', null, 'target', 11, 10, 'spawn', 'creep_to_target', 40, 'estimated']] },
+    { tick: 2, creeps: [['c1', 10, 10, 'hauler', 'withdraw', null, 'box', 9, 10, 'container', 'target_to_creep', 25, 'estimated']] },
+  ] } });
+  assert.equal(result.energy.estimatedAmount, 65);
+  assert.equal(result.energy.amountSamples, 2);
+  assert.equal(result.energyRoutes.length, 2);
+  assert.equal(result.energyRoutes.find(route => route.action === 'transfer').estimatedAmount, 40);
 });

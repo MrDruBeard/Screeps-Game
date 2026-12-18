@@ -97,7 +97,7 @@ test('summary exports bounded room layout coordinates without creep names', () =
       sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
       creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', targetX: 20, targetY: 12, direction: 'creep_to_target', name: 'private-name' }],
       terrainMap: '0'.repeat(2500),
-      creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', targetX: 20, targetY: 12, direction: 'creep_to_target' }] }],
+      creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', targetX: 20, targetY: 12, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null }] }],
     },
     economy: { samples: [{ tick: 900 }] },
   } } };
@@ -108,8 +108,8 @@ test('summary exports bounded room layout coordinates without creep names', () =
     sources: [{ x: 5, y: 8 }], minerals: [{ x: 40, y: 40 }],
     sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
     terrainMap: '0'.repeat(2500),
-    creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target' }],
-    creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target' }] }],
+    creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null }],
+    creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null }] }],
   });
   assert.equal(JSON.stringify(summary).includes('private-name'), false);
 });
@@ -131,6 +131,7 @@ test('summary expands 301 compact per-tick creep frames for 15-minute playback',
   assert.equal(retained[300].creeps[0].action, 'travel');
   assert.equal(retained[300].creeps[0].detail, 'transfer');
   assert.equal(retained[300].creeps[0].targetX, 20);
+  assert.equal(retained[300].creeps[0].energyAmount, null);
   assert.equal(JSON.stringify(retained).includes('creep-name'), false);
 });
 

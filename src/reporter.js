@@ -80,6 +80,7 @@ function captureRoomLayout(room) {
   const compactCreeps = creeps.map(creep => [
     creep.key, creep.x, creep.y, creep.role, creep.action, creep.detail,
     creep.targetId, creep.targetX, creep.targetY, creep.targetType, creep.direction,
+    creep.energyAmount, creep.energyAmountKind,
   ]);
   layout.creepFrames.push({ tick: Game.time, creeps: compactCreeps });
   const oldestTick = Game.time - CREEP_HISTORY_TICKS;
