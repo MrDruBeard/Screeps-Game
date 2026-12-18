@@ -167,7 +167,7 @@ test('traffic decision snapshots classify approved, emerging, waiting, disconnec
   const room = makeRoom();
   room.structures.push(
     { structureType: 'spawn', pos: { x: 20, y: 20 } },
-    { structureType: 'extension', pos: { x: 21, y: 21 } },
+    { structureType: 'extension', pos: { x: 5, y: 5 } },
     { structureType: 'road', pos: { x: 31, y: 30 } }
   );
   room.sites.push(
