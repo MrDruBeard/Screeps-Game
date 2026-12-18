@@ -642,18 +642,19 @@ const activeRooms=s=>ownedRooms(s);
 
 const northStar = [
  {id:'m1',title:'1 · Traffic-aware planning and adaptive roads',goal:'Learn real movement patterns and improve infrastructure safely.',items:[
-  ['Movement observations', 'done','Creep movement is recorded as sparse, decaying, bounded per-room tile data.'],
-  ['Heatmap and candidate scoring','done','RoomVisual heatmaps and protected, connectivity-aware candidate scoring are implemented.'],
+  ['Movement observations', 'done','Creep movement is recorded as sparse, bounded per-room tile data. Tile evidence decays faster than the room-wide baseline so inactive routes lose relative priority.'],
+  ['Heatmap and candidate scoring','done','RoomVisual heatmaps, tile age/freshness, explicit below-threshold states and protected connectivity-aware scoring are implemented.'],
   ['Adaptive road placement','active','Live policy B: at least 0.35% movement share and 8 hits; 2 qualifying snapshots; within 2 tiles of completed roads or owned infrastructure; score at least 300; up to 3 sites per 500 ticks and 8 pending globally.'],
   ['Road outcomes and benefit measurement','active','Bounded sampling tracks completion and later traffic at guarded road sites; travel-time and delivery-impact evidence is still needed.'],
-  ['Decision explanations and freshness','done','Candidate score components, reasons, snapshot freshness and outcome counts are exported for dashboard inspection.']
+  ['Decision journal','done','Bounded review and construction events show leading options, deferred/rejected reasons, selected sites and construction limits; tile freshness and weighted evidence are visible.']
  ]},
  {id:'m2',title:'2 · Demand-driven economy and spawning',goal:'Move from fixed role heuristics toward measured, predictive room economics.',items:[
   ['Economy and workforce sampling','active','Bounded 100-tick samples cover aggregate energy stocks, workforce, controller, CPU and Memory signals. Per-source throughput and delivery totals remain incomplete.'],
   ['Miner and hauler demand estimates','active','Per-source miner and distance-based hauler demand are reported only; they do not spawn creeps.'],
   ['Economic-state classification','active','State classification and hysteresis are diagnostic; they do not control spawning policy.'],
    ['Demand-driven spawning, body sizing and recovery','active','Core miners and haulers remain protected; builders are spawned before additional upgraders, with construction-site-scaled builder targets.'],
-   ['Builder/upgrader allocation and outcome tests','active','Controller upgrades are capped at 10% of estimated source regeneration; one-WORK upgraders and builder-first spawning are covered by tests.'],
+   ['Builder/upgrader allocation and outcome tests','active','Builder-first spawning and one-WORK upgraders are covered by tests. Adaptive controller budgeting is implemented separately; live outcome review remains.'],
+  ['Adaptive controller upgrade budget','done','Room-wide cap adapts from 10% baseline to 20%/40% with confirmed surplus and saturated delivery, with a 5% low-spawn-reserve override. Budget changes record their evidence.'],
  ]},
  {id:'m3',title:'3 · Logistics and energy-flow optimization',goal:'Move energy to the right place with less wasted travel and idle capacity.',items:[
   ['Action-level energy estimates','active','Successful harvest, pickup, withdrawal and transfer intents include clearly labelled estimated quantities, grouped by target tile.'],
@@ -674,7 +675,7 @@ const northStarEngineering=[
  ['Validation and automated tests','done','Validation and automated tests run before deployment.'],
  ['Versioned, non-destructive Memory migrations','done','Sequential migrations run before main-loop work and preserve existing Memory.'],
  ['Pre-deployment encrypted Memory snapshots','done','Deployment archives a snapshot before code upload; deployment stops if archiving fails. Hourly backups remain scheduled.'],
- ['Decision and outcome reporting','active','Traffic, spawn and economic-policy diagnostics are recorded; broader before/after outcome measurement remains.'],
+ ['Decision and outcome reporting','active','Traffic review/construction, spawn, defence, recovery, economic-state and adaptive upgrade-budget decisions share a bounded dashboard timeline; broader outcome measurement remains.'],
  ['CPU and Memory budgets','active','CPU and serialized Memory are sampled; explicit budgets and thresholds still need work.'],
  ['Expanded spawn, role and recovery tests','active','Current tests cover diagnostics and migrations; full spawn planning and recovery coverage remain.']
 ];
