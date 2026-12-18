@@ -163,6 +163,42 @@ test('road candidates protect miner work tiles and reject walls, occupied tiles,
 });
 
 
+test('traffic decision snapshots classify approved, emerging, waiting, disconnected, blocked and pending tiles', () => {
+  const room = makeRoom();
+  room.structures.push(
+    { structureType: 'spawn', pos: { x: 20, y: 20 } },
+    { structureType: 'extension', pos: { x: 5, y: 5 } },
+    { structureType: 'road', pos: { x: 31, y: 30 } }
+  );
+  room.sites.push(
+    { structureType: 'container', pos: { x: 23, y: 20 } },
+    { structureType: 'road', pos: { x: 30, y: 30 } }
+  );
+  seedTraffic(room, {
+    '19:20': 60, '20:19': 40, '21:20': 50, '22:20': 50, '10:10': 50,
+    '5:5': 50, '30:30': 50, '31:30': 50,
+  }, 100);
+  seedConfidence(room, ['19:20', '21:20'], 2, 1000);
+  room.memory.traffic.candidateHistory['19:20'].firstSampleTick = 500;
+  room.memory.traffic.candidateHistory['21:20'].samples = 1;
+  room.memory.traffic.candidateHistory['21:20'].firstSampleTick = 1000;
+  const game = { time: 1500, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.recordCandidateSnapshot(room), true);
+  const decisions = traffic.getDecisionTiles(room);
+  const states = Object.fromEntries(decisions.map(tile => [tile.x + ':' + tile.y, tile.state]));
+  assert.equal(states['19:20'], 'approved');
+  assert.equal(states['20:19'], 'candidate');
+  assert.equal(states['21:20'], 'emerging');
+  assert.equal(states['22:20'], 'waiting');
+  assert.equal(states['10:10'], 'disconnected');
+  assert.equal(states['5:5'], 'blocked');
+  assert.equal(states['30:30'], 'pending');
+  assert.equal(states['31:30'], 'built');
+  assert.equal(room.memory.traffic.dashboardDecisionTiles.length, 8);
+});
+
 test('adaptive road placement requires repeated confidence and a high score', () => {
   const room = makeRoom();
   room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });

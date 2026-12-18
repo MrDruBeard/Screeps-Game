@@ -1,4 +1,5 @@
 const E = RESOURCE_ENERGY;
+const upgradeBudget = require('upgradeBudget');
 
 // Tiny per-tick cache so repeated room.find calls don't cost CPU for every creep
 const cache = { tick: -1, data: {} };
@@ -79,10 +80,7 @@ const utils = {
   },
 
   upgrade(creep) {
-    const controller = creep.room.controller;
-    if (controller && creep.upgradeController(controller) === ERR_NOT_IN_RANGE) {
-      creep.moveTo(controller);
-    }
+    return upgradeBudget.run(creep);
   },
 };
 

@@ -16,6 +16,7 @@ const context = {
       return { sourceContainers: () => [], controllerContainer: () => null };
     }
     if (name === 'workforceDemand') return { getSummary: () => null };
+    if (name === 'upgradeBudget') return { getSummary: () => ({ budget: 2, spent: 0, remaining: 2, share: 0.1 }) };
     throw new Error('Unexpected module: ' + name);
   },
 };
