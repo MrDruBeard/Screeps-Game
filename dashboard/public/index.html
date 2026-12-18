@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b111b"><title>Screeps · Telemetry Command</title>
+<meta name="theme-color" content="#0b111b"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><title>Screeps · Telemetry Command</title>
 <style>
 :root{color-scheme:dark;--bg:#0b111b;--panel:#121c2a;--panel2:#172436;--line:#26374b;--muted:#91a4ba;--text:#e8f0fa;--cyan:#59d5d0;--blue:#7ba8ff;--amber:#f3bd69;--red:#f17e83;--green:#7bd6a1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#1b3047 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -604,7 +604,13 @@ a{color:#8ecbd7}
 </section></main>
 <script src="analytics.js"></script>
 <script>
-const $=id=>document.getElementById(id);let backups=[];
+const missingDashboardElements=new Set();
+const missingDashboardElement=id=>{
+ if(!missingDashboardElements.has(id)){missingDashboardElements.add(id);console.error('[Dashboard] Missing element #'+id+'; this control will be skipped.');}
+ const fallback={value:'',disabled:false,checked:false,innerHTML:'',textContent:'',style:{},dataset:{},classList:{add(){},remove(){},toggle(){return false},contains(){return false}},addEventListener(){},removeEventListener(){},appendChild(){},remove(){},focus(){},querySelector(){return null},querySelectorAll(){return []},getContext(){return null},getBoundingClientRect(){return {width:0,height:0,top:0,left:0,right:0,bottom:0}},setAttribute(){},getAttribute(){return null},options:[],length:0};
+ return new Proxy(fallback,{get(target,key){if(key in target)return target[key];return ()=>{};},set(target,key,value){target[key]=value;return true;}});
+};
+const $=id=>document.getElementById(id)||missingDashboardElement(id);let backups=[];
 const fmt=(v,unit='')=>v==null?'—':Number(v).toLocaleString()+unit;const timeLabel=v=>typeof v==='number'?'Tick '+fmt(v):date(v);
 const date=v=>v?new Date(v).toLocaleString():'—';
 const COLONY_SCOPE={shard:'shard3',homeRoom:'W19N23'};
@@ -1135,7 +1141,42 @@ function totalStored(x){const e=x.structureEnergy||{};return (x.sourceContainerE
 
 function compare(a,b){const ar=activeRooms(a),br=activeRooms(b),map=new Map(ar.map(r=>[r.room,r]));const rows=br.map(r=>{const old=map.get(r.room);return '<tr><td>'+r.room+'</td><td>'+fmt(old?.spawnEnergyAvailable)+'</td><td>'+fmt(r.spawnEnergyAvailable)+'</td><td>'+delta(old?.spawnEnergyAvailable,r.spawnEnergyAvailable)+'</td><td>'+fmt(old?.sourceEnergy)+'</td><td>'+fmt(r.sourceEnergy)+'</td></tr>'}).join('');return '<table><thead><tr><th>Room</th><th>Prior spawn</th><th>Latest spawn</th><th>Change</th><th>Prior source</th><th>Latest source</th></tr></thead><tbody>'+rows+'</tbody></table><p class="note">'+date(a.capturedAt)+' → '+date(b.capturedAt)+'</p>'}
 function delta(a,b){return a==null||b==null?'—':(b-a>0?'+':'')+fmt(b-a)}
-async function load(){ $('connection').textContent='Fetching summaries…';$('refresh').disabled=true;try{const listingResponse=await fetch('https://api.github.com/repos/MrDruBeard/Screeps-Game/contents/backups?ref=telemetry-data',{headers:{Accept:'application/vnd.github+json'}});if(!listingResponse.ok)throw new Error('GitHub backup index returned HTTP '+listingResponse.status);const listing=await listingResponse.json();const files=listing.filter(file=>file.type==='file'&&file.name.endsWith('.summary.json')).sort((a,b)=>a.name.localeCompare(b.name));const loaded=await Promise.all(files.map(async file=>{const response=await fetch(file.download_url);if(!response.ok)throw new Error('Could not read '+file.name+' (HTTP '+response.status+')');const summary=await response.json();return {file:file.name,summary,archiveAvailable:listing.some(item=>item.name===file.name.replace('.summary.json','.json.gz.enc'))}}));backups=loaded.sort((a,b)=>a.summary.capturedAt.localeCompare(b.summary.capturedAt));$('connection').textContent='Archive connected';$('updated').textContent='Updated '+date(new Date().toISOString());if(!backups.length)throw new Error('No readable summary backups found in telemetry-data/backups.');render()}catch(e){$('connection').textContent='Connection issue';$('overviewMetrics').innerHTML='<div class="error">'+e.message+'</div>'}finally{$('refresh').disabled=false}}
+async function load(){
+ const connection=$('connection'),refresh=$('refresh');
+ connection.textContent='Fetching summaries…';refresh.disabled=true;
+ let archiveConnected=false,stage='backup index';
+ try{
+  const listingResponse=await fetch('https://api.github.com/repos/MrDruBeard/Screeps-Game/contents/backups?ref=telemetry-data',{headers:{Accept:'application/vnd.github+json'}});
+  if(!listingResponse.ok){
+   let detail='';try{const body=await listingResponse.clone().json();if(body&&body.message)detail=': '+body.message}catch{}
+   throw new Error('GitHub backup index returned HTTP '+listingResponse.status+detail);
+  }
+  const listing=await listingResponse.json();
+  if(!Array.isArray(listing))throw new Error('GitHub backup index returned an unexpected response (expected a file list).');
+  archiveConnected=true;
+  const files=listing.filter(file=>file&&file.type==='file'&&typeof file.name==='string'&&file.name.endsWith('.summary.json')).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!files.length)throw new Error('The archive is reachable, but no readable summary backups were found in telemetry-data/backups.');
+  stage='summary files';
+  const loaded=await Promise.all(files.map(async file=>{
+   if(!file.download_url)throw new Error('GitHub did not provide a download URL for '+file.name);
+   const response=await fetch(file.download_url);
+   if(!response.ok)throw new Error('Could not read '+file.name+' (HTTP '+response.status+')');
+   const summary=await response.json();
+   if(!summary||typeof summary!=='object')throw new Error(file.name+' did not contain a valid summary object.');
+   return {file:file.name,summary,archiveAvailable:listing.some(item=>item&&item.name===file.name.replace('.summary.json','.json.gz.enc'))};
+  }));
+  backups=loaded.sort((a,b)=>String(a.summary.capturedAt||'').localeCompare(String(b.summary.capturedAt||'')));
+  stage='dashboard rendering';
+  $('updated').textContent='Updated '+date(new Date().toISOString());
+  render();
+  connection.textContent='Archive connected';
+ }catch(e){
+  console.error('[Dashboard] '+stage+' failed:',e);
+  const message=String(e&&e.message||e||'Unknown error').slice(0,500);
+  connection.textContent=(archiveConnected?'Archive connected · dashboard error':'Connection issue')+' · '+message.slice(0,110);
+  $('overviewMetrics').innerHTML='<div class="error"><strong>'+(archiveConnected?'Dashboard rendering failed':'Could not load the backup archive')+'</strong><p>'+escapeHtml(message)+'</p><small>Details were also written to the browser console.</small></div>';
+ }finally{refresh.disabled=false}
+}
 function activateTab(id){document.querySelectorAll('.tab').forEach(b=>{const active=b.dataset.tab===id;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));if(id==='traffic-workforce')requestAnimationFrame(()=>renderTrafficHeatmap(selectedRoom('trafficRoom')));}
 document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>activateTab(button.dataset.tab)));
 document.addEventListener('click',event=>{const button=event.target.closest('[data-open-detail]');if(!button)return;activateTab('traffic-workforce');const detail=$(button.dataset.openDetail);if(detail){detail.open=true;detail.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}});
