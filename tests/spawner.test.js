@@ -143,7 +143,8 @@ test('spawner creates one reserve defender after essential pre-container roles a
 test('spawner records why a selected role is deferred and suppresses repeated identical events', () => {
   const events = [];
   const hauler = creep('hauler', ['carry']);
-  const spawner = loadSpawner({ hauler1: hauler }, events);
+  const miner = creep('miner', ['work'], { memory: { home: 'W1N1', role: 'miner', sourceId: 's1' } });
+  const spawner = loadSpawner({ hauler1: hauler, miner1: miner }, events);
   const spawn = { spawning: false, spawnCreep() { throw new Error('must not spawn an empty body'); } };
   const source = {
     id: 's1',
