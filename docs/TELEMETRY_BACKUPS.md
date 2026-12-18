@@ -4,7 +4,7 @@ This project uses scheduled GitHub Actions rather than an always-on collector.
 
 ## Schedule and collection window
 
-The workflow requests the complete Screeps Memory object from shard1 once per hour, at 17 minutes past the hour (UTC). GitHub Actions scheduled workflows can start later than their nominal time, and a scheduled run can occasionally be delayed or missed. Manual workflow dispatch remains available.
+The workflow requests the complete Screeps Memory object from shard3 once per hour, at 17 minutes past the hour (UTC). GitHub Actions scheduled workflows can start later than their nominal time, and a scheduled run can occasionally be delayed or missed. Manual workflow dispatch remains available.
 
 In-game economy observations are sampled every 100 ticks and retain the latest 250 samples per owned room. At normal tick speed this represents about 25,000 ticks, or roughly 6.9 hours. The backup therefore preserves a rolling window that overlaps the hourly snapshots. This is a bounded history, not a guarantee that every tick or every event is recorded.
 

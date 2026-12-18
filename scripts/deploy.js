@@ -3,6 +3,7 @@ const path = require('path');
 const { ScreepsAPI } = require('screeps-api');
 
 const BRANCH = process.env.SCREEPS_BRANCH || 'default';
+const SHARD = process.env.SCREEPS_SHARD || 'shard3';
 const token = process.env.SCREEPS_TOKEN;
 if (!token) {
   console.error('Missing SCREEPS_TOKEN');
@@ -10,7 +11,7 @@ if (!token) {
 }
 
 async function getCurrentTick() {
-  const response = await fetch('https://screeps.com/api/game/time?shard=shard1', {
+  const response = await fetch('https://screeps.com/api/game/time?shard=' + encodeURIComponent(SHARD), {
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error('Could not read Screeps game tick: HTTP ' + response.status);
@@ -35,7 +36,7 @@ for (const file of fs.readdirSync(srcDir)) {
   const res = await api.code.set(BRANCH, modules);
   const output = process.env.GITHUB_OUTPUT;
   if (output) fs.appendFileSync(output, 'start_tick=' + startTick + '\n');
-  console.log('Deployment started at shard1 tick', startTick);
+  console.log('Deployment started at', SHARD, 'tick', startTick);
   console.log('Uploaded modules:', Object.keys(modules).join(', '));
   console.log('Response:', JSON.stringify(res));
 })().catch(err => {
