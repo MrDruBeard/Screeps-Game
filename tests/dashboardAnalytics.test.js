@@ -241,3 +241,28 @@ test('Overview map key is visible, traffic heatmap redraws on tab activation, an
   assert.match(html, /function fillSelect\(id,rooms\)\{const el=\$\(id\);if\(!el\)return/);
   assert.match(html, /function selectedRoom\(id\)\{return \$\(id\)\?\.value/);
 });
+
+test('traffic tab shows movement and road-building decision heatmaps side by side', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  assert.match(html, /class="heatmap-pair"/);
+  assert.match(html, /id="trafficCanvas"/);
+  assert.match(html, /id="decisionCanvas"/);
+  assert.match(html, /function renderTrafficHeatmap\(roomName\)/);
+  assert.match(html, /traffic\.decisionTiles/);
+  assert.match(html, /decisionHeatLegend/);
+  for (const state of ['approved','pending','built','candidate','emerging','waiting','disconnected','blocked']) assert.ok(html.includes(state));
+});
+
+test('energy transfers use named throw and catch poses with a one-second arcing orb', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  assert.match(html, /THROWING ENERGY/);
+  assert.match(html, /CATCHING ENERGY/);
+  assert.match(html, /duration:1000,arcHeight:24/);
+  assert.match(html, /4\*item\.effect\.arcHeight\*t\*\(1-t\)/);
+  assert.match(html, /item\.model\.arms\[0\]\.rotation\.x/);
+  assert.match(html, /item\.effect\.pose==='throw'\?1:-1/);
+});
