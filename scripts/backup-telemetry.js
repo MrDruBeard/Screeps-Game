@@ -108,7 +108,14 @@ function buildSummary(memory, capturedAt, compressed) {
         sources: Array.isArray(roomMemory.layout.sources) ? roomMemory.layout.sources.slice(0, 10) : [],
         minerals: Array.isArray(roomMemory.layout.minerals) ? roomMemory.layout.minerals.slice(0, 5) : [],
         sites: Array.isArray(roomMemory.layout.sites) ? roomMemory.layout.sites.slice(0, 100) : [],
-        creeps: Array.isArray(roomMemory.layout.creeps) ? roomMemory.layout.creeps.slice(0, 100).map(creep => ({ x: creep.x, y: creep.y, role: creep.role || 'unassigned' })) : [],
+        terrainMap: typeof roomMemory.layout.terrainMap === 'string' && roomMemory.layout.terrainMap.length === 2500 ? roomMemory.layout.terrainMap : null,
+        creeps: Array.isArray(roomMemory.layout.creeps) ? roomMemory.layout.creeps.slice(0, 100).map(creep => ({ key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned' })) : [],
+        creepFrames: Array.isArray(roomMemory.layout.creepFrames) ? roomMemory.layout.creepFrames.slice(-12).map(frame => ({
+          tick: frame.tick,
+          creeps: Array.isArray(frame.creeps) ? frame.creeps.slice(0, 100).map(creep => ({
+            key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned',
+          })) : [],
+        })) : [],
       } : null,
       economySampleCount: samples.length,
       firstSampleTick: samples.length ? samples[0].tick : null,
