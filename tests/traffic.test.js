@@ -446,6 +446,22 @@ test('candidate confidence requires repeated distinct snapshots and resets after
   assert.equal(room.memory.traffic.dashboardCandidates[0].confidenceLabel, 'new');
 });
 
+test('legacy traffic Memory gets a decision overlay immediately without consuming a confidence sample', () => {
+  const room = makeRoom();
+  room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
+  seedTraffic(room, { '19:20': 30, '10:10': 20 }, 100);
+  room.memory.traffic.lastDashboardSnapshot = 1400;
+  room.memory.traffic.dashboardCandidates = [];
+  const game = { time: 1500, rooms: { W1N1: room }, creeps: {} };
+  const traffic = loadTraffic(game);
+
+  assert.equal(traffic.recordCandidateSnapshot(room), true);
+  assert.equal(room.memory.traffic.lastDashboardSnapshot, 1400);
+  assert.ok(Array.isArray(room.memory.traffic.dashboardDecisionTiles));
+  assert.equal(room.memory.traffic.dashboardDecisionTiles.length, 2);
+  assert.equal(traffic.recordCandidateSnapshot(room), false);
+});
+
 test('candidate confidence snapshots are throttled and planned infrastructure stays separate', () => {
   const room = makeRoom();
   room.structures.push({ structureType: 'spawn', pos: { x: 20, y: 20 } });
