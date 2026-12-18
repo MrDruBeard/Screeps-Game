@@ -34,13 +34,13 @@ This document is the long-term direction for the project. It is a roadmap, not a
 
 ### 1.3 Safe road construction
 
-- [ ] Wire traffic-scored adaptive road placement into the main loop. A guarded placement function and its caps exist, but the live loop does not currently call it.
-- [ ] Enable construction only for eligible, repeatedly travelled tiles after reviewing live candidate quality.
+- [x] Wire traffic-scored adaptive road placement into the live main loop; the legacy broad fallback road planner is skipped.
+- [x] Enable guarded construction for eligible traffic tiles using live policy B: movement share ≥ 0.35%, at least 8 movement hits, 2 qualifying confidence snapshots, within 2 tiles of a completed road or owned infrastructure, and score ≥ 300.
 - [x] Candidate scoring protects source/container and current miner work positions.
 - [x] Candidate scoring checks terrain, structures, construction sites, and useful connectivity.
-- [ ] Validate global/per-room construction-site headroom, pending-road limits, and per-interval placement caps in the live placement path before enabling it.
-- [x] Preserve the original spawn-to-source/controller road planner as a fallback when adaptive candidates are unavailable.
-- [ ] Collect and review completed-road and post-build traffic outcomes. The sampling code exists but is not currently called by the main loop.
+- [x] Enforce construction-site headroom, a hard maximum of 8 pending road sites globally, the room-level cap, and a maximum of 3 new road sites per 500 ticks.
+- [x] Keep construction decisions observable through candidate explanations, decision overlays, and bounded road outcome telemetry.
+- [ ] Review completed-road and post-build traffic outcomes over time; direct travel-time and delivery-impact evidence is still needed.
 
 ### 1.4 Validate the benefit
 

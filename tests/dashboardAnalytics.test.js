@@ -56,3 +56,20 @@ test('dashboard client script parses as JavaScript', () => {
   assert.ok(moduleStart >= '<script type="module">'.length && moduleEnd > moduleStart);
   assert.doesNotThrow(() => new Function(html.slice(moduleStart, moduleEnd)));
 });
+
+
+test('dashboard describes the active adaptive road policy B without stale thresholds', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  assert.match(html, /0\.35%/);
+  assert.match(html, /2 qualifying snapshots/);
+  assert.match(html, /within 2 tiles/);
+  assert.match(html, /score at least 300/);
+  assert.match(html, /3 new sites per 500 ticks/);
+  assert.match(html, /8 pending globally/);
+  assert.doesNotMatch(html, /1% of the room[’']s recorded moves/);
+  assert.doesNotMatch(html, /scoring at least 500/);
+  assert.doesNotMatch(html, /3 distinct snapshots/);
+  assert.doesNotMatch(html, /maximum 2 new sites per 500 ticks/);
+});
