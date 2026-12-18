@@ -78,7 +78,7 @@ test('spawner fills builder demand before adding controller upgraders', () => {
 
   const builderPlan = spawner.nextPlan(room, {}, sources, true, 3);
   assert.equal(builderPlan.role, 'builder');
-  assert.equal(builderPlan.body.length, 3); // body uses currently available energy, not full capacity
+  assert.equal(builderPlan.body.length, 4); // 2 WORK + 1 CARRY + 1 MOVE at 300 energy
 
   gameCreeps.builder1 = creep('builder', ['work', 'carry', 'move']);
   gameCreeps.builder2 = creep('builder', ['work', 'carry', 'move']);
