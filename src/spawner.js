@@ -227,16 +227,16 @@ module.exports = {
       trySpawn(room, spawn, plan);
       return;
     }
-    recordSpawnDecision(room, 'no-plan',
-      'No spawn request: current active/spawning role coverage meets the targets for this room phase and construction workload.');
-
     // Keep one inexpensive ranged guard in reserve once essential economy roles
     // are staffed. It waits near the spawn and only engages detected hostiles.
     const defenders = creepsOf(room, 'defender').filter(alive);
     if (defenders.length < 1) {
       const body = bodyDefender(room.energyAvailable);
-      if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {},
+      trySpawn(room, spawn, { role: 'defender', body, memory: {},
         reason: 'Essential role targets are met; maintain one low-cost ranged reserve defender' });
+    } else {
+      recordSpawnDecision(room, 'no-plan',
+        'No spawn request: core role targets and reserve defender coverage are currently satisfied.');
     }
   },
   activateSafeModeIfThreatened,
