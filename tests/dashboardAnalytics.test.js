@@ -100,11 +100,11 @@ test('dashboard exposes all five read-only operations analyses', () => {
     'Creep efficiency', 'Energy logistics', 'Idle-time watchlist',
     'Road effectiveness', 'Workforce balance',
   ]) assert.ok(html.includes(heading), 'missing operations panel: ' + heading);
-  assert.match(html, /<script src="analytics\\.js"><\\/script>/);
-  assert.match(html, /ScreepsAnalytics\\.analyzeRoom/);
-  assert.match(html, /function renderOperations\\(/);
-  assert.match(analytics, /travelIntentPercent/);
-  assert.match(analytics, /roadRecords/);
-  assert.match(analytics, /idleWatchlist/);
-  assert.match(html, /does not issue spawn requests or alter role priorities/);
+  assert.ok(html.includes('<script src="analytics.js"></script>'));
+  assert.ok(html.includes('ScreepsAnalytics.analyzeRoom'));
+  assert.ok(html.includes('function renderOperations('));
+  assert.ok(analytics.includes('travelIntentPercent'));
+  assert.ok(analytics.includes('roadRecords'));
+  assert.ok(analytics.includes('idleWatchlist'));
+  assert.ok(html.includes('does not issue spawn requests or alter role priorities'));
 });
