@@ -109,7 +109,7 @@ test('summary exports bounded room layout coordinates without creep names', () =
     sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
     terrainMap: '0'.repeat(2500),
     creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null }],
-    creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target' }] }],
+    creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target', energyAmount: null, energyAmountKind: null }] }],
   });
   assert.equal(JSON.stringify(summary).includes('private-name'), false);
 });
