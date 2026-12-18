@@ -816,7 +816,7 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
    const key=new THREE.DirectionalLight(0xfff0d7,3.1);key.position.set(-110,180,90);scene.add(key);
    const fill=new THREE.DirectionalLight(0x8ddce8,1.25);fill.position.set(100,75,100);scene.add(fill);
    const rim=new THREE.DirectionalLight(0x72d7e8,1.7);rim.position.set(120,90,-120);scene.add(rim);
-   const camera=new THREE.OrthographicCamera(0,500,0,330,.1,2000);const angle=Math.atan2(38,10),cos=Math.cos(angle);camera.up.set(0,0,-1);camera.position.set(250,10,165/cos+38);camera.lookAt(250,0,165/cos);
+   const camera=new THREE.OrthographicCamera(0,500,0,330,.1,2000);const angle=Math.atan2(38,10),cos=Math.cos(angle);camera.up.set(0,Math.sin(angle),-Math.cos(angle));camera.position.set(250,10,165/cos+38);camera.lookAt(250,0,165/cos);
    const entries=new Map();
    svg.querySelectorAll('.iso-creep[data-creep-key]').forEach(el=>{const key=el.getAttribute('data-creep-key');if(!key||entries.has(key))return;const sprite=el.querySelector('.cryptid-sprite');const role=[...(sprite?.classList||[])].find(c=>c.startsWith('cryptid-')&&c!=='cryptid-sprite')?.slice(8)||'other';const model=makeCreature(role);scene.add(model.root);entries.set(key,{el,model});});
    if(!entries.size){renderer.dispose();canvas.remove();badge.remove();sceneEl.classList.remove('three-ready');return;}
