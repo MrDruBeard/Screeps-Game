@@ -135,6 +135,7 @@ function buildSummary(memory, capturedAt, compressed) {
         nearReplacement: latest.creeps.nearReplacement,
       } : null,
       workforceDemand: latest ? latest.workforceDemand || null : null,
+      controllerUpgrade: latest ? latest.controllerUpgrade || null : null,
       controller: latest ? latest.controller || null : null,
       health: latest ? {
         ticksToDowngrade: latest.controller && latest.controller.ticksToDowngrade,
@@ -151,6 +152,8 @@ function buildSummary(memory, capturedAt, compressed) {
         tiles,
         candidates: Array.isArray(trafficMemory.dashboardCandidates)
           ? trafficMemory.dashboardCandidates.slice(0, 10) : [],
+        decisionTiles: Array.isArray(trafficMemory.dashboardDecisionTiles)
+          ? trafficMemory.dashboardDecisionTiles.slice(0, 200) : [],
         candidateSampleTick: trafficMemory.lastDashboardSnapshot || null,
         candidateSampleAge: trafficMemory.lastDashboardSnapshot
           ? Math.max(0, (latest ? latest.tick : 0) - trafficMemory.lastDashboardSnapshot) : null,
