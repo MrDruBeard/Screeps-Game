@@ -262,6 +262,10 @@ Make population decisions understandable and measure whether they improve the ro
 - [x] Export the 301-tick action timeline through encrypted telemetry backups without exposing creep names.
 - [x] Preserve the full 250-sample economy window in readable telemetry summaries (about 6.9 hours at the 100-tick sample interval).
 - [x] Show each creep's current action in the 3D scene and animate energy movement between creeps and their interaction targets.
+- [x] Show each 3D creep's current energy/capacity, abbreviated role, and current action/decision in a compact A/B R D label.
+- [x] Make the 3D map legend reflect the active layer: traffic intensity, only the road-decision states present, or base map objects when overlays are off.
+- [x] Make traffic heatmap and road-decision overlays mutually exclusive while allowing both to be switched off.
+- [x] Visually distinguish completed roads from road construction sites in the 3D scene.
 - [ ] Monitor Memory size and CPU after deployment; compact records and the bounded frame cap should keep the additional per-tick history within budget.
 
 ## Cross-cutting engineering work
