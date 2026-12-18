@@ -38,6 +38,9 @@ test('road construction sites retain their structure type and use a distinct 3D 
   assert.ok(html.includes('siteType:p.type'));
   assert.ok(html.includes("p.type==='site'&&p.siteType==='road'"));
   assert.ok(html.includes("if(p.type==='road')"));
+  assert.ok(html.includes('new THREE.Color(0x929b9d).offsetHSL(0,0,tone/260)'));
+  assert.ok(html.includes('const jointMat=new THREE.MeshStandardMaterial({color:0x536267,roughness:1})'));
+  assert.ok(html.includes('const edgeMat=new THREE.MeshStandardMaterial({color:0xc1cbca,roughness:.8})'));
 });
 
 test('3D structure badges show bounded store summaries and construction progress', () => {
@@ -49,6 +52,7 @@ test('3D structure badges show bounded store summaries and construction progress
 
 test('3D labels use fixed in-world sizing and tight text-fit badges', () => {
   assert.ok(html.includes('label.sprite.scale.set(c.width*.025,c.height*.025,1)'));
+  assert.ok(html.includes('const fontSize=84,padX=48,padY=28'), 'badge text and padding should be doubled together');
   assert.ok(html.includes('c.width=Math.max(8,textWidth+padX*2)'));
   assert.ok(html.includes('c.height=Math.max(8,textHeight+padY*2)'));
   assert.ok(!html.includes('worldPerPixel'));
