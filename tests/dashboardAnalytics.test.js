@@ -195,8 +195,8 @@ test('dashboard navigation is consolidated into two focused destinations', () =>
   assert.match(html, /id="detail-workforce"/);
   assert.match(html, /data-open-detail=/);
   assert.match(html, /id="colonyMaps" class="colony-map-grid"/);
-  assert.match(html, /Traffic heatmap: On/);
-  assert.match(html, /Decision heatmap: Off/);
+  assert.match(html, /Traffic: On/);
+  assert.match(html, /Roads: Off/);
   assert.match(html, /aria-pressed="false"/);
   assert.match(html, /prefers-reduced-motion:reduce/);
 });
@@ -211,4 +211,18 @@ test('dashboard exposes bounded telemetry loop errors without treating coverage 
   assert.match(html, /No game-loop errors recorded in this archived snapshot/);
   assert.match(html, /Missing frames are still tracked separately as coverage gaps/);
   assert.match(backup, /memory\.telemetryErrors\.slice\(-12\)/);
+});
+
+
+test('map controls stay outside the viewport, legend is compact, and chart ignores null points', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  assert.match(html, /points\)\?points:\[\]\)\.filter\(p=>p&&typeof p\.value==='number'/);
+  assert.match(html, /\.iso-scene \.world3d-controls\{position:relative;inset:auto/);
+  assert.match(html, /<details class="map-key">/);
+  assert.doesNotMatch(html, /<div class="cryptid-legend"/);
+  assert.match(html, /Traffic: On/);
+  assert.match(html, /Roads: Off/);
+  assert.match(html, /@media\(max-width:700px\)\{[\s\S]*?\.command-map-section\{padding:7px\}/);
 });

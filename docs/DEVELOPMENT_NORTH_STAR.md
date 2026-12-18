@@ -387,3 +387,12 @@ This is telemetry-only instrumentation. It does not change the action result, mo
 - Loop failures are stored as at most 12 compact records in `Memory.telemetryErrors` with tick, phase, error name, and a bounded message. Encrypted telemetry backups export only those bounded fields; no stack traces or creep names are included.
 - The dashboard navigation is consolidated into Overview and Traffic & Workforce. The 3D colony view is the primary Overview surface, with its traffic heatmap and decision overlays controlled directly on the map. Supporting analysis is grouped into collapsible topic sections.
 - This is observability and presentation only. It does not change creep task selection, movement, role allocation, spawning, economy policy, defence, or adaptive road construction.
+
+
+### Mobile map and dashboard rendering refinement — 2026-12-18
+
+- The Overview map controls now occupy a dedicated bar below the map viewport rather than obscuring terrain, structures, or creeps. Control labels are shortened for narrow screens.
+- The map key is collapsed by default and groups objects and overlays into a small set of categories rather than repeating every creep role and road-decision state.
+- Mobile map layout reduces nested horizontal padding and increases the map's usable width. The initial 3D camera framing is closer on mobile and desktop.
+- Historical chart rendering now skips null or malformed data points before reading their values, preventing a single missing sample from breaking the Overview.
+- Presentation and defensive dashboard rendering only; no Screeps bot behaviour or telemetry schema changed.
