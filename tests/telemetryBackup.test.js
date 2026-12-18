@@ -114,6 +114,19 @@ test('summary exports bounded room layout coordinates without creep names', () =
   assert.equal(JSON.stringify(summary).includes('private-name'), false);
 });
 
+test('summary exports cargo balance and working mode from compact creep tuples', () => {
+  const memory = { rooms: { W1N1: {
+    layout: { creepFrames: [{ tick: 1, creeps: [['id', 1, 2, 'hauler', 'idle', null, null, null, null, null, null, null, null, 40, 100, true]] }] },
+    economy: { samples: [{ tick: 1, logistics: { droppedPiles: [{ x: 3, y: 4, amount: 120 }], droppedPilesOmitted: 0, deliveryCapacity: { totalFree: 0 } } }] },
+  } } };
+  const room = telemetry.buildSummary(memory, '2026-12-17T12:00:00.000Z', Buffer.from('gzip')).rooms[0];
+  assert.equal(room.layout.creepFrames[0].creeps[0].cargoEnergy, 40);
+  assert.equal(room.layout.creepFrames[0].creeps[0].cargoCapacity, 100);
+  assert.equal(room.layout.creepFrames[0].creeps[0].working, true);
+  assert.equal(room.logistics.droppedPiles[0].amount, 120);
+  assert.equal(room.logistics.deliveryCapacity.totalFree, 0);
+});
+
 test('summary expands 301 compact per-tick creep frames for 15-minute playback', () => {
   const frames = Array.from({ length: 350 }, (_, index) => ({
     tick: index,
