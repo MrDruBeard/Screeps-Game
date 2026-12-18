@@ -2,6 +2,7 @@ const UPGRADE_ENERGY_SHARE = 0.10;
 const SOURCE_ENERGY_CAPACITY = 3000;
 const SOURCE_REGEN_TICKS = 300;
 const E = RESOURCE_ENERGY;
+const activity = require('activity');
 
 function calculateBudget(room) {
   const sourceCount = room.find(FIND_SOURCES).length;
@@ -44,8 +45,9 @@ function run(creep) {
   if (state.spent + energyCost > state.budget) return false;
 
   const result = creep.upgradeController(controller);
+  activity.recordResult(creep, 'upgrade', controller, result, 'creep_to_target');
   if (result === OK) state.spent += energyCost;
-  else if (result === ERR_NOT_IN_RANGE) creep.moveTo(controller);
+  else if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, controller, 'upgrade'); creep.moveTo(controller); }
   return result === OK;
 }
 

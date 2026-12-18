@@ -95,9 +95,9 @@ test('summary exports bounded room layout coordinates without creep names', () =
       structures: [{ x: 10, y: 12, type: 'road' }, { x: 11, y: 12, type: 'spawn' }],
       sources: [{ x: 5, y: 8 }], minerals: [{ x: 40, y: 40 }],
       sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
-      creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', name: 'private-name' }],
+      creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', targetX: 20, targetY: 12, direction: 'creep_to_target', name: 'private-name' }],
       terrainMap: '0'.repeat(2500),
-      creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler' }] }],
+      creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', targetX: 20, targetY: 12, direction: 'creep_to_target' }] }],
     },
     economy: { samples: [{ tick: 900 }] },
   } } };
@@ -108,26 +108,28 @@ test('summary exports bounded room layout coordinates without creep names', () =
     sources: [{ x: 5, y: 8 }], minerals: [{ x: 40, y: 40 }],
     sites: [{ x: 12, y: 12, type: 'extension', progress: 20, progressTotal: 100 }],
     terrainMap: '0'.repeat(2500),
-    creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler' }],
-    creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler' }] }],
+    creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target' }],
+    creepFrames: [{ tick: 900, creeps: [{ key: 'creep-id-1', x: 13, y: 12, role: 'hauler', action: 'transfer', detail: null, targetId: null, targetX: 20, targetY: 12, targetType: null, direction: 'creep_to_target' }] }],
   });
   assert.equal(JSON.stringify(summary).includes('private-name'), false);
 });
 
-test('summary preserves up to 15 minutes of creep frames', () => {
-  const frames = Array.from({ length: 180 }, (_, index) => ({
-    tick: index * 2,
-    creeps: [{ key: 'creep-id', x: index % 50, y: 10, role: 'hauler' }],
+test('summary preserves 151 consecutive per-tick creep frames', () => {
+  const frames = Array.from({ length: 301 }, (_, index) => ({
+    tick: index,
+    creeps: [{ key: 'creep-id', x: index % 50, y: 10, role: 'hauler', action: 'travel', detail: 'transfer' }],
   }));
   const memory = { rooms: { W1N1: {
-    layout: { tick: 358, structures: [], sources: [], creepFrames: frames },
-    economy: { samples: [{ tick: 358 }] },
+    layout: { tick: 300, structures: [], sources: [], creepFrames: frames },
+    economy: { samples: [{ tick: 300 }] },
   } } };
   const summary = telemetry.buildSummary(memory, '2026-12-17T12:00:00.000Z', Buffer.from('gzip'));
   const retained = summary.rooms[0].layout.creepFrames;
   assert.equal(retained.length, 151);
-  assert.equal(retained[0].tick, 58);
-  assert.equal(retained[150].tick, 358);
+  assert.equal(retained[0].tick, 150);
+  assert.equal(retained[150].tick, 300);
+  assert.equal(retained[150].creeps[0].action, 'travel');
+  assert.equal(retained[150].creeps[0].detail, 'transfer');
   assert.equal(JSON.stringify(retained).includes('creep-name'), false);
 });
 

@@ -15,6 +15,10 @@ const context = {
   WORK: 'work',
   OK: 0,
   ERR_NOT_IN_RANGE: -9,
+  require(name) {
+    if (name !== 'activity') throw new Error('Unexpected module: ' + name);
+    return { recordResult() {}, travel() {} };
+  },
 };
 const filename = path.join(__dirname, '..', 'src', 'upgradeBudget.js');
 vm.runInNewContext(fs.readFileSync(filename, 'utf8'), context, { filename });

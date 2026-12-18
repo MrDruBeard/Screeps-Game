@@ -109,11 +109,21 @@ function buildSummary(memory, capturedAt, compressed) {
         minerals: Array.isArray(roomMemory.layout.minerals) ? roomMemory.layout.minerals.slice(0, 5) : [],
         sites: Array.isArray(roomMemory.layout.sites) ? roomMemory.layout.sites.slice(0, 100) : [],
         terrainMap: typeof roomMemory.layout.terrainMap === 'string' && roomMemory.layout.terrainMap.length === 2500 ? roomMemory.layout.terrainMap : null,
-        creeps: Array.isArray(roomMemory.layout.creeps) ? roomMemory.layout.creeps.slice(0, 100).map(creep => ({ key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned' })) : [],
+        creeps: Array.isArray(roomMemory.layout.creeps) ? roomMemory.layout.creeps.slice(0, 100).map(creep => ({
+          key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned',
+          action: creep.action || 'idle', detail: creep.detail || null,
+          targetId: creep.targetId || null, targetX: Number.isInteger(creep.targetX) ? creep.targetX : null,
+          targetY: Number.isInteger(creep.targetY) ? creep.targetY : null,
+          targetType: creep.targetType || null, direction: creep.direction || null,
+        })) : [],
         creepFrames: Array.isArray(roomMemory.layout.creepFrames) ? roomMemory.layout.creepFrames.slice(-151).map(frame => ({
           tick: frame.tick,
           creeps: Array.isArray(frame.creeps) ? frame.creeps.slice(0, 100).map(creep => ({
             key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned',
+            action: creep.action || 'idle', detail: creep.detail || null,
+            targetId: creep.targetId || null, targetX: Number.isInteger(creep.targetX) ? creep.targetX : null,
+            targetY: Number.isInteger(creep.targetY) ? creep.targetY : null,
+            targetType: creep.targetType || null, direction: creep.direction || null,
           })) : [],
         })) : [],
       } : null,

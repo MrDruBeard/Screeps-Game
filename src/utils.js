@@ -1,5 +1,6 @@
 const E = RESOURCE_ENERGY;
 const upgradeBudget = require('upgradeBudget');
+const activity = require('activity');
 
 // Tiny per-tick cache so repeated room.find calls don't cost CPU for every creep
 const cache = { tick: -1, data: {} };
@@ -61,15 +62,22 @@ const utils = {
 
     if (target) {
       if (target.store[E] > 0) {
-        if (creep.withdraw(target, E) === ERR_NOT_IN_RANGE) creep.moveTo(target);
+        const result = creep.withdraw(target, E);
+        activity.recordResult(creep, 'withdraw', target, result, 'target_to_creep');
+        if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, target, 'withdraw'); creep.moveTo(target); }
       } else if (!creep.pos.inRangeTo(target, 2)) {
+        activity.travel(creep, target, 'waiting_for_energy');
         creep.moveTo(target); // wait near it until haulers refill it
       }
       return;
     }
 
     const source = creep.pos.findClosestByPath(FIND_SOURCES_ACTIVE);
-    if (source && creep.harvest(source) === ERR_NOT_IN_RANGE) creep.moveTo(source);
+    if (source) {
+      const result = creep.harvest(source);
+      activity.recordResult(creep, 'harvest', source, result, 'source_to_creep');
+      if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, source, 'harvest'); creep.moveTo(source); }
+    }
   },
 
   // Flip creep.memory.working based on energy level. Returns true if it should be working.

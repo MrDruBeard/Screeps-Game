@@ -249,6 +249,15 @@ Make population decisions understandable and measure whether they improve the ro
 
 ---
 
+## Creep movement and activity observability
+
+- [x] Capture owned-creep positions once per game tick after role intents are selected.
+- [x] Record the current action intent and target coordinates for travel, harvesting, pickup, withdrawal, transfer, building, upgrading, healing, and attacking.
+- [x] Keep the dashboard frame history bounded to 151 consecutive ticks per room (roughly 7.5 minutes at normal tick speed) to limit persistent Memory growth.
+- [x] Export the action timeline through encrypted telemetry backups without exposing creep names.
+- [x] Show each creep's current action in the 3D scene and animate energy movement between creeps and their interaction targets.
+- [ ] Monitor Memory size and CPU after deployment; adjust the frame cap if the additional per-tick records become material.
+
 ## Cross-cutting engineering work
 
 - [x] Keep validation workflow and automated tests running before deployment.
