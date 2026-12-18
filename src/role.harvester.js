@@ -1,4 +1,5 @@
 const utils = require('utils');
+const activity = require('activity');
 
 function assignSource(creep) {
   const sources = creep.room.find(FIND_SOURCES);
@@ -22,14 +23,20 @@ module.exports = {
           s.store.getFreeCapacity(RESOURCE_ENERGY) > 0,
       });
       if (target) {
-        if (creep.transfer(target, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE) creep.moveTo(target);
+        const result = creep.transfer(target, RESOURCE_ENERGY);
+        activity.recordResult(creep, 'transfer', target, result, 'creep_to_target');
+        if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, target, 'transfer'); creep.moveTo(target); }
       } else {
         utils.upgrade(creep); // everything is full, so help upgrade
       }
     } else {
       if (!creep.memory.sourceId || !Game.getObjectById(creep.memory.sourceId)) assignSource(creep);
       const source = Game.getObjectById(creep.memory.sourceId);
-      if (source && creep.harvest(source) === ERR_NOT_IN_RANGE) creep.moveTo(source);
+      if (source) {
+        const result = creep.harvest(source);
+        activity.recordResult(creep, 'harvest', source, result, 'source_to_creep');
+        if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, source, 'harvest'); creep.moveTo(source); }
+      }
     }
   },
 };
