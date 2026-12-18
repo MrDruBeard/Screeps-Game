@@ -9,13 +9,14 @@ test('records successful creep actions with target and energy direction', () => 
   global.OK = 0;
   global.ERR_NOT_IN_RANGE = -9;
   const activity = require('../src/activity');
-  const creep = { memory: {} };
-  const target = { id: 'target-1', pos: { x: 18, y: 22 }, structureType: 'storage' };
+  const creep = { memory: {}, store: { energy: 50, getUsedCapacity: () => 50 } };
+  const target = { id: 'target-1', pos: { x: 18, y: 22 }, structureType: 'storage',
+    store: { getFreeCapacity: () => 100 } };
   activity.recordResult(creep, 'transfer', target, OK, 'creep_to_target');
   assert.deepEqual(creep.memory.__dashboardAction, {
     tick: 42, action: 'transfer', targetId: 'target-1',
     targetX: 18, targetY: 22, targetType: 'storage',
-    direction: 'creep_to_target', detail: null,
+    direction: 'creep_to_target', detail: null, energyAmount: 50, energyAmountKind: 'estimated',
   });
 });
 
@@ -72,7 +73,7 @@ test('reporter captures creep positions and actions on consecutive game ticks', 
   assert.equal(room.memory.layout.creepFrames[0].creeps[0][4], 'transfer');
   assert.equal(room.memory.layout.creepFrames[0].creeps[0][7], 12);
   assert.equal(room.memory.layout.creepFrames[1].creeps[0][4], 'travel');
-  assert.equal(room.memory.layout.creepFrames[0].creeps[0].length, 11);
+  assert.equal(room.memory.layout.creepFrames[0].creeps[0].length, 13);
   assert.equal(room.memory.layout.creeps[0].x, 11);
 });
 
@@ -88,6 +89,6 @@ test('records non-range action errors as blocked instead of idle', () => {
   assert.deepEqual(creep.memory.__dashboardAction, {
     tick: 44, action: 'blocked', targetId: 'container-1',
     targetX: 8, targetY: 12, targetType: 'container',
-    direction: null, detail: 'withdraw:-8',
+    direction: null, detail: 'withdraw:-8', energyAmount: null, energyAmountKind: null,
   });
 });
