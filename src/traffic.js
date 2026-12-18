@@ -43,7 +43,10 @@ function getMemory(room) {
   mem.candidateHistory = mem.candidateHistory && typeof mem.candidateHistory === 'object'
     ? mem.candidateHistory : {};
   mem.decisionEvents = Array.isArray(mem.decisionEvents) ? mem.decisionEvents : [];
-  mem.decayConfig = { interval: DECAY_INTERVAL, aggregateFactor: DECAY_FACTOR, tileFactor: TILE_DECAY_FACTOR };
+  if (!mem.decayConfig || mem.decayConfig.interval !== DECAY_INTERVAL ||
+      mem.decayConfig.aggregateFactor !== DECAY_FACTOR || mem.decayConfig.tileFactor !== TILE_DECAY_FACTOR) {
+    mem.decayConfig = { interval: DECAY_INTERVAL, aggregateFactor: DECAY_FACTOR, tileFactor: TILE_DECAY_FACTOR };
+  }
   return mem;
 }
 
