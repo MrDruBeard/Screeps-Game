@@ -113,3 +113,21 @@ test('dashboard exposes all five read-only operations analyses', () => {
   assert.ok(analytics.includes('blockedActions'));
   assert.ok(html.includes('does not issue spawn requests or alter role priorities'));
 });
+
+
+test('3D decision overlay is ground-level and depth-occluded like the heatmap', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  const start = html.indexOf('const decisionData=');
+  const end = html.indexOf('const animated=[]', start);
+  assert.ok(start >= 0 && end > start, 'decision overlay renderer should exist');
+  const decisions = html.slice(start, end);
+  assert.ok(decisions.includes('new THREE.BoxGeometry(TILE*.96,.045,TILE*.96)'));
+  assert.ok(decisions.includes('depthTest:true'));
+  assert.ok(decisions.includes('dummy.position.set((p.x-HALF)*TILE,.045,(p.y-HALF)*TILE)'));
+  assert.ok(decisions.includes('mesh.renderOrder=3'));
+  assert.ok(!decisions.includes('depthTest:false'));
+  assert.ok(!decisions.includes('mesh.renderOrder=10'));
+  assert.ok(!decisions.includes('TILE*.96,.16'));
+});
