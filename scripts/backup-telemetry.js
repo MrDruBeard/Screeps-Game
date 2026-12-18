@@ -111,10 +111,6 @@ function buildSummary(memory, capturedAt, compressed) {
         terrainMap: typeof roomMemory.layout.terrainMap === 'string' && roomMemory.layout.terrainMap.length === 2500 ? roomMemory.layout.terrainMap : null,
         creeps: Array.isArray(roomMemory.layout.creeps) ? roomMemory.layout.creeps.slice(0, 100).map(creep => ({
           key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned',
-            action: creep.action || 'idle', detail: creep.detail || null,
-            targetId: creep.targetId || null, targetX: Number.isInteger(creep.targetX) ? creep.targetX : null,
-            targetY: Number.isInteger(creep.targetY) ? creep.targetY : null,
-            targetType: creep.targetType || null, direction: creep.direction || null,
           action: creep.action || 'idle', detail: creep.detail || null,
           targetId: creep.targetId || null, targetX: Number.isInteger(creep.targetX) ? creep.targetX : null,
           targetY: Number.isInteger(creep.targetY) ? creep.targetY : null,
@@ -124,6 +120,10 @@ function buildSummary(memory, capturedAt, compressed) {
           tick: frame.tick,
           creeps: Array.isArray(frame.creeps) ? frame.creeps.slice(0, 100).map(creep => ({
             key: creep.key || null, x: creep.x, y: creep.y, role: creep.role || 'unassigned',
+            action: creep.action || 'idle', detail: creep.detail || null,
+            targetId: creep.targetId || null, targetX: Number.isInteger(creep.targetX) ? creep.targetX : null,
+            targetY: Number.isInteger(creep.targetY) ? creep.targetY : null,
+            targetType: creep.targetType || null, direction: creep.direction || null,
           })) : [],
         })) : [],
       } : null,
