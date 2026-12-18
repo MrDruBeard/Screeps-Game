@@ -319,3 +319,44 @@ The first demand-calculation step is intentionally diagnostic; it does not issue
 - Hauler reporting compares active/spawning/near-replacement CARRY capacity against the existing distance-based estimate used by the spawner. If any source distance is missing, the room-wide hauler requirement is reported as unknown rather than inventing a value.
 - These estimates are an initial baseline, not a complete throughput model. Source output, round-trip travel time, container trends per source, and actual delivery utilization remain future improvements. A near-replacement creep is shown separately and is not counted as dependable active/spawning capacity.
 - All calculations are read-only and are produced when the normal room report is printed.
+
+
+## Operations analytics addendum — 2026-12-18
+
+This addendum supersedes the older 2026-12-17 implementation notes where they describe adaptive road construction as inactive. The live room uses approved road policy B, with a maximum of 8 pending road construction sites globally.
+
+### Five read-only operational views
+
+The dashboard now includes an Operations analysis tab covering:
+
+1. **Creep efficiency:** per-role action-frame ratios for work, travel intent, actual position changes, and idle time. Travel intent is not treated as proof that a creep moved; movement is measured by comparing consecutive positions.
+2. **Energy logistics:** counts of recorded harvest, pickup, withdrawal, and transfer action ticks, grouped by target type and tile. These are interaction counts, not energy quantities or throughput measurements.
+3. **Idle-time watchlist:** highlights non-defender creeps with at least 30 observed frames and at least 50% idle action frames. Defenders are excluded from the watchlist because standby is expected. The threshold is a review prompt, not an automatic declaration of wasted capacity.
+4. **Road effectiveness:** reports placed/completed/pending roads and compares the recorded pre-build tile-traffic proxy with the later sample. The comparison is explicitly not normalized for time, traffic decay, travel time, or delivery speed; it cannot alone prove a road improved efficiency.
+5. **Workforce balance:** compares the live roster with report-only per-source miner WORK and distance-based hauler CARRY estimates, plus construction workload and replacement counts. Recommendations are diagnostic only.
+
+### Data and safety boundaries
+
+- The analyses use the latest archived per-tick creep window (up to 301 frames) and the latest economy/workforce sample.
+- Missing tick intervals are detected and shown rather than silently treated as complete.
+- Per-creep identifiers are shown only as temporary dashboard labels; creep names are not exported.
+- Road outcome records are exported as a bounded, name-free list of at most 50 records per room.
+- Energy action counts do not represent energy amounts. Exact delivered quantities and per-source throughput still require additional instrumentation.
+- Road traffic-before/after values are tile-hit proxies affected by the traffic decay and observation windows. Direct route-time or delivery-impact measurements remain future work.
+- No changes are made to creep roles, movement, spawning, energy allocation, defence, or adaptive road placement by these analytics.
+
+### Initial live baseline
+
+The 2026-12-18 12:28 UTC backup for shard3 room W19N23 contained 301 consecutive creep frames with no missing ticks, 13 creeps in the latest position snapshot, and 14 in the workforce sample (including one spawning). Average CPU across retained economy samples was 3.82, with latest sampled CPU 4.72 / 20 and CPU bucket 10,000. Serialized Memory was approximately 660 KB.
+
+Within that 301-frame window, recorded action frames included 1,651 idle, 1,308 travel-intent, 602 harvest, 400 upgrade, 71 build, 31 withdraw, 8 transfer, and 1 pickup. These are per-creep action-frame counts, not energy quantities. The initial review suggests examining hauler idle frames and miner WORK coverage, but the analytics intentionally does not change the roster.
+
+The same backup reported 8 completed roads, 3 pending road sites, and 11 total recorded placements. No 5,000-tick road outcome samples were present yet, so no road-benefit conclusion is justified.
+
+### Next measurement improvements
+
+- Add explicit carried-energy amounts to successful pickup, withdrawal, and transfer telemetry where the Screeps API exposes reliable values.
+- Record per-source container fill and delivery demand separately rather than relying only on room-wide aggregate stock.
+- Add travel-intent versus actual movement stall durations and route-level journey summaries.
+- Collect enough post-build road samples before evaluating traffic changes; later add route-time/delivery comparisons if reliable measurements can be obtained.
+- Keep all five dashboards observational until their metrics have been validated against live examples.
