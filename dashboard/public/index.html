@@ -466,7 +466,7 @@ function renderRoomMap(layout,roomName='Colony',traffic={}){
  }).join('');
  const motionFrames=(Array.isArray(layout.creepFrames)?layout.creepFrames:[]).map(frame=>({
   tick:frame.tick,
-  creeps:(Array.isArray(frame.creeps)?frame.creeps:[]).filter(p=>valid(p)&&p.key).map(p=>{const q=pt(p);return {key:p.key,x:q.x,y:q.y-2.1*Math.max(.9,Math.min(1.55,unit))};})
+  creeps:(Array.isArray(frame.creeps)?frame.creeps:[]).filter(p=>valid(p)&&p.key).map(p=>{const q=pt(p);return {key:p.key,x:q.x,y:q.y-2.1*Math.max(1.35,Math.min(2.25,unit*1.5))};})
  }));
  const boundary=[{x:minX-.5,y:minY-.5},{x:maxX+.5,y:minY-.5},{x:maxX+.5,y:maxY+.5},{x:minX-.5,y:maxY+.5}].map(p=>{const q=pt(p);return q.x.toFixed(2)+','+q.y.toFixed(2)}).join(' ');
  const bounds=(maxX-minX+1)+' × '+(maxY-minY+1)+' tiles';
