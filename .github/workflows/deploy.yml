@@ -42,12 +42,12 @@ jobs:
           SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
           SCREEPS_SHARD: shard3
 
-      - name: Wait for 25 Screeps game ticks
+      - name: Wait for 10 Screeps game ticks
         run: node scripts/wait-for-game-ticks.js
         env:
           SCREEPS_SHARD: shard3
           SCREEPS_START_TICK: ${{ steps.deploy.outputs.start_tick }}
-          SCREEPS_TICKS_TO_WAIT: 25
+          SCREEPS_TICKS_TO_WAIT: 10
 
       - name: Fetch and encrypt post-deployment Screeps Memory
         run: node scripts/backup-telemetry.js
