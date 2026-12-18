@@ -90,3 +90,19 @@ test('module load failure persists after recovery and exports bounded diagnostic
   assert.equal(summary.runtimeHeartbeat.lastFailure.message.length, 200);
   assert.equal(summary.runtimeHeartbeat.lastFailure.tick, 1);
 });
+
+test('utils and upgradeBudget load without a circular module reference', () => {
+  const loading = new Set(); const cache = new Map();
+  function load(name) {
+    if (loading.has(name)) throw new Error('Circular reference to ' + name);
+    if (cache.has(name)) return cache.get(name);
+    if (!['utils', 'upgradeBudget'].includes(name)) return {};
+    loading.add(name);
+    const module = { exports: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src', name + '.js'), 'utf8'),
+      { module, require: load, RESOURCE_ENERGY: 'energy' });
+    loading.delete(name); cache.set(name, module.exports); return module.exports;
+  }
+  assert.doesNotThrow(() => load('utils'));
+  assert.doesNotThrow(() => load('upgradeBudget'));
+});
