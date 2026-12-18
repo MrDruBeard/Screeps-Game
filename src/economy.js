@@ -1,5 +1,6 @@
 const utils = require('utils');
 const workforceDemand = require('workforceDemand');
+const upgradeBudget = require('upgradeBudget');
 
 const SAMPLE_INTERVAL = 100;
 const MAX_SAMPLES = 250;
@@ -68,6 +69,7 @@ function snapshot(room) {
     structureEnergy: structureEnergy(room),
     creeps: creepMetrics(room),
     workforceDemand: workforceDemand.getSummary(room),
+    controllerUpgrade: upgradeBudget.getSummary(room),
     controller: room.controller ? {
       level: room.controller.level,
       ticksToDowngrade: room.controller.ticksToDowngrade,
