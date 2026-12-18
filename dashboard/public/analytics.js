@@ -11,7 +11,7 @@
     return {
       key: item[0], x: item[1], y: item[2], role: item[3], action: item[4],
       detail: item[5], targetId: item[6], targetX: item[7], targetY: item[8],
-      targetType: item[9], direction: item[10],
+      targetType: item[9], direction: item[10], energyAmount: item[11], energyAmountKind: item[12],
     };
   }
 
@@ -28,7 +28,7 @@
 
     const creeps = new Map();
     const roleStats = {};
-    const energy = { harvest: 0, pickup: 0, withdraw: 0, transfer: 0, incoming: 0, outgoing: 0 };
+    const energy = { harvest: 0, pickup: 0, withdraw: 0, transfer: 0, incoming: 0, outgoing: 0, estimatedAmount: 0, amountSamples: 0 };
     const energyRoutes = new Map();
     const blockedActions = new Map();
 
@@ -80,8 +80,14 @@
           const target = creep.targetType || (action === 'harvest' ? 'source' : 'unknown');
           const direction = creep.direction || (action === 'transfer' ? 'creep_to_target' : 'target_to_creep');
           const key = action + ':' + target + ':' + x + ':' + y;
-          const route = energyRoutes.get(key) || { action, targetType: target, x, y, direction, ticks: 0 };
+          const route = energyRoutes.get(key) || { action, targetType: target, x, y, direction, ticks: 0, estimatedAmount: 0, amountSamples: 0 };
           route.ticks++;
+          if (Number.isFinite(creep.energyAmount)) {
+            route.estimatedAmount += creep.energyAmount;
+            route.amountSamples++;
+            energy.estimatedAmount += creep.energyAmount;
+            energy.amountSamples++;
+          }
           energyRoutes.set(key, route);
         }
       });
