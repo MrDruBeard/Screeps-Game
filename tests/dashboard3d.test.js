@@ -76,3 +76,9 @@ test('North Star is a dedicated dashboard tab loaded from the canonical GitHub d
   assert.ok(!html.includes('const northStar = ['));
   assert.ok(!html.includes('northStarOverview'));
 });
+
+test('legacy 2D and 2.5D map styling and controls are removed',()=>{
+  assert.doesNotMatch(html,/\.colony-map-wrap|\.colony-map-head|\.map-palette-select|\.map-zoom-controls|\.map-creep-sprite|\.map-disclaimer/);
+  assert.doesNotMatch(html,/\.iso-map\.palette-/);
+  assert.ok(html.includes('class="room-3d-grid"'));
+});

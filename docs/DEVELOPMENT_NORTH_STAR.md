@@ -522,3 +522,8 @@ These are standing rules for every future work session, not optional roadmap sug
 ### Canonical North Star publishing — 2026-12-18
 
 - [x] Publish the canonical Markdown North Star as a same-origin dashboard asset during the Pages workflow; documentation-only roadmap updates now trigger a Pages deployment as well as dashboard code changes.
+
+
+### Legacy map CSS cleanup — 2026-12-18
+
+- [x] Remove the remaining unused 2D/2.5D map styles, palettes, sprite effects, and obsolete zoom/pan control styling; rename the room grid to make its 3D-only purpose explicit.
