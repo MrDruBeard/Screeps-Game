@@ -178,9 +178,10 @@ test('traffic decision snapshots classify approved, emerging, waiting, disconnec
     '19:20': 60, '20:19': 40, '18:20': 50, '22:20': 50, '10:10': 50,
     '5:5': 50, '30:30': 50, '31:30': 50,
   }, 100);
-  seedConfidence(room, ['19:20'], 2, 1000);
-  seedConfidence(room, ['18:20'], 1, 1000);
+  seedConfidence(room, ['19:20', '18:20'], 2, 1000);
   room.memory.traffic.candidateHistory['19:20'].firstSampleTick = 500;
+  room.memory.traffic.candidateHistory['18:20'].samples = 1;
+  room.memory.traffic.candidateHistory['18:20'].firstSampleTick = 1000;
   const game = { time: 1500, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
   const traffic = loadTraffic(game);
 
