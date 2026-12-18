@@ -199,7 +199,11 @@ module.exports = {
         const body = bodyDefender(room.energyAvailable);
         if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {},
           reason: 'Hostiles are present and no active defender covers the room' });
-        else diagnostics.record(room, 'defence', 'Hostile detected; waiting for enough energy to spawn a defender');
+        else recordSpawnDecision(room, 'defender-energy',
+          'Hostiles are present, but the current room energy cannot afford a defender body.');
+      } else {
+        recordSpawnDecision(room, 'defender-present',
+          'Hostiles are present; existing active defender coverage is retained and no additional defender is requested.');
       }
       return;
     }
