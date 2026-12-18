@@ -30,6 +30,7 @@
     const roleStats = {};
     const energy = { harvest: 0, pickup: 0, withdraw: 0, transfer: 0, incoming: 0, outgoing: 0 };
     const energyRoutes = new Map();
+    const blockedActions = new Map();
 
     frames.forEach(frame => {
       (frame.creeps || []).forEach(raw => {
@@ -41,7 +42,7 @@
         if (!stats) {
           stats = {
             key: String(creep.key), role, observedTicks: 0, idleTicks: 0, travelIntentTicks: 0,
-            workTicks: 0, logisticsTicks: 0, actionCounts: {}, movedTicks: 0,
+            workTicks: 0, logisticsTicks: 0, blockedTicks: 0, actionCounts: {}, movedTicks: 0,
             movementSteps: 0, travelNoMoveTicks: 0, last: null,
           };
           creeps.set(String(creep.key), stats);
@@ -52,6 +53,11 @@
         if (action === 'travel') stats.travelIntentTicks++;
         if (WORK_ACTIONS.has(action)) stats.workTicks++;
         if (['pickup', 'withdraw', 'transfer'].includes(action)) stats.logisticsTicks++;
+        if (action === 'blocked') {
+          stats.blockedTicks++;
+          const reason = String(creep.detail || 'unknown');
+          blockedActions.set(reason, (blockedActions.get(reason) || 0) + 1);
+        }
 
         if (stats.last && frame.tick - stats.last.tick === 1) {
           stats.consecutiveIntervals++;
@@ -99,7 +105,7 @@
         workTicks: 0, logisticsTicks: 0, movedTicks: 0, movementSteps: 0,
       });
       aggregate.creeps++;
-      ['observedTicks', 'idleTicks', 'travelIntentTicks', 'workTicks', 'logisticsTicks', 'movedTicks', 'movementSteps', 'consecutiveIntervals']
+      ['observedTicks', 'idleTicks', 'travelIntentTicks', 'workTicks', 'logisticsTicks', 'blockedTicks', 'movedTicks', 'movementSteps', 'consecutiveIntervals']
         .forEach(key => aggregate[key] += stats[key]);
     });
     Object.keys(roleStats).forEach(role => {
@@ -109,6 +115,7 @@
       stats.travelIntentPercent = stats.travelIntentTicks / observed * 100;
       stats.workPercent = stats.workTicks / observed * 100;
       stats.logisticsPercent = stats.logisticsTicks / observed * 100;
+      stats.blockedPercent = stats.blockedTicks / observed * 100;
       stats.movementPercent = stats.movedTicks / Math.max(1, stats.consecutiveIntervals) * 100;
     });
 
@@ -153,6 +160,7 @@
       gaps,
       creeps: creepList,
       roleStats,
+      blockedActions: Array.from(blockedActions.entries()).map(([detail, ticks]) => ({ detail, ticks })).sort((a, b) => b.ticks - a.ticks),
       energy,
       energyRoutes: Array.from(energyRoutes.values()).sort((a, b) => b.ticks - a.ticks),
       idleWatchlist: creepList.filter(stats => stats.highIdle).sort((a, b) => b.idlePercent - a.idlePercent),
