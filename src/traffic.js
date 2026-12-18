@@ -314,7 +314,6 @@ function recordCandidateSnapshot(room) {
 
   const candidates = getRoadCandidates(room, 10);
   const history = mem.candidateHistory;
-  const activeKeys = {};
   candidates.forEach(candidate => {
     const key = candidate.x + ':' + candidate.y;
     const previous = history[key];
@@ -329,7 +328,6 @@ function recordCandidateSnapshot(room) {
       lastHits: candidate.hits,
       lastShare: candidate.share,
     };
-    activeKeys[key] = true;
     candidate.confidenceSamples = samples;
     candidate.confidenceLabel = samples >= 3 ? 'repeated' : samples === 2 ? 'emerging' : 'new';
     candidate.confidenceWindowTicks = Game.time - firstSampleTick;
