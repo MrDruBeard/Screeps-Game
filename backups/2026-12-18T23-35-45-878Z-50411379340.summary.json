@@ -1,0 +1,5065 @@
+{
+  "schemaVersion": 2,
+  "runtimeHeartbeat": {
+    "tick": 84951960,
+    "phase": "complete",
+    "lastSuccess": 84951960,
+    "failureCount": 25,
+    "consecutiveFailures": 0,
+    "lastRecovery": 84951951,
+    "lastFailure": {
+      "tick": 84951924,
+      "phase": "module loading: spawner",
+      "message": "Error: Circular reference to module 'utils'\n    at Object.requireFn (&lt;runtime>:20918:19)\n    at upgradeBudget:1:51\n    at upgradeBudget:195:3\n    at Object.evalCode (&lt;runtime>:14997:76)\n    at O"
+    }
+  },
+  "shard": "shard3",
+  "capturedAt": "2026-12-18T23:35:45.878Z",
+  "archiveFormat": "SCT1 (AES-256-GCM encrypted Screeps gzip Memory payload)",
+  "compressedMemoryBytes": 24825,
+  "compressedMemorySha256": "2417731590c6c0f1ca791888998b0a01b3dc431ea8c3259e1c0e28aea8a79f84",
+  "roomCount": 1,
+  "telemetryErrors": [],
+  "creepMemoryCount": 1,
+  "flagCount": 3,
+  "rooms": [
+    {
+      "room": "W19N23",
+      "layout": {
+        "tick": 84951951,
+        "controller": {
+          "x": 26,
+          "y": 25
+        },
+        "structures": [
+          {
+            "x": 10,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8870321,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 11,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 16828521,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 8,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8670301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 9,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8490341,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 24,
+            "type": "constructedWall",
+            "hits": 13466801,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 26,
+            "type": "constructedWall",
+            "hits": 8490071,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8490061,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8490141,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 30,
+            "type": "constructedWall",
+            "hits": 8490191,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 8490001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8490161,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 42,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 8490001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 43,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 8490301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 41,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 8572401,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 42,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 39,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8646101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 40,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8490071,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 41,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8490241,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 38,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8519041,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 37,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 36,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8922601,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 23,
+            "type": "constructedWall",
+            "hits": 16777981,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 22,
+            "type": "constructedWall",
+            "hits": 16836001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 20,
+            "type": "constructedWall",
+            "hits": 16803421,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 21,
+            "type": "constructedWall",
+            "hits": 16819201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 21,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8486601,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 22,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 23,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 24,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 25,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 26,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 27,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 28,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 29,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8645801,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 30,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 31,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 32,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8490201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 6,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8459691,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 7,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 8460321,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 7,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8460001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 8,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8460261,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 9,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 10,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8925701,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 11,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8495001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 11,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8460051,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 11,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 11143591,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 10,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8067481,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 9,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8447391,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 11,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 8452271,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 8,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8371981,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 11,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 5303601,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 7,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8457111,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 6,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 8790901,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 5,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 7900101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 6,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 8332441,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 5,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 7494181,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 13,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8458371,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8460101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 8486801,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 19,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 8456201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 19,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 8459601,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 20,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 8459981,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 20,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 8459981,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 7,
+            "type": "constructedWall",
+            "hits": 8452201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 6,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 8463101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 4,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 8460401,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 2,
+            "type": "constructedWall",
+            "hits": 8460201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 5,
+            "y": 26,
+            "type": "constructedWall",
+            "hits": 1441281,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 19,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 8460301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 19,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 8460101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 26,
+            "type": "constructedWall",
+            "hits": 5551281,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 24,
+            "type": "constructedWall",
+            "hits": 5550991,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 23,
+            "type": "constructedWall",
+            "hits": 5551271,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 27,
+            "type": "constructedWall",
+            "hits": 5550811,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 28,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 22,
+            "type": "constructedWall",
+            "hits": 5550931,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 21,
+            "type": "constructedWall",
+            "hits": 5550051,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 29,
+            "type": "constructedWall",
+            "hits": 5550301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 30,
+            "type": "constructedWall",
+            "hits": 5551001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 5550801,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 5550101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 45,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5551301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 43,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 5550801,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 43,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5551001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 42,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5550901,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 42,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 41,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5551201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 40,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5550601,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 37,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5537801,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 38,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 39,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5521501,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 36,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5520801,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 10,
+            "y": 31,
+            "type": "constructedWall",
+            "hits": 5513481,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 10,
+            "y": 32,
+            "type": "constructedWall",
+            "hits": 5505771,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 10,
+            "y": 33,
+            "type": "constructedWall",
+            "hits": 5506121,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 10,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 3526501,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 12,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521541,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 13,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521051,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5520171,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5520951,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 16,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521371,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 17,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521561,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 18,
+            "y": 34,
+            "type": "constructedWall",
+            "hits": 5521201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 30,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 31,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 32,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 29,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520701,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 28,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 27,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 26,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520801,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 25,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 24,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 23,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 22,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520101,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 21,
+            "y": 38,
+            "type": "constructedWall",
+            "hits": 5520671,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 19,
+            "y": 39,
+            "type": "constructedWall",
+            "hits": 5520861,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 20,
+            "y": 37,
+            "type": "constructedWall",
+            "hits": 5521001,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 20,
+            "y": 36,
+            "type": "constructedWall",
+            "hits": 5520351,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 20,
+            "y": 35,
+            "type": "constructedWall",
+            "hits": 5520901,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 16,
+            "y": 7,
+            "type": "constructedWall",
+            "hits": 5521341,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 16,
+            "y": 2,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 7,
+            "type": "constructedWall",
+            "hits": 5521371,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 6,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 5521401,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 4,
+            "type": "constructedWall",
+            "hits": 5520901,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 2,
+            "type": "constructedWall",
+            "hits": 5520801,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 16,
+            "y": 6,
+            "type": "constructedWall",
+            "hits": 5521201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 16,
+            "y": 4,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 16,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 5521201,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 16,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 5521301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 44,
+            "y": 19,
+            "type": "constructedWall",
+            "hits": 152259341,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 38,
+            "y": 15,
+            "type": "constructedWall",
+            "hits": 152296451,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 40,
+            "y": 15,
+            "type": "constructedWall",
+            "hits": 152302351,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 36,
+            "y": 15,
+            "type": "constructedWall",
+            "hits": 152313511,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 32,
+            "y": 5,
+            "type": "constructedWall",
+            "hits": 152311381,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 32,
+            "y": 3,
+            "type": "constructedWall",
+            "hits": 152323301,
+            "hitsMax": 300000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 35,
+            "y": 38,
+            "type": "terminalNode",
+            "hits": 2000000,
+            "hitsMax": 2000000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 42,
+            "y": 18,
+            "type": "container",
+            "hits": 90000,
+            "hitsMax": 250000,
+            "storeUsed": 2000,
+            "storeCapacity": 2000
+          },
+          {
+            "x": 12,
+            "y": 19,
+            "type": "container",
+            "hits": 95000,
+            "hitsMax": 250000,
+            "storeUsed": 2000,
+            "storeCapacity": 2000
+          },
+          {
+            "x": 41,
+            "y": 19,
+            "type": "road",
+            "hits": 3500,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 41,
+            "y": 20,
+            "type": "road",
+            "hits": 3700,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 19,
+            "type": "road",
+            "hits": 3800,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 40,
+            "y": 19,
+            "type": "road",
+            "hits": 3700,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 23,
+            "y": 18,
+            "type": "road",
+            "hits": 3700,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 18,
+            "type": "road",
+            "hits": 3900,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 42,
+            "y": 19,
+            "type": "road",
+            "hits": 3900,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 14,
+            "y": 20,
+            "type": "road",
+            "hits": 3900,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 28,
+            "y": 23,
+            "type": "container",
+            "hits": 160000,
+            "hitsMax": 250000,
+            "storeUsed": 2000,
+            "storeCapacity": 2000
+          },
+          {
+            "x": 22,
+            "y": 18,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 21,
+            "y": 18,
+            "type": "road",
+            "hits": 4200,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 39,
+            "y": 19,
+            "type": "road",
+            "hits": 4300,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 20,
+            "y": 18,
+            "type": "road",
+            "hits": 4300,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 19,
+            "y": 18,
+            "type": "road",
+            "hits": 4300,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 26,
+            "y": 19,
+            "type": "road",
+            "hits": 4300,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 25,
+            "y": 18,
+            "type": "road",
+            "hits": 4300,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 38,
+            "y": 19,
+            "type": "road",
+            "hits": 4400,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 16,
+            "y": 18,
+            "type": "road",
+            "hits": 4400,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 18,
+            "type": "road",
+            "hits": 4400,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 19,
+            "type": "road",
+            "hits": 4400,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 37,
+            "y": 19,
+            "type": "road",
+            "hits": 4400,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 18,
+            "y": 18,
+            "type": "road",
+            "hits": 4400,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 17,
+            "y": 18,
+            "type": "road",
+            "hits": 4400,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 15,
+            "y": 20,
+            "type": "road",
+            "hits": 4400,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 13,
+            "y": 20,
+            "type": "road",
+            "hits": 4500,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 24,
+            "y": 18,
+            "type": "road",
+            "hits": 4500,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 36,
+            "y": 19,
+            "type": "road",
+            "hits": 4500,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 16,
+            "y": 19,
+            "type": "road",
+            "hits": 4500,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 26,
+            "y": 25,
+            "type": "controller",
+            "hits": null,
+            "hitsMax": null,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 25,
+            "y": 17,
+            "type": "spawn",
+            "hits": 5000,
+            "hitsMax": 5000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 23,
+            "y": 17,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 25,
+            "y": 19,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 23,
+            "y": 19,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 25,
+            "y": 15,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000,
+            "storeUsed": null,
+            "storeCapacity": null
+          },
+          {
+            "x": 23,
+            "y": 15,
+            "type": "extension",
+            "hits": 1000,
+            "hitsMax": 1000,
+            "storeUsed": null,
+            "storeCapacity": null
+          }
+        ],
+        "sources": [
+          {
+            "x": 42,
+            "y": 17
+          },
+          {
+            "x": 11,
+            "y": 18
+          }
+        ],
+        "minerals": [
+          {
+            "x": 21,
+            "y": 3
+          }
+        ],
+        "sites": [],
+        "terrainMap": "1111111111111111111111111111111111111111111111111111000000011111111111111000000011111111000111111111100000000000000001111110000000000000000000111101111000000000000000000001100000000000000000000000001110000000000000000000001100000000000000000000000011100000100000000000000001002220000000000000000000111000011100000000000000000001111111000000000000000110000011000000000000000000001111111000000100000001000000000000000000110000000011111100000000100000010000020000000011101100000000000011000000000000000100002220000000011110000000000000111000000000000011000022200000001111000000000000001111000000000000110000000000000011110000000000002211110000000000000100000000011111101110000000000022111110000000000001000001000111110001110000000000000111100000000000010000000000111100001000000000000000110000000000000100000000001111000000000000000000000000001110000001000000000011110000000000000000000000000011100000111000000001111000000000000000000000000000010000111110000001111000000000000000000000000000000000011111100000111100000000000111100000000000000000000111001000011110000000000111111100000000000000000000000010000111000000000001111111100011000000000000000000100001100000000000001111111100110000000000000000001000000000000000000000111111000000000000000000000011000000000000000000000010111000000000000000000000110000000000000000002200000011000000000000000000111100000000000000000000000000111000000000000000001111000000000000000000000000001111000000000000000001100000000000000000000000000011110000000000000000010000000000000000000000000001111000000000000000000100000000000000000000000000011111110000000000000001000000000000000000011110000111111100000000000000010000000000000000001111110000001111000000000000000000000000000000000001111000000001100000000000000000100000000000000000000000000000000000000000000000001000000000000000000000000000000000110000000000000010000002200000000000000000000000011100000000000000100000000000000000000000000000000111100000000011111100000000000000000000000000000001110000000001111111000000000000011110000000000000011100000000001111111000000000001111110000000000000000000000000011111111000000000001111100000000000000000000000000011111110000000000001111000000001110000000111000000011110000000000000011100001000001000000001110000000111000000000000000000000111000000000000011100000000110000000000000000000011100000000000000000000000001100001100000000000011110000000000000000000000000111100111100000011111111110000011100000000000000111111111111111111111111111111111111111111111111111111",
+        "creeps": [],
+        "creepFrames": [
+          {
+            "tick": 84951951,
+            "creeps": []
+          },
+          {
+            "tick": 84951952,
+            "creeps": []
+          },
+          {
+            "tick": 84951953,
+            "creeps": []
+          },
+          {
+            "tick": 84951954,
+            "creeps": []
+          },
+          {
+            "tick": 84951955,
+            "creeps": []
+          },
+          {
+            "tick": 84951956,
+            "creeps": []
+          },
+          {
+            "tick": 84951957,
+            "creeps": []
+          },
+          {
+            "tick": 84951958,
+            "creeps": []
+          },
+          {
+            "tick": 84951959,
+            "creeps": []
+          },
+          {
+            "tick": 84951960,
+            "creeps": []
+          }
+        ]
+      },
+      "economySampleCount": 156,
+      "firstSampleTick": 84930694,
+      "latestSampleTick": 84951951,
+      "sourceEnergy": 6000,
+      "sourceContainerEnergy": 4000,
+      "sourceContainerCapacity": 4000,
+      "droppedEnergy": 0,
+      "logistics": {
+        "droppedPiles": [],
+        "droppedPilesOmitted": 0,
+        "deliveryCapacity": {
+          "free": {
+            "spawn": 0,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "capacity": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "totalFree": 0,
+          "totalCapacity": 2550
+        }
+      },
+      "spawnEnergyAvailable": 550,
+      "spawnEnergyCapacity": 550,
+      "workforce": {
+        "total": 0,
+        "roles": {},
+        "workParts": 0,
+        "carryParts": 0,
+        "spawning": 0,
+        "nearReplacement": 0
+      },
+      "workforceDemand": {
+        "miners": {
+          "requiredWorkPerSource": 5,
+          "sources": [
+            {
+              "id": "5bbcabd39099fc012e634547",
+              "hasContainer": true,
+              "requiredWork": 5,
+              "activeWork": 0,
+              "spawningWork": 0,
+              "nearReplacementWork": 0,
+              "totalWork": 0,
+              "activeMiners": 0,
+              "spawningMiners": 0,
+              "nearReplacementMiners": 0,
+              "workGap": 5
+            },
+            {
+              "id": "5bbcabd39099fc012e634548",
+              "hasContainer": true,
+              "requiredWork": 5,
+              "activeWork": 0,
+              "spawningWork": 0,
+              "nearReplacementWork": 0,
+              "totalWork": 0,
+              "activeMiners": 0,
+              "spawningMiners": 0,
+              "nearReplacementMiners": 0,
+              "workGap": 5
+            }
+          ],
+          "unassignedMiners": 0
+        },
+        "haulers": {
+          "requiredCarry": 15,
+          "requiredCarryBySource": [
+            {
+              "id": "5bbcabd39099fc012e634547",
+              "distance": 17,
+              "requiredCarry": 8
+            },
+            {
+              "id": "5bbcabd39099fc012e634548",
+              "distance": 13,
+              "requiredCarry": 7
+            }
+          ],
+          "activeCarry": 0,
+          "spawningCarry": 0,
+          "nearReplacementCarry": 0,
+          "totalCarry": 0,
+          "carryGap": 15,
+          "unmeasuredSources": 0
+        }
+      },
+      "controllerUpgrade": {
+        "tick": 84951951,
+        "sourceCount": 2,
+        "estimatedIncomePerTick": 20,
+        "share": 0.4,
+        "reason": "surplus-and-delivery-saturated",
+        "budget": 8,
+        "spent": 0,
+        "remaining": 8,
+        "reserveRatio": 1,
+        "sourceContainerRatio": 1,
+        "droppedEnergy": 0,
+        "deliveryFreeCapacity": 0,
+        "deliveryCapacity": 2550
+      },
+      "controller": {
+        "level": 2,
+        "ticksToDowngrade": 4703,
+        "progress": 18327,
+        "progressTotal": 45000
+      },
+      "health": {
+        "ticksToDowngrade": 4703,
+        "spawnEnergyRatio": 1,
+        "sourceContainerEnergy": 4000,
+        "sourceContainerCapacity": 4000,
+        "droppedEnergy": 0,
+        "economicState": "surplus"
+      },
+      "traffic": {
+        "totalMoves": 5196,
+        "trackedTiles": 0,
+        "tiles": [],
+        "candidates": [],
+        "decisionTiles": [],
+        "decisionEvents": [
+          {
+            "tick": 84951951,
+            "type": "road_review",
+            "status": null,
+            "totalMoves": 5196,
+            "trackedTiles": 0,
+            "candidateCount": 0,
+            "stateCounts": {},
+            "leadingOptions": [],
+            "deferredOptions": [],
+            "candidatesConsidered": null,
+            "created": [],
+            "deferredReason": null,
+            "policy": {
+              "minHits": 8,
+              "minShare": 0.0035,
+              "minScore": 300,
+              "minConfidence": 2,
+              "decayInterval": 250,
+              "tileDecayFactor": 0.75,
+              "aggregateDecayFactor": 0.95
+            },
+            "limits": null
+          }
+        ],
+        "decisionEventCount": 1,
+        "decay": {
+          "interval": 250,
+          "aggregateFactor": 0.95,
+          "tileFactor": 0.75
+        },
+        "candidateSampleTick": 84951951,
+        "candidateSampleAge": 0,
+        "candidateCount": 0,
+        "candidateTopScore": null,
+        "confidenceTrackedTiles": 0,
+        "confidenceRepeatedCandidates": 0,
+        "pendingRoadSites": 0,
+        "plannedInfrastructureSites": [],
+        "roadSitesRecorded": 27,
+        "roadsCompleted": 27,
+        "roadOutcomePending": 0,
+        "roadOutcomeSamples": 27,
+        "roadRecords": [
+          {
+            "x": 41,
+            "y": 19,
+            "siteCreatedAt": 84937264,
+            "completedAt": 84937331,
+            "sampledAt": 84942264,
+            "trafficBefore": 113,
+            "trafficAfter": 119,
+            "roadExistsAtSample": true,
+            "roadHits": 3500
+          },
+          {
+            "x": 41,
+            "y": 20,
+            "siteCreatedAt": 84939450,
+            "completedAt": 84939522,
+            "sampledAt": 84944450,
+            "trafficBefore": 142,
+            "trafficAfter": 175,
+            "roadExistsAtSample": true,
+            "roadHits": 3700
+          },
+          {
+            "x": 23,
+            "y": 18,
+            "siteCreatedAt": 84940266,
+            "completedAt": 84940514,
+            "sampledAt": 84945266,
+            "trafficBefore": 157,
+            "trafficAfter": 310,
+            "roadExistsAtSample": true,
+            "roadHits": 3700
+          },
+          {
+            "x": 40,
+            "y": 19,
+            "siteCreatedAt": 84940266,
+            "completedAt": 84940408,
+            "sampledAt": 84945266,
+            "trafficBefore": 142,
+            "trafficAfter": 276,
+            "roadExistsAtSample": true,
+            "roadHits": 3700
+          },
+          {
+            "x": 14,
+            "y": 19,
+            "siteCreatedAt": 84940266,
+            "completedAt": 84940348,
+            "sampledAt": 84945266,
+            "trafficBefore": 140,
+            "trafficAfter": 248,
+            "roadExistsAtSample": true,
+            "roadHits": 3800
+          },
+          {
+            "x": 14,
+            "y": 20,
+            "siteCreatedAt": 84940766,
+            "completedAt": 84940900,
+            "sampledAt": 84945766,
+            "trafficBefore": 126,
+            "trafficAfter": 167,
+            "roadExistsAtSample": true,
+            "roadHits": 3900
+          },
+          {
+            "x": 14,
+            "y": 18,
+            "siteCreatedAt": 84940766,
+            "completedAt": 84940825,
+            "sampledAt": 84945766,
+            "trafficBefore": 112,
+            "trafficAfter": 127,
+            "roadExistsAtSample": true,
+            "roadHits": 3900
+          },
+          {
+            "x": 42,
+            "y": 19,
+            "siteCreatedAt": 84940766,
+            "completedAt": 84940852,
+            "sampledAt": 84945766,
+            "trafficBefore": 97,
+            "trafficAfter": 82,
+            "roadExistsAtSample": true,
+            "roadHits": 3900
+          },
+          {
+            "x": 15,
+            "y": 19,
+            "siteCreatedAt": 84941266,
+            "completedAt": 84945687,
+            "sampledAt": 84946266,
+            "trafficBefore": 184,
+            "trafficAfter": 175,
+            "roadExistsAtSample": true,
+            "roadHits": 4400
+          },
+          {
+            "x": 15,
+            "y": 18,
+            "siteCreatedAt": 84941266,
+            "completedAt": 84945614,
+            "sampledAt": 84946266,
+            "trafficBefore": 139,
+            "trafficAfter": 183,
+            "roadExistsAtSample": true,
+            "roadHits": 4400
+          },
+          {
+            "x": 16,
+            "y": 18,
+            "siteCreatedAt": 84941266,
+            "completedAt": 84945487,
+            "sampledAt": 84946266,
+            "trafficBefore": 149,
+            "trafficAfter": 186,
+            "roadExistsAtSample": true,
+            "roadHits": 4400
+          },
+          {
+            "x": 21,
+            "y": 18,
+            "siteCreatedAt": 84943766,
+            "completedAt": 84944198,
+            "sampledAt": 84951951,
+            "trafficBefore": 167,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4200
+          },
+          {
+            "x": 13,
+            "y": 20,
+            "siteCreatedAt": 84943766,
+            "completedAt": 84946003,
+            "sampledAt": 84951951,
+            "trafficBefore": 144,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4500
+          },
+          {
+            "x": 22,
+            "y": 18,
+            "siteCreatedAt": 84943766,
+            "completedAt": 84943898,
+            "sampledAt": 84951951,
+            "trafficBefore": 139,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4200
+          },
+          {
+            "x": 39,
+            "y": 19,
+            "siteCreatedAt": 84944285,
+            "completedAt": 84944696,
+            "sampledAt": 84951951,
+            "trafficBefore": 158,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4300
+          },
+          {
+            "x": 15,
+            "y": 20,
+            "siteCreatedAt": 84944285,
+            "completedAt": 84945947,
+            "sampledAt": 84951951,
+            "trafficBefore": 150,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4400
+          },
+          {
+            "x": 19,
+            "y": 18,
+            "siteCreatedAt": 84944785,
+            "completedAt": 84945259,
+            "sampledAt": 84951951,
+            "trafficBefore": 204,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4300
+          },
+          {
+            "x": 20,
+            "y": 18,
+            "siteCreatedAt": 84944785,
+            "completedAt": 84944959,
+            "sampledAt": 84951951,
+            "trafficBefore": 186,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4300
+          },
+          {
+            "x": 38,
+            "y": 19,
+            "siteCreatedAt": 84945285,
+            "completedAt": 84945458,
+            "sampledAt": 84951951,
+            "trafficBefore": 150,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4400
+          },
+          {
+            "x": 25,
+            "y": 18,
+            "siteCreatedAt": 84945285,
+            "completedAt": 84945363,
+            "sampledAt": 84951951,
+            "trafficBefore": 146,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4300
+          },
+          {
+            "x": 26,
+            "y": 19,
+            "siteCreatedAt": 84945285,
+            "completedAt": 84945309,
+            "sampledAt": 84951951,
+            "trafficBefore": 141,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4300
+          },
+          {
+            "x": 17,
+            "y": 18,
+            "siteCreatedAt": 84945785,
+            "completedAt": 84945927,
+            "sampledAt": 84951951,
+            "trafficBefore": 206,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4400
+          },
+          {
+            "x": 18,
+            "y": 18,
+            "siteCreatedAt": 84945785,
+            "completedAt": 84945886,
+            "sampledAt": 84951951,
+            "trafficBefore": 194,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4400
+          },
+          {
+            "x": 37,
+            "y": 19,
+            "siteCreatedAt": 84945785,
+            "completedAt": 84945867,
+            "sampledAt": 84951951,
+            "trafficBefore": 142,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4400
+          },
+          {
+            "x": 36,
+            "y": 19,
+            "siteCreatedAt": 84946285,
+            "completedAt": 84946406,
+            "sampledAt": 84951951,
+            "trafficBefore": 142,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4500
+          },
+          {
+            "x": 16,
+            "y": 19,
+            "siteCreatedAt": 84946285,
+            "completedAt": 84946480,
+            "sampledAt": 84951951,
+            "trafficBefore": 140,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4500
+          },
+          {
+            "x": 24,
+            "y": 18,
+            "siteCreatedAt": 84946285,
+            "completedAt": 84946352,
+            "sampledAt": 84951951,
+            "trafficBefore": 119,
+            "trafficAfter": 0,
+            "roadExistsAtSample": true,
+            "roadHits": 4500
+          }
+        ]
+      },
+      "decisions": [
+        {
+          "tick": 84942236,
+          "type": "spawn",
+          "summary": "Spawned builder (4 parts, 300 energy)"
+        },
+        {
+          "tick": 84942271,
+          "type": "spawn",
+          "summary": "Spawned miner (4 parts, 350 energy)"
+        },
+        {
+          "tick": 84942369,
+          "type": "spawn",
+          "summary": "Spawned miner (3 parts, 250 energy)"
+        },
+        {
+          "tick": 84942399,
+          "type": "spawn",
+          "summary": "Spawned hauler (6 parts, 300 energy)"
+        },
+        {
+          "tick": 84942445,
+          "type": "spawn",
+          "summary": "Spawned hauler (6 parts, 300 energy)"
+        },
+        {
+          "tick": 84942504,
+          "type": "spawn",
+          "summary": "Spawned hauler (6 parts, 300 energy)"
+        },
+        {
+          "tick": 84942553,
+          "type": "spawn",
+          "summary": "Spawned hauler (6 parts, 300 energy)"
+        },
+        {
+          "tick": 84942700,
+          "type": "spawn",
+          "summary": "Spawned hauler (6 parts, 300 energy)"
+        },
+        {
+          "tick": 84942718,
+          "type": "spawn",
+          "summary": "Spawned defender (3 parts, 210 energy)"
+        },
+        {
+          "tick": 84942795,
+          "type": "spawn",
+          "summary": "Spawned builder (4 parts, 300 energy)"
+        },
+        {
+          "tick": 84942856,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84942914,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84943025,
+          "type": "spawn",
+          "summary": "Spawned builder (4 parts, 300 energy)"
+        },
+        {
+          "tick": 84943469,
+          "type": "policy",
+          "summary": "Economic state changed to surplus: Spawn energy is at least 80% and controller/storage reserves are substantial"
+        },
+        {
+          "tick": 84943744,
+          "type": "spawn",
+          "summary": "Spawned miner (5 parts, 450 energy)"
+        },
+        {
+          "tick": 84943759,
+          "type": "spawn",
+          "summary": "Spawned builder (4 parts, 300 energy)"
+        },
+        {
+          "tick": 84943849,
+          "type": "spawn",
+          "summary": "Spawned miner (5 parts, 450 energy)"
+        },
+        {
+          "tick": 84943866,
+          "type": "spawn",
+          "summary": "Spawned hauler (8 parts, 400 energy)"
+        },
+        {
+          "tick": 84943912,
+          "type": "spawn",
+          "summary": "Spawned hauler (8 parts, 400 energy)"
+        },
+        {
+          "tick": 84944009,
+          "type": "spawn",
+          "summary": "Spawned hauler (8 parts, 400 energy)"
+        },
+        {
+          "tick": 84944173,
+          "type": "spawn",
+          "summary": "Spawned hauler (8 parts, 400 energy)"
+        },
+        {
+          "tick": 84944197,
+          "type": "spawn",
+          "summary": "Spawned defender (5 parts, 410 energy)"
+        },
+        {
+          "tick": 84944256,
+          "type": "spawn",
+          "summary": "Spawned builder (4 parts, 300 energy)"
+        },
+        {
+          "tick": 84944314,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84944372,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84944486,
+          "type": "spawn",
+          "summary": "Spawned builder (4 parts, 300 energy)"
+        },
+        {
+          "tick": 84945249,
+          "type": "spawn",
+          "summary": "Spawned miner (6 parts, 550 energy)"
+        },
+        {
+          "tick": 84945267,
+          "type": "spawn",
+          "summary": "Spawned builder (7 parts, 500 energy)"
+        },
+        {
+          "tick": 84945342,
+          "type": "spawn",
+          "summary": "Spawned miner (6 parts, 550 energy)"
+        },
+        {
+          "tick": 84945360,
+          "type": "spawn",
+          "summary": "Spawned hauler (10 parts, 500 energy)"
+        },
+        {
+          "tick": 84945390,
+          "type": "spawn",
+          "summary": "Spawned hauler (10 parts, 500 energy)"
+        },
+        {
+          "tick": 84945482,
+          "type": "spawn",
+          "summary": "Spawned hauler (10 parts, 500 energy)"
+        },
+        {
+          "tick": 84945661,
+          "type": "spawn",
+          "summary": "Spawned defender (5 parts, 410 energy)"
+        },
+        {
+          "tick": 84945772,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84945786,
+          "type": "spawn",
+          "summary": "Spawned builder (7 parts, 500 energy)"
+        },
+        {
+          "tick": 84945830,
+          "type": "spawn",
+          "summary": "Spawned upgrader (3 parts, 200 energy)"
+        },
+        {
+          "tick": 84951951,
+          "type": "spawn",
+          "summary": "Spawned harvester (6 parts, 400 energy). No effective harvesting/hauling workforce remains; restore emergency energy production."
+        },
+        {
+          "tick": 84951951,
+          "type": "recovery",
+          "summary": "Emergency harvester spawned because energy delivery workforce was absent"
+        },
+        {
+          "tick": 84951951,
+          "type": "traffic",
+          "summary": "Road review: 0 candidate(s); 0 approved; 0 emerging; 0 disconnected; 0 blocked."
+        },
+        {
+          "tick": 84951952,
+          "type": "spawn-decision",
+          "summary": "Spawn decision deferred: all owned spawns are currently busy."
+        }
+      ],
+      "economyHistory": [
+        {
+          "tick": 84930694,
+          "sourceEnergy": 2992,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 160,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 160,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84930818,
+          "sourceEnergy": 2922,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 134,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 134,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84930918,
+          "sourceEnergy": 2762,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 134,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 134,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931018,
+          "sourceEnergy": 5836,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 184,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 184,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931118,
+          "sourceEnergy": 5616,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 134,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 134,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931218,
+          "sourceEnergy": 5300,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931318,
+          "sourceEnergy": 5888,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 266,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 266,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931418,
+          "sourceEnergy": 5496,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931518,
+          "sourceEnergy": 5272,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931623,
+          "sourceEnergy": 5888,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931723,
+          "sourceEnergy": 5570,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931823,
+          "sourceEnergy": 5302,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84931923,
+          "sourceEnergy": 5762,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932024,
+          "sourceEnergy": 5708,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932124,
+          "sourceEnergy": 5380,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932224,
+          "sourceEnergy": 5808,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 261,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 261,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932324,
+          "sourceEnergy": 5756,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932424,
+          "sourceEnergy": 5426,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 2,
+          "spawnEnergyAvailable": 283,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 283,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932524,
+          "sourceEnergy": 5604,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932624,
+          "sourceEnergy": 5652,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 214,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 214,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932724,
+          "sourceEnergy": 5290,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932824,
+          "sourceEnergy": 5592,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 273,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 273,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84932924,
+          "sourceEnergy": 5814,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933045,
+          "sourceEnergy": 5424,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933145,
+          "sourceEnergy": 5542,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933245,
+          "sourceEnergy": 5796,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933345,
+          "sourceEnergy": 5566,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933468,
+          "sourceEnergy": 5706,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933575,
+          "sourceEnergy": 5832,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933675,
+          "sourceEnergy": 5544,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 29,
+          "spawnEnergyAvailable": 109,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 109,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933775,
+          "sourceEnergy": 5536,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 97,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 97,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933875,
+          "sourceEnergy": 5568,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 105,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 105,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84933975,
+          "sourceEnergy": 5346,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 5,
+          "spawnEnergyAvailable": 130,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 130,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84934075,
+          "sourceEnergy": 5544,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 11,
+          "spawnEnergyAvailable": 115,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 115,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84934175,
+          "sourceEnergy": 5618,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 265,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 265,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84934275,
+          "sourceEnergy": 5408,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 110,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 110,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84934375,
+          "sourceEnergy": 5528,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84934475,
+          "sourceEnergy": 5698,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84934575,
+          "sourceEnergy": 5502,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84934719,
+          "sourceEnergy": 5850,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84934819,
+          "sourceEnergy": 5634,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84934934,
+          "sourceEnergy": 5594,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935034,
+          "sourceEnergy": 5558,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 236,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 236,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935134,
+          "sourceEnergy": 5584,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 105,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 105,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935264,
+          "sourceEnergy": 5070,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935364,
+          "sourceEnergy": 5872,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 190,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 190,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935485,
+          "sourceEnergy": 5366,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 17,
+          "spawnEnergyAvailable": 111,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 111,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935585,
+          "sourceEnergy": 4566,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 47,
+          "spawnEnergyAvailable": 61,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 61,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935685,
+          "sourceEnergy": 5654,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 161,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 161,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935785,
+          "sourceEnergy": 4840,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 261,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 261,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935885,
+          "sourceEnergy": 4042,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84935985,
+          "sourceEnergy": 5762,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936085,
+          "sourceEnergy": 4984,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936185,
+          "sourceEnergy": 4306,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936285,
+          "sourceEnergy": 5746,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936385,
+          "sourceEnergy": 5248,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936485,
+          "sourceEnergy": 4562,
+          "sourceContainerEnergy": 4,
+          "droppedEnergy": 21,
+          "spawnEnergyAvailable": 84,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 84,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936585,
+          "sourceEnergy": 5784,
+          "sourceContainerEnergy": 36,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 34,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 34,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936685,
+          "sourceEnergy": 4954,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 16,
+          "spawnEnergyAvailable": 84,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 84,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936785,
+          "sourceEnergy": 4214,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 34,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 34,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936885,
+          "sourceEnergy": 5772,
+          "sourceContainerEnergy": 0,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84936985,
+          "sourceEnergy": 5112,
+          "sourceContainerEnergy": 4,
+          "droppedEnergy": 9,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937085,
+          "sourceEnergy": 4522,
+          "sourceContainerEnergy": 30,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 275,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 275,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937185,
+          "sourceEnergy": 5768,
+          "sourceContainerEnergy": 48,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 185,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 185,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937285,
+          "sourceEnergy": 5164,
+          "sourceContainerEnergy": 36,
+          "droppedEnergy": 6,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937385,
+          "sourceEnergy": 4618,
+          "sourceContainerEnergy": 90,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937485,
+          "sourceEnergy": 5838,
+          "sourceContainerEnergy": 190,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937585,
+          "sourceEnergy": 5438,
+          "sourceContainerEnergy": 240,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937685,
+          "sourceEnergy": 5038,
+          "sourceContainerEnergy": 290,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937785,
+          "sourceEnergy": 5838,
+          "sourceContainerEnergy": 390,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937885,
+          "sourceEnergy": 5438,
+          "sourceContainerEnergy": 340,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84937985,
+          "sourceEnergy": 4962,
+          "sourceContainerEnergy": 42,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938085,
+          "sourceEnergy": 5588,
+          "sourceContainerEnergy": 8,
+          "droppedEnergy": 28,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938185,
+          "sourceEnergy": 4702,
+          "sourceContainerEnergy": 46,
+          "droppedEnergy": 30,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938285,
+          "sourceEnergy": 3778,
+          "sourceContainerEnergy": 90,
+          "droppedEnergy": 105,
+          "spawnEnergyAvailable": 252,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 252,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938385,
+          "sourceEnergy": 5676,
+          "sourceContainerEnergy": 298,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938485,
+          "sourceEnergy": 4876,
+          "sourceContainerEnergy": 398,
+          "droppedEnergy": 46,
+          "spawnEnergyAvailable": 210,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 210,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938585,
+          "sourceEnergy": 4076,
+          "sourceContainerEnergy": 348,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938685,
+          "sourceEnergy": 5676,
+          "sourceContainerEnergy": 448,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938785,
+          "sourceEnergy": 4876,
+          "sourceContainerEnergy": 748,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938885,
+          "sourceEnergy": 4076,
+          "sourceContainerEnergy": 1198,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84938985,
+          "sourceEnergy": 5676,
+          "sourceContainerEnergy": 1598,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84939085,
+          "sourceEnergy": 4876,
+          "sourceContainerEnergy": 1948,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84939185,
+          "sourceEnergy": 4076,
+          "sourceContainerEnergy": 2038,
+          "droppedEnergy": 232,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84939285,
+          "sourceEnergy": 5676,
+          "sourceContainerEnergy": 2088,
+          "droppedEnergy": 532,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84939385,
+          "sourceEnergy": 4876,
+          "sourceContainerEnergy": 2088,
+          "droppedEnergy": 182,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84939485,
+          "sourceEnergy": 4556,
+          "sourceContainerEnergy": 1944,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84939585,
+          "sourceEnergy": 5832,
+          "sourceContainerEnergy": 1162,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84939766,
+          "sourceEnergy": 5288,
+          "sourceContainerEnergy": 1030,
+          "droppedEnergy": 215,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84939866,
+          "sourceEnergy": 5320,
+          "sourceContainerEnergy": 512,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84939966,
+          "sourceEnergy": 5092,
+          "sourceContainerEnergy": 312,
+          "droppedEnergy": 26,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940066,
+          "sourceEnergy": 4292,
+          "sourceContainerEnergy": 562,
+          "droppedEnergy": 46,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940166,
+          "sourceEnergy": 4692,
+          "sourceContainerEnergy": 512,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940266,
+          "sourceEnergy": 5092,
+          "sourceContainerEnergy": 912,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940366,
+          "sourceEnergy": 4292,
+          "sourceContainerEnergy": 1312,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940466,
+          "sourceEnergy": 4692,
+          "sourceContainerEnergy": 1462,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940566,
+          "sourceEnergy": 5092,
+          "sourceContainerEnergy": 1762,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940666,
+          "sourceEnergy": 4292,
+          "sourceContainerEnergy": 2064,
+          "droppedEnergy": 36,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940766,
+          "sourceEnergy": 4692,
+          "sourceContainerEnergy": 2114,
+          "droppedEnergy": 336,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940866,
+          "sourceEnergy": 5096,
+          "sourceContainerEnergy": 1782,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84940966,
+          "sourceEnergy": 4300,
+          "sourceContainerEnergy": 1478,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 300,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941066,
+          "sourceEnergy": 4696,
+          "sourceContainerEnergy": 1277,
+          "droppedEnergy": 81,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941166,
+          "sourceEnergy": 5092,
+          "sourceContainerEnergy": 1327,
+          "droppedEnergy": 16,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941266,
+          "sourceEnergy": 4292,
+          "sourceContainerEnergy": 1527,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941366,
+          "sourceEnergy": 4692,
+          "sourceContainerEnergy": 1278,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941466,
+          "sourceEnergy": 5092,
+          "sourceContainerEnergy": 1478,
+          "droppedEnergy": 46,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941566,
+          "sourceEnergy": 4292,
+          "sourceContainerEnergy": 1728,
+          "droppedEnergy": 4,
+          "spawnEnergyAvailable": 69,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 19,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941666,
+          "sourceEnergy": 4692,
+          "sourceContainerEnergy": 1828,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941766,
+          "sourceEnergy": 5092,
+          "sourceContainerEnergy": 2278,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941881,
+          "sourceEnergy": 4612,
+          "sourceContainerEnergy": 2508,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84941999,
+          "sourceEnergy": 5976,
+          "sourceContainerEnergy": 2594,
+          "droppedEnergy": 94,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84942099,
+          "sourceEnergy": 5176,
+          "sourceContainerEnergy": 2594,
+          "droppedEnergy": 394,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84942199,
+          "sourceEnergy": 4808,
+          "sourceContainerEnergy": 2628,
+          "droppedEnergy": 478,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84942369,
+          "sourceEnergy": 5820,
+          "sourceContainerEnergy": 2556,
+          "droppedEnergy": 336,
+          "spawnEnergyAvailable": 300,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 0,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84942469,
+          "sourceEnergy": 5106,
+          "sourceContainerEnergy": 2020,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84942569,
+          "sourceEnergy": 4950,
+          "sourceContainerEnergy": 2220,
+          "droppedEnergy": 27,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84942669,
+          "sourceEnergy": 3950,
+          "sourceContainerEnergy": 2570,
+          "droppedEnergy": 113,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84942769,
+          "sourceEnergy": 4750,
+          "sourceContainerEnergy": 2420,
+          "droppedEnergy": 13,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84942869,
+          "sourceEnergy": 4950,
+          "sourceContainerEnergy": 2920,
+          "droppedEnergy": 20,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84942969,
+          "sourceEnergy": 3950,
+          "sourceContainerEnergy": 3020,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84943069,
+          "sourceEnergy": 4750,
+          "sourceContainerEnergy": 3166,
+          "droppedEnergy": 34,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84943169,
+          "sourceEnergy": 4950,
+          "sourceContainerEnergy": 3352,
+          "droppedEnergy": 398,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84943269,
+          "sourceEnergy": 3950,
+          "sourceContainerEnergy": 3420,
+          "droppedEnergy": 830,
+          "spawnEnergyAvailable": 350,
+          "spawnEnergyCapacity": 350,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 50,
+            "tower": 0,
+            "controllerContainer": 0,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84943369,
+          "sourceEnergy": 4750,
+          "sourceContainerEnergy": 3330,
+          "droppedEnergy": 20,
+          "spawnEnergyAvailable": 400,
+          "spawnEnergyCapacity": 400,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 100,
+            "tower": 0,
+            "controllerContainer": 1133,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84943469,
+          "sourceEnergy": 4950,
+          "sourceContainerEnergy": 2380,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 450,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84943569,
+          "sourceEnergy": 3950,
+          "sourceContainerEnergy": 2930,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 450,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 1933,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84943669,
+          "sourceEnergy": 4750,
+          "sourceContainerEnergy": 3630,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 450,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84943769,
+          "sourceEnergy": 5288,
+          "sourceContainerEnergy": 3664,
+          "droppedEnergy": 47,
+          "spawnEnergyAvailable": 319,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 169,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 1883,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84943869,
+          "sourceEnergy": 4786,
+          "sourceContainerEnergy": 3116,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 153,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 3,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 1850,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944009,
+          "sourceEnergy": 4836,
+          "sourceContainerEnergy": 2184,
+          "droppedEnergy": 132,
+          "spawnEnergyAvailable": 450,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 1950,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944109,
+          "sourceEnergy": 4320,
+          "sourceContainerEnergy": 2956,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 450,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944209,
+          "sourceEnergy": 3584,
+          "sourceContainerEnergy": 3342,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 342,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 192,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 1800,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944309,
+          "sourceEnergy": 4016,
+          "sourceContainerEnergy": 3236,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 450,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 1865,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944409,
+          "sourceEnergy": 4648,
+          "sourceContainerEnergy": 3508,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 450,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944552,
+          "sourceEnergy": 5064,
+          "sourceContainerEnergy": 3952,
+          "droppedEnergy": 91,
+          "spawnEnergyAvailable": 216,
+          "spawnEnergyCapacity": 450,
+          "structureEnergy": {
+            "spawn": 66,
+            "extension": 150,
+            "tower": 0,
+            "controllerContainer": 1950,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944652,
+          "sourceEnergy": 3464,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 258,
+          "spawnEnergyAvailable": 500,
+          "spawnEnergyCapacity": 500,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 200,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944752,
+          "sourceEnergy": 4064,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 954,
+          "spawnEnergyAvailable": 500,
+          "spawnEnergyCapacity": 500,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 200,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944852,
+          "sourceEnergy": 4824,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 1466,
+          "spawnEnergyAvailable": 500,
+          "spawnEnergyCapacity": 500,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 200,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84944952,
+          "sourceEnergy": 3224,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 1966,
+          "spawnEnergyAvailable": 500,
+          "spawnEnergyCapacity": 500,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 200,
+            "tower": 0,
+            "controllerContainer": 1950,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945067,
+          "sourceEnergy": 3984,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2303,
+          "spawnEnergyAvailable": 500,
+          "spawnEnergyCapacity": 500,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 200,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945167,
+          "sourceEnergy": 4840,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2528,
+          "spawnEnergyAvailable": 500,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 200,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945267,
+          "sourceEnergy": 4224,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2544,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 1893,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945367,
+          "sourceEnergy": 5128,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 1183,
+          "spawnEnergyAvailable": 236,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 136,
+            "extension": 100,
+            "tower": 0,
+            "controllerContainer": 1093,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945467,
+          "sourceEnergy": 5050,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 429,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 1810,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945567,
+          "sourceEnergy": 3850,
+          "sourceContainerEnergy": 3910,
+          "droppedEnergy": 104,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945667,
+          "sourceEnergy": 3300,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 1070,
+          "spawnEnergyAvailable": 394,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 204,
+            "extension": 190,
+            "tower": 0,
+            "controllerContainer": 1950,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945767,
+          "sourceEnergy": 3900,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2177,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945867,
+          "sourceEnergy": 1900,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2255,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84945967,
+          "sourceEnergy": 2900,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 2859,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84946067,
+          "sourceEnergy": 3900,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 3918,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84946167,
+          "sourceEnergy": 1900,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 5363,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84946267,
+          "sourceEnergy": 2900,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 6415,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": null
+        },
+        {
+          "tick": 84946367,
+          "sourceEnergy": 4280,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 6633,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": {
+            "droppedPiles": [
+              {
+                "x": 12,
+                "y": 19,
+                "amount": 3565
+              },
+              {
+                "x": 42,
+                "y": 18,
+                "amount": 3068
+              }
+            ],
+            "droppedPilesOmitted": 0,
+            "deliveryCapacity": {
+              "free": {
+                "spawn": 0,
+                "extension": 0,
+                "tower": 0,
+                "controllerContainer": 0,
+                "storage": 0
+              },
+              "capacity": {
+                "spawn": 300,
+                "extension": 250,
+                "tower": 0,
+                "controllerContainer": 2000,
+                "storage": 0
+              },
+              "totalFree": 0,
+              "totalCapacity": 2550
+            }
+          }
+        },
+        {
+          "tick": 84946467,
+          "sourceEnergy": 2280,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 7112,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": {
+            "droppedPiles": [
+              {
+                "x": 12,
+                "y": 19,
+                "amount": 3915
+              },
+              {
+                "x": 42,
+                "y": 18,
+                "amount": 3197
+              }
+            ],
+            "droppedPilesOmitted": 0,
+            "deliveryCapacity": {
+              "free": {
+                "spawn": 0,
+                "extension": 0,
+                "tower": 0,
+                "controllerContainer": 0,
+                "storage": 0
+              },
+              "capacity": {
+                "spawn": 300,
+                "extension": 250,
+                "tower": 0,
+                "controllerContainer": 2000,
+                "storage": 0
+              },
+              "totalFree": 0,
+              "totalCapacity": 2550
+            }
+          }
+        },
+        {
+          "tick": 84946567,
+          "sourceEnergy": 2900,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 7727,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": {
+            "droppedPiles": [
+              {
+                "x": 12,
+                "y": 19,
+                "amount": 4428
+              },
+              {
+                "x": 42,
+                "y": 18,
+                "amount": 3299
+              }
+            ],
+            "droppedPilesOmitted": 0,
+            "deliveryCapacity": {
+              "free": {
+                "spawn": 0,
+                "extension": 0,
+                "tower": 0,
+                "controllerContainer": 0,
+                "storage": 0
+              },
+              "capacity": {
+                "spawn": 300,
+                "extension": 250,
+                "tower": 0,
+                "controllerContainer": 2000,
+                "storage": 0
+              },
+              "totalFree": 0,
+              "totalCapacity": 2550
+            }
+          }
+        },
+        {
+          "tick": 84951951,
+          "sourceEnergy": 6000,
+          "sourceContainerEnergy": 4000,
+          "droppedEnergy": 0,
+          "spawnEnergyAvailable": 550,
+          "spawnEnergyCapacity": 550,
+          "structureEnergy": {
+            "spawn": 300,
+            "extension": 250,
+            "tower": 0,
+            "controllerContainer": 2000,
+            "storage": 0
+          },
+          "logistics": {
+            "droppedPiles": [],
+            "droppedPilesOmitted": 0,
+            "deliveryCapacity": {
+              "free": {
+                "spawn": 0,
+                "extension": 0,
+                "tower": 0,
+                "controllerContainer": 0,
+                "storage": 0
+              },
+              "capacity": {
+                "spawn": 300,
+                "extension": 250,
+                "tower": 0,
+                "controllerContainer": 2000,
+                "storage": 0
+              },
+              "totalFree": 0,
+              "totalCapacity": 2550
+            }
+          }
+        }
+      ],
+      "performance": {
+        "latest": {
+          "cpuUsed": 11.304077200000009,
+          "cpuLimit": 20,
+          "cpuBucket": 10000,
+          "memoryBytes": 698983
+        },
+        "averageCpuUsed": 4.5,
+        "minimumCpuBucket": 1124,
+        "maximumMemoryBytes": 739467,
+        "samples": 156
+      },
+      "economicState": "surplus",
+      "economicReasons": [
+        "Spawn energy is at least 80% and controller/storage reserves are substantial"
+      ],
+      "lastPolicyChangeTick": 84943469
+    }
+  ],
+  "freshness": {
+    "worldTick": 84951960,
+    "rooms": [
+      {
+        "room": "W19N23",
+        "frameTick": 84951960,
+        "economyTick": 84951951,
+        "frameLagTicks": 0
+      }
+    ]
+  }
+}
