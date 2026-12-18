@@ -179,6 +179,15 @@ test('traffic decision snapshots preserve candidate reasons and bounded decision
   assert.ok(events[0].leadingOptions[0].reason.includes('confidence'));
   assert.ok(events[0].deferredOptions.some(tile => tile.state === 'insufficient-evidence'));
   assert.equal(events[0].policy.tileDecayFactor, 0.75);
+  assert.deepEqual(JSON.parse(JSON.stringify(room.memory.traffic.decayConfig)), {
+    interval: 250, aggregateFactor: 0.95, tileFactor: 0.75,
+  });
+
+  for (let index = 1; index <= 50; index++) {
+    game.time = 500 + index * 500;
+    traffic.recordCandidateSnapshot(room);
+  }
+  assert.equal(room.memory.traffic.decisionEvents.length, 48);
 });
 
 test('road construction decisions record created sites and capacity policy', () => {
