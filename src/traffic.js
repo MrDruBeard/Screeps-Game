@@ -1,6 +1,8 @@
 // Records actual creep movement (not stationary occupancy) to build a room traffic heatmap.
-const DECAY_INTERVAL = 1000;
-const DECAY_FACTOR = 0.9;
+const DECAY_INTERVAL = 250;
+const DECAY_FACTOR = 0.95;
+const TILE_DECAY_FACTOR = 0.75;
+const MAX_DECISION_EVENTS = 48;
 const MAX_TILES = 200;
 const MIN_TILE_HITS = 8;
 const MIN_TRAFFIC_SHARE = 0.0035;
@@ -40,6 +42,7 @@ function getMemory(room) {
   mem.lastDecay = Number(mem.lastDecay) || Game.time;
   mem.candidateHistory = mem.candidateHistory && typeof mem.candidateHistory === 'object'
     ? mem.candidateHistory : {};
+  mem.decisionEvents = Array.isArray(mem.decisionEvents) ? mem.decisionEvents : [];
   return mem;
 }
 
@@ -63,9 +66,12 @@ function decay(mem) {
   const periods = Math.floor((Game.time - mem.lastDecay) / DECAY_INTERVAL);
   if (periods <= 0) return;
   const factor = Math.pow(DECAY_FACTOR, periods);
+  const tileFactor = Math.pow(TILE_DECAY_FACTOR, periods);
   mem.totalMoves *= factor;
   for (const key in mem.tiles) {
-    mem.tiles[key].hits *= factor;
+    // Tile evidence fades faster than the room-wide activity baseline. A route
+    // that stops being used therefore loses relative priority to newly active routes.
+    mem.tiles[key].hits *= tileFactor;
     if (mem.tiles[key].hits < 1) delete mem.tiles[key];
   }
   mem.lastDecay += periods * DECAY_INTERVAL;
@@ -193,6 +199,11 @@ function getSummary(room) {
     candidateTopScore: Array.isArray(mem.dashboardCandidates) && mem.dashboardCandidates.length
       ? mem.dashboardCandidates[0].score : null,
     decisionTileCount: Array.isArray(mem.dashboardDecisionTiles) ? mem.dashboardDecisionTiles.length : 0,
+    decisionEventCount: mem.decisionEvents.length,
+    latestDecisionTick: mem.decisionEvents.length ? mem.decisionEvents[mem.decisionEvents.length - 1].tick : null,
+    decayInterval: DECAY_INTERVAL,
+    aggregateDecayFactor: DECAY_FACTOR,
+    tileDecayFactor: TILE_DECAY_FACTOR,
   };
 }
 
@@ -283,6 +294,8 @@ function getRoadCandidates(room, limit) {
     const connection = scoreConnectivity(x, y, infrastructure);
     if (!connection.connected) continue;
     const trafficScore = Math.round(tile.hits * 10);
+    const ageTicks = Math.max(0, Game.time - (tile.lastSeen || Game.time));
+    const freshness = ageTicks <= DECAY_INTERVAL ? 'fresh' : ageTicks <= DECAY_INTERVAL * 4 ? 'cooling' : 'stale';
     const connectivityScore = connection.score;
     const score = trafficScore + connectivityScore;
     const reasons = ['repeated movement'];
@@ -290,7 +303,7 @@ function getRoadCandidates(room, limit) {
     if (connection.adjacentAnchor) reasons.push('adjacent to infrastructure');
     else if (connection.withinTwoTiles) reasons.push('within two tiles of infrastructure');
     candidates.push({
-      x, y, hits: Math.round(tile.hits), share, score,
+      x, y, hits: Math.round(tile.hits), share, score, ageTicks, freshness,
       trafficScore,
       connectivityScore,
       reasons,
@@ -335,7 +348,6 @@ function getDecisionTiles(room, candidates) {
   for (const key in mem.tiles) {
     const tile = mem.tiles[key];
     const share = mem.totalMoves > 0 ? tile.hits / mem.totalMoves : 0;
-    if (tile.hits < MIN_TILE_HITS || share < MIN_TRAFFIC_SHARE) continue;
     const parts = key.split(':');
     const x = Number(parts[0]);
     const y = Number(parts[1]);
@@ -344,12 +356,21 @@ function getDecisionTiles(room, candidates) {
     let score = null;
     let confidenceSamples = 0;
 
+    const ageTicks = Math.max(0, Game.time - (tile.lastSeen || Game.time));
+    const freshness = ageTicks <= DECAY_INTERVAL ? 'fresh' : ageTicks <= DECAY_INTERVAL * 4 ? 'cooling' : 'stale';
+
     if (pendingRoads.some(site => site.pos.x === x && site.pos.y === y)) {
       state = 'pending';
       reason = 'Road construction site is awaiting completion';
     } else if (infrastructure.roads.some(road => road.pos.x === x && road.pos.y === y)) {
       state = 'built';
       reason = 'Road is completed on this tile';
+    } else if (tile.hits < MIN_TILE_HITS) {
+      state = 'insufficient-evidence';
+      reason = 'Effective movement evidence is below ' + MIN_TILE_HITS + ' weighted hits';
+    } else if (share < MIN_TRAFFIC_SHARE) {
+      state = 'below-share';
+      reason = 'Weighted room traffic share is below ' + (MIN_TRAFFIC_SHARE * 100).toFixed(2) + '%';
     } else {
       const candidate = candidateMap[key];
       const history = mem.candidateHistory[key];
@@ -392,14 +413,31 @@ function getDecisionTiles(room, candidates) {
     }
 
     decisions.push({
-      x, y, hits: Math.round(tile.hits), share, score,
+      x, y, hits: Math.round(tile.hits), share, score, ageTicks, freshness,
       confidenceSamples, state, reason,
     });
   }
 
-  const priority = { approved: 0, pending: 1, built: 2, emerging: 3, candidate: 4, waiting: 5, disconnected: 6, blocked: 7 };
+  const priority = { approved: 0, pending: 1, built: 2, emerging: 3, candidate: 4, waiting: 5, disconnected: 6, blocked: 7, 'below-share': 8, 'insufficient-evidence': 9 };
   decisions.sort((a, b) => (priority[a.state] - priority[b.state]) || (b.hits - a.hits));
   return decisions.slice(0, MAX_TILES);
+}
+
+function appendDecisionEvent(mem, event) {
+  mem.decisionEvents = Array.isArray(mem.decisionEvents) ? mem.decisionEvents : [];
+  mem.decisionEvents.push(Object.assign({ tick: Game.time }, event));
+  if (mem.decisionEvents.length > MAX_DECISION_EVENTS) {
+    mem.decisionEvents.splice(0, mem.decisionEvents.length - MAX_DECISION_EVENTS);
+  }
+}
+
+function compactDecision(tile) {
+  return {
+    x: tile.x, y: tile.y, state: tile.state, reason: tile.reason,
+    hits: tile.hits, share: tile.share, score: tile.score,
+    ageTicks: tile.ageTicks, freshness: tile.freshness,
+    confidenceSamples: tile.confidenceSamples,
+  };
 }
 
 function recordCandidateSnapshot(room) {
@@ -447,6 +485,25 @@ function recordCandidateSnapshot(room) {
 
   mem.dashboardCandidates = candidates.slice(0, 10);
   mem.dashboardDecisionTiles = getDecisionTiles(room, candidates);
+  const counts = {};
+  mem.dashboardDecisionTiles.forEach(tile => { counts[tile.state] = (counts[tile.state] || 0) + 1; });
+  const ranked = mem.dashboardDecisionTiles.slice().sort((a, b) =>
+    (Number(b.score) || 0) - (Number(a.score) || 0) || b.hits - a.hits);
+  appendDecisionEvent(mem, {
+    type: 'road_review',
+    totalMoves: Math.round(mem.totalMoves),
+    trackedTiles: Object.keys(mem.tiles).length,
+    candidateCount: candidates.length,
+    stateCounts: counts,
+    leadingOptions: ranked.filter(tile => ['approved', 'emerging', 'candidate'].includes(tile.state))
+      .slice(0, 5).map(compactDecision),
+    deferredOptions: ranked.filter(tile => !['approved', 'emerging', 'candidate', 'built', 'pending'].includes(tile.state))
+      .slice(0, 5).map(compactDecision),
+    policy: { minHits: MIN_TILE_HITS, minShare: MIN_TRAFFIC_SHARE,
+      minScore: MIN_AUTO_ROAD_SCORE, minConfidence: MIN_AUTO_ROAD_CONFIDENCE,
+      decayInterval: DECAY_INTERVAL, tileDecayFactor: TILE_DECAY_FACTOR,
+      aggregateDecayFactor: DECAY_FACTOR },
+  });
   mem.lastDashboardSnapshot = Game.time;
   return true;
 }
@@ -572,14 +629,30 @@ function planAdaptiveRoads(room) {
   mem.lastRun = Game.time;
 
   let built = 0;
+  let deferredReason = null;
+  const created = [];
   for (const candidate of candidates) {
-    if (built >= MAX_ROADS_PER_INTERVAL || !hasConstructionCapacity(room, built)) break;
+    if (built >= MAX_ROADS_PER_INTERVAL) { deferredReason = 'Per-interval road-site limit reached'; break; }
+    if (!hasConstructionCapacity(room, built)) { deferredReason = 'Construction-site reserve or pending-road cap reached'; break; }
     const result = room.createConstructionSite(candidate.x, candidate.y, STRUCTURE_ROAD);
     if (result === OK) {
       recordRoadSite(room, candidate);
+      created.push({ x: candidate.x, y: candidate.y, score: candidate.score,
+        hits: candidate.hits, share: candidate.share, confidenceSamples: candidate.confidenceSamples });
       built++;
+    } else {
+      deferredReason = 'Screeps rejected construction site with result ' + result;
     }
   }
+  appendDecisionEvent(getMemory(room), {
+    type: 'road_construction',
+    status: built > 0 ? 'sites_created' : 'deferred',
+    candidatesConsidered: candidates.length,
+    created,
+    deferredReason,
+    limits: { maxPerInterval: MAX_ROADS_PER_INTERVAL, intervalTicks: ROAD_PLAN_INTERVAL,
+      maxPendingGlobally: MAX_PENDING_ROAD_SITES },
+  });
   if (built > 0) {
     console.log(room.name + ' adaptive roads: created ' + built + ' site(s) from ' +
       candidates.length + ' repeated high-confidence candidate(s); score >= ' +
