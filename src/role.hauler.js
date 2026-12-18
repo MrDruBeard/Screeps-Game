@@ -1,4 +1,5 @@
 const utils = require('utils');
+const activity = require('activity');
 const E = RESOURCE_ENERGY;
 
 // Pick the source container with the most energy, discounting ones other haulers are already heading to
@@ -26,7 +27,9 @@ function collect(creep) {
     filter: r => r.resourceType === E && r.amount >= 100,
   });
   if (dropped) {
-    if (creep.pickup(dropped) === ERR_NOT_IN_RANGE) creep.moveTo(dropped);
+    const result = creep.pickup(dropped);
+    activity.recordResult(creep, 'pickup', dropped, result, 'target_to_creep');
+    if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, dropped, 'pickup'); creep.moveTo(dropped); }
     return;
   }
 
@@ -34,7 +37,9 @@ function collect(creep) {
   if (!target || target.store[E] < 50) target = choosePickup(creep);
   if (!target) return;
 
-  if (creep.withdraw(target, E) === ERR_NOT_IN_RANGE) creep.moveTo(target);
+  const result = creep.withdraw(target, E);
+  activity.recordResult(creep, 'withdraw', target, result, 'target_to_creep');
+  if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, target, 'withdraw'); creep.moveTo(target); }
 }
 
 function deliver(creep) {
@@ -57,7 +62,9 @@ function deliver(creep) {
   }
   if (!target) return;
 
-  if (creep.transfer(target, E) === ERR_NOT_IN_RANGE) creep.moveTo(target);
+  const result = creep.transfer(target, E);
+  activity.recordResult(creep, 'transfer', target, result, 'creep_to_target');
+  if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, target, 'transfer'); creep.moveTo(target); }
 }
 
 module.exports = {
