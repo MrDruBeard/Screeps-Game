@@ -224,7 +224,10 @@ test('summary exports bounded, name-free traffic decision events and tile freshn
       totalMoves: 90, tiles: { '19:20': { hits: 20, lastSeen: 29990 } },
       decisionEvents: events,
     },
-    diagnostics: { events: [{ tick: 29900, type: 'spawn', summary: 'Spawned miner' }] },
+    diagnostics: { events: [
+      { tick: 29900, type: 'spawn', summary: 'Spawned miner' },
+      { tick: 29950, type: 'spawn-decision', summary: 'Hauler plan deferred due to insufficient energy' },
+    ] },
   } } }, '2026-12-18T00:00:00.000Z', Buffer.from('gzip'));
   const traffic = summary.rooms[0].traffic;
   assert.equal(traffic.decisionEvents.length, 48);
@@ -234,6 +237,7 @@ test('summary exports bounded, name-free traffic decision events and tile freshn
   assert.equal(traffic.decay.tileFactor, 0.75);
   assert.ok(summary.rooms[0].decisions.some(event => event.type === 'traffic' && event.summary.includes('Road review')));
   assert.ok(summary.rooms[0].decisions.some(event => event.type === 'spawn'));
+  assert.ok(summary.rooms[0].decisions.some(event => event.type === 'spawn-decision' && event.summary.includes('insufficient energy')));
   assert.equal(JSON.stringify(traffic).includes('must-not-export'), false);
 });
 
