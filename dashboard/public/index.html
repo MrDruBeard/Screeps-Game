@@ -216,7 +216,7 @@ main{max-width:1500px;padding:24px 28px 64px}
 .iso-status{font-style:normal;border-radius:20px;padding:4px 7px;background:#e7f5ed;color:#28764f;font-size:9px;font-weight:800;letter-spacing:.07em}
 .iso-status.missing{background:#fff3df;color:#94651e}
 .iso-scene{position:relative;padding:0 10px}
-.iso-map{display:block;width:100%;height:auto;aspect-ratio:500/330;border-radius:9px;overflow:hidden;background:#d6c19a;box-shadow:inset 0 1px 5px #69573b20}
+.iso-map{display:block;width:100%;height:auto;aspect-ratio:500/330;border-radius:9px;overflow:hidden;background:#d6c19a;box-shadow:inset 0 1px 5px #69573b20;cursor:grab;touch-action:none}.iso-map.is-panning{cursor:grabbing}
 .iso-ground-tile{fill:#ead8b6;fill-opacity:.22;stroke:#a48c65;stroke-opacity:.25;stroke-width:.58}
 .iso-ground-tile.iso-terrain-wall{fill:#596a70;fill-opacity:.92;stroke:#c2c9c4;stroke-opacity:.5}
 .iso-ground-tile.iso-terrain-swamp{fill:#526f5c;fill-opacity:.9;stroke:#a4b59a;stroke-opacity:.4}
@@ -546,6 +546,32 @@ function renderRoomMap(layout,roomName='Colony',traffic={}){
 
 
 function initializeColonyMapControls(){
+ let drag=null;
+ document.addEventListener('pointerdown',event=>{
+  const svg=event.target.closest('.iso-map');
+  if(!svg||event.button!==0)return;
+  const box=(svg.getAttribute('viewBox')||'0 0 500 330').split(/\s+/).map(Number);
+  if(box.length!==4||box.some(n=>!Number.isFinite(n)))return;
+  drag={svg,id:event.pointerId,startX:event.clientX,startY:event.clientY,box};
+  svg.classList.add('is-panning');
+  try{svg.setPointerCapture(event.pointerId)}catch(_){}
+  event.preventDefault();
+ });
+ document.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  const rect=drag.svg.getBoundingClientRect(),[x,y,w,h]=drag.box;
+  const nx=x-(event.clientX-drag.startX)*w/Math.max(1,rect.width);
+  const ny=y-(event.clientY-drag.startY)*h/Math.max(1,rect.height);
+  drag.svg.setAttribute('viewBox',[nx,ny,w,h].map(n=>n.toFixed(2)).join(' '));
+ });
+ const endDrag=event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  drag.svg.classList.remove('is-panning');
+  try{drag.svg.releasePointerCapture(event.pointerId)}catch(_){}
+  drag=null;
+ };
+ document.addEventListener('pointerup',endDrag);
+ document.addEventListener('pointercancel',endDrag);
  document.addEventListener('change',event=>{
   const select=event.target.closest('.map-palette-select');
   if(!select)return;
@@ -816,12 +842,12 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
    const key=new THREE.DirectionalLight(0xfff0d7,3.1);key.position.set(-110,180,90);scene.add(key);
    const fill=new THREE.DirectionalLight(0x8ddce8,1.25);fill.position.set(100,75,100);scene.add(fill);
    const rim=new THREE.DirectionalLight(0x72d7e8,1.7);rim.position.set(120,90,-120);scene.add(rim);
-   const camera=new THREE.OrthographicCamera(0,500,0,330,.1,2000);const angle=Math.atan2(38,10),cos=Math.cos(angle);camera.up.set(0,Math.sin(angle),-Math.cos(angle));camera.position.set(250,10,165/cos+38);camera.lookAt(250,0,165/cos);
+   const camera=new THREE.OrthographicCamera(-250,250,165,-165,.1,2000);const angle=Math.atan2(38,10),cos=Math.cos(angle);camera.up.set(0,Math.sin(angle),-Math.cos(angle));camera.position.set(250,10,165/cos+38);camera.lookAt(250,0,165/cos);
    const entries=new Map();
    svg.querySelectorAll('.iso-creep[data-creep-key]').forEach(el=>{const key=el.getAttribute('data-creep-key');if(!key||entries.has(key))return;const sprite=el.querySelector('.cryptid-sprite');const role=[...(sprite?.classList||[])].find(c=>c.startsWith('cryptid-')&&c!=='cryptid-sprite')?.slice(8)||'other';const model=makeCreature(role);scene.add(model.root);entries.set(key,{el,model});});
    if(!entries.size){renderer.dispose();canvas.remove();badge.remove();sceneEl.classList.remove('three-ready');return;}
    const state={svg,sceneEl,canvas,badge,renderer,scene,camera,entries,angle,cos,raf:0,resize:null,disposed:false};maps.set(svg,state);
-   const resize=()=>{if(!svg.isConnected)return;const r=svg.getBoundingClientRect(),p=sceneEl.getBoundingClientRect();canvas.style.left=(r.left-p.left)+'px';canvas.style.top=(r.top-p.top)+'px';canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';renderer.setSize(Math.max(1,Math.round(r.width)),Math.max(1,Math.round(r.height)),false);const vb=(svg.getAttribute('viewBox')||'0 0 500 330').split(/\s+/).map(Number);if(vb.length===4&&vb.every(Number.isFinite)){camera.left=vb[0];camera.right=vb[0]+vb[2];camera.top=vb[1];camera.bottom=vb[1]+vb[3];camera.updateProjectionMatrix();}};
+   const resize=()=>{if(!svg.isConnected)return;const r=svg.getBoundingClientRect(),p=sceneEl.getBoundingClientRect();canvas.style.left=(r.left-p.left)+'px';canvas.style.top=(r.top-p.top)+'px';canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';renderer.setSize(Math.max(1,Math.round(r.width)),Math.max(1,Math.round(r.height)),false);const vb=(svg.getAttribute('viewBox')||'0 0 500 330').split(/\s+/).map(Number);if(vb.length===4&&vb.every(Number.isFinite)){camera.left=vb[0]-250;camera.right=vb[0]+vb[2]-250;camera.top=165-vb[1];camera.bottom=165-(vb[1]+vb[3]);camera.updateProjectionMatrix();}};
    state.resize=resize;new ResizeObserver(resize).observe(svg);new MutationObserver(resize).observe(svg,{attributes:true,attributeFilter:['viewBox']});resize();
    const animate=now=>{if(!svg.isConnected){renderer.dispose();maps.delete(svg);canvas.remove();badge.remove();return;}const t=now*.001;for(const {el,model} of entries.values()){const tr=el.transform.baseVal.consolidate(),m=tr?.matrix;if(m){model.root.position.set(m.e,0,m.f/cos);const scale=Math.max(.8,Math.min(3.2,Math.hypot(m.a,m.b)));model.root.scale.setScalar(scale*1.65);model.root.visible=el.style.opacity!=='0.18';}const speed=model.role==='miner'?.78:model.role==='upgrader'?.62:model.role==='defender'?1.18:1;const p=t*speed+model.phase;model.bodyPivot.position.y=reduced?0:Math.sin(p*2.1)*.42;model.bodyPivot.scale.y=reduced?1:1+Math.sin(p*2.1)*.025;model.head.rotation.y=reduced?0:Math.sin(p*.72)*.12;model.head.rotation.z=reduced?0:Math.sin(p*.48)*.055;model.arms.forEach((a,i)=>a.rotation.x=reduced?0:Math.sin(p*2+i*Math.PI)*.18);model.legs.forEach((l,i)=>l.rotation.x=reduced?0:Math.sin(p*2.4+i*Math.PI)*.2);model.wings.forEach((w,i)=>w.rotation.z=reduced?0:Math.sin(p*(model.role==='harvester'?5.2:2.5)+i*Math.PI)*(model.role==='harvester'?.34:.12));model.ears.forEach((e,i)=>e.rotation.z=(i?1:-1)*(.42+(reduced?0:Math.sin(p*(model.role==='miner'?3.4:1.1))*(model.role==='miner'?.11:.04))));model.tailPivot.rotation.x=reduced?0:Math.sin(p*(model.role==='hauler'?2.7:1.5))*(model.role==='hauler'?.34:.24);model.tailPivot.rotation.y=reduced?0:Math.sin(p*1.2)*.22;model.gear.rotation.z=reduced?0:Math.sin(p*2.8)*.12;model.crest.rotation.y=reduced?0:Math.sin(p*.8)*.08;model.shadow.scale.setScalar(reduced?1:1+Math.sin(p*2)*.035);}
     try{renderer.render(scene,camera);if(!sceneEl.classList.contains('three-rendered'))sceneEl.classList.add('three-rendered');}catch(error){console.warn('3D creep render failed; restoring SVG sprites.',error);sceneEl.classList.remove('three-ready','three-rendered');cancelAnimationFrame(state.raf);renderer.dispose();canvas.remove();badge.remove();maps.delete(svg);return;}state.raf=requestAnimationFrame(animate);};state.raf=requestAnimationFrame(animate);
