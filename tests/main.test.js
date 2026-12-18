@@ -33,7 +33,7 @@ test('main loop runs migrations before other bot systems and keeps road candidat
     traffic: {
       run() {}, hasRoadCandidates: () => true,
       drawHeatmap: room => calls.push(['heatmap', room.name]),
-      getRoadCandidates: () => [], reportCandidates() {}, sampleRoadOutcomes: room => calls.push(['road-outcome-sample', room.name]),
+      getRoadCandidates: () => [], recordCandidateSnapshot() {}, reportCandidates() {}, sampleRoadOutcomes: room => calls.push(['road-outcome-sample', room.name]),
     },
     'role.harvester': { run: creep => calls.push(['harvester', creep.name]) },
     'role.upgrader': { run() {} }, 'role.builder': { run() {} },
@@ -60,7 +60,7 @@ test('main loop falls back to original road planner when adaptive candidates are
     memoryManager: { run: () => calls.push(['memory-manager']) },
     planner: { run: (room, options) => calls.push(['planner', options.skipFallbackRoads]) },
     spawner: { run() {} }, economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
-    traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], reportCandidates() {}, sampleRoadOutcomes() {}, drawHeatmap() {} },
+    traffic: { run() {}, hasRoadCandidates: () => false, getRoadCandidates: () => [], recordCandidateSnapshot() {}, reportCandidates() {}, sampleRoadOutcomes() {}, drawHeatmap() {} },
     'role.harvester': { run() {} }, 'role.upgrader': { run() {} }, 'role.builder': { run() {} },
     'role.miner': { run() {} }, 'role.hauler': { run() {} }, 'role.defender': { run() {} },
   };

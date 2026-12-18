@@ -15,22 +15,25 @@ This audit covers the existing movement-observation, road-candidate, constructio
 - Tile records are pruned below one hit and capped at 200.
 - Candidate generation applies minimum hit/share thresholds, terrain/structure/site checks, protected work-tile checks, and infrastructure connectivity.
 - Candidate generation is dry-run. The live main loop calls candidate reporting and snapshots, but does not call `planAdaptiveRoads`.
-- Candidate snapshots are copied to room Memory every 500 ticks and exported by the telemetry backup.
-- Road construction records and outcome sampling are bounded to 50 records, but outcome sampling currently runs only inside `planAdaptiveRoads`; it will not execute while adaptive construction remains disabled.
+- Candidate snapshots are recorded every 500 ticks and exported by the telemetry backup.
+- Candidate confidence is report-only: a candidate is labelled `new`, `emerging`, or `repeated` according to whether it appears in one, two, or at least three distinct snapshots. A gap greater than 750 ticks resets its streak. Per-tile history is capped at 200 records and stale records are pruned after 1,500 ticks.
+- Planned infrastructure construction sites are exported separately from completed structures. They are diagnostic context only and never satisfy the candidate connectivity requirement.
+- Road construction records and outcome sampling are bounded to 50 records. `sampleRoadOutcomes` is called independently from the live main loop and remains observational while adaptive construction is disabled.
 
 ## Gaps addressed in this PR
 
-- Candidate scores now expose their existing traffic and connectivity components, plus concise human-readable reasons. The numeric scoring formula and candidate eligibility are unchanged.
-- Tests explicitly cover movement attribution across owned/non-owned room boundaries.
-- Tests verify that candidate explanations reconcile to the existing score.
+- Candidate scores expose their existing traffic and connectivity components, plus concise human-readable reasons. The numeric scoring formula and candidate eligibility are unchanged.
+- Candidate confidence is tracked across distinct 500-tick snapshots without changing eligibility, scores, or construction behaviour.
+- Planned infrastructure sites are identified separately; they are not treated as completed connectivity anchors.
+- Telemetry and dashboard explain confidence, its sampling window, and pending infrastructure.
+- Tests cover movement attribution across owned/non-owned room boundaries, score explanations, confidence progression/reset, and separation of planned infrastructure.
 
 ## Known follow-up work
 
-1. Make road-outcome sampling callable in report-only mode before adaptive construction is enabled.
-2. Expand work-position protection to explicitly model configured miner/container work positions rather than relying only on current miner positions.
-3. Reconcile aggregate move totals with pruned/evicted tile observations if traffic share is intended to represent only the currently retained tile set.
-4. Add candidate freshness/confidence fields to the telemetry summary and dashboard.
-5. Measure travel-time or delivery outcomes; traffic-before/after on a single tile is only a proxy.
+1. Expand work-position protection to explicitly model configured miner/container work positions rather than relying only on current miner positions.
+2. Reconcile aggregate move totals with pruned/evicted tile observations if traffic share is intended to represent only the currently retained tile set.
+3. Add report-only staged-connection analysis for disconnected high-traffic tiles, with complete path safety checks and route-level value scoring.
+4. Measure travel-time or delivery outcomes; traffic-before/after on a single tile is only a proxy.
 
 ## Safety status
 

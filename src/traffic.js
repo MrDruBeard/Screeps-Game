@@ -5,6 +5,10 @@ const MAX_TILES = 200;
 const MIN_TILE_HITS = 8;
 const MIN_TRAFFIC_SHARE = 0.01;
 const REPORT_INTERVAL = 500;
+const CONFIDENCE_SAMPLE_INTERVAL = 500;
+const CONFIDENCE_MAX_SAMPLE_GAP = 750;
+const CONFIDENCE_STALE_TICKS = 1500;
+const MAX_CONFIDENCE_RECORDS = 200;
 
 const ROAD_PLAN_INTERVAL = 500;
 const MAX_ROADS_PER_INTERVAL = 2;
@@ -26,11 +30,14 @@ function getMemory(room) {
     totalMoves: 0,
     lastDecay: Game.time,
     lastCandidateReport: 0,
+    candidateHistory: {},
   };
   const mem = room.memory.traffic;
   mem.tiles = mem.tiles || {};
   mem.totalMoves = Number(mem.totalMoves) || 0;
   mem.lastDecay = Number(mem.lastDecay) || Game.time;
+  mem.candidateHistory = mem.candidateHistory && typeof mem.candidateHistory === 'object'
+    ? mem.candidateHistory : {};
   return mem;
 }
 
@@ -166,7 +173,10 @@ function drawHeatmap(room) {
 function getSummary(room) {
   const mem = getMemory(room);
   const roadMem = getRoadMemory(room);
+  const plannedInfrastructure = getPlannedInfrastructure(room);
   return {
+    plannedInfrastructureSites: plannedInfrastructure.length,
+    plannedInfrastructure,
     moves: Math.round(mem.totalMoves),
     trackedTiles: Object.keys(mem.tiles).length,
     roadSitesRecorded: roadMem.totalSites,
@@ -280,6 +290,61 @@ function getRoadCandidates(room, limit) {
 
   candidates.sort((a, b) => b.score - a.score || b.hits - a.hits);
   return candidates.slice(0, limit || 5);
+}
+
+function getPlannedInfrastructure(room) {
+  const anchorTypes = [
+    STRUCTURE_SPAWN, STRUCTURE_EXTENSION, STRUCTURE_TOWER, STRUCTURE_STORAGE,
+    STRUCTURE_TERMINAL, STRUCTURE_LINK, STRUCTURE_CONTAINER,
+  ];
+  return room.find(FIND_CONSTRUCTION_SITES)
+    .filter(site => anchorTypes.indexOf(site.structureType) !== -1)
+    .slice(0, 20)
+    .map(site => ({
+      x: site.pos.x,
+      y: site.pos.y,
+      type: site.structureType,
+    }));
+}
+
+function recordCandidateSnapshot(room) {
+  if (!ownedRoom(room)) return false;
+  const mem = getMemory(room);
+  if (Game.time - (mem.lastDashboardSnapshot || 0) < CONFIDENCE_SAMPLE_INTERVAL) return false;
+
+  const candidates = getRoadCandidates(room, MAX_TILES);
+  const history = mem.candidateHistory;
+  candidates.forEach(candidate => {
+    const key = candidate.x + ':' + candidate.y;
+    const previous = history[key];
+    const continuous = previous &&
+      Game.time - previous.lastSampleTick <= CONFIDENCE_MAX_SAMPLE_GAP;
+    const samples = continuous ? Math.min(6, (previous.samples || 1) + 1) : 1;
+    const firstSampleTick = continuous ? previous.firstSampleTick : Game.time;
+    history[key] = {
+      samples,
+      firstSampleTick,
+      lastSampleTick: Game.time,
+      lastHits: candidate.hits,
+      lastShare: candidate.share,
+    };
+    candidate.confidenceSamples = samples;
+    candidate.confidenceLabel = samples >= 3 ? 'repeated' : samples === 2 ? 'emerging' : 'new';
+    candidate.confidenceWindowTicks = Game.time - firstSampleTick;
+  });
+
+  Object.keys(history).forEach(key => {
+    if (Game.time - (history[key].lastSampleTick || 0) > CONFIDENCE_STALE_TICKS) delete history[key];
+  });
+  let keys = Object.keys(history);
+  if (keys.length > MAX_CONFIDENCE_RECORDS) {
+    keys.sort((a, b) => history[a].lastSampleTick - history[b].lastSampleTick);
+    keys.slice(0, keys.length - MAX_CONFIDENCE_RECORDS).forEach(key => delete history[key]);
+  }
+
+  mem.dashboardCandidates = candidates.slice(0, 10);
+  mem.lastDashboardSnapshot = Game.time;
+  return true;
 }
 
 function getConstructionSiteCounts(room) {
@@ -410,4 +475,5 @@ function reportCandidates(room) {
 module.exports = {
   run, getSummary, getRoadCandidates, reportCandidates, drawHeatmap,
   planAdaptiveRoads, hasRoadCandidates, getRoadMemory, sampleRoadOutcomes,
+  recordCandidateSnapshot,
 };

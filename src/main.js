@@ -35,12 +35,8 @@ module.exports.loop = function () {
       traffic.reportCandidates(room);
       // Outcome sampling is observational and remains active while road construction is disabled.
       traffic.sampleRoadOutcomes(room);
-      // Keep a bounded, periodic candidate snapshot for the external dashboard.
-      const trafficMemory = room.memory.traffic;
-      if (trafficMemory && Game.time - (trafficMemory.lastDashboardSnapshot || 0) >= 500) {
-        trafficMemory.dashboardCandidates = traffic.getRoadCandidates(room, 10);
-        trafficMemory.lastDashboardSnapshot = Game.time;
-      }
+      // Confidence is sampled separately from per-tick candidate checks and remains report-only.
+      traffic.recordCandidateSnapshot(room);
       economy.run(room);
       economicPolicy.run(room, economy);
       spawner.run(room);
