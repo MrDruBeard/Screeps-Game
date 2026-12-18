@@ -1,4 +1,5 @@
 const utils = require('utils');
+const activity = require('activity');
 
 module.exports = {
   run(creep) {
@@ -11,7 +12,9 @@ module.exports = {
         ? creep.pos.findClosestByPath(containerSites)
         : creep.pos.findClosestByPath(FIND_CONSTRUCTION_SITES);
       if (site) {
-        if (creep.build(site) === ERR_NOT_IN_RANGE) creep.moveTo(site);
+        const result = creep.build(site);
+        activity.recordResult(creep, 'build', site, result, 'creep_to_target');
+        if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, site, 'build'); creep.moveTo(site); }
       } else {
         utils.upgrade(creep); // nothing to build, so help upgrade
       }
