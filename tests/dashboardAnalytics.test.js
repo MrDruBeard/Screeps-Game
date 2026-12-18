@@ -228,3 +228,16 @@ test('map controls stay outside the viewport, legend is compact, and chart ignor
   assert.match(html, /@media\(max-width:700px\)\{[\s\S]*?\.command-map-section\{padding:7px\}/);
   assert.match(html, /\.command-map-section\{width:calc\(100% \+ 10px\);margin-left:-5px;margin-right:-5px\}/);
 });
+
+test('Overview map key is visible, traffic heatmap redraws on tab activation, and selectors are guarded', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'public', 'index.html'), 'utf8');
+  assert.match(html, /<details class="map-key" open>/);
+  assert.doesNotMatch(html, /\.map-key\{display:inline-flex/);
+  assert.match(html, /function renderTrafficHeatmap\(roomName\)/);
+  assert.match(html, /if\(id==='traffic-workforce'\)requestAnimationFrame/);
+  assert.match(html, /id="trafficHeatLegend"/);
+  assert.match(html, /function fillSelect\(id,rooms\)\{const el=\$\(id\);if\(!el\)return/);
+  assert.match(html, /function selectedRoom\(id\)\{return \$\(id\)\?\.value/);
+});
