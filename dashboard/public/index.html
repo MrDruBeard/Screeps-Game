@@ -238,11 +238,13 @@ main{max-width:1500px;padding:24px 28px 64px}
 const $=id=>document.getElementById(id);let backups=[];
 const fmt=(v,unit='')=>v==null?'—':Number(v).toLocaleString()+unit;const timeLabel=v=>typeof v==='number'?'Tick '+fmt(v):date(v);
 const date=v=>v?new Date(v).toLocaleString():'—';
-const ownedRooms=s=>(s?.rooms||[]).filter(r=>r.economySampleCount>0);
+const COLONY_SCOPE={shard:'shard3',homeRoom:'W19N23'};
+const isCurrentColonyRoom=(room,summary)=>room?.room===COLONY_SCOPE.homeRoom&&(!summary?.shard||summary.shard===COLONY_SCOPE.shard)&&(!room.shard||room.shard===COLONY_SCOPE.shard);
+const ownedRooms=s=>(s?.rooms||[]).filter(r=>isCurrentColonyRoom(r,s)&&r.economySampleCount>0);
 const allRooms=()=>[...new Set(backups.flatMap(b=>ownedRooms(b.summary).map(r=>r.room)))].sort();
-const roomHistory=name=>backups.map(b=>({at:b.summary.capturedAt,room:(b.summary.rooms||[]).find(r=>r.room===name)})).filter(x=>x.room);
+const roomHistory=name=>backups.map(b=>({at:b.summary.capturedAt,room:(b.summary.rooms||[]).find(r=>r.room===name&&isCurrentColonyRoom(r,b.summary))})).filter(x=>x.room);
 const latest=()=>backups.length?backups[backups.length-1].summary:null;
-const activeRooms=s=>(s?.rooms||[]).filter(r=>r.economySampleCount>0);
+const activeRooms=s=>ownedRooms(s);
 
 const northStar = [
  {id:'m1',title:'1 · Traffic-aware planning and adaptive roads',goal:'Learn real movement patterns and improve infrastructure safely.',items:[
@@ -294,7 +296,8 @@ function renderNorthStar(){
 }
 function latestRoomLayout(roomName){
  for(let i=backups.length-1;i>=0;i--){
-  const room=(backups[i].summary.rooms||[]).find(r=>r.room===roomName);
+  const summary=backups[i].summary;
+  const room=(summary.rooms||[]).find(r=>r.room===roomName&&isCurrentColonyRoom(r,summary));
   if(room?.layout&&Array.isArray(room.layout.structures)&&Array.isArray(room.layout.sources))return room.layout;
  }
  return null;
@@ -417,7 +420,7 @@ function renderEconomy(){const room=$('econRoom').value,history=roomHistory(room
  const w=r?.workforce;$('workforce').innerHTML=w?'<div class="grid">'+metric('Total creeps',fmt(w.total))+metric('WORK parts',fmt(w.workParts))+metric('CARRY parts',fmt(w.carryParts))+metric('Spawning / replacement',fmt(w.spawning)+' / '+fmt(w.nearReplacement))+'</div>':'<div class="empty">No workforce summary for this room.</div>';
 }
 
-function latestRoom(name){const s=latest();return (s?.rooms||[]).find(r=>r.room===name)||null}
+function latestRoom(name){const s=latest();return (s?.rooms||[]).find(r=>r.room===name&&isCurrentColonyRoom(r,s))||null}
 function renderAnalytics(){
  const s=latest(),rooms=activeRooms(s);
  const warnings=[];
