@@ -38,3 +38,6 @@ At the end of every development session, including incomplete or blocked work, u
 
 ## North Star dashboard source of truth
 The canonical source is `docs/DEVELOPMENT_NORTH_STAR.md`. The dashboard loads that file directly from the repository and sorts checklist items by status. Do not recreate or hand-maintain a separate dashboard checklist.
+
+## Development tool preference
+Use direct GitHub tools by default. Do not request advanced development workflows unless the running model is confirmed to be GPT-6.3. If unavailable, continue directly where possible; never bypass validation or approval gates.
