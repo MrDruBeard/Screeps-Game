@@ -81,6 +81,15 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   }
   return null;
 }
+function bodyDefender(energy) {
+  // Ranged units can engage without standing directly beside the hostile.
+  const pairs = Math.min(4, Math.floor((energy - BODYPART_COST[TOUGH]) / 200));
+  if (pairs < 1) return [];
+  const body = [TOUGH];
+  for (let i = 0; i < pairs; i++) body.push(RANGED_ATTACK, MOVE);
+  return body;
+}
+
 function trySpawn(room, spawn, plan) {
   if (!plan || plan.body.length === 0) return false;
   const cost = bodyCost(plan.body);
@@ -99,6 +108,17 @@ module.exports = {
   run(room) {
     const spawn = room.find(FIND_MY_SPAWNS).find(s => !s.spawning);
     if (!spawn) return;
+    const hostiles = room.find(FIND_HOSTILE_CREEPS);
+    if (hostiles.length > 0) {
+      const defenders = creepsOf(room, 'defender').filter(alive);
+      if (defenders.length === 0) {
+        const body = bodyDefender(room.energyAvailable);
+        if (body.length > 0) trySpawn(room, spawn, { role: 'defender', body, memory: {} });
+        else diagnostics.record(room, 'defence', 'Hostile detected; waiting for enough energy to spawn a defender');
+      }
+      return;
+    }
+
     const sources = room.find(FIND_SOURCES);
     const siteCount = room.find(FIND_CONSTRUCTION_SITES).length;
     const containered = sources.length > 0 && sources.every(hasContainer);
