@@ -26,6 +26,39 @@ function structureEnergy(room) {
   return result;
 }
 
+function logisticsSnapshot(room) {
+  const piles = room.find(FIND_DROPPED_RESOURCES)
+    .filter(resource => resource.resourceType === E)
+    .map(resource => ({ x: resource.pos.x, y: resource.pos.y, amount: resource.amount }))
+    .sort((a, b) => b.amount - a.amount);
+  const retainedPiles = piles.slice(0, 12);
+  const free = { spawn: 0, extension: 0, tower: 0, controllerContainer: 0, storage: 0 };
+  const capacity = { spawn: 0, extension: 0, tower: 0, controllerContainer: 0, storage: 0 };
+  const structures = room.find(FIND_MY_STRUCTURES);
+  for (const structure of structures) {
+    const type = structure.structureType;
+    const category = type === 'spawn' ? 'spawn' : type === 'extension' ? 'extension' :
+      type === 'tower' ? 'tower' : type === 'storage' ? 'storage' : null;
+    if (!category || !structure.store) continue;
+    free[category] += structure.store.getFreeCapacity(E) || 0;
+    capacity[category] += structure.store.getCapacity(E) || 0;
+  }
+  const controllerContainer = utils.controllerContainer(room);
+  if (controllerContainer && controllerContainer.store) {
+    free.controllerContainer = controllerContainer.store.getFreeCapacity(E) || 0;
+    capacity.controllerContainer = controllerContainer.store.getCapacity(E) || 0;
+  }
+  return {
+    droppedPiles: retainedPiles,
+    droppedPilesOmitted: Math.max(0, piles.length - retainedPiles.length),
+    deliveryCapacity: {
+      free, capacity,
+      totalFree: Object.keys(free).reduce((sum, key) => sum + free[key], 0),
+      totalCapacity: Object.keys(capacity).reduce((sum, key) => sum + capacity[key], 0),
+    },
+  };
+}
+
 function creepMetrics(room) {
   const creeps = _.filter(Game.creeps, creep => creep.memory.home === room.name);
   const roles = _.countBy(creeps, creep => creep.memory.role || 'unassigned');
@@ -67,6 +100,7 @@ function snapshot(room) {
     spawnEnergyAvailable: room.energyAvailable,
     spawnEnergyCapacity: room.energyCapacityAvailable,
     structureEnergy: structureEnergy(room),
+    logistics: logisticsSnapshot(room),
     creeps: creepMetrics(room),
     workforceDemand: workforceDemand.getSummary(room),
     controllerUpgrade: upgradeBudget.getSummary(room),
@@ -133,6 +167,7 @@ function summarize(memory) {
     sourceContainerEnergy: latest.sourceContainerEnergy,
     sourceContainerCapacity: latest.sourceContainerCapacity,
     structureEnergy: latest.structureEnergy,
+    logistics: latest.logistics || null,
     sourceContainerDelta: containerDelta,
     sourceContainerTrend: trend(containerDelta, 'filling', 'emptying'),
     droppedEnergy: latest.droppedEnergy,
