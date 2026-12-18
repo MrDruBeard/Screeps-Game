@@ -946,3 +946,69 @@ $('refresh').addEventListener('click',load);$('perfRoom').addEventListener('chan
 })();
 </script>
 </body></html>
+<style>
+
+/* Dark mode: low-glare command dashboard */
+:root{
+ color-scheme:dark;
+ --bg:#0b111b;--panel:#111c2a;--panel2:#162334;--line:#26384b;
+ --muted:#9aaabd;--text:#e5edf6;--cyan:#70cbd2;--blue:#8eb8f5;
+ --amber:#f2bd69;--red:#ef8b91;--green:#83d6a8;
+}
+body{background:var(--bg);color:var(--text)}
+main{color:var(--text)}
+.top{border-color:var(--line)}
+.mark{background:#18303a;border-color:#28505b;color:#8bd7dd;box-shadow:none}
+.eyebrow{color:#82cbd1}
+.brand h1,.colony-heading h2{color:var(--text)}
+.status,.colony-heading p,.snapshot-stamp{color:var(--muted)}
+.btn,.select{background:#142235;color:var(--text);border-color:#33485f}
+.btn:hover,.select:hover{background:#1a2c41;border-color:#55708d}
+.tabs{background:#0e1825ee;border-color:var(--line)}
+.tab{color:#a5b4c5}
+.tab.active{background:#1a2a3c;color:#8ed8dd;border-color:#344c63;box-shadow:inset 0 2px 0 #70cbd2}
+.card,.section{background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 10px #0005;border-radius:14px}
+.card:hover{transform:translateY(-1px);border-color:#49627c;box-shadow:0 6px 18px #0006}
+.section{padding:20px}
+.metric-label,.sub,.note,.section-head small,.colony-meta,.colony-note{color:var(--muted)}
+.metric,.section h3,.colony-name{color:var(--text)}
+.pill{background:#17372e;color:#9ce0ba}
+.pill.warn,.pill.pending{background:#3a2c19;color:#f3c77f}
+.pill.info{background:#1a3049;color:#a8c9fa}
+.pill.off{background:#3b2228;color:#f2a2a8}
+.quick-link{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.quick-link:hover{background:#1b2c40;border-color:#48617b}
+.progress-track{background:#25364a}
+.progress-fill{background:linear-gradient(90deg,#397f8d,#478b6c)}
+.roadmap-card,.room,.colony-card,.traffic-room-card{background:var(--panel2);border-color:var(--line)}
+.status-row,.roadmap-item,.traffic-stage,.traffic-candidate{border-color:#293b50}
+.chart .gridline{stroke:#2a3b50}
+.chart text{fill:#9aaabd}
+.chart .line{stroke:#70cbd2}
+.heatmap{border-color:#33485f}
+.snapshot-stamp{background:var(--panel);border-color:var(--line)}
+.colony-card{border:1px solid var(--line)}
+.colony-stat{background:#1a2a3c}
+.colony-stat span,.colony-bar-label{color:var(--muted)}
+.colony-stat strong{color:var(--text)}
+.colony-bar{background:#293b50}
+.role-chip{background:#203449;color:#c5d6e8;border-color:#344c63}
+.colony-state.good{background:#17372e;color:#9ce0ba}
+.colony-state.warn{background:#3a2c19;color:#f3c77f}
+.colony-state.alert{background:#3b2228;color:#f2a2a8}
+.table-wrap{border-color:var(--line)}
+table{color:var(--text)}
+th{background:#172638;color:#aebed0}
+td,th{border-color:#293b50}
+tr:hover td{background:#172638}
+input,textarea,select{background:#142235;color:var(--text);border-color:#33485f}
+.empty,.loading,.map-empty{background:#142131;color:var(--muted);border-color:#293b50}
+.traffic-disclaimer{background:#172638;color:#bdcada}
+.traffic-stage-mark{background:#17372e;color:#9ce0ba}
+.traffic-stage-mark.wait{background:#3a2c19;color:#f3c77f}
+a{color:#8ecbd7}
+.text-link{color:#83cbd2}
+::selection{background:#28536a;color:#fff}
+@media(prefers-reduced-motion:reduce){.card,.quick-link{transition:none!important}}
+
+</style>
