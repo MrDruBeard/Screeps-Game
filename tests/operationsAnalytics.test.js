@@ -27,6 +27,7 @@ test('analyzes per-role work, travel intent, actual movement and idle frames', (
   assert.equal(result.missingTicks, 0);
   assert.equal(result.roleStats.hauler.travelIntentTicks, 1);
   assert.equal(result.roleStats.hauler.movedTicks, 2);
+  assert.equal(result.roleStats.hauler.movementPercent, 200 / 3);
   assert.equal(result.roleStats.hauler.logisticsTicks, 2);
   assert.equal(result.roleStats.defender.idlePercent, 100);
   assert.equal(result.idleWatchlist.length, 0);
@@ -91,5 +92,7 @@ test('decodes compact creep tuples and reports missing tick intervals', () => {
   ] } });
   assert.equal(result.creeps[0].role, 'builder');
   assert.equal(result.missingTicks, 1);
+  assert.equal(result.expectedTickCount, 3);
+  assert.equal(result.uniqueTickCount, 2);
   assert.equal(result.gaps[0].missing, 1);
 });
