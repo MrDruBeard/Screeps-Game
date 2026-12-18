@@ -43,6 +43,7 @@ function getMemory(room) {
   mem.candidateHistory = mem.candidateHistory && typeof mem.candidateHistory === 'object'
     ? mem.candidateHistory : {};
   mem.decisionEvents = Array.isArray(mem.decisionEvents) ? mem.decisionEvents : [];
+  mem.decayConfig = { interval: DECAY_INTERVAL, aggregateFactor: DECAY_FACTOR, tileFactor: TILE_DECAY_FACTOR };
   return mem;
 }
 
@@ -496,9 +497,9 @@ function recordCandidateSnapshot(room) {
     candidateCount: candidates.length,
     stateCounts: counts,
     leadingOptions: ranked.filter(tile => ['approved', 'emerging', 'candidate'].includes(tile.state))
-      .slice(0, 5).map(compactDecision),
+      .slice(0, 3).map(compactDecision),
     deferredOptions: ranked.filter(tile => !['approved', 'emerging', 'candidate', 'built', 'pending'].includes(tile.state))
-      .slice(0, 5).map(compactDecision),
+      .slice(0, 3).map(compactDecision),
     policy: { minHits: MIN_TILE_HITS, minShare: MIN_TRAFFIC_SHARE,
       minScore: MIN_AUTO_ROAD_SCORE, minConfidence: MIN_AUTO_ROAD_CONFIDENCE,
       decayInterval: DECAY_INTERVAL, tileDecayFactor: TILE_DECAY_FACTOR,
