@@ -7,6 +7,11 @@ on:
     paths-ignore:
       - 'docs/DEVELOPMENT_NORTH_STAR.md'
       - 'dashboard/public/**'
+      - 'dashboard/bundle.cjs'
+      - 'dashboard/README.md'
+      - 'tests/dashboard3d.test.js'
+      - 'tests/dashboardAnalytics.test.js'
+      - '.github/workflows/dashboard-pages.yml'
       - 'AGENTS.md'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
