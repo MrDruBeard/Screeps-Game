@@ -39,7 +39,7 @@ function creep(role, body, options = {}) {
 test('upgraders use a one-WORK body so the shared energy cap is enforceable', () => {
   const spawner = loadSpawner();
   assert.equal(spawner.bodyUpgrader(300).join(','), 'work,carry,move');
-  assert.deepEqual(spawner.bodyUpgrader(150), []);
+  assert.equal(spawner.bodyUpgrader(150).length, 0);
 });
 
 test('builder workforce scales with active construction sites', () => {
