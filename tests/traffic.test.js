@@ -11,6 +11,7 @@ function loadTraffic(game, extra = {}) {
     exports: module.exports,
     Game: game,
     Memory: {},
+    console: { log() {} },
     FIND_SOURCES: 1,
     FIND_MINERALS: 2,
     FIND_STRUCTURES: 3,
