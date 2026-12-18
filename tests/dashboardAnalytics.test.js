@@ -226,4 +226,5 @@ test('map controls stay outside the viewport, legend is compact, and chart ignor
   assert.match(html, /Traffic: On/);
   assert.match(html, /Roads: Off/);
   assert.match(html, /@media\(max-width:700px\)\{[\s\S]*?\.command-map-section\{padding:7px\}/);
+  assert.match(html, /\.command-map-section\{width:calc\(100% \+ 10px\);margin-left:-5px;margin-right:-5px\}/);
 });
