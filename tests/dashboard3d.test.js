@@ -58,3 +58,21 @@ test('3D labels use fixed in-world sizing and tight text-fit badges', () => {
   assert.ok(!html.includes('worldPerPixel'));
   assert.ok(!html.includes('camera.position.distanceTo(label.sprite.position)'));
 });
+
+test('the colony map is 3D-only and has no legacy SVG renderer or controls', () => {
+  assert.ok(html.includes('<div class="iso-map" data-world-layout='));
+  assert.ok(!html.includes('<svg class="iso-map'));
+  assert.ok(!html.includes('function initializeColonyMapControls'));
+  assert.ok(!html.includes('function animateColonyCreeps'));
+  assert.ok(!html.includes('viewBox="0 0 500 330"'));
+  assert.ok(html.includes("function setup(mapSource)"));
+  assert.ok(html.includes("playback.playing&&now-playback.last>=500"));
+});
+
+test('North Star is a dedicated dashboard tab loaded from the canonical GitHub document', () => {
+  assert.ok(html.includes('data-tab="north-star"'));
+  assert.ok(html.includes('id="north-star"'));
+  assert.ok(html.includes('<script src="north-star.js"></script>'));
+  assert.ok(!html.includes('const northStar = ['));
+  assert.ok(!html.includes('northStarOverview'));
+});
