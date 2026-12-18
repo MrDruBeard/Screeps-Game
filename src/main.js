@@ -5,7 +5,10 @@ module.exports.loop = function () {
   let loopError = null;
   let reporterAttempted = false;
 
-  const heartbeat = { tick: Game.time, phase: 'module loading', lastSuccess: Memory.runtimeHeartbeat && Memory.runtimeHeartbeat.lastSuccess || null };
+  const previous = Memory.runtimeHeartbeat || {};
+  const heartbeat = { tick: Game.time, phase: 'module loading', lastSuccess: previous.lastSuccess || null,
+    failureCount: previous.failureCount || 0, consecutiveFailures: previous.consecutiveFailures || 0,
+    lastFailure: previous.lastFailure || null, lastRecovery: previous.lastRecovery || null };
   Memory.runtimeHeartbeat = heartbeat;
   const load = name => { phase = 'module loading: ' + name; return require(name); };
   try {
@@ -75,10 +78,15 @@ module.exports.loop = function () {
     reporter.run();
     heartbeat.phase = 'complete';
     heartbeat.lastSuccess = Game.time;
+    if (heartbeat.consecutiveFailures) heartbeat.lastRecovery = Game.time;
+    heartbeat.consecutiveFailures = 0;
   } catch (error) {
     loopError = error;
     heartbeat.phase = phase.slice(0, 120);
     heartbeat.error = String(error && error.message || error).slice(0, 200);
+    heartbeat.failureCount++;
+    heartbeat.consecutiveFailures++;
+    heartbeat.lastFailure = { tick: Game.time, phase: heartbeat.phase, message: heartbeat.error };
     try {
       reporter.recordLoopError(phase, error);
     } catch (_) {
