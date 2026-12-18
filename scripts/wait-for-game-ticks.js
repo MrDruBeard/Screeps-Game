@@ -1,6 +1,6 @@
 const SHARD = process.env.SCREEPS_SHARD || 'shard3';
 const START_TICK = Number(process.env.SCREEPS_START_TICK);
-const TICKS_TO_WAIT = Number(process.env.SCREEPS_TICKS_TO_WAIT || 25);
+const TICKS_TO_WAIT = Number(process.env.SCREEPS_TICKS_TO_WAIT || 10);
 const POLL_MS = 5000;
 const TIMEOUT_MS = 30 * 60 * 1000;
 
