@@ -307,7 +307,7 @@ This snapshot records what is present in the main branch and distinguishes imple
 
 - The telemetry dashboard includes room health, workforce, traffic, decision history, and sampled energy trends, alongside the earlier performance and backup views.
 - Versioned, sequential, non-destructive Memory migrations are implemented and run before the main loop's other work.
-- Hourly encrypted telemetry backups remain scheduled, and deployments now capture an additional encrypted Memory snapshot before uploading code. Deployment is blocked if that pre-deployment snapshot cannot be archived.
+- Hourly encrypted telemetry backups remain scheduled. The deployment workflow captures an encrypted Memory snapshot after code upload and a 25-game-tick settling period. A pre-deployment snapshot is not currently wired into the deployment workflow and remains a reliability follow-up.
 - The latest main-branch validation and Screeps deployment workflows both completed successfully after the Memory snapshot change.
 - Automated tests currently cover traffic, workforce demand, economy sampling, economic-policy classification/transitions, dashboard analytics, main-loop ordering, migrations, and telemetry backup behaviour. Coverage for full spawn planning, recovery scenarios, and live adaptive-road execution still needs expansion.
 
