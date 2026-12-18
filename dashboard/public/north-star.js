@@ -4,7 +4,7 @@
  if(root)root.ScreepsNorthStar=api;
 })(typeof window!=='undefined'?window:globalThis,function(){
  'use strict';
- const SOURCE='https://raw.githubusercontent.com/MrDruBeard/Screeps-Game/main/docs/DEVELOPMENT_NORTH_STAR.md';
+ const SOURCE='./north-star.md';
  const rank={done:0,active:1,planned:2};
  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const clean=value=>String(value||'').replace(/\*\*/g,'').replace(/\*/g,'').replace(/`/g,'').trim();
