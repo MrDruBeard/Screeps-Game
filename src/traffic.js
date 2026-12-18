@@ -436,7 +436,7 @@ function reportRoadResults(room) {
     'Traffic-before/after is a proxy, not a travel-time measurement.');
 }
 
-// Returns true when adaptive traffic candidates are available; this suppresses only fallback road placement.
+// Returns true when any eligible traffic candidate exists; retained for diagnostics and compatibility.
 function hasRoadCandidates(room) {
   return getRoadCandidates(room, 1).length > 0;
 }
