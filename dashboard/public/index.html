@@ -911,12 +911,12 @@ function renderAnalytics(){
 
 function renderOperations(){
  const roomName=$('operationRoom').value,room=latestRoom(roomName);
- if(!room){['operationCoverage','creepEfficiencyMetrics','creepEfficiencyTable','energyLogisticsMetrics','energyLogisticsTable','idleMetrics','idleTable','roadEffectMetrics','roadEffectTable','operationsWorkforceMetrics','operationsWorkforceTable','operationsRecommendations'].forEach(id=>$(id).innerHTML='<div class="empty">No operation telemetry for this room yet.</div>');return}
+ if(!room){['operationCoverage','creepEfficiencyMetrics','creepEfficiencyTable','energyLogisticsMetrics','energyLogisticsTable','blockedActionTable','idleMetrics','idleTable','roadEffectMetrics','roadEffectTable','operationsWorkforceMetrics','operationsWorkforceTable','operationsRecommendations'].forEach(id=>$(id).innerHTML='<div class="empty">No operation telemetry for this room yet.</div>');return}
  const a=window.ScreepsAnalytics.analyzeRoom(room),fmtPct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
  $('operationCoverage').innerHTML=metric('Creep frames',fmt(a.frameCount),'Latest archived window')+metric('Tick coverage',fmt(a.uniqueTickCount)+' / '+fmt(a.expectedTickCount),'Observed / expected ticks · missing '+fmt(a.missingTicks))+
   metric('Window',a.firstTick!==null?fmt(a.lastTick-a.firstTick+1)+' ticks':'—','From '+fmt(a.firstTick)+' to '+fmt(a.lastTick))+
   metric('Creeps observed',fmt(a.creeps.length),'Unique creep IDs in this window');
- const roles=Object.keys(a.roleStats).sort().map(role=>{const x=a.roleStats[role];return '<tr><td>'+escapeHtml(role)+'</td><td>'+fmt(x.creeps)+'</td><td>'+fmtPct(x.workPercent)+'</td><td>'+fmtPct(x.travelIntentPercent)+'</td><td>'+fmtPct(x.movementPercent)+'</td><td>'+fmtPct(x.idlePercent)+'</td></tr>'}).join('');
+ const roles=Object.keys(a.roleStats).sort().map(role=>{const x=a.roleStats[role];return '<tr><td>'+escapeHtml(role)+'</td><td>'+fmt(x.creeps)+'</td><td>'+fmtPct(x.workPercent)+'</td><td>'+fmtPct(x.travelIntentPercent)+'</td><td>'+fmtPct(x.movementPercent)+'</td><td>'+fmtPct(x.blockedPercent)+'</td><td>'+fmtPct(x.idlePercent)+'</td></tr>'}).join('');
  $('creepEfficiencyMetrics').innerHTML=metric('Work action frames',fmt(a.creeps.reduce((n,c)=>n+c.workTicks,0)),'Harvest, build, upgrade and repair')+
   metric('Travel-intent frames',fmt(a.creeps.reduce((n,c)=>n+c.travelIntentTicks,0)),'Out-of-range task intents')+
   metric('Actual movement ticks',fmt(a.creeps.reduce((n,c)=>n+c.movedTicks,0)),'Position changed from prior consecutive tick')+
