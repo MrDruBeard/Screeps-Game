@@ -24,6 +24,7 @@ This document is the long-term direction for the project. It is a roadmap, not a
 - [x] Record actual movement by comparing each creep's current position with its previous recorded position.
 - [x] Count a visit when a creep moves onto a tile; stationary work ticks are not counted.
 - [x] Store sparse per-room data with decay and a hard tile cap.
+- [x] Apply recency-weighted decay: individual tile evidence fades faster than the room-wide movement baseline, allowing inactive routes to lose relative priority to newly used routes.
 - [x] Report traffic summaries.
 
 ### 1.2 Traffic heatmap and candidate scoring
@@ -31,6 +32,7 @@ This document is the long-term direction for the project. It is a roadmap, not a
 - [x] Draw a RoomVisual heatmap.
 - [x] Score repeated-traffic candidates using movement share, terrain, structures, work positions, and connectivity.
 - [x] Keep candidate reporting available for diagnosis.
+- [x] Expose tile age/freshness and explicit below-threshold states so the dashboard can show why observed tiles are not road candidates.
 
 ### 1.3 Safe road construction
 
@@ -40,6 +42,7 @@ This document is the long-term direction for the project. It is a roadmap, not a
 - [x] Candidate scoring checks terrain, structures, construction sites, and useful connectivity.
 - [x] Enforce construction-site headroom, a hard maximum of 8 pending road sites globally, the room-level cap, and a maximum of 3 new road sites per 500 ticks.
 - [x] Keep construction decisions observable through candidate explanations, decision overlays, and bounded road outcome telemetry.
+- [x] Record bounded road-review and construction-decision events, including leading options, rejected/deferred reasons, selected sites, and construction-capacity limits.
 - [ ] Review completed-road and post-build traffic outcomes over time; direct travel-time and delivery-impact evidence is still needed.
 
 ### 1.4 Validate the benefit
@@ -133,6 +136,7 @@ Balance controller progression, downgrade safety, and the value of investing ene
 - [ ] Account for controller-container energy and other available energy sources without treating one storage threshold as the sole signal.
 - [ ] Reduce upgrader demand when the room is constrained, while retaining enough capacity to avoid preventable downgrade.
 - [ ] Reassess demand as the room approaches a new RCL and structure limits or new infrastructure opportunities change.
+- [x] Apply a shared room-wide adaptive upgrader energy budget: 10% baseline, 20% with confirmed surplus, 40% with surplus and saturated delivery destinations, and a 5% override when spawn energy is below 35% capacity. Record the evidence and reason whenever the selected budget changes.
 
 ### 2.7 Emergency recovery and controlled role reduction
 
@@ -168,6 +172,7 @@ Make population decisions understandable and measure whether they improve the ro
 - [ ] Report each room's economic state and the key observations that produced it.
 - [ ] Report estimated demand versus active capacity for miners, haulers, builders, and upgraders.
 - [ ] Report spawn requests, priorities, reasons, body cost, and whether a request was delayed or unaffordable.
+- [x] Record adaptive controller-upgrade budget decisions with the selected share, budget, spawn reserve, source-container fill, dropped energy, and delivery free capacity.
 - [ ] Track persistent warning signals such as full source containers, dropped energy, spawn starvation, and controller downgrade risk.
 - [ ] Compare economic indicators before and after population changes over useful sampling windows.
 - [ ] Track CPU and Memory overhead introduced by economic observations and demand calculations.
@@ -413,3 +418,40 @@ At viewport widths up to 700 px, the Overview map section extends to the screen 
 - The Traffic & Workforce movement heatmap now redraws when its tab becomes visible, validates tile coordinates and counts, and displays a compact intensity legend plus active-tile count.
 - Room selectors now tolerate missing elements and empty room lists, preserve a valid selection, and use a safe selected-room helper instead of unguarded `.value` reads.
 - Dashboard rendering only; no bot logic or telemetry format changes.
+
+
+## Implementation update — 2026-12-18
+
+This update records the adaptive economy work and the expanded traffic-decision visibility added after the previous North Star revision. Implementation and automated tests are tracked separately from live outcome validation.
+
+### Adaptive controller-upgrade budget
+
+- [x] Replace the fixed controller-upgrade allowance with a room-wide per-tick budget based on estimated source regeneration and observed surplus/delivery conditions.
+- [x] Use a 10% baseline; increase to 20% when source-container/dropped-energy evidence confirms surplus; increase to 40% when surplus coincides with saturated delivery destinations; reduce to 5% when spawn energy is below 35% of capacity.
+- [x] Share the cap across all upgraders in the room. Failed and out-of-range actions do not spend the budget.
+- [x] Emit a bounded diagnostic event when the selected budget changes, including the reason and the supply/delivery evidence behind it.
+- [ ] Review live budget transitions and controller progress over multiple room-economy cycles before tuning thresholds.
+
+The policy is intentionally conservative when spawn reserves are low. It does not change creep role selection, spawn priorities, hauling, or target selection. See `docs/adaptive-upgrade-budget.md` for exact thresholds and calculation details.
+
+### Recency-aware traffic and road decisions
+
+- [x] Shorten the traffic decay interval to 250 ticks.
+- [x] Decay the room-wide movement baseline by 0.95 per interval and each tile's weighted movement evidence by 0.75 per interval. The stronger tile decay deliberately makes inactive routes lose relative priority; new movement adds fresh evidence immediately.
+- [x] Preserve the sparse 200-tile cap, minimum weighted-hit/share filters, infrastructure-connectivity rules, work-tile protection, confidence snapshots, and guarded construction limits.
+- [x] Expose tile freshness/age and explicit `insufficient-evidence` and `below-share` states in the decision overlay.
+- [x] Store at most 48 compact traffic decision events per room. Review events capture candidate/state counts, leading options, deferred options, their reasons, and the active thresholds. Construction events capture sites created and any capacity/limit reason that deferred further placement.
+- [x] Export the bounded decision history and tile freshness in encrypted telemetry summaries, and show the event journal in the dashboard.
+- [ ] Validate candidate turnover and road outcomes in live rooms. Weighted traffic is a planning signal, not a direct measurement of travel time or delivery improvement.
+
+The decay values are initial tuning parameters, not universal constants. Keep the current score, eligibility, confidence, construction-rate, and pending-site safeguards stable while gathering live evidence.
+
+### Bot decision visibility
+
+- [x] Combine traffic review/construction events with existing spawn, defence, recovery, economic-state, and upgrade-budget diagnostics in the dashboard's recent-decision timeline.
+- [x] Keep decision history bounded and summaries concise. Events report observations, rule outcomes, actions, and deferral reasons; they are an auditable decision trace, not a dump of private chain-of-thought.
+- [ ] Extend structured decision records to additional planners and role/workforce decisions as those systems become more adaptive. Every new record should identify its evidence, selected action, alternatives/constraints, and later outcome where measurable.
+
+### Dashboard maintenance rule
+
+Whenever a code or telemetry change creates a useful operator signal, update the dashboard in the same implementation so the new signal can be inspected without manually decoding Memory. Update the North Star dashboard checklist alongside this document when roadmap status changes.
