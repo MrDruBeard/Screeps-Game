@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function loadSpawner(creeps = {}) {
+function loadSpawner(creeps = {}, events = []) {
   const module = { exports: {} };
   const context = {
     module,
@@ -27,7 +27,7 @@ function loadSpawner(creeps = {}) {
     _: { filter: (collection, fn) => Object.values(collection).filter(fn) },
     require(name) {
       if (name === 'utils') return { controllerContainer: () => null };
-      if (name === 'diagnostics') return { record() {} };
+      if (name === 'diagnostics') return { record(room, type, summary) { events.push({ type, summary }); } };
       throw new Error('Unexpected module: ' + name);
     },
   };
@@ -78,12 +78,14 @@ test('spawner fills builder demand before adding controller upgraders', () => {
 
   const builderPlan = spawner.nextPlan(room, {}, sources, true, 3);
   assert.equal(builderPlan.role, 'builder');
+  assert.match(builderPlan.reason, /Construction workload/);
   assert.equal(builderPlan.body.length, 4); // 2 WORK + 1 CARRY + 1 MOVE at 300 energy
 
   gameCreeps.builder1 = creep('builder', ['work', 'carry', 'move']);
   gameCreeps.builder2 = creep('builder', ['work', 'carry', 'move']);
   const upgraderPlan = spawner.nextPlan(room, {}, sources, true, 3);
   assert.equal(upgraderPlan.role, 'upgrader');
+  assert.match(upgraderPlan.reason, /upgrader count/);
   assert.equal(upgraderPlan.body.length, 3);
 });
 
@@ -137,6 +139,39 @@ test('spawner creates one reserve defender after essential pre-container roles a
   assert.deepEqual(Array.from(spawned.body), ['tough', 'ranged_attack', 'move']);
   assert.equal(spawned.options.memory.role, 'defender');
 });
+
+test('spawner records why a selected role is deferred and suppresses repeated identical events', () => {
+  const events = [];
+  const hauler = creep('hauler', ['carry']);
+  const spawner = loadSpawner({ hauler1: hauler }, events);
+  const spawn = { spawning: false, spawnCreep() { throw new Error('must not spawn an empty body'); } };
+  const source = {
+    id: 's1',
+    pos: { findInRange: () => [{ structureType: 'container' }] },
+  };
+  const room = {
+    name: 'W1N1',
+    energyCapacityAvailable: 800,
+    energyAvailable: 99,
+    memory: { dist: { s1: 10 } },
+    find(type) {
+      if (type === 1) return [spawn];
+      if (type === 2) return [];
+      if (type === 3) return [source];
+      if (type === 4) return [];
+      return [];
+    },
+  };
+
+  spawner.run(room);
+  spawner.run(room);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].type, 'spawn-decision');
+  assert.match(events[0].summary, /hauler/);
+  assert.match(events[0].summary, /CARRY capacity/);
+  assert.equal(room.memory.spawnDecisionTrace.key, 'empty-body:hauler');
+});
+
 
 test('pre-container setup prioritises harvesters, then builders, then upgraders', () => {
   const spawner = loadSpawner();
