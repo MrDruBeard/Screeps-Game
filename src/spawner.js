@@ -172,6 +172,7 @@ module.exports = {
   },
   activateSafeModeIfThreatened,
   nextPlan,
+  bodyDefender,
   bodyUpgrader,
   builderCount,
   upgraderCount,
