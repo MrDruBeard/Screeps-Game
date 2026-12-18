@@ -158,6 +158,12 @@ function buildSummary(memory, capturedAt, compressed) {
           ? trafficMemory.dashboardCandidates.length : 0,
         candidateTopScore: Array.isArray(trafficMemory.dashboardCandidates) && trafficMemory.dashboardCandidates.length
           ? trafficMemory.dashboardCandidates[0].score : null,
+        confidenceTrackedTiles: Object.keys(trafficMemory.candidateHistory || {}).length,
+        confidenceRepeatedCandidates: Array.isArray(trafficMemory.dashboardCandidates)
+          ? trafficMemory.dashboardCandidates.filter(candidate => candidate.confidenceLabel === 'repeated').length : 0,
+        plannedInfrastructureSites: Array.isArray(roomMemory.layout && roomMemory.layout.sites)
+          ? roomMemory.layout.sites.filter(site => ['spawn', 'extension', 'tower', 'storage', 'terminal', 'link', 'container'].includes(site.type))
+            .slice(0, 20).map(site => ({ x: site.x, y: site.y, type: site.type })) : [],
         roadSitesRecorded: roomMemory.adaptiveRoads && roomMemory.adaptiveRoads.totalSites || 0,
         roadsCompleted: roomMemory.adaptiveRoads && Array.isArray(roomMemory.adaptiveRoads.built)
           ? roomMemory.adaptiveRoads.built.filter(record => !!record.completedAt).length : 0,
