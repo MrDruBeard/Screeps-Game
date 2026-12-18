@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 
-const SHARD = 'shard1';
+const SHARD = process.env.SCREEPS_SHARD || 'shard3';
 const API_URL = 'https://screeps.com/api/user/memory?shard=' + SHARD;
 const FORMAT_MAGIC = Buffer.from('SCT1');
 const IV_BYTES = 12;
@@ -163,6 +163,7 @@ function buildSummary(memory, capturedAt, compressed) {
 
   return {
     schemaVersion: 2,
+    shard: SHARD,
     capturedAt,
     archiveFormat: 'SCT1 (AES-256-GCM encrypted Screeps gzip Memory payload)',
     compressedMemoryBytes: compressed.length,
