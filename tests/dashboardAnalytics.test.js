@@ -197,6 +197,7 @@ test('dashboard navigation is consolidated into two focused destinations', () =>
   assert.match(html, /id="colonyMaps" class="colony-map-grid"/);
   assert.match(html, /Traffic: On/);
   assert.match(html, /Roads: Off/);
+  assert.match(html, /sph=\{radius:window\.matchMedia\('\(max-width:700px\)'\)\.matches\?540:640/);
   assert.match(html, /aria-pressed="false"/);
   assert.match(html, /prefers-reduced-motion:reduce/);
 });
