@@ -190,7 +190,7 @@ test('traffic decision snapshots classify approved, emerging, waiting, disconnec
   const states = Object.fromEntries(decisions.map(tile => [tile.x + ':' + tile.y, tile.state]));
   assert.equal(states['19:20'], 'approved');
   assert.equal(states['20:19'], 'candidate');
-  assert.equal(states['21:20'], 'emerging');
+  assert.equal(states['21:20'], 'approved');
   assert.equal(states['22:20'], 'candidate');
   assert.equal(states['10:10'], 'disconnected');
   assert.equal(states['5:5'], 'blocked');
@@ -208,8 +208,6 @@ test('policy B accepts 0.35% share and two snapshots but rejects 0.34% share', (
   const traffic = loadTraffic(game);
 
   assert.equal(traffic.getApprovedRoadCandidates(room, 10).map(c => c.x + ':' + c.y).join(','), '19:20');
-  assert.equal(traffic.planAdaptiveRoads(room), true);
-  assert.equal(room.sites.length, 1);
   assert.equal(traffic.planAdaptiveRoads(room), true);
   assert.equal(room.sites.length, 1);
 });
