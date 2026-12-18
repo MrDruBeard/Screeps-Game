@@ -75,3 +75,19 @@ test('reporter captures creep positions and actions on consecutive game ticks', 
   assert.equal(room.memory.layout.creepFrames[0].creeps[0].length, 11);
   assert.equal(room.memory.layout.creeps[0].x, 11);
 });
+
+
+test('records non-range action errors as blocked instead of idle', () => {
+  global.Game = { time: 44 };
+  global.OK = 0;
+  global.ERR_NOT_IN_RANGE = -9;
+  const activity = require('../src/activity');
+  const creep = { memory: {} };
+  const target = { id: 'container-1', pos: { x: 8, y: 12 }, structureType: 'container' };
+  activity.recordResult(creep, 'withdraw', target, -8, 'target_to_creep');
+  assert.deepEqual(creep.memory.__dashboardAction, {
+    tick: 44, action: 'blocked', targetId: 'container-1',
+    targetX: 8, targetY: 12, targetType: 'container',
+    direction: null, detail: 'withdraw:-8',
+  });
+});
