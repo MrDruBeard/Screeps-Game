@@ -679,3 +679,11 @@ Targeted Node 20 tests 47/47. Chromium with captured responses advanced from 849
 #143 merged c1035ca. Main validation 50500889463 passed 213/213. Pages 50500889454 passed, published map reached tick 84965977. Owner clarified the replay window itself needs to slide forward with time.
 
 Move both ends every 30 seconds and on visibility changes. Show eight hours ending now, limit the cursor to recorded times, mark unrecorded edges and retain internal gaps. Preserve historical inspection until the selected time ages out. A fully expired archive stays visible as a labelled last snapshot with playback disabled. Package by capture time, removing the 100-file cap. Rebuild Pages after successful main backup and upload workflows. No bot changes. Local Node 20 subset 49/49 including 151 dense fixtures. Chromium checked the 28800000 ms span. Verify CI, Pages and subsequent producer-triggered publication when available.
+
+### 2026-12-19 · Miscellaneous / Dashboard · Command Centre only
+
+#144 merged 7c6037d, main validation 50501267892 and Pages 50501267917 passed. Published slider advanced both boundaries with an exact eight-hour span. Automatic rebuild after a later producer run remains to be observed.
+
+Owner retired the guest view and reported mismatched replay and snapshot times. Start directly in Command Centre for all links. Keep crew profiles and nickname sharing inside the stats panel. Label the frame clock as Replay or Latest in UTC, show road count from the displayed layout and provide a Latest button that stops playback, selects the snapshot layout and checks for updates. Historical frames still use the last known layout at their tick.
+
+Chromium with captured public responses showed 66 roads at 84965977, 31 on a historical layout and 66 after Latest. This verifies switching between layouts, not the age or origin of a particular open tab. Targeted Node 20 tests 57/57. No gameplay edits. Verify published site.

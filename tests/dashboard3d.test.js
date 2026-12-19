@@ -5,12 +5,13 @@ const {spawnSync}=require('node:child_process');
 const html=fs.readFileSync(path.join(__dirname,'../dashboard/public/index.html'),'utf8');
 const script=html.split('<script type="module">')[1].split('</script>')[0];
 const slice=(a,b)=>{const start=script.indexOf(a);assert.ok(start>=0,a);const end=script.indexOf(b,start+1);assert.ok(end>start,b);return script.slice(start,end)};
-test('one island canvas powers both experiences and no legacy model loader remains',()=>{
+test('Command Centre opens directly on one island canvas and no legacy model loader remains',()=>{
  const result=spawnSync(process.execPath,['--input-type=module','--check'],{input:script,encoding:'utf8'});
  assert.equal(result.status,0,result.stderr);
  assert.equal(html.match(/id="map"/g).length,1);
  assert.doesNotMatch(html,/GLTFLoader|world3d-legend|iso-scene-card|\.glb\b|<svg[^>]+room-map/);
- for(const word of ['Welcome to SquishyAJ','visitFrame(t)','setVisitor','Command centre','Colony insights','North Star','./north-star.md'])assert.ok(html.includes(word),word);
+ for(const word of ['Welcome to SquishyAJ','Command Centre','id="latest"','id="roadCount"','Colony insights','North Star','./north-star.md'])assert.ok(html.includes(word),word);
+ assert.doesNotMatch(html,/setVisitor|modeSwitch|class="visitor"|id="tourBar"/);
  assert.equal((html.match(/role="tab"/g)||[]).length,3)
 });
 test('the two exclusive map overlays are instanced below moving workers',()=>{
@@ -52,4 +53,22 @@ test('automatic gap skipping changes playback only and never interpolates across
  vm.runInNewContext(slice('function locateTime','function replayUI')+slice('function timelineStep','const canvas=')+';timelineStep(100)',env);
  assert.equal(env.clockTime,2500);assert.equal(env.inGap,true);
  env.playing=true;vm.runInNewContext('timelineStep(100)',env);assert.equal(env.clockTime,6100);assert.equal(env.inGap,false)
+});
+
+test('latest restores the snapshot roads after browsing an older layout',()=>{
+ const road={type:'road',x:1,y:2};
+ const fields={layoutTime:{},roadCount:{},theme:{selectedIndex:0}};
+ const env={frames:[{tick:100},{tick:200}],layouts:[{tick:90,structures:[],sites:[]}],
+   snapshotLayout:{tick:190,structures:[road],sites:[]},activeLayout:null,
+   w:{sources:[],minerals:[]},occupied:new Set(),targets:[],fmt:String,
+   $:id=>fields[id],landscape(){}};
+ const sync=vm.runInNewContext(slice('function syncLayout','function timelineStep')+';syncLayout',env);
+ sync(200);
+ assert.equal(env.w.structures[0],road);
+ sync(100);
+ assert.equal(fields.roadCount.textContent,'0 roads');
+ sync(200);
+ assert.equal(fields.roadCount.textContent,'1 road');
+ assert.equal(fields.layoutTime.textContent,'190');
+ assert.equal(env.targets[0],road);
 });

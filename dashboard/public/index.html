@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SquishyAJ · Observatory</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SquishyAJ · Command Centre</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#091319;color:#eef4ed;font:14px 'Segoe UI',sans-serif;--green:#9ae6bb;--line:#27383e;--muted:#a1b6bd}
 header,footer,.row,nav,.tools{display:flex;align-items:center;gap:9px}header{height:67px;padding:0 24px;border-bottom:1px solid var(--line)}h1{font:600 21px Georgia;margin:0 14px 0 0}small,.cap{font:600 11px 'Segoe UI';text-transform:uppercase;letter-spacing:1.6px;color:var(--muted)}.grow{flex:1}button,select{background:#15262efa;color:#d8e6e7;border:1px solid #385058;padding:9px 13px;border-radius:8px;cursor:pointer;font:600 13px 'Segoe UI'}button:hover,select:hover{border-color:var(--green)}button.on,#play{color:#10251e;background:var(--green);border-color:transparent}main{display:grid;grid-template-columns:minmax(0,1fr) 334px;min-height:650px;height:calc(100dvh - 67px)}section{display:flex;flex-direction:column;min-width:0;background:#0b171e}#stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(ellipse at 47% 42%,#446678,#152d3c 58%,#0b1821 88%)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}nav,.tools,#info,#key{position:absolute;left:17px;top:16px;flex-wrap:wrap;right:17px;pointer-events:none}nav>*,.tools>*{pointer-events:auto}.tools{top:auto;bottom:16px}#info,#key{top:67px;right:auto;background:#0b1a22ec;padding:10px 14px;border-radius:9px;line-height:1.65}#key{top:auto;bottom:68px}#markers span{position:absolute;pointer-events:none;background:#0d1c24dd;border:1px solid #d6eadd55;color:white;font-size:11px;font-weight:600;padding:3px 6px;border-radius:5px;transform:translate(-50%,-100%);white-space:nowrap}
@@ -55,17 +55,9 @@ footer{flex-direction:column;align-items:stretch;gap:5px;padding:9px 17px}footer
 @media(max-width:870px){header{height:auto;min-height:70px;padding:8px 12px;flex-wrap:wrap}#tabs{order:9;width:100%;margin:0}#tabs button{flex:1}.cards{grid-template-columns:1fr}.page{padding-top:17px}.panel{padding:14px}}
 @media(max-width:470px){.brand svg{width:36px}.brand h1{font-size:19px}.brand small{font-size:8px}header{gap:4px;padding:6px}.page button,.page select{padding:7px}#tabs button{font-size:12px;padding:9px 4px}.roadgroup summary span{float:none;display:block}.skipToggle{font-size:11px}footer{padding:6px}.page .row{gap:5px}}
 
-#welcome,#tourBar,#guide,.visitor #stats,.visitor #tabs,.visitor #date,.visitor footer,.visitor #markers,.visitor #crewLabels,.visitor #info,.visitor .tools button:not(#plus):not(#minus):not(#reset),.visitor .hint,.visitor [data-mode]{display:none}
-#modeSwitch{color:#10261f;background:var(--green);border:none;padding:11px 15px}
-.visitor #guide{display:block;padding:26px 24px;background:linear-gradient(155deg,#132a2d,#101923 66%);border-left:1px solid #ffffff18}
-.visitor.night #guide{background:linear-gradient(152deg,#1e2848,#0c1325 74%)}
-.visitor main{grid-template-columns:minmax(0,1fr) clamp(340px,29vw,420px);min-height:510px}
-.visitor #viewer{min-height:0;height:100%}
-.visitor .tools{right:auto;bottom:75px}
-.visitor nav{right:14px;justify-content:flex-end}
-.visitor #tourBar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#0a1720ee;min-height:62px}
-#tourText{font-weight:600;flex:1}#tourText small{display:block;font-size:9px}
-#tourBar button{white-space:nowrap}
+#latest{background:var(--green);color:#10261f;font-weight:700;padding:7px 11px}
+#roadCount{color:var(--green);white-space:nowrap}
+#crewBook summary{cursor:pointer;color:var(--green);padding:12px 0}
 #guide h2{font:normal 34px/1.05 Georgia;color:#fff7dc;margin:8px 0 10px}
 #guide h3{font:normal 22px Georgia;color:#fff5dc;margin:10px 0}
 #guide p,#friend p{font-size:14px;line-height:1.5;margin:7px 0 12px}
@@ -97,23 +89,23 @@ dialog::backdrop{background:#020b13ab;backdrop-filter:blur(3px)}
 #guide .go{color:#0c211f;background:var(--green)}
 #boot{position:fixed;inset:0;z-index:100;display:grid;place-content:center;background:#0c1922;font:24px Georgia;text-align:center;padding:18px}
 #boot p{max-width:430px;font:15px 'Segoe UI'}
-@media(max-width:960px){.visitor main{display:block;height:auto}.visitor #viewer{height:clamp(440px,66dvh,720px)}.visitor #guide{padding:18px}.visitor #guide .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.visitor #guide h2{font-size:29px}.visitor .brand small{display:none}.visitor #viewer:fullscreen{height:100dvh}}
-@media(max-width:620px){.visitor header{min-height:58px;gap:5px}.visitor #catalog{display:none}#modeSwitch{font-size:12px;padding:9px}.visitor #tourBar{padding:9px 10px;gap:5px}.visitor nav{top:8px;right:8px}.visitor .tools{left:9px;bottom:10px}.visitor #viewer{height:54dvh;min-height:365px}#tourText{font-size:12px}#tourText small{font-size:8px}#guide #guideTabs{position:sticky;top:4px;background:#12232d;z-index:2}.visitor .brand h1{font-size:20px}.visitor nav button,.visitor nav select{font-size:12px}.visitor #stage{overflow:hidden}}
-@media(max-width:420px){header:not(.visitor header) #refresh{font-size:0}header:not(.visitor header) #refresh:after{content:'↻';font-size:16px}.visitor #modeSwitch{margin-left:auto}}
+
+
+
 
 #refresh{white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-width:620px){.visitor #refresh{font-size:11px;padding:7px 5px}.visitor header{padding-inline:8px}}
+
 </style>
-<body class="visitor"><div id="boot"><div>Welcome to SquishyAJ</div><p>Preparing the island and its residents…</p><button onclick="location.reload()">Reload</button></div>
+<body><div id="boot"><div>Welcome to SquishyAJ</div><p>Preparing the island and its residents…</p><button onclick="location.reload()">Reload</button></div>
 <script>setTimeout(()=>{const node=document.querySelector('#boot p');if(node)node.textContent='Loading is taking longer than usual. This island needs WebGL 2 and a current browser. Try reloading if it stays here.'},15000)</script>
 <header><div class="brand"><svg width="54" height="50" viewBox="0 0 56 52" aria-label="SquishyAJ capybara" role="img">
 <circle cx="28" cy="26" r="24" fill="#26453e"/><path fill="#69c498" d="M5 36Q24 32 51 36L44 43H12Z"/><circle cx="16" cy="16" r="5" fill="#944d31"/><circle cx="34" cy="15" r="5" fill="#944d31"/><path fill="#d48d51" d="M10 37Q9 12 23 12Q34 10 40 24Q48 27 45 37Q38 43 10 37"/><rect x="27" y="23" width="20" height="14" rx="7" fill="#78452d"/><path d="M18 24q3 3 6 0M37 26v3m5-3v3M35 32q3 2 6 0" stroke="#2d2020" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="25" cy="10" r="6" fill="#ffae3c"/><path d="M25 6Q25 0 34 3Q31 7 25 6" fill="#a2ed94"/><path d="M6 38h15m12 2h14m-27 4h11" stroke="#ace7da" stroke-width="2" stroke-linecap="round"/></svg>
-<div><h1>SquishyAJ</h1><small>Observatory</small></div></div><div id="tabs" role="tablist" aria-label="Command centre"><button role="tab" aria-selected="true" aria-controls="commandMap">Map</button><button role="tab" aria-selected="false" aria-controls="intel">Colony insights</button><button role="tab" aria-selected="false" aria-controls="north">North Star</button></div><div class="grow"></div><span class="cap" id="date"></span><button id="catalog">Models</button><button id="refresh">Latest snapshot</button><button id="modeSwitch">Command centre</button></header>
+<div><h1>SquishyAJ</h1><small>Command Centre</small></div></div><div id="tabs" role="tablist" aria-label="Command centre"><button role="tab" aria-selected="true" aria-controls="commandMap">Map</button><button role="tab" aria-selected="false" aria-controls="intel">Colony insights</button><button role="tab" aria-selected="false" aria-controls="north">North Star</button></div><div class="grow"></div><span class="cap" id="date"></span><button id="catalog">Models</button><button id="refresh">Latest snapshot</button></header>
 <main id="commandMap" role="tabpanel"><section id="viewer"><div id="stage"><canvas id="map"></canvas><div id="crewLabels"><svg id="leaders"></svg></div><div id="gap" hidden>No recorded movement here</div><div id="markers" hidden></div>
 <nav><button class="on" data-mode="0">Colony</button><button data-mode="1">Traffic</button><button data-mode="2">Road decisions</button><div class="grow"></div><button id="auto" title="Follow local time · Day 06:00–18:00">Auto</button><select id="theme" aria-label="Landscape"><option value="Mosslight">☀ Mosslight</option><option value="Moonwell">☾ Moonwell</option><option value="Sunspire">Sunspire</option></select><button id="full">Full screen</button></nav>
 <div id="info" hidden></div><div id="key" hidden></div>
 <div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Fit</button><button id="base">Base</button><button id="portrait">Spawn</button><button class="on" id="names">Creeps</button><button id="labels">Places</button><button id="effects">Effects</button><div class="grow"></div><span class="hint">Drag to orbit · Shift-drag to pan · Click to inspect</span></div></div>
-<div id="tourBar"><div id="tourText"><small>Colony replay</small><span id="shot">A floating home</span></div><button id="watch">Pause</button><button id="tour">Pause tour</button><button id="nextShot" aria-label="Next stop">Next ›</button></div><footer><div class="row" style="margin:0;width:100%"><button id="play">Ⅱ Pause</button><span id="tick"></span><button id="skip" hidden>Skip gap</button><div class="grow"></div><label class="skipToggle"><input type="checkbox" id="autoSkip"> Auto-skip gaps</label><select id="jump" aria-label="Rewind"><option value="">Rewind</option><option value="15">15 min ago</option><option value="60">1 hour ago</option><option value="240">4 hours ago</option><option value="480">8 hours ago</option><option value="0">Latest tick</option></select><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option><option value="96">96× · 8h in 5 min</option></select></div><input id="range" aria-label="Replay time" type="range"><span id="period"></span></footer></section><aside id="guide"></aside><aside id="stats"></aside></main><div class="page" id="intel" role="tabpanel" hidden></div><div class="page" id="north" role="tabpanel" hidden></div>
+<footer><div class="row" style="margin:0;width:100%"><button id="play">Ⅱ Pause</button><button id="latest">Latest</button><span id="tick"></span><span id="roadCount"></span><button id="skip" hidden>Skip gap</button><div class="grow"></div><label class="skipToggle"><input type="checkbox" id="autoSkip"> Auto-skip gaps</label><select id="jump" aria-label="Rewind"><option value="">Rewind</option><option value="15">15 min ago</option><option value="60">1 hour ago</option><option value="240">4 hours ago</option><option value="480">8 hours ago</option><option value="0">Latest tick</option></select><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option><option value="96">96× · 8h in 5 min</option></select></div><input id="range" aria-label="Replay time" type="range"><span id="period"></span></footer></section><aside id="stats"></aside></main><div class="page" id="intel" role="tabpanel" hidden></div><div class="page" id="north" role="tabpanel" hidden></div>
 <script src="./analytics.js"></script><script type="module">
 import * as T from './three.module.min.js';
 const response=await fetch('./colony.json.gz',{cache:'no-store'});if(!response.ok)throw Error('No archive');const dataset=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
@@ -148,7 +140,7 @@ try{
  if(compatibleSnapshot(local)&&Date.parse(local.capturedAt)>Date.parse(archive.capturedAt))data=local;
 }catch{}
 const room=data.rooms.find(r=>r.room==='W19N23'),w=room.layout,c=room.controller,energy=room.logistics,history=room.economyHistory;
-$('date').textContent='Snapshot · '+data.capturedAt.slice(5,16).replace('T',' ')+' UTC';
+$('date').textContent='Snapshot · '+data.capturedAt.slice(5,19).replace('T',' ')+' UTC';
 const free=Object.values(energy).find(v=>v?.totalFree!=null)?.totalFree;
 const pct=(100*c.progress/c.progressTotal).toFixed(1),series=history.map(h=>h.droppedEnergy),max=Math.max(...series,1);
 $('stats').innerHTML=`<div class="row"><small>${data.shard} / Room</small><b class="mint">${room.economicState.toUpperCase()}</b></div>
@@ -164,8 +156,10 @@ if(w.creepFrames.at(-1).tick>anchors.at(-1)[0]){
  const last=anchors.at(-1)[0];
  anchors.push([w.creepFrames.at(-1).tick,Date.parse(data.capturedAt)]);
  recordings.frames.push(...w.creepFrames.filter(f=>f.tick>last));
- if(w.tick>layouts.at(-1).tick)layouts.push({tick:w.tick,sites:w.sites||[],structures:w.structures});
 }
+const snapshotLayout={tick:w.tick,sites:w.sites||[],structures:w.structures};
+if(w.tick>layouts.at(-1).tick)layouts.push(snapshotLayout);
+else if(w.tick===layouts.at(-1).tick)layouts[layouts.length-1]=snapshotLayout;
 const endTime=anchors.at(-1)[1];
 function atTick(t){
  let j=Math.max(1,anchors.findIndex(a=>a[0]>=t)),[a,u]=anchors[j-1],[b,v]=anchors[j];return u+(t-a)/(b-a)*(v-u)
@@ -197,7 +191,7 @@ function rollWindow(){
  r.min=start;r.max=windowEnd;r.step=1;r.value=clockTime;
  const expired=endTime<start;
  r.disabled=expired;
- for(const id of ['play','jump','watch'])$(id).disabled=expired;
+ for(const id of ['play','jump'])$(id).disabled=expired;
  if(expired)play(false);
  const pct=t=>Math.min(100,Math.max(0,(t-start)/replaySpan*100))+'%';
  const stops=['#344553 0%','#344553 '+pct(earliest),'#599e8e '+pct(earliest)];
@@ -232,6 +226,7 @@ function replayUI(){
  rollWindow();
  setInterval(rollWindow,30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollWindow()});
+ $('latest').onclick=()=>{play(false);clockTime=endTime;checkSnapshot(true)};
  $('play').onclick=()=>{if(clockTime>=endTime)clockTime=Math.max(earliest,endTime-900000);play(!playing)};
  r.oninput=()=>{play(false);clockTime=Math.max(earliest,Math.min(endTime,+r.value))};
  $('jump').onchange=e=>{if(!e.target.value)return;clockTime=e.target.value==='0'?endTime:Math.max(earliest,Math.min(endTime,windowEnd-+e.target.value*60000));last=performance.now();play(clockTime<endTime);e.target.value=''};
@@ -239,17 +234,18 @@ function replayUI(){
  play(false)
 }
 function syncLayout(tick){
- const layout=layouts.findLast(v=>v.tick<=tick)||layouts[0];
+ const layout=tick===frames.at(-1).tick ? snapshotLayout : layouts.findLast(v=>v.tick<=tick)||layouts[0];
  if(layout===activeLayout)return;
  activeLayout=layout;
  w.structures=layout.structures;w.sites=layout.sites;
  occupied.clear();for(const p of [...w.structures,...w.sites,...w.sources,...w.minerals])occupied.add(p.x+50*p.y);
  targets.splice(0,targets.length,...w.sources.map(p=>({...p,type:'source'})),...w.minerals.map(p=>({...p,type:'mineral'})),...w.structures,...w.sites.map(p=>({...p,type:'Building '+p.type})));
  $('layoutTime').textContent=fmt(layout.tick);
+ const roads=layout.structures.filter(p=>p.type==='road').length;
+ $('roadCount').textContent=roads+(roads===1?' road':' roads');
  landscape($('theme').selectedIndex)
 }
 function timelineStep(t){
- if(visitor&&playing&&clockTime>=endTime)clockTime=Math.max(earliest,endTime-900000);
  if(playing){
   let target=clockTime+Math.max(0,t-last)*+$('speed').value;
   if($('autoSkip').checked)for(const [a,b] of gaps){
@@ -258,13 +254,13 @@ function timelineStep(t){
    const i=Math.floor(locateTime(a)),start=a+(b-a)/(frames[i+1].tick-frames[i].tick);
    if(target>=start)target+=b-Math.max(clockTime,start)
   }
-  clockTime=Math.min(endTime,target);if(clockTime>=endTime&&!visitor)play(false)
+  clockTime=Math.min(endTime,target);if(clockTime>=endTime)play(false)
  }
  frame=locateTime(clockTime);
  const f=frames[Math.floor(frame)];
  syncLayout(f.tick);
  $('range').value=clockTime;
- $('tick').textContent=stamp(clockTime)+' · '+(inGap?'No recording':fmt(f.tick));
+ $('tick').textContent=(clockTime>=endTime?'Latest · ':'Replay · ')+stamp(clockTime)+' UTC'+' · '+(inGap?'No recording':fmt(f.tick));
  $('skip').hidden=!inGap;
  $('gap').hidden=!inGap;
  if(inGap)$('info').hidden=true;
@@ -1146,7 +1142,7 @@ const badges=new Map(),labelLayer=$('crewLabels'),leaders=$('leaders');
 $('names').onclick=()=>{labelLayer.hidden=!labelLayer.hidden;$('names').classList.toggle('on',!labelLayer.hidden)};
 const actionNames={harvest:'Mining',travel:'Moving',idle:'Idle',build:'Building',upgrade:'Upgrading',pickup:'Collecting',transfer:'Delivering',withdraw:'Loading'};
 function updateBadges(current){
- if(visitor||labelLayer.hidden)return;
+ if(labelLayer.hidden)return;
  const taken=[],visible=new Set(),compact=width<620||scale<22;
  const W=compact?92:124,H=compact?33:39;
  for(const p of inGap?[]:current.creeps){
@@ -1242,19 +1238,18 @@ canvas.onpointerup=e=>{
  function test(p,h,id){
  vec.set(p.x-24.5,h,p.y-24.5).project(camera);
  let d=Math.hypot((vec.x+1)*width/2-e.clientX+bounds.x,(1-vec.y)*height/2-e.clientY+bounds.y);
- if(d<Math.max(visitor?17:10,scale*.8)&&d<best){best=d;selection=id||p}
+ if(d<Math.max(10,scale*.8)&&d<best){best=d;selection=id||p}
  }
  for(const p of targets)test(p,({road:.1,spawn:1.9,source:1.3,controller:1.7,mineral:1.3})[p.type]??.65);
  if(mode)for(const p of [room.traffic.tiles,room.traffic.decisionTiles][mode-1])test(p,.2);
- if(visitor)best=Infinity;for(const p of frames[Math.floor(frame)].creeps){test(p,1.1,p.key);if(visitor)test(p,1.68,p.key)}inspect()
+ for(const p of frames[Math.floor(frame)].creeps){test(p,1.1,p.key);}inspect()
 };
 function inspect(){
- if(visitor){if(typeof selection==='string'&&!friend.open&&!inGap)profile(selection,true);selection=null;return}
  const p=typeof selection==='string'?frames[Math.floor(frame)].creeps.find(v=>v.key===selection):selection;
  $('info').hidden=!p;if(!p)return;
  $('info').textContent=[p.role?species[haulerModel(p,biggestHauler(frames[Math.floor(frame)]))]+' · '+p.role+' '+numbers.get(p.key):p.type||p.state||'Traffic','('+p.x+', '+p.y+')',p.action,p.targetType,p.progressTotal?Math.floor(p.progress/p.progressTotal*100)+'%':'',p.cargoCapacity?'Cargo '+p.cargoEnergy+'/'+p.cargoCapacity:'',p.hitsMax?'HP '+fmt(p.hits)+' / '+fmt(p.hitsMax):p.hits?fmt(p.hits)+' visits':'',p.reason].filter(Boolean).join(' · ')
 }
-function play(v){playing=v;$('watch').textContent=v?'Pause':'Play';$('play').textContent=v?'Ⅱ Pause':'▶ Play'}
+function play(v){playing=v;$('play').textContent=v?'Ⅱ Pause':'▶ Play'}
 replayUI();
 const dust=new T.BufferGeometry(),points=[];
 for(let i=0;i<185;i++)points.push(rand()*50-25,.65+rand()*3,rand()*50-25);
@@ -1265,7 +1260,7 @@ quality();$('effects').onclick=()=>{effects=!effects;quality()};
 let last=performance.now(),lastIndex=-1;
 function draw(t){
  if($('commandMap').hidden){last=t;requestAnimationFrame(draw);return}
- visitFrame(t);timelineStep(t);
+ timelineStep(t);
  last=t;const i=Math.floor(frame),current=frames[i],next=frames[i+1]?.tick===current.tick+1?frames[i+1]:null;
  if(i!==lastIndex){if(!inGap)inspect();lastIndex=i}
  for(const g of crew.values()){g.visible=false;if(g.trail)g.trail.visible=false}
@@ -1564,7 +1559,9 @@ $('sourceNote').textContent='Loading the roadmap…';
 $('reloadRoad').onclick=syncRoad;
 
 // One scene, two sets of controls. Visitor names are always rendered as text.
-let visitor=false,touring=false,tourSeconds=0,previousTime=0,guidePage='crew',savedSkip=false,profileKey=null,wasRunning=false;
+let guidePage='crew',profileKey=null,wasRunning=false;
+$('stats').insertAdjacentHTML('beforeend','<details id="crewBook"><summary>Crew, nicknames and milestones</summary><div id="guide"></div></details>');
+$('crewBook').ontoggle=()=>{if($('crewBook').open)renderShelf()};
 const guide=$('guide'),traits=['Counts the stars before every shift.','Collects shiny pebbles from the roadside.','Always saves the warmest spot for a friend.','Hums a tiny tune on the way home.','Knows every shortcut through the reeds.','Loves sunrise and the smell of rain.','Keeps a secret stash of acorns.','Has never met a puddle worth walking around.'];
 const given=['Pip','Moss','Honey','Bramble','Clover','Pebble','Biscuit','Maple','Pudding','Fern','Bubble','Nori','Sprout','Juniper','Bean','Willow','Lumi','Nettle','Boba','Mochi','Acorn','Sunny','Dew','Toast','Berry','Basil','Pumpkin','Pickle','Fennel','Olive','Cricket','Oats'];
 const jobs={miner:'Mines bright crystals for energy.',hauler:'Carries energy from the mines to buildings. The biggest haulers become Nessies above half load.',defender:'Keeps watch for intruders.',upgrader:'Feeds energy into the controller to unlock new buildings.',builder:'Turns energy into roads and buildings.',harvester:'Gathers energy and delivers it to the colony.'};
@@ -1601,11 +1598,9 @@ function icon(k){
  lens.position.set(3,2,9);lens.lookAt(0,0,0);sampleRenderer.render(showcase,lens);
  const url=$('sample').toDataURL();artwork.set(k,url);$('type').value=was;return url
 }
-guide.innerHTML=`<small class="mint">Observatory · ${room.room}</small><h2>Welcome to SquishyAJ</h2>
-<p>Our capybara guild has a new home in the clouds. Watch the colony gather energy, build roads and grow on its own.</p>
-<div class="triptych"><div><b>${room.workforce.total}</b><span>Workers</span></div><div><b>${c.level}</b><span>Colony level</span></div><div><b>${found.size}/${Object.keys(species).length}</b><span>Forms seen</span></div></div>
+guide.innerHTML=`<div class="triptych"><div><b>${room.workforce.total}</b><span>Workers</span></div><div><b>${c.level}</b><span>Colony level</span></div><div><b>${found.size}/${Object.keys(species).length}</b><span>Forms seen</span></div></div>
 <div class="story"><small class="mint">How the colony thinks</small><p id="mind"></p></div>
-<p class="clockline">Recorded colony · ${archivedAt}<br>Tap a worker on the island or choose one below.</p>
+<p class="clockline">Recorded colony · ${archivedAt}<br>Choose a worker below.</p>
 <div id="guideTabs"><button data-page="crew" class="on">Meet the crew</button><button data-page="collection">Collection</button><button data-page="awards">Milestones</button></div>
 <div id="shelf"></div><div id="shareBox"><button id="share">Copy family link</button><input id="bookLink" readonly hidden aria-label="Family link"><p id="shareNote" role="status">Includes your nicknames. Save the link as a backup or share it with family.</p>
 <button id="adopt" hidden>Keep shared names on this device</button></div>`;
@@ -1672,54 +1667,7 @@ function profile(id,atFrame=false){
 }
 $('shareFriend').onclick=async()=>{await $('share').onclick();$('nameNote').textContent=$('shareNote').textContent;if(!$('bookLink').hidden){$('friendLink').value=$('bookLink').value;$('friendLink').hidden=false;$('friendLink').select()}};
 $('backToCrew').onclick=()=>friend.close();friend.onclose=()=>{profileKey=null;last=performance.now();play(wasRunning)};
-const scenes=[
- ['A floating home',0,0,1,.35,.64],
- ['The hatchery',.2,-8,4.3,.18,.58],
- ['Eastern crystal mine',17,-6,4.8,-.36,.58],
- ['The heart of the colony',2.4,.8,4,.42,.62],
- ['Western crystal mine',-12,-6,4.65,.4,.56],
- ['The southern wall',-1,12,2.1,.16,.69]
-];
-function enableTour(on){
- touring=on;$('tour').textContent=on?'Pause tour':'Start tour';$('tour').classList.toggle('on',on);
- $('tour').setAttribute('aria-pressed',String(on));
- if(!on)$('shot').textContent='Free camera'
-}
-function visitFrame(t){
- const dt=Math.min(.15,(t-previousTime)/1000);previousTime=t;
- if(!visitor||!touring||models.open||friend.open)return;
- tourSeconds+=dt;
- const time=tourSeconds/10,index=Math.floor(time)%scenes.length,u=time%1,s=Math.max(0,(u-.66)/.34),lerp=s*s*(3-2*s);
- const from=scenes[index],to=scenes[(index+1)%scenes.length],at=i=>from[i]+(to[i]-from[i])*lerp;
- $('shot').textContent=from[0];cx=at(1);cz=at(2);zoom=at(3);angle=at(4)+Math.sin(tourSeconds*.21)*.16;tilt=at(5);view()
-}
-for(const ev of ['pointerdown','wheel'])canvas.addEventListener(ev,()=>{if(visitor)enableTour(false)},{passive:true});
-for(const k of ['plus','minus','reset'])$(k).addEventListener('click',()=>{if(visitor)enableTour(false)});
-$('tour').onclick=()=>enableTour(!touring);
-$('nextShot').onclick=()=>{tourSeconds=(Math.floor(tourSeconds/10)+1)*10;enableTour(true)};
-$('watch').onclick=()=>$('play').click();
-function setVisitor(on){
- if(on&&$('commandMap').hidden)openTab(tabs[0]);
- visitor=on;document.body.classList.toggle('visitor',on);
- $('modeSwitch').textContent=on?'Command centre':'Observatory';
- document.querySelector('.brand small').textContent=on?'Observatory':'Colony command';
- document.title='SquishyAJ · '+(on?'Observatory':'Command centre');
- if(on){
- savedSkip=$('autoSkip').checked;$('autoSkip').checked=true;document.querySelector('[data-mode="0"]').click();
- $('info').hidden=true;selection=null;renderShelf();tourSeconds=0;
- enableTour(!matchMedia('(prefers-reduced-motion: reduce)').matches);
- }else{$('autoSkip').checked=savedSkip;enableTour(false)}
- $('reset').click();if(on)enableTour(!matchMedia('(prefers-reduced-motion: reduce)').matches);
- resize();scrollTo(0,0)
-}
-$('modeSwitch').onclick=()=>setVisitor(!visitor);
-let openVisitor=location.hash!=='#command';
-try{
- const mode=sessionStorage.getItem('squishy-mode');
- if(mode)openVisitor=mode==='visitor';
- sessionStorage.removeItem('squishy-mode');
-}catch{}
-setVisitor(openVisitor);
+$('reset').click();resize();
 $('boot')?.remove();
 // Refresh an unattended latest view. Leave historical playback and edits alone.
 let lastCheck=0,checking=false,pendingSnapshot=null,checkFailed=false;
@@ -1732,9 +1680,9 @@ function snapshotLabel(){
  b.setAttribute('aria-label',b.textContent+' · '+b.title);
 }
 async function checkSnapshot(manual=false){
+ if(manual){clockTime=endTime;play(false)}
  if(checking||(!manual&&(document.hidden||Date.now()-lastCheck<240000)))return;
  const b=$('refresh');
- if(manual){clockTime=endTime;play(false)}
  checking=true;lastCheck=Date.now();b.disabled=true;snapshotLabel();
  try{
   pendingSnapshot=pendingSnapshot||await newerSnapshot(data);
@@ -1743,7 +1691,6 @@ async function checkSnapshot(manual=false){
   if(!manual&&(document.hidden||playing||clockTime<endTime||$('commandMap').hidden||
      document.querySelector('dialog[open],input:focus,textarea:focus,[contenteditable]:focus')||profileKey))return;
   sessionStorage.setItem('squishy-public',JSON.stringify(pendingSnapshot));
-  sessionStorage.setItem('squishy-mode',visitor?'visitor':'command');
   location.reload();
  }catch{checkFailed=true}
  finally{checking=false;b.disabled=false;snapshotLabel()}
