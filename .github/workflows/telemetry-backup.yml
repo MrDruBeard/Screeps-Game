@@ -8,6 +8,8 @@ on:
       - 'scripts/backup-telemetry.js'
       - 'scripts/telemetry-digest.js'
       - '.github/workflows/telemetry-backup.yml'
+      - 'scripts/ai-code-index.js'
+      - 'scripts/ai-context.js'
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
@@ -52,6 +54,12 @@ jobs:
             node scripts/telemetry-digest.js "$summary" > "${summary%.summary.json}.digest.json"
           done
 
+      - name: Generate source index
+        working-directory: source
+        run: |
+          node scripts/ai-code-index.js > "${{ runner.temp }}/code-index.json"
+          git rev-parse HEAD > "${{ runner.temp }}/code-index.sha"
+
       - name: Check out telemetry archive branch
         uses: actions/checkout@v4
         with:
@@ -69,7 +77,9 @@ jobs:
           latest=$(find backups -maxdepth 1 -name '*.digest.json' | sort | tail -1)
           test -n "$latest"
           cp "$latest" latest-digest.json
-          git add backups latest-digest.json
+          cp "${{ runner.temp }}/code-index.json" code-index.json
+          cp "${{ runner.temp }}/code-index.sha" code-index.sha
+          git add backups latest-digest.json code-index.json code-index.sha
           if git diff --cached --quiet; then
             echo "No telemetry changes to commit."
           else
