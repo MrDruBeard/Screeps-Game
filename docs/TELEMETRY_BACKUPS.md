@@ -33,6 +33,12 @@ Public summaries can include room layouts, positions, worker keys, cargo, activi
 3. If frames stall, compare compressed digests, heartbeat phase, consecutive failures, last failure and telemetry errors. A successful upload alone cannot confirm the active code branch. Separate recovery windows from normal operation.
 4. Deduplicate frames by shard, room and tick. Overlapping archives and identical payloads cannot establish independent outcomes. Record gaps and sampled CPU, bucket and Memory size.
 
+## Read-only runtime checks
+
+Scheduled, manual and post-deployment snapshots compare the active World code branch with the upload target using one authenticated GET. The collector retains only `activeBranchCheck` and `moduleCheck` (match, mismatch or unknown) from the code response. The latter compares all deployed module names and contents to the checkout’s top-level src JavaScript files. A match identifies the branch, never the running commit. Unavailable or denied reads leave the backup intact. Changes to the collector script on main trigger a backup independently of bot deployment.
+
+`runtimeWarnings` flags branch mismatch, consecutive loop failures, missing freshness and frame lag over ten ticks (the deployment observation interval). A warning prompts comparison with the next capture. No automatic switch, restart or game write occurs. Older summaries may lack these fields.
+
 ## Important limitations
 
 This is periodic backup plus bounded in-game telemetry, not continuous external monitoring:

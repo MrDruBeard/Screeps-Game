@@ -6,6 +6,15 @@
 2. Read the [canonical North Star](docs/DEVELOPMENT_NORTH_STAR.md), including constraints and latest notes. Identify the milestone, check current main SHA, [source and tests](README.md), open PRs and latest [telemetry](docs/TELEMETRY_BACKUPS.md). Reconcile discrepancies before editing.
 3. State the assignment, evidence, scope and approval. Use direct GitHub tools. Request advanced development workflows only if GPT-6.3 is confirmed. Batch decisions into short multiple-choice questions and recommend an option.
 
+## Screeps API reference
+
+- For game code use the [World API](https://docs.screeps.com/api/) and [CPU limits](https://docs.screeps.com/cpu-limit.html). Keep HTTP requests outside the game loop.
+- For external tools read [authentication and endpoint limitations](https://docs.screeps.com/auth-tokens.html). The client HTTP API is undocumented and can change. Use the existing GitHub Actions secrets only. Never request tokens in chat or expose headers, source responses, raw Memory or encryption keys.
+- Use [the collector](scripts/backup-telemetry.js) for read-only checks against https://screeps.com/api. GET `/game/time?shard=shard3` reads the clock. Authenticated GET `/user/memory?shard=shard3` supplies the encrypted backup input. Authenticated GET `/user/code?branch=%24activeWorld` checks the active World branch. Use X-Token and retain only the comparison status. Treat unavailable evidence as unknown.
+- Compare against [the uploader](scripts/deploy.js) target (`SCREEPS_BRANCH` or `default`). Never switch branches to diagnose a mismatch. Only authorized bot deployments call `api.code.set`. Only top-level `src/*.js` changes automatically trigger uploads. Use the [backup guide](docs/TELEMETRY_BACKUPS.md) for verification.
+
+- Keep Screeps' built-in repository sync off for this repository. GitHub Actions is the sole publisher. Root files in the editor or a blank main warrant checking for another publisher. Verify both branch and module contents before assuming successful execution.
+
 ## Work within scope
 
 - Keep the live bot stable. Measure first, bound CPU and Memory, preserve [stored data](docs/MEMORY_MIGRATIONS.md) and never publish secrets or raw Memory. Separate observations, simulations and live behavior. Get explicit owner approval for gameplay changes and a scoped request for dashboard changes.

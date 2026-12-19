@@ -1,6 +1,11 @@
 name: Backup Screeps Memory
 
 on:
+  # Verify collector releases without uploading game modules.
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/backup-telemetry.js'
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
