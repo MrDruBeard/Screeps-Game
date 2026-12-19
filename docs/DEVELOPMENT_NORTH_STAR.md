@@ -555,3 +555,6 @@ When unfinished construction exists and controller downgrade time is at least 30
 
 ### Construction target priority trial
 Builders prefer containers, then spawn/extension/storage capacity, then roads, then other sites. Unreachable preferred targets fall back to any reachable site. Road ranking by measured traffic remains a separate improvement. Validate and observe before tuning.
+
+### Surplus road expansion trial
+When economic state is surplus, spawn reserve >=80% and downgrade >=3000, allow six approved roads per 100 ticks, 20 pending globally, room site ceiling 25 with five reserved. Otherwise retain policy B limits. Existing confidence, traffic and eligibility requirements unchanged. Measure actual placements and completion; thresholds provisional.
