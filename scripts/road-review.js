@@ -3,6 +3,7 @@
 // Compare two public backup summaries. Frame and economy clocks advance independently.
 const { readFileSync } = require('node:fs');
 const { surplusWindow } = require('./surplus-window');
+const { infrastructureReview } = require('./infrastructure-review');
 
 function snapshot(summary, name) {
   const room = summary.rooms?.find(r => r.room === name);
@@ -47,6 +48,7 @@ function compareRoads(before, after, name) {
   return {
     shard: before.shard, room: name,
     surplus: surplusWindow(previous, current),
+    infrastructure: infrastructureReview(previous, current, a.frame, b.frame),
     frames: [a.frame, b.frame], economyTicks: [a.sample, b.sample],
     newEconomySamples: Array.isArray(current.economyHistory) ? samples.size : null,
     reviews: Array.isArray(traffic?.decisionEvents) ? [...reviews.values()] : null,
