@@ -7,7 +7,7 @@ test('test selection includes reverse dependencies and retains full validation',
 test('task queue respects pause and explicit approval',()=>{assert.equal(nextTask([{id:'a',category:'gameplay',approved:true,state:'ready',priority:1},{id:'b',category:'efficiency',approved:false,state:'ready',priority:2}]),null);});
 test('audit and benchmark report actual repository metrics',()=>{assert.ok(audit().withinBudget);assert.ok(benchmark().modules>0);});
 
-test('current instructions preserve live operation and single repository policy',()=>{const r=audit();assert.equal(r.pauseRecorded,true);assert.equal(r.singleRepository,true);assert.equal(r.liveOperationRecorded,true);});
+test('current instructions preserve live operation and single repository policy',()=>{const r=audit();assert.equal(r.pauseRecorded,false);assert.equal(r.gameplayResumed,true);assert.equal(r.uploadApprovalRecorded,true);assert.equal(r.singleRepository,true);assert.equal(r.liveOperationRecorded,true);});
 
 test('bare and relative dependents traverse cycles once and exclude unresolved packages', () => {
   const entries = [
