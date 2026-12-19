@@ -25,3 +25,10 @@ test('role summaries keep missing coverage and neutralize injected markup',()=>{
   assert.match(out,/4 no delivery target/);
   assert.match(out,/1 missing/);
 });
+
+test('turnover scenario separates unknown waits from observed zero',()=>{
+ const forecast={version:1,carry:{availableNow:15,afterTurnover:10},loadedWaitShare:null};
+ assert.match(panel({workforceForecast:forecast}),/target · unknown/);
+ forecast.loadedWaitShare=0;
+ assert.match(panel({workforceForecast:forecast}),/target · 0.0%/);
+});

@@ -376,6 +376,8 @@ function buildSummary(memory, capturedAt, compressed) {
     } catch (_) {
       room.energyFlow = null; // Malformed optional observations must never stop a backup.
     }
+    try { room.workforceForecast = require('./workforce-forecast').forecast(room); }
+    catch (_) { room.workforceForecast = null; }
   }
   return {
     schemaVersion: 2,
