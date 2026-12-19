@@ -37,6 +37,11 @@ export default {
         {method:'POST',headers:{'Cf-Access-Jwt-Assertion':token},redirect:'error'});
       if (grant.status !== 204) return reply(403,{error:'denied'});
     } catch { return reply(403,{error:'denied'}); }
+    return renderVerified(url,env);
+  }
+};
+
+export async function renderVerified(url,env) {
     try {
       if (!readers.has(env)) readers.set(env,core.bridge({backup:()=>digest(env.DIGEST_SOURCE ?? globalThis)}));
       const read = readers.get(env);
@@ -67,5 +72,4 @@ ${advice.map(line=>'<p>'+line+'</p>').join('')}<p><a href="./report">Refresh rep
       }
       return reply(200,{...room,health:health.value,advice});
     } catch { return reply(503,{error:'report unavailable'}); }
-  }
-};
+}
