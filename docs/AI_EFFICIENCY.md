@@ -29,3 +29,6 @@ Owner selected 2026-12-19. Soft context targets: startup 1500 tokens; task resea
 - `node scripts/ai-efficiency-report.js report.html` creates a local read-only dashboard report; no public dashboard changes or billing claims.
 
 Prefer matching source and test tree fingerprints plus the index generator blob in telemetry-data/code-index.trees against `git rev-parse HEAD:src HEAD:tests HEAD:scripts/ai-code-index.js`; exact commit SHA remains the fallback. A documentation-only commit need not invalidate an unchanged index. The third fingerprint automatically detects generator changes.
+
+## Exact function retrieval
+Use `node scripts/ai-function-extract.js src/file.js functionName` for parser-backed complete named declarations and variable-bound functions. Multiple matches require disambiguation; object methods are not yet supported. Use `node scripts/ai-task-benchmark.js` for equivalent function retrieval payload comparisons; this is not end-to-end agent timing or billing.

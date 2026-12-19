@@ -10,5 +10,8 @@
   },
   "dependencies": {
     "screeps-api": "^1.16.1"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0"
   }
 }
