@@ -415,6 +415,8 @@ function buildSummary(memory, capturedAt, compressed) {
     } catch (_) {
       room.haulJourneys = room.surplusReview = null;
     }
+    try { room.economicReview = require('./economic-review').economicReview(room); }
+    catch (_) { room.economicReview = null; }
   }
   return {
     schemaVersion: 2,
