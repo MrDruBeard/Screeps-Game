@@ -466,7 +466,7 @@ test('road candidates expose score components and human-readable reasons', () =>
   assert.equal(roadAdjacent.trafficScore, 300);
   assert.equal(roadAdjacent.connectivityScore, 100);
   assert.equal(roadAdjacent.score, 400);
-  assert.deepEqual(Array.from(roadAdjacent.reasons), ['repeated movement', 'adjacent to existing road']);
+  assert.deepEqual(Array.from(roadAdjacent.reasons), ['repeated movement', 'adjacent to existing or pending road']);
   assert.equal(spawnAdjacent.trafficScore, 250);
   assert.equal(spawnAdjacent.connectivityScore, 60);
   assert.equal(spawnAdjacent.score, 310);
@@ -612,4 +612,22 @@ test('traffic summary exposes candidate freshness and road outcome counts', () =
   room.energyAvailable = 550;
   room.controller.ticksToDowngrade = 2000;
   assert.equal(traffic.roadPolicy(room).interval, 500);
+});
+
+test('surplus samples every 100 ticks and pending roads connect candidates', () => {
+  const room = makeRoom();
+  room.memory.economicPolicy = {state:'surplus'};
+  room.energyAvailable = room.energyCapacityAvailable = 550;
+  room.controller.ticksToDowngrade = 9000;
+  room.sites.push({structureType:'road',pos:{x:10,y:10}});
+  seedTraffic(room, {'11:10':60},100);
+  const game = {time:500,rooms:{W1N1:room},creeps:{},constructionSites:{}};
+  const traffic = loadTraffic(game);
+  assert.equal(traffic.recordCandidateSnapshot(room),true);
+  assert.equal(traffic.getApprovedRoadCandidates(room,10).length,0);
+  game.time=599;
+  assert.equal(traffic.recordCandidateSnapshot(room),false);
+  game.time=600;
+  assert.equal(traffic.recordCandidateSnapshot(room),true);
+  assert.equal(traffic.getApprovedRoadCandidates(room,10).length,1);
 });
