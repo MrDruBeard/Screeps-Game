@@ -29,7 +29,7 @@ function measure() {
       const read = file => fs.readFileSync(file,'utf8');
       const answer = mode === 'whole' ? select(files.map(file => request(() => read(file)))) :
         JSON.parse(request(() => JSON.stringify(select(files.map(read)))));
-      require('node:assert/strict').ok(task === 'resume' ? answer[2] : answer.length === 1);
+      require('node:assert/strict').ok(task === 'resume' ? answer.length === 3 && (answer[2] === null || answer[2].approved) : answer.length === 1);
       if (reference) require('node:assert/strict').deepEqual(answer,reference);
       reference = answer;
       request(() => {

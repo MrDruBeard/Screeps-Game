@@ -1,5 +1,8 @@
 # Current checkpoint
-Evidence baseline: #164 merged at 359199d203d30a187dc4d787f055ae9be3f4096e. Validation 50528456010 and Pages 50528456139 passed. Published benchmark checked 2026-12-19 (17 cases). Screeps-Game is the sole active repository.
-Gameplay development and uploads paused. The deployed bot and scheduled backups should continue. Consecutive shard3 digests at 2026-12-19 18:18 and 19:04 UTC advanced 84969237 → 84969936, complete with zero consecutive failures and telemetry errors. Snapshot evidence only.
-Branch ai/dependency-discovery adds parser-based indexing, reverse test selection and local scenario measurements. Verify merged SHA, validation, Pages and archive fingerprints before relying on the new index. Draft #160 targets a superseded checkpoint.
-Next: freshness-review. Compare telemetry-data/code-index.trees with main and check digest age. No gameplay or upload approval.
+Next: review VM-loaded regression coverage for tests using static path.join(__dirname, '..', 'src', ...) and measure omissions before extending discovery. Keep full validation mandatory. No gameplay or upload approval.
+
+Screeps-Game is the sole active repository. Gameplay development and uploads paused. The deployed bot and scheduled backups should continue. Draft #160 covers a superseded baseline. No implementation blocker.
+
+Verified 2026-12-19 UTC on ai/verified-checkpoint. PR #165 (ai/dependency-discovery) merged at 7d98f82bf0809dbe91b0c9422d615fa14ac39c09. Node 20 passed 263 tests. Both branch and PR validation passed (50530883041, 50530898798), main 50530968233 passed. No src changes or upload. Checkpoint and benchmark changes leave all index inputs unchanged.
+
+Backups 50530968188 and 50530993934 advanced shard3 from 84970471 at 19:39:33 to 84970478 at 19:40:02, complete with zero consecutive failures and telemetry errors. Snapshot evidence only. Archive 42cb525 matched all three fingerprints and the full generated index. Pages 50531067232 passed after two superseded runs. Published efficiency-benchmark.json matched 22 cases (137192 → 14061 bytes). See docs/AI_EFFICIENCY.md for local workflow measurements and limits.
