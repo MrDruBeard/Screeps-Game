@@ -20,3 +20,7 @@ npm run dashboard
 Open http://localhost:4173 in Firefox. The Pages workflow prepares the same files. Both views open paused at the newest recorded tick. Play starts a replay. The refresh button shows snapshot age and returns to the latest tick. The site checks the telemetry branch head on opening and every five minutes while visible, with a throttled check on return. It loads only a compatible W19N23 public summary pinned to that commit. A new snapshot reloads the latest map using session storage. During replay, profile editing or another tab, use Load newer when ready. Retry keeps the last recording visible on network errors. This is snapshot data and can lag the game. The bundled replay represents the archive at publish time. Times between observations are estimates and gaps are marked.
 
 Run npm run validate before publishing. Check both visitor and technical modes, phone layout, link sharing in a fresh profile and the published Pages URL.
+
+## Rolling replay
+
+The Command centre slider spans the last eight hours of wall time and moves every 30 seconds or when the tab becomes visible. The playhead stops at the last captured tick. Grey sections are outside recorded coverage, rust marks gaps between observations. A cursor inside the window stays put until it ages out. Successful main-branch backups and bot uploads trigger Pages packaging to retain intermediate captures. The five-minute check can fetch the newest summary while Pages builds. An active replay can use Load newer to return to the latest recording.

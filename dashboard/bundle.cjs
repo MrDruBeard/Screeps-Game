@@ -3,7 +3,13 @@ const fs=require('node:fs'),path=require('node:path'),z=require('node:zlib');
 const dir=process.argv[2],dst=process.argv[3];
 const seen=new Map(),layouts=new Map(),anchors=[];
 let snapshot;
-for(const file of fs.readdirSync(dir).filter(n=>n.endsWith('.summary.json')).sort().slice(-100)){
+// Select by capture time instead of a fixed count. Keep an extra hour
+// and a preceding anchor for interpolation across the left boundary.
+const files=fs.readdirSync(dir).filter(n=>n.endsWith('.summary.json')).sort();
+const fileTime=file=>Date.parse(file.slice(0,24).replace(/T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z/,'T$1:$2:$3.$4Z'));
+const from=files.length?fileTime(files.at(-1))-9*3600000:0;
+const previous=files.findLastIndex(file=>fileTime(file)<from);
+for(const file of files.slice(Math.max(0,previous))){
  const s=JSON.parse(fs.readFileSync(path.join(dir,file))),r=s.rooms?.find(r=>r.room==='W19N23'),w=r?.layout;
  if(!w?.creepFrames?.length||!r.controller||!r.workforce?.roles||!r.economyHistory?.length||!r.traffic?.tiles)continue;
  const end=w.creepFrames.at(-1).tick;
