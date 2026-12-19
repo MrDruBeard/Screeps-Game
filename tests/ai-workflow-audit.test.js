@@ -49,3 +49,34 @@ test('checkpoint names the next approved efficiency task while gameplay is pause
     assert.ok(status.includes('Next: ' + nextTask(tasks).id + '.'));
   }
 });
+
+test('VM filename hints only match literal joins to indexed source files', t => {
+  const fs = require('node:fs'), path = require('node:path');
+  const {index} = require('../scripts/ai-code-index');
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'vm-index-'));
+  t.after(() => fs.rmSync(root, {recursive:true, force:true}));
+  for (const dir of ['src','tests']) fs.mkdirSync(path.join(root,dir));
+  fs.writeFileSync(path.join(root,'src/role.worker.js'), "path.join(__dirname, '../src/role.worker.js')");
+  fs.writeFileSync(path.join(root,'tests/assigned.js'), `
+    const file = path.join(__dirname, '..', 'src', 'role.worker.js');
+    vm.runInNewContext(fs.readFileSync(file, 'utf8'), context);
+    throw Error('must never run');`);
+  fs.writeFileSync(path.join(root,'tests/inline.js'), `
+    fs.readFileSync(path.join(__dirname, '../src/role.worker.js'));
+    path.join(__dirname, '../src/role.worker.js');`);
+  fs.writeFileSync(path.join(root,'tests/unrelated.js'), `
+    // path.join(__dirname, '../src/role.worker.js')
+    "path.join(__dirname, '../src/role.worker.js')";
+    path.join(__dirname, '..', 'src', name + '.js');
+    path.join(__dirname, '../src/missing.js');
+    path.join(__dirname, '../other/../src/role.worker.js');
+    path.join(__dirname, '/src/role.worker.js');
+    path.join(base, '../src/role.worker.js');
+    other.join(__dirname, '../src/role.worker.js');
+    path[join](__dirname, '../src/role.worker.js');`);
+  const entries = index(root);
+  assert.deepEqual(entries[0].requires, []);
+  assert.deepEqual(selectTests(['src/role.worker.js'], entries), {
+    candidateTests:['tests/assigned.js','tests/inline.js'], fullValidationRequired:true
+  });
+});

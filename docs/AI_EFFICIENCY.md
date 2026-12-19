@@ -48,4 +48,9 @@ Run `node scripts/ai-scenario-benchmark.js` from the root after installing depen
 
 Measured savings total 10,003 bytes. At a rough four bytes per token this suggests about 2,500 fewer input tokens. Connector traffic, agent reasoning and billed credits were not measured. Resume payloads change with STATUS and queue state. An empty approved queue returns null.
 
-Use `node scripts/ai-workflow-audit.js tests src/diagnostics.js` for candidates (zero before, five after). Static literal requires and filename hints can miss VM loaders, dynamic calls and renamed or deleted files. Bare source names assume Screeps resolves matching top-level modules. Always run full validation. If parser installation or indexing fails, the backup retains the previous fingerprints. Verify freshness before use.
+Use `node scripts/ai-workflow-audit.js tests src/diagnostics.js` for candidates (zero before, five after). Dynamic calls and renamed or deleted files can still be missed. Bare source names assume Screeps resolves matching top-level modules. Always run full validation. If parser installation or indexing fails, the backup retains the previous fingerprints. Verify freshness before use.
+
+## VM test discovery
+On the #166 tree, 14 literal joins in VM tests represented 13 distinct source/test pairs. The index found 7 before and 13 after (+198 bytes). Run `node scripts/ai-workflow-audit.js tests src/reporter.js` to see both newly linked tests. Candidate counts also rose for main (2 → 3), role.builder (0 → 1) and role.hauler (0 → 2).
+
+The parser accepts literal `path.join(__dirname, '..', 'src', 'file.js')` and combined segments such as `'../src/file.js'` for indexed files. It never evaluates test code. A path hint can be unused or shadowed. Two loaders in container-maintenance and telemetryResilience build dynamic names and remain outside this rule. Always run full Node 20 validation.

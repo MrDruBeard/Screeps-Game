@@ -4,7 +4,7 @@
 
 This document is the long-term direction for the project. It is a roadmap, not a promise that every feature will be implemented exactly as written. We should ship in small, testable increments and update this document when evidence from the game changes our priorities.
 
-For session instructions use [AGENTS.md](../AGENTS.md). For current work see the [Storyboard checkpoint](https://github.com/MrDruBeard/Screeps-Storyboard/blob/HEAD/DEVELOPMENT_CHECKPOINT.md). Dated snapshots describe their own observation windows.
+Start with [AGENTS.md](../AGENTS.md) and the [current checkpoint](../STATUS.md). Dated snapshots describe their own observation windows.
 
 ## Guiding principles
 
@@ -291,11 +291,12 @@ Make population decisions understandable and measure whether they improve the ro
 
 ## Implementation sequence
 
-Start with a trustworthy baseline. The initial Storyboard sequence is P01 telemetry audit → P02 per-source flow → P03 idle diagnosis → P05 workforce forecasting → P07 reservation simulation. Check package dependencies and the rolling checkpoint before starting. Test recommendations against outcomes before requesting approval for any live change.
+Start with a trustworthy baseline. The initial sequence is P01 telemetry audit → P02 per-source flow → P03 idle diagnosis → P05 workforce forecasting → P07 reservation simulation. Check package dependencies and the rolling checkpoint before starting. Test recommendations against outcomes before requesting approval for any live change.
 
 
 ## Miscellaneous / Dashboard
 - [x] Index Screeps dependencies and parser-supported functions, recommend regression tests and [measure local retrieval scenarios](AI_EFFICIENCY.md).
+- [x] Link static VM test paths to indexed source files and [measure missed candidates](AI_EFFICIENCY.md#vm-test-discovery).
 
 These items are presentation, tooling, documentation, and operator-workflow improvements. They do not represent Screeps game-policy changes.
 

@@ -4,8 +4,20 @@ const path = require('node:path');
 const { isBuiltin } = require('node:module');
 const acorn = require('acorn');
 
+// VM tests often store the filename before reading it. Treat a literal join
+// as a candidate hint only. Never evaluate code or open a path from a test.
+function staticSourcePath({callee, arguments: args}) {
+  if (callee.type !== 'MemberExpression' || callee.computed ||
+      callee.object.name !== 'path' || callee.property.name !== 'join' ||
+      args[0]?.name !== '__dirname') return;
+  const parts = args.slice(1);
+  if (!parts.every(part => part.type === 'Literal' && typeof part.value === 'string')) return;
+  const request = parts.map(part => part.value).join('/');
+  if (/^\.\.\/src\/[\w$-][\w$.-]*\.js$/.test(request)) return request;
+}
+
 function inspect(source) {
-  const functions = [], imports = new Set();
+  const functions = [], imports = new Set(), paths = new Set();
   const callable = node => ['ArrowFunctionExpression', 'FunctionExpression'].includes(node?.type);
   function walk(node) {
     if (!node?.type) return;
@@ -18,13 +30,17 @@ function inspect(source) {
     if (node.type === 'CallExpression' && node.callee.name === 'require' &&
         node.arguments.length === 1 && typeof node.arguments[0].value === 'string')
       imports.add(node.arguments[0].value);
+    if (node.type === 'CallExpression') {
+      const request = staticSourcePath(node);
+      if (request) paths.add(request);
+    }
     for (const child of Object.values(node)) {
       if (Array.isArray(child)) child.forEach(walk);
       else if (child?.type) walk(child);
     }
   }
   walk(acorn.parse(source, {ecmaVersion: 'latest', locations: true}));
-  return {functions, requires: [...imports]};
+  return {functions, requires: [...imports], paths: [...paths]};
 }
 
 // Only Screeps source modules use bare local names. Tests run under Node.
@@ -42,9 +58,10 @@ function index(root = '.') {
   const list = dir => fs.readdirSync(path.join(root, dir)).filter(n => n.endsWith('.js')).sort().map(n => dir + '/' + n);
   const read = file => fs.readFileSync(path.join(root, file), 'utf8');
   const files = new Set(list('src'));
-  const tests = list('tests').map(file => ({
-    file, imports: inspect(read(file)).requires.map(r => resolveLocal(file, r, files))
-  }));
+  const tests = list('tests').map(file => {
+    const {requires, paths} = inspect(read(file));
+    return {file, imports: [...requires, ...paths].map(r => resolveLocal(file, r, files))};
+  });
   return [...files].map(file => {
     const source = read(file);
     const {functions, requires} = inspect(source);
