@@ -1,10 +1,6 @@
 # Current checkpoint
-Next: review the local Worker results and keep hosting off. Node 20 passed 288 tests including Worker regressions. Before any cloud trial, agree on authenticated access, private auditing, digest delivery and deployment scope. No production identity or live API connection has been tested.
+2026-12-19 23:35 UTC · feature/private-bridge-preview · main dc49d683e939c3ea2035f97c10f81700cc745023. Next verify free Cloudflare account access and agree on identity, private audit and digest delivery. Gameplay changes paused. See docs/DECISIONS.md.
 
-2026-12-19 UTC · feature/cloudflare-local-digest · evidence baseline main f1e9c2dc7549e53318258a30a4b56bd717752d88 (#178). #177 merged d9f5f25, main 50549603276 passed. #178 main 50549696752 passed. Combined Node 20 suite 284 passed. No bot or Pages trigger for either feature. #179 Pages 50549091782 published the roadmap. #160 superseded.
+Private Worker /report and /v1/report/W19N23 require internal routing, GATEWAY verifying Access assertions with private audit and quotas, and DIGEST_SOURCE returning the compact GitHub digest. Bindings simulated only. No deployment, dashboard navigation change, direct API or live MCP connection. Node 24 targeted tests 4/4. Hold for review and Pages approval. Reconcile #181, #183 and #184 before merging.
 
-Owner approved automatic merges of validated, approved features subject to required reviews and checks. Never merge across an unauthorized upload boundary. Cloudflare option A is local only. See docs/READ_BRIDGE.md and docs/DECISIONS.md.
-
-Archive ac0c8955358c11cb29540bf874a4c15655808d1e, shard3 22:37 UTC, heartbeat 84973195, zero consecutive failures and telemetry errors. Local Miniflare replay passed 30/30 room reads. No hosted CPU or latency claim. Offline perimeter proposals remain inactive.
-
-Screeps-Game is the sole active repository. Gameplay development resumed by explicit owner request. Live activation and uploads remain approval-gated. The deployed bot and scheduled backups should continue.
+GitHub archive b0a3ffb5c99a84de90a48cee0e51ef6de3878ee3 at 23:05:53 UTC, complete tick 84973622, zero consecutive failures and telemetry errors. Six manual reads passed on main. Refresh before operational decisions.
