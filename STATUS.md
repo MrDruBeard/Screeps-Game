@@ -1,8 +1,8 @@
 # Current checkpoint
-Next: review VM-loaded regression coverage for tests using static path.join(__dirname, '..', 'src', ...) and measure omissions before extending discovery. Keep full validation mandatory. No gameplay or upload approval.
+Next: verify the refreshed telemetry-data index against main, then measure remaining omissions in the two dynamic VM loaders before changing discovery. Full validation remains mandatory.
 
-Screeps-Game is the sole active repository. Gameplay development and uploads paused. The deployed bot and scheduled backups should continue. Draft #160 covers a superseded baseline. No implementation blocker.
+Screeps-Game is the sole active repository. Gameplay development and uploads paused. The deployed bot and scheduled backups should continue. Draft #160 is superseded. No implementation blocker or new gameplay approval.
 
-Verified 2026-12-19 UTC on ai/verified-checkpoint. PR #165 (ai/dependency-discovery) merged at 7d98f82bf0809dbe91b0c9422d615fa14ac39c09. Node 20 passed 263 tests. Both branch and PR validation passed (50530883041, 50530898798), main 50530968233 passed. No src changes or upload. Checkpoint and benchmark changes leave all index inputs unchanged.
+2026-12-19 UTC · ai/static-vm-discovery from #166 at 3e4c07adf597ad9f42fe83163965f51a955b6aef. Main validation 50531269217 and Pages 50531269214 passed. Static VM pairs found rose from 7 to 13 in local tests. See docs/AI_EFFICIENCY.md. No src changes or bot upload. The generator and tests changed, so check all three fingerprints before reusing a published index.
 
-Backups 50530968188 and 50530993934 advanced shard3 from 84970471 at 19:39:33 to 84970478 at 19:40:02, complete with zero consecutive failures and telemetry errors. Snapshot evidence only. Archive 42cb525 matched all three fingerprints and the full generated index. Pages 50531067232 passed after two superseded runs. Published efficiency-benchmark.json matched 22 cases (137192 → 14061 bytes). See docs/AI_EFFICIENCY.md for local workflow measurements and limits.
+Last verified shard3 backups 50530968188 and 50530993934 advanced 84970471 → 84970478 at 19:39:33 → 19:40:02 UTC, complete with zero consecutive failures and telemetry errors. Snapshot evidence only.

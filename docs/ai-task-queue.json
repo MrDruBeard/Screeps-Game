@@ -14,6 +14,13 @@
     "priority": 2
   },
   {
+    "id": "static-vm-discovery",
+    "category": "efficiency",
+    "approved": true,
+    "state": "done",
+    "priority": 3
+  },
+  {
     "id": "gameplay-resume",
     "category": "gameplay",
     "approved": false,
