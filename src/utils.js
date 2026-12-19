@@ -43,6 +43,21 @@ const utils = {
     });
   },
 
+  // Keep one repair job until 35% to avoid crossing the room on every hit.
+  // A container below 10% can preempt a less urgent job.
+  maintenanceTarget(room, currentId) {
+    if (!room.controller || !room.controller.my) return null;
+    const candidates = utils.sourceContainers(room).concat(utils.controllerContainer(room) || [])
+      .filter(c => c.hitsMax > 0 && c.hits > 0 && c.hits / c.hitsMax < 0.35);
+    const current = currentId && candidates.find(c => c.id === currentId);
+    const weakest = candidates.reduce((best, c) =>
+      !best || c.hits / c.hitsMax < best.hits / best.hitsMax ? c : best, null);
+    if (current && (current.hits / current.hitsMax <= 0.10 || weakest.hits / weakest.hitsMax > 0.10)) {
+      return current;
+    }
+    return weakest && weakest.hits / weakest.hitsMax <= 0.20 ? weakest : null;
+  },
+
   // For upgraders/builders: storage > controller container > any container > harvest a source
   getEnergy(creep) {
     const free = creep.store.getFreeCapacity(E);

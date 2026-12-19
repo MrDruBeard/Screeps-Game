@@ -11,12 +11,42 @@ function prioritySites(sites) {
   return roads.length ? roads : sites;
 }
 
+function maintain(creep, target, working) {
+  creep.memory.repairContainer = target.id;
+  if (!working) {
+    // A miner can occupy the target. Withdraw at range one, never displace it.
+    if (!target.store || !target.store[RESOURCE_ENERGY]) return utils.getEnergy(creep);
+    const result = creep.withdraw(target, RESOURCE_ENERGY);
+    activity.recordResult(creep, 'withdraw', target, result, 'target_to_creep');
+    if (result === ERR_NOT_IN_RANGE) {
+      activity.travel(creep, target, 'withdraw');
+      creep.moveTo(target, { range: 1 });
+    }
+    return;
+  }
+  const result = creep.repair(target);
+  activity.recordResult(creep, 'repair', target, result, 'creep_to_target');
+  if (result === ERR_NOT_IN_RANGE) {
+    activity.travel(creep, target, 'repair');
+    creep.moveTo(target, { range: 3 });
+  }
+}
+
 module.exports = {
   prioritySites,
   run(creep) {
-    if (utils.updateWorking(creep)) {
+    if (creep.spawning) return;
+    const working = utils.updateWorking(creep);
+    const sites = creep.room.find(FIND_CONSTRUCTION_SITES);
+    const target = utils.maintenanceTarget(creep.room, creep.memory.repairContainer);
+    const urgent = target && target.hits / target.hitsMax <= 0.10;
+    if (target && (!sites.length || (urgent && !sites.some(s => s.structureType === STRUCTURE_CONTAINER)))) {
+      maintain(creep, target, working);
+      return;
+    }
+    if (!target) delete creep.memory.repairContainer;
+    if (working) {
       // Source containers unlock stationary mining and efficient hauling; finish them first.
-      const sites = creep.room.find(FIND_CONSTRUCTION_SITES);
       const preferred = prioritySites(sites);
       const site = creep.pos.findClosestByPath(preferred) ||
         creep.pos.findClosestByPath(sites);
