@@ -552,3 +552,6 @@ When established-room economic policy reports surplus, spawn energy is at least 
 
 ### Construction surplus allowance trial
 When unfinished construction exists and controller downgrade time is at least 3000 ticks, halve surplus controller upgrade allowance (20/40% becomes 10/20%). Preserve baseline and emergency tiers. This is an indirect reservation, not a guaranteed builder energy allocation; measure actual builder throughput and unused upgrade budget. Initial adaptive builder deployment snapshot passed live heartbeat/module checks. New trial validation pending.
+
+### Construction target priority trial
+Builders prefer containers, then spawn/extension/storage capacity, then roads, then other sites. Unreachable preferred targets fall back to any reachable site. Road ranking by measured traffic remains a separate improvement. Validate and observe before tuning.
