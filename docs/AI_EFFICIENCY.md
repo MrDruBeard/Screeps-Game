@@ -27,3 +27,5 @@ Owner selected 2026-12-19. Soft context targets: startup 1500 tokens; task resea
 - `node scripts/ai-workflow-audit.js next docs/ai-task-queue.json` selects approved ready efficiency work only while gameplay is paused. Queue is advisory, not authorization.
 - `node scripts/ai-workflow-audit.js audit` checks documentation structure; semantic conflicts require review.
 - `node scripts/ai-efficiency-report.js report.html` creates a local read-only dashboard report; no public dashboard changes or billing claims.
+
+Prefer matching both source and test tree fingerprints in telemetry-data/code-index.trees against `git rev-parse HEAD:src HEAD:tests`; exact commit SHA remains the fallback. A documentation-only commit need not invalidate an unchanged index. Verify the index generator itself has not changed before reuse.
