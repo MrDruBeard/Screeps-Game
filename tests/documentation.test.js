@@ -24,10 +24,10 @@ test('project guides point to existing repository files', () => {
 test('Pages publishes the canonical checklist and documentation edits skip the bot', () => {
   const pages = read('.github/workflows/dashboard-pages.yml');
   const deploy = read('.github/workflows/deploy.yml');
-  const ignored = deploy.split('paths-ignore:')[1].split('workflow_dispatch:')[0];
-  assert.ok(ignored.includes("'**/*.md'"));
-  assert.ok(ignored.includes("'tests/documentation.test.js'"));
-  assert.doesNotMatch(ignored, /src\//);
+  const trigger = deploy.split('workflow_dispatch:')[0];
+  assert.match(trigger, /branches: \[main, master\]/);
+  assert.equal(trigger.slice(trigger.indexOf('    paths:')).trim(), "paths:\n      - 'src/*.js'");
+  assert.ok(deploy.includes('  workflow_dispatch:'));
   assert.ok(pages.split('workflow_dispatch:')[0].includes("'" + roadmap + "'"));
   assert.ok(pages.includes('cp ' + roadmap + ' dashboard/public/north-star.md'));
   const sections = parseMarkdown(read(roadmap));

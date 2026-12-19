@@ -519,3 +519,7 @@ These entries describe the local prototype. Publishing the roadmap does not publ
 ### Agent onboarding — 2026-12-18
 
 - [x] Consolidate session instructions, link operating guides to source and tests, and check documentation links and Pages packaging in validation. Markdown-only changes skip bot uploads. North Star changes still publish here.
+
+### Bot deployment scope — 2026-12-18
+
+- [x] Restrict automatic bot uploads to changes matching the uploader's top-level `src/*.js` modules. Preserve manual dispatch, validation and independent Pages publishing. AGENTS.md already skipped bot uploads. Tests, tools and configuration alone now skip them too. Verify publication in the linked release runs before treating a change as live.
