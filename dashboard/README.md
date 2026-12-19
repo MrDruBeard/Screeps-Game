@@ -1,6 +1,6 @@
-# SquishyAJ Observatory
+# SquishyAJ Command Centre
 
-The public site opens on the guided island. The Command centre button keeps the same renderer and exposes historical playback, diagnostics and the North Star. Append #command to open that mode directly.
+The public site opens directly in Command Centre. Latest returns from a historical frame to the current snapshot and checks for updates. The map shows the displayed layout’s road count and labels historical times as Replay. Crew names, collection and milestones remain in the statistics panel.
 
 Nicknames are stored by individual worker ID in browser storage. Copy family link includes a snapshot of saved names in the URL fragment. Recipients can keep the names on their own device. Keep a bookmark as a backup and use nicknames only. Clearing browser data removes the device copy. A later edit needs a new link.
 
@@ -17,9 +17,9 @@ cp docs/DEVELOPMENT_NORTH_STAR.md dashboard/public/north-star.md
 npm run dashboard
 ~~~
 
-Open http://localhost:4173 in Firefox. The Pages workflow prepares the same files. Both views open paused at the newest recorded tick. Play starts a replay. The refresh button shows snapshot age and returns to the latest tick. The site checks the telemetry branch head on opening and every five minutes while visible, with a throttled check on return. It loads only a compatible W19N23 public summary pinned to that commit. A new snapshot reloads the latest map using session storage. During replay, profile editing or another tab, use Load newer when ready. Retry keeps the last recording visible on network errors. This is snapshot data and can lag the game. The bundled replay represents the archive at publish time. Times between observations are estimates and gaps are marked.
+Open http://localhost:4173 in Firefox. The Pages workflow prepares the same files. The map opens paused at the newest recorded tick. Play starts a replay. The refresh button shows snapshot age and returns to the latest tick. The site checks the telemetry branch head on opening and every five minutes while visible, with a throttled check on return. It loads only a compatible W19N23 public summary pinned to that commit. A new snapshot reloads the latest map using session storage. During replay, profile editing or another tab, use Load newer when ready. Retry keeps the last recording visible on network errors. This is snapshot data and can lag the game. The bundled replay represents the archive at publish time. Times between observations are estimates and gaps are marked.
 
-Run npm run validate before publishing. Check both visitor and technical modes, phone layout, link sharing in a fresh profile and the published Pages URL.
+Run npm run validate before publishing. Check latest and historical layouts, phone layout, link sharing in a fresh profile and the published Pages URL.
 
 ## Rolling replay
 
