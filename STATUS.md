@@ -1,8 +1,6 @@
 # Current checkpoint
-Next: verify the latest index fingerprints after the fixture change. Approved efficiency queue complete. For future maintenance, recheck telemetryResilience selection if utils or upgradeBudget dependencies change. Keep full validation mandatory.
+Next: on the next substantial independent task, optionally compare direct and delegated runs using docs/AI_EFFICIENCY.md. Avoid duplicate work solely to log metrics. No approved efficiency items remain. Keep full validation mandatory.
 
-Screeps-Game is the sole active repository. Gameplay development and uploads paused. The deployed bot and scheduled backups should continue. Draft #160 is superseded. No new gameplay approval.
+Screeps-Game is the sole active repository. Gameplay development and uploads paused. The deployed bot and scheduled backups should continue. Superseded draft #160 remains open. No gameplay approval or implementation blocker.
 
-2026-12-19 UTC · ai/explicit-vm-fixture from #167 at 86f4947cb14dc598ab426626d5e3b683b74f54de. Both container-maintenance targets now select the test locally. No src changes or upload. See docs/AI_EFFICIENCY.md.
-
-#167 passed 264 tests, branch 50532135106, PR 50532155424 and main 50532237393. Pages 50532275783 superseded the cancelled push, matching all 22 cases (137192 → 14061 bytes). Backup 50532237383 published matching fingerprints and index in d38c1fa. Consecutive shard3 digests advanced 84970478 → 84970666 at 19:40:02 → 19:52:10 UTC, complete with zero consecutive failures and telemetry errors. Snapshot evidence only.
+2026-12-19 UTC · ai/routing-evidence adds optional local comparisons and records owner routing preferences. Baseline #168 merged at 0a40d367b59d02f4fff020ef7cdbee8652a72503. Node 20 passed 265 tests, main 50532529770 and Pages 50532575561 passed. Verified all 22 published cases and archive fingerprints. No bot upload. Backup 50532529791 advanced shard3 from 84970666 to 84970714 at 19:55:12 UTC, complete with zero consecutive failures or telemetry errors. Snapshot evidence only. Recheck index fingerprints after test changes.
