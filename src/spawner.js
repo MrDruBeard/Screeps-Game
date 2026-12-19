@@ -88,6 +88,13 @@ function workloadBuilderCount(sites, room) {
 }
 function upgraderCount(sourceCount) { return Math.max(1, Math.min(2, sourceCount)); }
 
+// P10 pilot. Only these two source IDs have measured full-body arrivals.
+// A missed early window falls through to the usual 50-tick coverage rule.
+const minerLead = {
+  '5bbcabd39099fc012e634547': 80, // W19N23 (42,18)
+  '5bbcabd39099fc012e634548': 60, // W19N23 (12,19)
+};
+
 function nextPlan(room, spawn, sources, containered, siteCount) {
   const available = Math.min(room.energyCapacityAvailable, room.energyAvailable || 0);
   if (!containered) {
@@ -130,6 +137,22 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   if (creepsOf(room, 'upgrader').filter(alive).length < upgraderCount(sources.length)) {
     return { role: 'upgrader', body: bodyUpgrader(available), memory: {},
       reason: 'Active upgrader count is below the source-count baseline' };
+  }
+  if (room.name === 'W19N23' && available >= 550 && available === room.energyCapacityAvailable &&
+      creepsOf(room, 'defender').some(alive)) {
+    let due = null;
+    for (const source of sources) {
+      const lead = minerLead[source.id];
+      if (!lead) continue;
+      // Include spawning successors and those already travelling to the slot.
+      const assigned = miners.filter(m => m.memory.sourceId === source.id);
+      if (assigned.length !== 1 || assigned[0].spawning) continue;
+      const ttl = assigned[0].ticksToLive;
+      if (ttl <= lead && (!due || ttl < due.ttl)) due = { id: source.id, ttl, lead };
+    }
+    if (due) return { role: 'miner', body: bodyMiner(available), memory: { sourceId: due.id },
+      reason: 'Early miner replacement for ' + due.id + ' at ' + due.ttl +
+        ' ticks remaining (window ' + due.lead + ', full energy and staffed)' };
   }
   return null;
 }

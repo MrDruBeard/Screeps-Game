@@ -329,3 +329,69 @@ test('maintenance uses one 200-energy builder only after core staffing and refil
   spawner.run(room);
   assert.equal(attempts[1][1], 'miner');
 });
+
+function pilot(longTTL = 80, shortTTL = 100, energy = 800) {
+  const home = 'W19N23';
+  const sources = ['5bbcabd39099fc012e634547', '5bbcabd39099fc012e634548']
+    .map(id => ({ id, pos: { findInRange: () => [{}] } }));
+  const worker = (role, ticksToLive = 500, slot) => creep(role,
+    role === 'hauler' ? Array(9).fill('carry') : ['move'],
+    { ticksToLive, memory: { home, role, sourceId: sources[slot]?.id } });
+  const creeps = { long: worker('miner', longTTL, 0), short: worker('miner', shortTTL, 1),
+    a: worker('hauler'), b: worker('hauler'), u: worker('upgrader'), v: worker('upgrader'),
+    guard: worker('defender') };
+  const events = [], attempts = [];
+  const spawn = { spawnCreep(body, name, { memory }) {
+    attempts.push({ role:memory.role, id:memory.sourceId, body:body.join(',') });
+    return 0;
+  } };
+  const room = { name:home, energyAvailable:energy, energyCapacityAvailable:800,
+    memory:{ dist:{ [sources[0].id]:17, [sources[1].id]:13 } },
+    find(type) { return type === 1 ? [spawn] : type === 3 ? sources : []; } };
+  const bot = loadSpawner(creeps, events);
+  return { creeps, room, sources, spawn, events, run() { bot.run(room); return attempts[0]; } };
+}
+
+test('P10 opens each measured window inclusively and chooses the lower TTL', () => {
+  assert.equal(pilot(81,61).run(), undefined);
+  for (const [long,short,index] of [[80,61,0],[81,60,1],[75,54,1],[51,55,0]]) {
+    const p = pilot(long,short);
+    assert.deepEqual(p.run(), { role:'miner', id:p.sources[index].id, body:'work,work,work,work,work,move' });
+    assert.match(p.events.at(-1).summary, /Early miner replacement/);
+  }
+});
+
+test('P10 requires a full pool and full body, retaining fallback at 50', () => {
+  assert.equal(pilot(51,100,799).run(), undefined);
+  const small = pilot(80,100,500);
+  small.room.energyCapacityAvailable = 500;
+  assert.equal(small.run(), undefined);
+  assert.equal(pilot(50,100,350).run().body, 'work,work,work,move');
+  const missing = pilot(80,60,600);
+  delete missing.creeps.long;
+  assert.equal(missing.run().id, missing.sources[0].id);
+});
+
+test('P10 suppresses duplicate miners during spawn and travel, including after reset', () => {
+  for (const spawning of [true,false]) {
+    const p = pilot();
+    p.creeps.next = { ...p.creeps.long, spawning, ticksToLive:spawning ? undefined : 1499 };
+    assert.equal(p.run(), undefined);
+    assert.equal(loadSpawner(p.creeps).nextPlan(p.room,p.spawn,p.sources,true,0), null);
+  }
+});
+
+test('P10 yields to recovery, hauling, upgrading, defense and a busy spawn', () => {
+  const recovery = pilot();
+  delete recovery.creeps.a;
+  delete recovery.creeps.b;
+  assert.equal(recovery.run().role, 'harvester');
+  for (const [key,role] of [['a','hauler'],['v','upgrader'],['guard','defender']]) {
+    const p = pilot();
+    delete p.creeps[key];
+    assert.equal(p.run().role, role);
+  }
+  const busy = pilot();
+  busy.spawn.spawning = {};
+  assert.equal(busy.run(), undefined);
+});
