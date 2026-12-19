@@ -145,3 +145,26 @@ test('source stocks use unique adjacency and retain only four observations', () 
   assert.equal(m.samples.filter(s => s.sourceStocks).length, 4);
   assert.equal(m.samples[0].legacy, true);
 });
+
+test('miner timing observes home slots, queue and last survivor without retaining identities', () => {
+  const miner = { memory: { home: 'W1N1', role: 'miner', sourceId: 's1' }, ticksToLive: 45 };
+  context.Game = { time: 900, creeps: {
+    a: miner, b: { ...miner, ticksToLive: 90 }, c: { ...miner, spawning: true },
+    other: { ...miner, memory: { ...miner.memory, home: 'W2N2' } },
+  } };
+  context.FIND_MY_SPAWNS = 'spawns';
+  const room = { name: 'W1N1', memory: { dist: { s1: 17 } },
+    find: type => type === 'spawns' ? [{ spawning: { remainingTime: 10 } }, {}] : [] };
+  const timing = economy.minerTiming(room, [{ id: 's1' }, { id: 's2' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(timing)), {
+    tick: 900, queues: [10, 0], slots: [
+      { source: 's1', active: 2, spawning: 1, ttl: 90, distance: 17, away: false },
+      { source: 's2', active: 0, spawning: 0, ttl: null, distance: null, away: false },
+    ],
+  });
+  const memory = {};
+  economy.appendSample(memory, { tick: 900, minerTiming: timing });
+  economy.appendSample(memory, { tick: 1000, minerTiming: timing });
+  assert.equal(memory.samples[0].minerTiming, undefined);
+  assert.equal(memory.samples[1].minerTiming, timing);
+});

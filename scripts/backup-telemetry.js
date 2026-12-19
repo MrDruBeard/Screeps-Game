@@ -398,6 +398,10 @@ function buildSummary(memory, capturedAt, compressed) {
     } catch (_) {
       room.energyFlow = null; // Malformed optional observations must never stop a backup.
     }
+    try {
+      const samples = memory.rooms[room.room].economy.samples;
+      room.minerForecast = require('./miner-forecast').forecastMiners(room, samples.at(-1)?.minerTiming);
+    } catch (_) { room.minerForecast = null; }
     try { room.haulReservations = require('./haul-reservations').reservationReview(room); }
     catch (_) { room.haulReservations = null; }
     try { room.workforceForecast = require('./workforce-forecast').forecast(room); }
