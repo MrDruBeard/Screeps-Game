@@ -1,0 +1,71 @@
+'use strict';
+const {surplusWindow} = require('./surplus-window');
+const {execFileSync} = require('node:child_process');
+
+// Same half-open intervals as workforce-forecast.js. Prefer the newest complete
+// window when captures overlap. Never combine per-snapshot route counts.
+function windows(samples) {
+  const rows = [], seen = new Set();
+  const skipped = {incomplete:0, repeated:0, overlap:0};
+  let boundary = Infinity;
+  for (const r of [...samples].sort((a,b) => b.latestSampleTick - a.latestSampleTick)) {
+    const f = r.workforceForecast, end = r.latestSampleTick;
+    if (!Number.isSafeInteger(end) || f?.tick !== end ||
+        !Number.isSafeInteger(f.completeTicks) || f.completeTicks < 200 ||
+        !Number.isFinite(f.loadedWaitShare) || !Number.isSafeInteger(f.haulerTicks) ||
+        f.haulerTicks <= 0 || !Number.isSafeInteger(f.loadedNoTargetTicks) ||
+        f.loadedNoTargetTicks < 0 || f.loadedNoTargetTicks > f.haulerTicks) {
+      skipped.incomplete++;
+      continue;
+    }
+    if (seen.has(end)) { skipped.repeated++; continue; }
+    seen.add(end);
+    if (end > boundary) { skipped.overlap++; continue; }
+    boundary = end - f.completeTicks;
+    const refillOverlap = Array.isArray(r.spawnRefills) && r.spawnRefills.every(refill =>
+      Number.isSafeInteger(refill.tick) && Number.isSafeInteger(refill.lastTick))
+      ? r.spawnRefills.some(refill => refill.tick < end && refill.lastTick >= boundary) : null;
+    rows.push({start:boundary,end,refillOverlap,loaded:f.loadedNoTargetTicks,observations:f.haulerTicks,
+      drops:r.droppedEnergy, stored:r.sourceContainerEnergy, capacity:r.sourceContainerCapacity,
+      deliveryFree:r.controllerUpgrade?.deliveryFreeCapacity ?? null,
+      carryGap:f.carry?.baselineGap ?? null, carryNeeded:f.measuredCarryRequirement ?? null,
+      level:r.controller?.level, progress:r.controller?.progress, review:r.surplusReview?.review});
+  }
+  const loaded = rows.reduce((total,r) => total + r.loaded, 0);
+  const observations = rows.reduce((total,r) => total + r.observations, 0);
+  return {rows:rows.reverse(), skipped, loaded, observations,
+    loadedShare:observations ? loaded / observations : null};
+
+}
+
+function archiveReport(ref, shard, room, limit = 10) {
+  if (!/^[a-f0-9]{40}$/.test(ref) || !shard || !room || !Number.isInteger(limit) || limit < 1 || limit > 30)
+    throw Error('Supply a full local archive SHA, shard, room and optional count (1–30)');
+  const git = (...args) => execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024});
+  const files = git('ls-tree','--name-only',ref+':backups').split('\n')
+    .filter(f => f.endsWith('.summary.json')).sort().slice(-limit);
+  const samples = [];
+  for (const file of files) {
+    const summary = JSON.parse(git('show',ref+':backups/'+file));
+    if (summary.shard !== shard || summary.moduleCheck !== 'match' ||
+        summary.activeBranchCheck !== 'match' || summary.runtimeHeartbeat?.phase !== 'complete' ||
+        summary.runtimeHeartbeat?.consecutiveFailures !== 0 || summary.telemetryErrors?.length !== 0) continue;
+    const sample = summary.rooms.find(r => r.room === room);
+    if (sample) samples.push(sample);
+  }
+  const report = windows(samples);
+  const byTick = new Map(samples.map(r => [r.latestSampleTick,r]));
+  for (let i = 1; i < report.rows.length; i++) {
+    const row = report.rows[i], previous = report.rows[i-1];
+    if (previous.end !== row.start) continue;
+    const pair = surplusWindow(byTick.get(previous.end),byTick.get(row.end));
+    if (pair) row.intervalReview = {saturated:pair.allNewSamplesSaturated,
+      proposal:pair.extraUpgrader.review, reserveGap:pair.extraUpgrader.gapToRoadReserve};
+  }
+  return {ref,shard,room,captures:files.length,excluded:files.length-samples.length,...report};
+}
+if (require.main === module) {
+  const [ref,shard,room,count] = process.argv.slice(2);
+  console.log(JSON.stringify(archiveReport(ref,shard,room,Number(count ?? 10))));
+}
+module.exports = {windows,archiveReport};

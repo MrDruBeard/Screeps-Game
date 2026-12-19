@@ -12,3 +12,4 @@ Historical entries through #147: [immutable baseline archive](archive/2026-12-19
 - 2026-12-19 | ai/explicit-vm-fixture | Both builder and utils now select container maintenance. Skip VM path collection while indexing source modules. #167 validation, backup index and Pages verified in [STATUS](../STATUS.md).
 - 2026-12-19 | ai/routing-evidence | Added [selective delegation guidance and optional local comparisons](AI_EFFICIENCY.md#selective-delegation). #168 validation, index and Pages verified.
 - 2026-12-19 | ai/chat-resume | [Dependency-free startup and handoff](START_CHAT.md), component freshness and clean-chat regressions. #169 main validation and Pages passed.
+- 2026-12-19 | ai/readiness-checks | Added [read-only readiness checks](GAMEPLAY_READINESS.md), disjoint workforce comparisons and reconciliation of superseded Pages runs. No gameplay changes.
