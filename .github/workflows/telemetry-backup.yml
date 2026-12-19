@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/backup-telemetry.js'
+      - 'scripts/telemetry-digest.js'
+      - '.github/workflows/telemetry-backup.yml'
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
@@ -41,6 +43,15 @@ jobs:
           TELEMETRY_ENCRYPTION_KEY: ${{ secrets.TELEMETRY_ENCRYPTION_KEY }}
           TELEMETRY_OUTPUT_DIR: ${{ runner.temp }}/telemetry-export
 
+      - name: Generate compact public digest
+        working-directory: source
+        run: |
+          set -euo pipefail
+          dir="${{ runner.temp }}/telemetry-export"
+          for summary in "$dir"/*.summary.json; do
+            node scripts/telemetry-digest.js "$summary" > "${summary%.summary.json}.digest.json"
+          done
+
       - name: Check out telemetry archive branch
         uses: actions/checkout@v4
         with:
@@ -55,7 +66,10 @@ jobs:
           cp -R "${{ runner.temp }}/telemetry-export/." backups/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add backups
+          latest=$(find backups -maxdepth 1 -name '*.digest.json' | sort | tail -1)
+          test -n "$latest"
+          cp "$latest" latest-digest.json
+          git add backups latest-digest.json
           if git diff --cached --quiet; then
             echo "No telemetry changes to commit."
           else
