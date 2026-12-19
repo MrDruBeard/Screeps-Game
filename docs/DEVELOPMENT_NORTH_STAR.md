@@ -65,6 +65,8 @@ For session instructions use [AGENTS.md](../AGENTS.md). For current work see the
 
 ### 2.1 Economic observation and baseline metrics
 
+- [x] P02 · 2026-12-18. Sample source stock, regeneration countdown, uniquely adjacent containers and nearby drops. Keep four endpoints. Compare complete 100-tick activity windows in the backup collector. 125 local tests passed. Live coverage and overhead need post-release verification. No policy changes.
+
 Build a bounded picture of the room's energy economy before making spawning decisions depend on it.
 
 - [ ] Track energy production and collection by source, using short rolling windows rather than single-tick snapshots.
