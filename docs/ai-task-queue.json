@@ -1,0 +1,23 @@
+[
+  {
+    "id": "benchmark",
+    "category": "efficiency",
+    "approved": true,
+    "state": "ready",
+    "priority": 1
+  },
+  {
+    "id": "freshness-review",
+    "category": "efficiency",
+    "approved": true,
+    "state": "ready",
+    "priority": 2
+  },
+  {
+    "id": "gameplay-resume",
+    "category": "gameplay",
+    "approved": false,
+    "state": "blocked",
+    "priority": 9
+  }
+]
