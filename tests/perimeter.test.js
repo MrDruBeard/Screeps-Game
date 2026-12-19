@@ -1,0 +1,85 @@
+'use strict';
+const test=require('node:test'), assert=require('node:assert/strict');
+const {plan}=require('../scripts/perimeter');
+const tile=(x,y,type)=>({x,y,type});
+const index=({x,y})=>y*50+x;
+function layout() {
+  return {terrainMap:'0'.repeat(2500),controller:tile(24,26),sources:[tile(20,25)],
+    creeps:[tile(26,25)],structures:[tile(25,25,'spawn'),tile(23,25,'road')],
+    sites:[tile(24,24,'extension')]};
+}
+// Independent eight-way reachability check from a worker.
+function reachesEdge(l,p,open=[]) {
+  const blocked=new Set(p.stages.flat().concat(p.retained).map(index));
+  for(const g of open) blocked.delete(index(g));
+  for(const s of [...l.structures,...l.sites,...l.sources,l.controller])
+    if(s.type!=='road') blocked.add(index(s));
+  const seen=new Set([index(l.creeps[0])]);
+  for(const i of seen) {
+    const x=i%50,y=Math.floor(i/50);
+    if(x===0||x===49||y===0||y===49) return true;
+    for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++) {
+      const j=i+dx+50*dy;
+      if(!blocked.has(j)&&l.terrainMap[j]!=='1') seen.add(j);
+    }
+  }
+  return false;
+}
+test('closed to diagonals, each private gate preserves exit access',()=>{
+  const l=layout(),p=plan(l);
+  assert.equal(p.status,'proposal');
+  assert.deepEqual(p,plan(l));
+  assert.equal(p.stages[0].length,2);
+  assert.equal(reachesEdge(l,p),false);
+  for(const gate of p.stages[0]){
+    assert.equal(gate.public,false);
+    assert.equal(gate.type,'rampart');
+    assert.equal(reachesEdge(l,p,[gate]),true);
+  }
+  const protectedSet=new Set([...l.structures,...l.sites,...l.creeps,l.controller,...l.sources].map(index));
+  assert.ok(p.stages.flat().every(x=>!protectedSet.has(index(x))));
+  assert.ok(p.buffer>0);
+});
+test('terrain saves walls, swamp stays traversable and no tile is duplicated',()=>{
+  const l=layout(),orig=plan(l),map=l.terrainMap.split('');
+  for(let y=0;y<50;y++) map[y*50+18]='1';
+  map[25*50+23]='2';
+  l.terrainMap=map.join('');
+  const p=plan(l);
+  assert.ok(p.stages[1].length<orig.stages[1].length);
+  assert.equal(reachesEdge(l,p),false);
+  const ids=p.stages.flat().map(index);
+  assert.ok(ids.every(i=>map[i]!=='1'));
+  assert.equal(ids.length,new Set(ids).size);
+});
+test('infrastructure and future expansion alter plan; worker movement does not change infrastructure key',()=>{
+  const l=layout(),a=plan(l);
+  l.creeps=[tile(26,26)];
+  assert.equal(plan(l).fingerprint,a.fingerprint);
+  l.sites.push(tile(27,26,'tower'));
+  assert.notEqual(plan(l).fingerprint,a.fingerprint);
+  const reserve=[tile(28,25)], p=plan(l,{reserve});
+  assert.notEqual(p.fingerprint,plan(l).fingerprint);
+  assert.ok(!p.stages.flat().some(s=>index(s)===index(reserve[0])));
+});
+test('no exits, unreachable worker, unsafe border or invalid input fail closed',()=>{
+  const l=layout();
+  l.terrainMap='1'.repeat(50)+'1' + '0'.repeat(48)+'1'+('1'+'0'.repeat(48)+'1').repeat(47)+'1'.repeat(50);
+  assert.equal(plan(l).status,'blocked');
+  l.terrainMap=('0'.repeat(30)+'1'+'0'.repeat(19)).repeat(50);
+  l.creeps=[tile(34,23)];
+  assert.equal(plan(l).status,'blocked');
+  l.creeps=[tile(2,22)];
+  assert.deepEqual(plan(l).batch,[]);
+  assert.throws(()=>plan({...l,terrainMap:'0'}));
+  assert.throws(()=>plan({...l,creeps:[tile(-1,0)]}));
+});
+test('advisory batch requires repeated surplus and available slots, gates first',()=>{
+  const l=layout();
+  for(const options of [{},{surplusWindows:1,spareSites:10},{surplusWindows:3,spareSites:0}])
+    assert.deepEqual(plan(l,options).batch,[]);
+  const p=plan(l,{surplusWindows:2,spareSites:8});
+  assert.equal(p.batch.length,3);
+  assert.deepEqual(p.batch.slice(0,2),p.stages[0]);
+  assert.equal(plan(l,{surplusWindows:3,spareSites:1}).batch.length,1);
+});
