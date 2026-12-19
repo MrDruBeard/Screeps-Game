@@ -1,6 +1,6 @@
 # Start a Screeps chat
 
-Copy the paragraph below into a new chat with repository access. Add your assignment or paste a reviewed handoff underneath. No previous chat is required.
+Select 6.3 Low for the orchestrator. Copy the paragraph below into a new chat with repository access. Add your assignment or paste a reviewed handoff underneath. No previous chat is required.
 
 > Work only in MrDruBeard/Screeps-Game. Read AGENTS.md and STATUS.md on current main first. Follow the recorded delegation policy, decisions and approval limits. Run `node scripts/ai-checkpoint.js --resume` from the repository root. Reconcile missing or stale evidence before edits. Use only relevant context. Continue approved work within scope. If nothing is approved, give me next-step options and wait. For uncertain trade-offs, offer multiple choices with a recommendation and safe default. Report verified checkpoints.
 

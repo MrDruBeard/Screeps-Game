@@ -7,4 +7,4 @@ Authoritative detailed historical choices: [colony growth](COLONY_GROWTH.md), [h
 - Self-sufficiency before specialization; broad coverage before optimization. Advisory learning, owner-only controls, sustainable expansion. No new approval inferred.
 - 2026-12-19 | Owner selected [selective delegation](AI_EFFICIENCY.md#selective-delegation), optional local comparisons and grouped multiple-choice questions for uncertain trade-offs. Explicit approval required above medium reasoning.
 - 2026-12-19 | Owner selected clean startup, reviewed handoffs, component freshness, fresh-chat simulations and a reusable [starter prompt](START_CHAT.md). No change to gameplay authorization.
-- 2026-12-19 | “6.2” means Plus Instant specifically. No unverified substitutions. Owner allowed one 6.2 Sol exception for the read-only readiness acceptance test only. Billing unknown. No gameplay approval.
+- 2026-12-19 | Option B supersedes the Instant-only preference. Always use 6.3 Low for orchestration and heavy tasks. Prefer 6.2 Astra Low for routine delegated work. No standing Sol authorization. Cost differences remain unverified.
