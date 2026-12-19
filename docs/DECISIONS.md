@@ -1,5 +1,7 @@
 # Owner decisions
 
+2026-12-19 · Owner selected squishyaj for the Cloudflare Workers subdomain. Registration only. No Worker deployed.
+
 ## 2026-12-19 owner selection B / A / B+D / A
 
 Prioritize Cloudflare connectivity and Command Centre visualization before resuming gameplay changes. Diagnose and recommend fixes for approval only. Free services only, no payment details or purchases. Keep production access and audit gates in place.
