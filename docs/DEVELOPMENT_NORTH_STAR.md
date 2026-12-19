@@ -4,6 +4,8 @@
 
 This document is the long-term direction for the project. It is a roadmap, not a promise that every feature will be implemented exactly as written. We should ship in small, testable increments and update this document when evidence from the game changes our priorities.
 
+For session instructions use [AGENTS.md](../AGENTS.md). For current work see the [Storyboard checkpoint](https://github.com/MrDruBeard/Screeps-Storyboard/blob/HEAD/DEVELOPMENT_CHECKPOINT.md). Dated snapshots describe their own observation windows.
+
 ## Guiding principles
 
 1. **Keep the live bot stable.** Develop on feature branches; validate before merging; avoid deploying untested changes.
@@ -260,7 +262,7 @@ Make population decisions understandable and measure whether they improve the ro
 - [x] Record the current action intent and target coordinates for travel, harvesting, pickup, withdrawal, transfer, building, upgrading, healing, and attacking.
 - [x] Keep the dashboard frame history bounded to 301 consecutive ticks per room (roughly 15 minutes at normal tick speed); compact tuple records reduce persistent Memory overhead.
 - [x] Export the 301-tick action timeline through encrypted telemetry backups without exposing creep names.
-- [x] Preserve the full 250-sample economy window in readable telemetry summaries (about 6.9 hours at the 100-tick sample interval).
+- [x] Preserve the full 250-sample economy window in readable telemetry summaries (roughly 25,000 ticks at the 100-tick sample interval).
 - [x] Show each creep's current action in the 3D scene and animate energy movement between creeps and their interaction targets.
 - [x] Show each 3D creep's current energy/capacity, abbreviated role, and current action/decision in a compact A/B R D label.
 - [x] Make the 3D map legend reflect the active layer: traffic intensity, only the road-decision states present, or base map objects when overlays are off.
@@ -276,27 +278,15 @@ Make population decisions understandable and measure whether they improve the ro
 - [ ] Keep persistent Memory schemas versioned and migration-safe.
 - [ ] Add decision and outcome reporting across systems.
 
-## Next implementation sequence
+## Implementation sequence
 
-1. Keep the current live bot stable while collecting enough traffic, economy, and workforce samples to establish a useful baseline.
-2. Review live traffic candidate quality. Before enabling adaptive road placement, wire the guarded placement function into the main loop, verify its caps and exclusions, and add tests for the live execution path.
-3. Add direct travel-time/fatigue observations where practical; treat traffic counts and post-build tile visits as proxies until then.
-4. Expand economic observations where the current aggregate samples are insufficient, especially per-source container trends, source throughput, and delivery-demand signals.
-5. Improve and validate report-only economic-state and miner/hauler demand calculations against live room conditions.
-6. Add deterministic tests for economic-state classification, per-source miner/hauler demand, builder/upgrader demand, and spawn planning.
-7. Only then introduce demand-driven spawning, body sizing, replacement planning, and controlled builder/upgrader allocation in small validated steps. Measure each change before proceeding.
+Start with a trustworthy baseline. The initial Storyboard sequence is P01 telemetry audit → P02 per-source flow → P03 idle diagnosis → P05 workforce forecasting → P07 reservation simulation. Check package dependencies and the rolling checkpoint before starting. Test recommendations against outcomes before requesting approval for any live change.
 
-## Current implementation snapshot — 2026-12-17
-
-This snapshot records what is present in the main branch and distinguishes implemented diagnostics from behaviour that is not yet active.
+## Historical snapshot — 2026-12-17
 
 ### Traffic and roads
 
-- Movement-only traffic observations, sparse per-room tile storage, decay, a hard tile cap, RoomVisual heatmaps, candidate scoring, and bounded dashboard candidate snapshots are implemented.
-- Candidate scoring checks repeated movement, traffic share, terrain, structures, protected work positions, and connectivity.
-- **Adaptive road construction is not active.** The guarded placement function exists in `traffic.js`, but `main.js` does not call it. The live loop reports candidates and skips the legacy fallback planner when candidates are available; it does not build those traffic-scored candidates.
-- The legacy spawn-to-source/controller road planner remains available when traffic candidates are unavailable.
-- Road completion and post-build sampling code exists in the traffic module, but it is not currently run by the main loop. Milestone 1 is therefore implemented through observation and candidate analysis, but not complete.
+At this checkpoint the loop recorded and scored movement without placing adaptive roads. The fallback planner was available. Since then, [the main loop](../src/main.js) has enabled guarded placement and outcome sampling and disabled fallback roads. See the [traffic audit](TRAFFIC_INTELLIGENCE_AUDIT.md) for the gates and remaining measurement gaps.
 
 ### Economy and workforce baseline
 
@@ -310,8 +300,7 @@ This snapshot records what is present in the main branch and distinguishes imple
 ### Dashboard, reliability, and Memory safety
 
 - The telemetry dashboard includes room health, workforce, traffic, decision history, and sampled energy trends, alongside the earlier performance and backup views.
-- Versioned, sequential, non-destructive Memory migrations are implemented and run before the main loop's other work.
-- Hourly encrypted telemetry backups remain scheduled. The deployment workflow captures an encrypted Memory snapshot after code upload and a 25-game-tick settling period. A pre-deployment snapshot is not currently wired into the deployment workflow and remains a reliability follow-up.
+- Versioned [Memory migrations](MEMORY_MIGRATIONS.md) run before creep cleanup. The original hourly backup and 25-tick deployment delay have since changed. See [current backup timing and verification](TELEMETRY_BACKUPS.md). A pre-deployment snapshot remains a follow-up.
 - The latest main-branch validation and Screeps deployment workflows both completed successfully after the Memory snapshot change.
 - Automated tests currently cover traffic, workforce demand, economy sampling, economic-policy classification/transitions, dashboard analytics, main-loop ordering, migrations, and telemetry backup behaviour. Coverage for full spawn planning, recovery scenarios, and live adaptive-road execution still needs expansion.
 
@@ -457,11 +446,6 @@ The decay values are initial tuning parameters, not universal constants. Keep th
 - [x] Keep decision history bounded and summaries concise. Events report observations, rule outcomes, actions, and deferral reasons; they are an auditable decision trace, not a dump of private chain-of-thought.
 - [ ] Extend structured decision records to additional planners and role/workforce decisions as those systems become more adaptive. Every new record should identify its evidence, selected action, alternatives/constraints, and later outcome where measurable.
 
-### Dashboard maintenance rule
-
-Whenever a code or telemetry change creates a useful operator signal, update the dashboard in the same implementation so the new signal can be inspected without manually decoding Memory. Update the North Star dashboard checklist alongside this document when roadmap status changes.
-
-
 ### 3D structure labels and zoom-legible badges — 2026-12-18
 
 - [x] Add floating labels for energy/resource stores: containers, storage, terminals, links, labs, factories, spawns, extensions, towers, power spawns, and nukers show compact used/capacity values.
@@ -515,33 +499,6 @@ These entries describe the local prototype. Publishing the roadmap does not publ
 - [x] Add a persistent project workflow guide covering North Star review, validation, merge, Screeps deployment, Pages deployment, and post-deployment verification.
 
 
-## Project operating contract
-
-These are standing rules for every future work session, not optional roadmap suggestions.
-
-### Before new work
-
-- [x] Read this North Star before planning or implementing a feature; review the latest completed work, active priorities, constraints, and open evidence gaps.
-- [x] Inspect the current `main` branch and relevant implementation before editing; prior chat context is not a substitute for repository state.
-- [x] Keep dashboard/tooling-only work in **Miscellaneous / Dashboard** and game-function work in its relevant milestone.
-- [x] Do not change game policy or creep behaviour without explicit approval.
-
-### Every feature and merge
-
-- [x] Add or update regression tests with each implementation change.
-- [x] Update this GitHub North Star with verified status changes and a dated changelog entry for every feature merge.
-- [x] Keep the dashboard North Star sourced from this Markdown file; never maintain a manually duplicated checklist.
-- [x] Sort the dashboard checklist automatically by status: completed, in progress, then planned.
-- [x] Reflect every useful new or changed game signal, feature, status, or project context in the dashboard UI where appropriate.
-
-### Deployment and post-merge verification
-
-- [x] Require the pull-request validation workflow (`npm install` and `npm run validate`) to pass before merging.
-- [x] When gameplay deployment is triggered, verify the main-branch Screeps deployment workflow, including validation, shard3 upload, 10-tick settling period, and encrypted post-deployment Memory snapshot.
-- [x] When `dashboard/public/**` changes, verify the GitHub Pages deployment workflow separately.
-- [x] Report deployment success only after the corresponding workflow jobs and post-deployment snapshot have completed.
-
-
 ### Canonical North Star publishing — 2026-12-18
 
 - [x] Publish the canonical Markdown North Star as a same-origin dashboard asset during the Pages workflow; documentation-only roadmap updates now trigger a Pages deployment as well as dashboard code changes.
@@ -552,16 +509,13 @@ These are standing rules for every future work session, not optional roadmap sug
 - [x] Remove the remaining unused 2D/2.5D map styles, palettes, sprite effects, and obsolete zoom/pan control styling; rename the room grid to make its 3D-only purpose explicit.
 
 
-## Miscellaneous / Dashboard — 2026-12-18 P01 freshness diagnostics
+### P01 freshness and runtime recovery — 2026-12-18
 
-- Feature branch prototype (not deployed): backup summaries and logs record an independent shard clock, latest valid per-room creep frame and economy ticks, and signed frame lag. Missing clock or frames remain unknown; archives still succeed when the clock is unavailable.
-- No gameplay policy, game-loop code, or Memory format changed. No arbitrary freshness threshold introduced. This detects lag but cannot identify the root cause by itself.
-- Pending PR validation, merge and fresh archive verification. P01 remains open.
+- [x] #112 exported world, frame and economy ticks with signed lag. Missing observations remain unknown. The approved deployment wait changed from 25 to 10 game ticks.
+- [x] #113 added heartbeat and failure diagnostics. Run 50410914422 recorded 11 consecutive module-load failures at tick 84951910.
+- [x] #114 deferred the upgradeBudget import to break the utils cycle. In W19N23, world, frame and successful heartbeat advanced together from 84951960 (run 50411379340) to 84952222 (50413704939). Both observations had zero consecutive failures.
+- [~] Complete the P01 audit and independently confirm the active code branch. Recovered frames alone do not establish steady-state performance.
 
-- 2026-12-18 owner-approved workflow maintenance: wait 10 game ticks after upload rather than 25; poll PR/deployment checks until terminal, fix failures and revalidate before merge. Pending validation and deployment.
+### Agent onboarding — 2026-12-18
 
-### P01 runtime diagnostics — 2026-12-18
-- PR #112 freshness export merged; live frame freshness remains unverified.
-- Feature branch adds bounded runtime heartbeat, persistent last failure, failure counters, recovery tick and summary export. No gameplay policy or scheduled backup interval changes. Validation and deployment pending; P01 remains open.
-
-- PR #113 merged and deployed; archive 50410914422 confirms heartbeat tick 84951910 and 11 consecutive module-load failures caused by utils/upgradeBudget circular dependency. Repair defers the upgradeBudget import until use, preserving policy. Freshness verification pending.
+- [x] Consolidate session instructions, link operating guides to source and tests, and check documentation links and Pages packaging in validation. Markdown-only changes skip bot uploads. North Star changes still publish here.

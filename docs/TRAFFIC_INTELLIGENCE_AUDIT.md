@@ -4,7 +4,7 @@ Date: 2026-12-18
 
 ## Scope
 
-This audit describes the live source implementation of movement observation, recency-weighted road-candidate scoring, confidence tracking, guarded road construction, decision history, and dashboard telemetry. The source and tests are authoritative; this document is maintained to match them.
+This audit describes the live source implementation of movement observation, recency-weighted road-candidate scoring, confidence tracking, guarded road construction, decision history, and dashboard telemetry. The [source](../src/traffic.js) and [tests](../tests/traffic.test.js) are authoritative; this document is maintained to match them.
 
 ## Movement observation and recency model
 
@@ -48,7 +48,7 @@ Construction decisions do not bypass the candidate gates. A road construction ev
 - At each qualifying 500-tick candidate snapshot, a bounded review event records candidate/state counts, leading options, deferred options, reasons, and the policy thresholds used.
 - Road placement records a separate construction event with the selected coordinates/scores and applicable limits.
 - At most 48 traffic decision events are retained per room.
-- The encrypted telemetry summary exports the bounded event history, tile last-seen age, weighted traffic fields, and the decay parameters.
+- The readable telemetry summary exports the bounded event history, tile last-seen age, weighted traffic fields, and the decay parameters.
 - Traffic events are also merged with existing spawn, defence, recovery, economic-policy, and upgrade-budget diagnostics in the dashboard's general recent-decision timeline.
 - The Traffic & Workforce dashboard shows the traffic-specific decision journal, candidate freshness, road outcomes, and map overlays.
 - The journal is an auditable trace of observed evidence, rule outcomes, actions and deferrals; it is not a dump of private chain-of-thought.
