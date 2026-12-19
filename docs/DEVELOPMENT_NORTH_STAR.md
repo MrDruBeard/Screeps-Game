@@ -579,3 +579,8 @@ Replayed reviews 84957144 and 84957244 with main ca8f447 traffic scoring, starti
 | 6 | 0.10% | 200 | 8 / 5 | 4 |
 
 At 0.15% and 220, (24,17) and (27,20) scored approximately 288 and 233. Last-visit ages rose from 436 to 536 and 74 to 174 ticks. Neither received a new visit between reviews. Keep live settings unchanged and test requiring a new visit before increasing confidence on a relaxed policy. No deployment of simulated thresholds.
+
+### 2026-12-19 · Milestone 1 protected surplus trial
+Report #128 merged at 2271c15. Owner authorized live development after simulation. Under the existing surplus guard (80% spawn reserve and 3000 downgrade ticks), allow 0.15% traffic share and score 220 with eight weighted hits. Require two qualifying surplus reviews 100–199 ticks apart and a new movement onto the tile since the first. Relaxed approval expires after 100 ticks. Ordinary 0.35% / 300 eligibility retains separate confidence. Existing work tile, construction and pending limits stand. Three scalar fields per bounded confidence entry, no migration required.
+
+Local replay of 84957144 and 84957244 found five then two candidates and zero approvals with the new movement check. Targeted tests passed 29/29 including reserve loss, confidence isolation and expiry. Release pending CI and live verification. Compare placements, completions, reserve, CPU and controller progress over distinct windows. Revert this trial if needed through a validated PR.
