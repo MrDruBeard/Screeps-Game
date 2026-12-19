@@ -18,3 +18,12 @@ Owner selected 2026-12-19. Soft context targets: startup 1500 tokens; task resea
 - `node scripts/ai-context.js economy|infrastructure|exploration|telemetry [index.json]` selects candidate modules and tests; read applicable decisions and verify dependencies.
 - `node scripts/ai-checkpoint.js "next action" "blockers or none"` drafts a checkpoint; review before updating STATUS.
 - `node scripts/ai-efficiency-score.js before.json after.json` compares equivalent task identifiers and observed retrievedBytes, toolCalls, testRuns, elapsedMs. Missing values remain unknown. No automatic billing estimates.
+
+## Workflow audit and measurement
+- `node scripts/ai-workflow-audit.js benchmark` measures local index generation and source/index bytes; compare end-to-end tasks separately using ai-efficiency-score.
+- `node scripts/ai-workflow-audit.js freshness evidence.json` checks exact source SHA and telemetry age (45-minute default; conservative policy, not a guarantee).
+- `node scripts/ai-workflow-audit.js locate functionName` finds candidate declaration lines; `excerpt src/file.js 1 40` reads bounded source ranges. Verify complete function and dependencies before edits.
+- `node scripts/ai-workflow-audit.js tests src/file.js` suggests iteration tests including reverse dependencies; full validation remains mandatory.
+- `node scripts/ai-workflow-audit.js next docs/ai-task-queue.json` selects approved ready efficiency work only while gameplay is paused. Queue is advisory, not authorization.
+- `node scripts/ai-workflow-audit.js audit` checks documentation structure; semantic conflicts require review.
+- `node scripts/ai-efficiency-report.js report.html` creates a local read-only dashboard report; no public dashboard changes or billing claims.
