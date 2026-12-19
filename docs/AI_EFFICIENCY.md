@@ -12,3 +12,9 @@ Owner selected 2026-12-19. Soft context targets: startup 1500 tokens; task resea
 - Run `node scripts/ai-preflight.js` from repository root (Git and optional authenticated gh). Null means unavailable; reconcile remote state before writes.
 - Run `node scripts/ai-code-index.js keyword` for approximate function/dependency/test navigation. Verify matches; not a complete AST or test coverage map.
 - Run `node scripts/ai-regression.js before.json after.json` on comparable digests. Snapshot differences are not causal or sustained throughput evidence.
+
+## Context automation
+- Retrieve telemetry-data/code-index.json and code-index.sha together; compare SHA with current source before trusting the index. Publication follows backup cadence.
+- `node scripts/ai-context.js economy|infrastructure|exploration|telemetry [index.json]` selects candidate modules and tests; read applicable decisions and verify dependencies.
+- `node scripts/ai-checkpoint.js "next action" "blockers or none"` drafts a checkpoint; review before updating STATUS.
+- `node scripts/ai-efficiency-score.js before.json after.json` compares equivalent task identifiers and observed retrievedBytes, toolCalls, testRuns, elapsedMs. Missing values remain unknown. No automatic billing estimates.
