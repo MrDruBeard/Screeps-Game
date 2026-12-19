@@ -72,3 +72,60 @@ test('latest restores the snapshot roads after browsing an older layout',()=>{
  assert.equal(fields.layoutTime.textContent,'190');
  assert.equal(env.targets[0],road);
 });
+
+function gestureMap(){
+ const canvas={setPointerCapture(){},getBoundingClientRect:()=>({left:10,top:20}),closest:()=>null};
+ const stage={addEventListener(name,fn){this[name]=fn}};
+ const env={canvas,stage,width:400,height:300,angle:0,tilt:Math.PI/2,zoom:1,scale:10,cx:0,cz:0,drag:null};
+ vm.runInNewContext('function view(){scale=zoom*10}\n'+slice('const contacts=new Map()', 'function inspect()'),env);
+ env.fire=(kind,id,x,y=170,target=canvas)=>{
+  const e={pointerId:id,clientX:x,clientY:y,pointerType:'touch',target};
+  if(kind==='down')stage.pointerdown(e);
+  else canvas['on'+kind](e);
+ };
+ return env;
+}
+
+test('pinch anchors the ground under the midpoint and supports two-finger pan',()=>{
+ const g=gestureMap();
+ g.fire('down',1,210);g.fire('down',2,310);
+ g.fire('pointermove',2,410);
+ assert.equal(g.zoom,2);
+ assert.equal(g.cx,0);
+ g.fire('pointermove',1,160);
+ g.fire('pointermove',2,360);
+ assert.equal(g.zoom,2);
+ assert.ok(Math.abs(g.cx-2.5)<1e-8);
+ assert.equal(g.angle,0);
+ g.fire('pointermove',2,2000);
+ assert.equal(g.zoom,7);
+ g.fire('pointermove',2,161);
+ assert.equal(g.zoom,.7);
+});
+
+test('pinch release cannot inspect a tile and cancellation does not trap the next drag',()=>{
+ const g=gestureMap();
+ g.fire('down',1,150);g.fire('down',2,250);
+ g.fire('pointerup',1,150);
+ g.fire('lostpointercapture',1,150);
+ g.fire('pointerup',2,250);
+ assert.equal(g.drag,null);
+ g.fire('down',3,150);g.fire('down',4,250);
+ g.fire('pointercancel',3,150);g.fire('lostpointercapture',4,250);
+ g.fire('down',5,150);g.fire('pointermove',5,200);
+ assert.ok(Math.abs(g.angle+.35)<1e-8);
+ assert.equal(g.zoom,1);
+});
+
+test('worker label taps inspect once and a pinch over labels suppresses taps',()=>{
+ const g=gestureMap();
+ let taps=0;
+ const badge={closest:()=>badge,click:()=>taps++};
+ g.fire('down',1,150,170,badge);g.fire('pointerup',1,150);
+ assert.equal(taps,1);
+ g.fire('down',2,150,170,badge);g.fire('down',3,250);
+ g.fire('pointermove',3,350);
+ g.fire('pointerup',3,350);g.fire('pointerup',2,150);
+ assert.equal(g.zoom,2);
+ assert.equal(taps,1);
+});

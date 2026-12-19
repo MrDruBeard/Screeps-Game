@@ -15,7 +15,7 @@ nav button,.tools button,nav select{background:#0a1b25ea;border-color:#ffffff40;
 @media(max-width:670px){nav{justify-content:center}.tools{justify-content:center}nav .grow,.tools .grow{display:none}}
 footer{flex-direction:column;align-items:stretch;gap:5px;padding:9px 17px}footer .row{flex-wrap:wrap}#period{font-size:11px}#range{appearance:none;height:8px;border-radius:8px;cursor:pointer;margin:6px 0}#range::-moz-range-thumb{background:#fff;border:2px solid #529984}
 #crewLabels,#leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#leaders{opacity:.84}#crewLabels .badge{position:absolute;pointer-events:auto;padding:1px 2px;background:#0b1825f2;color:white;font-size:11px;line-height:1.1;border:1px solid #ffffff45;border-top:2px solid var(--tone);border-radius:7px;box-shadow:0 2px 7px #07132460;white-space:nowrap}
+#leaders{opacity:.84}#crewLabels .badge{position:absolute;touch-action:none;pointer-events:auto;padding:1px 2px;background:#0b1825f2;color:white;font-size:11px;line-height:1.1;border:1px solid #ffffff45;border-top:2px solid var(--tone);border-radius:7px;box-shadow:0 2px 7px #07132460;white-space:nowrap}
 .badge b{color:var(--tone);display:block}.badge span{font-size:10px;font-weight:400}
 #gap{position:absolute;top:45%;left:50%;transform:translateX(-50%);background:#121d29ee;padding:12px;border-radius:9px}
 #stage #info,#stage nav,#stage .tools{z-index:5}#stage #info{max-width:90%}
@@ -104,7 +104,7 @@ dialog::backdrop{background:#020b13ab;backdrop-filter:blur(3px)}
 <main id="commandMap" role="tabpanel"><section id="viewer"><div id="stage"><canvas id="map"></canvas><div id="crewLabels"><svg id="leaders"></svg></div><div id="gap" hidden>No recorded movement here</div><div id="markers" hidden></div>
 <nav><button class="on" data-mode="0">Colony</button><button data-mode="1">Traffic</button><button data-mode="2">Road decisions</button><div class="grow"></div><button id="auto" title="Follow local time · Day 06:00–18:00">Auto</button><select id="theme" aria-label="Landscape"><option value="Mosslight">☀ Mosslight</option><option value="Moonwell">☾ Moonwell</option><option value="Sunspire">Sunspire</option></select><button id="full">Full screen</button></nav>
 <div id="info" hidden></div><div id="key" hidden></div>
-<div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Fit</button><button id="base">Base</button><button id="portrait">Spawn</button><button class="on" id="names">Creeps</button><button id="labels">Places</button><button id="effects">Effects</button><div class="grow"></div><span class="hint">Drag to orbit · Shift-drag to pan · Click to inspect</span></div></div>
+<div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Fit</button><button id="base">Base</button><button id="portrait">Spawn</button><button class="on" id="names">Creeps</button><button id="labels">Places</button><button id="effects">Effects</button><div class="grow"></div><span class="hint">Drag to orbit · Pinch to zoom · Two fingers or Shift-drag to pan</span></div></div>
 <footer><div class="row" style="margin:0;width:100%"><button id="play">Ⅱ Pause</button><button id="latest">Latest</button><span id="tick"></span><span id="roadCount"></span><button id="skip" hidden>Skip gap</button><div class="grow"></div><label class="skipToggle"><input type="checkbox" id="autoSkip"> Auto-skip gaps</label><select id="jump" aria-label="Rewind"><option value="">Rewind</option><option value="15">15 min ago</option><option value="60">1 hour ago</option><option value="240">4 hours ago</option><option value="480">8 hours ago</option><option value="0">Latest tick</option></select><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option><option value="96">96× · 8h in 5 min</option></select></div><input id="range" aria-label="Replay time" type="range"><span id="period"></span></footer></section><aside id="stats"></aside></main><div class="page" id="intel" role="tabpanel" hidden></div><div class="page" id="north" role="tabpanel" hidden></div>
 <script src="./analytics.js"></script><script type="module">
 import * as T from './three.module.min.js';
@@ -1223,16 +1223,61 @@ $('labels').onclick=()=>{$('markers').hidden=!$('markers').hidden;$('labels').cl
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('viewer').requestFullscreen();
 document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'Exit':'Full screen';
 canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))};
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,angle,tilt,cx,cz,pan:e.shiftKey||e.button===2}};
+// Capture touches over the map and its worker labels, leaving the toolbar alone.
+const contacts=new Map();
+function pinchPose(){
+ const [a,b]=contacts.values();
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.max(1,Math.hypot(b.x-a.x,b.y-a.y))};
+}
+function pinchView(before,after){
+ const box=canvas.getBoundingClientRect();
+ const next=Math.max(.7,Math.min(7,zoom*after.span/before.span));
+ const nextScale=scale*next/zoom;
+ // Ground-plane projection of the old and new midpoints in camera space.
+ const x=(before.x-box.left-width/2)/scale-(after.x-box.left-width/2)/nextScale;
+ const z=((before.y-box.top-height/2)/scale-(after.y-box.top-height/2)/nextScale)/Math.sin(tilt);
+ cx+=x*Math.cos(angle)+z*Math.sin(angle);
+ cz+=z*Math.cos(angle)-x*Math.sin(angle);
+ zoom=next;view();
+}
+function startDrag(point,tap){
+ drag={...point,angle,tilt,cx,cz,tap};
+}
+stage.addEventListener('pointerdown',e=>{
+ const badge=e.pointerType==='touch'&&e.target.closest('#crewLabels .badge');
+ if(e.target!==canvas&&!badge)return;
+ canvas.setPointerCapture(e.pointerId);
+ const point={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2,badge};
+ contacts.set(e.pointerId,point);
+ if(contacts.size===1)startDrag(point,true);
+ else drag=null;
+});
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointermove=e=>{
+ const point=contacts.get(e.pointerId);
+ if(!point)return;
+ const before=contacts.size===2?pinchPose():null;
+ point.x=e.clientX;point.y=e.clientY;
+ if(before){pinchView(before,pinchPose());return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.hypot(dx,dy)>=5)drag.tap=false;
  if(drag.pan){cx=drag.cx+(-dx*Math.cos(angle)-dy*Math.sin(angle)/Math.sin(tilt))/scale;cz=drag.cz+(dx*Math.sin(angle)-dy*Math.cos(angle)/Math.sin(tilt))/scale}
  else{angle=drag.angle-dx*.007;tilt=Math.min(1.54,Math.max(.34,drag.tilt+dy*.006))}view()
 };
+function releasePointer(e){
+ if(!contacts.delete(e.pointerId))return;
+ drag=null;
+ if(contacts.size===1)startDrag(contacts.values().next().value,false);
+}
+canvas.onpointercancel=canvas.onlostpointercapture=releasePointer;
 let selection=null;
 canvas.onpointerup=e=>{
- if(!drag)return;const click=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5;drag=null;if(!click)return;
+ if(!contacts.has(e.pointerId))return;
+ const tap=drag?.tap&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5;
+ const badge=drag?.badge;
+ releasePointer(e);
+ if(!tap)return;
+ if(badge){badge.click();return}
  let best=Infinity;selection=null;
  const bounds=canvas.getBoundingClientRect();
  function test(p,h,id){
