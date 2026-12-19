@@ -13,9 +13,12 @@ function setup() {
     activity: { recordResult: (c, action) => calls.push(action), travel: () => calls.push('travel') },
     upgradeBudget: { run: () => calls.push('upgrade') },
   };
-  for (const name of ['utils','role.builder']) {
+  const fixtures = [
+    ['utils', path.join(__dirname, '../src/utils.js')],
+    ['role.builder', path.join(__dirname, '../src/role.builder.js')],
+  ];
+  for (const [name, filename] of fixtures) {
     const module = { exports: {} };
-    const filename = path.join(__dirname,'..','src',name + '.js');
     vm.runInNewContext(fs.readFileSync(filename,'utf8'), { ...context, module, require: k => modules[k] });
     modules[name] = module.exports;
   }

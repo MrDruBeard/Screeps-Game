@@ -21,6 +21,13 @@
     "priority": 3
   },
   {
+    "id": "vm-fixture-review",
+    "category": "efficiency",
+    "approved": true,
+    "state": "done",
+    "priority": 4
+  },
+  {
     "id": "gameplay-resume",
     "category": "gameplay",
     "approved": false,

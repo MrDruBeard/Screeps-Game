@@ -80,3 +80,12 @@ test('VM filename hints only match literal joins to indexed source files', t => 
     candidateTests:['tests/assigned.js','tests/inline.js'], fullValidationRequired:true
   });
 });
+
+test('container maintenance is recommended for both VM fixtures', () => {
+  const entries = require('../scripts/ai-code-index').index();
+  for (const file of ['src/utils.js', 'src/role.builder.js']) {
+    const result = selectTests([file], entries);
+    assert.ok(result.candidateTests.includes('tests/container-maintenance.test.js'), file);
+    assert.equal(result.fullValidationRequired, true);
+  }
+});

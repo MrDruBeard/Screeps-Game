@@ -16,8 +16,8 @@ function staticSourcePath({callee, arguments: args}) {
   if (/^\.\.\/src\/[\w$-][\w$.-]*\.js$/.test(request)) return request;
 }
 
-function inspect(source) {
-  const functions = [], imports = new Set(), paths = new Set();
+function inspect(source, {includePaths = true} = {}) {
+  const functions = [], imports = new Set(), paths = includePaths ? new Set() : null;
   const callable = node => ['ArrowFunctionExpression', 'FunctionExpression'].includes(node?.type);
   function walk(node) {
     if (!node?.type) return;
@@ -30,7 +30,7 @@ function inspect(source) {
     if (node.type === 'CallExpression' && node.callee.name === 'require' &&
         node.arguments.length === 1 && typeof node.arguments[0].value === 'string')
       imports.add(node.arguments[0].value);
-    if (node.type === 'CallExpression') {
+    if (paths && node.type === 'CallExpression') {
       const request = staticSourcePath(node);
       if (request) paths.add(request);
     }
@@ -40,7 +40,7 @@ function inspect(source) {
     }
   }
   walk(acorn.parse(source, {ecmaVersion: 'latest', locations: true}));
-  return {functions, requires: [...imports], paths: [...paths]};
+  return {functions, requires: [...imports], paths: paths ? [...paths] : []};
 }
 
 // Only Screeps source modules use bare local names. Tests run under Node.
@@ -64,7 +64,7 @@ function index(root = '.') {
   });
   return [...files].map(file => {
     const source = read(file);
-    const {functions, requires} = inspect(source);
+    const {functions, requires} = inspect(source, {includePaths: false});
     const stem = path.basename(file, '.js').toLowerCase();
     const candidateTests = tests.filter(t => t.imports.includes(file) ||
       path.basename(t.file).toLowerCase().includes(stem)).map(t => t.file);

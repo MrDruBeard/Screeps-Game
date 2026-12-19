@@ -296,7 +296,7 @@ Start with a trustworthy baseline. The initial sequence is P01 telemetry audit â
 
 ## Miscellaneous / Dashboard
 - [x] Index Screeps dependencies and parser-supported functions, recommend regression tests and [measure local retrieval scenarios](AI_EFFICIENCY.md).
-- [x] Link static VM test paths to indexed source files and [measure missed candidates](AI_EFFICIENCY.md#vm-test-discovery).
+- [x] Link static VM test paths and container maintenance fixtures to indexed source files and [measure missed candidates](AI_EFFICIENCY.md#vm-test-discovery).
 
 These items are presentation, tooling, documentation, and operator-workflow improvements. They do not represent Screeps game-policy changes.
 
