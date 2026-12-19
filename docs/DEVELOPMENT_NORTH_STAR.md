@@ -295,6 +295,7 @@ Start with a trustworthy baseline. The initial Storyboard sequence is P01 teleme
 
 
 ## Miscellaneous / Dashboard
+- [x] Index Screeps dependencies and parser-supported functions, recommend regression tests and [measure local retrieval scenarios](AI_EFFICIENCY.md).
 
 These items are presentation, tooling, documentation, and operator-workflow improvements. They do not represent Screeps game-policy changes.
 
