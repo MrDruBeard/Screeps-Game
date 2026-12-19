@@ -123,6 +123,44 @@ function energyFlow(samples, frames) {
   return { version: 1, tick: latest.tick, stocks: latest.sourceStocks, windows };
 }
 
+// Classify observed worker ticks, never fill gaps or infer a collision from a failed move.
+function workReport(frames) {
+  const timeline = new Map();
+  for (const frame of (frames || []).slice(-301)) {
+    if (Number.isSafeInteger(frame.tick) && Array.isArray(frame.creeps)) timeline.set(frame.tick, frame.creeps);
+  }
+  if (!timeline.size) return null;
+  const ticks = [...timeline.keys()].sort((a,b) => a-b);
+  const roles = new Map();
+  for (const tick of ticks) {
+    const next = new Map((timeline.get(tick + 1) || []).filter(c => c.key).map(c => [c.key, c]));
+    for (const c of timeline.get(tick)) {
+      const role = c.role || 'unassigned';
+      if (!roles.has(role)) roles.set(role, { role, observations: 0, reasons: {} });
+      const row = roles.get(role);
+      let reason = 'unknown';
+      if (c.spawning) reason = 'spawning';
+      else if (c.action === 'travel') {
+        const after = next.get(c.key);
+        if (c.fatigued) reason = 'fatigue';
+        else if (!after || ![c.x,c.y,after.x,after.y].every(Number.isInteger)) reason = 'travelUnknown';
+        else reason = c.x === after.x && c.y === after.y ? 'travelStationary' : 'travelMoved';
+      } else if (c.action === 'blocked') reason = 'blockedIntent';
+      else if (['harvest','withdraw','transfer','pickup','upgrade','build','repair'].includes(c.action)) reason = 'workIntent';
+      else if (c.action === 'idle' && c.role === 'hauler') {
+        if (c.detail === 'no-delivery') reason = 'noDeliveryTarget';
+        else if (c.detail === 'no-pickup') reason = 'noPickupTarget';
+        else if (c.cargoEnergy > 0) reason = 'loadedIdle';
+        else if (c.cargoEnergy === 0) reason = 'emptyIdle';
+      }
+      row.observations++;
+      row.reasons[reason] = (row.reasons[reason] || 0) + 1;
+    }
+  }
+  return { version: 1, start: ticks[0], end: ticks.at(-1), observedTicks: ticks.length,
+    missingTicks: ticks.at(-1) - ticks[0] + 1 - ticks.length, roles: [...roles.values()] };
+}
+
 function buildSummary(memory, capturedAt, compressed) {
   const rooms = Object.entries(memory.rooms || {}).filter(([, roomMemory]) => {
     const samples = roomMemory && roomMemory.economy && roomMemory.economy.samples;
@@ -191,7 +229,7 @@ function buildSummary(memory, capturedAt, compressed) {
               key: creep[0], x: creep[1], y: creep[2], role: creep[3], action: creep[4],
               detail: creep[5], targetId: creep[6], targetX: creep[7], targetY: creep[8],
               targetType: creep[9], direction: creep[10], energyAmount: creep[11], energyAmountKind: creep[12],
-              cargoEnergy: creep[13], cargoCapacity: creep[14], working: creep[15],
+              cargoEnergy: creep[13], cargoCapacity: creep[14], working: creep[15], state: creep[16],
             } : creep;
             return {
               key: item.key || null, x: item.x, y: item.y, role: item.role || 'unassigned',
@@ -203,6 +241,7 @@ function buildSummary(memory, capturedAt, compressed) {
               energyAmountKind: item.energyAmountKind || null,
               cargoEnergy: Number.isFinite(item.cargoEnergy) ? item.cargoEnergy : null,
               cargoCapacity: Number.isFinite(item.cargoCapacity) ? item.cargoCapacity : null,
+              ...(item.state === 1 ? { spawning: true } : item.state === 2 ? { fatigued: true } : {}),
               working: typeof item.working === 'boolean' ? item.working : null,
             };
           }) : [],
@@ -330,6 +369,8 @@ function buildSummary(memory, capturedAt, compressed) {
   }).sort((a, b) => a.room.localeCompare(b.room));
 
   for (const room of rooms) {
+    try { room.workReport = workReport(room.layout?.creepFrames); }
+    catch (_) { room.workReport = null; }
     try {
       room.energyFlow = energyFlow(memory.rooms[room.room].economy.samples, room.layout?.creepFrames);
     } catch (_) {
@@ -501,5 +542,5 @@ if (require.main === module) {
 
 module.exports = {
   decodeMemoryResponse, parseEncryptionKey, encryptSnapshot, decryptSnapshot,
-  compareModules, checkActiveBranch, runtimeWarnings, energyFlow, buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
+  compareModules, checkActiveBranch, runtimeWarnings, workReport, energyFlow, buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
 };
