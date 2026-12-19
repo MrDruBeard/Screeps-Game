@@ -7,7 +7,8 @@ const reply = (status, body) => Response.json(body, {
   status, headers: {'Cache-Control':'private, no-store'}
 });
 async function digest(source) {
-  const response = await source.fetch('https://digest.internal/latest-digest.json');
+  const response = await source.fetch('https://raw.githubusercontent.com/MrDruBeard/Screeps-Game/telemetry-data/latest-digest.json',
+    {redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(4000)});
   if (response.status !== 200 || !response.body) throw Error('unavailable');
   const reader = response.body.getReader();
   const bytes = new Uint8Array(65536);
@@ -37,7 +38,7 @@ export default {
       if (grant.status !== 204) return reply(403,{error:'denied'});
     } catch { return reply(403,{error:'denied'}); }
     try {
-      if (!readers.has(env)) readers.set(env,core.bridge({backup:()=>digest(env.DIGEST_SOURCE)}));
+      if (!readers.has(env)) readers.set(env,core.bridge({backup:()=>digest(env.DIGEST_SOURCE ?? globalThis)}));
       const read = readers.get(env);
       const health = await read({kind:'health'});
       const room = await read({kind:'room',room:'W19N23'});
