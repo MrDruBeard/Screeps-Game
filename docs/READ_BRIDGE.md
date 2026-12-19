@@ -1,4 +1,6 @@
-# Offline read bridge
+# Read bridge
+
+## Offline reader
 
 Fetch telemetry-data as in GAMEPLAY_READINESS.md. Pass its full revision to
 `node scripts/read-bridge.js ARCHIVE_SHA room W19N23`. The GitHub connector can
@@ -52,3 +54,25 @@ bound to each request, audit logging, quotas and an approved digest source.
 Archive ac0c8955358c11cb29540bf874a4c15655808d1e, Windows Node 20, local
 Miniflare 30/30 room reads, p50 2.91 ms and p95 4.08 ms. Local elapsed time
 includes the emulator, not a measurement of Workers CPU or network latency.
+
+## Private edge candidate (PR #185)
+
+The entry point is worker/edge.mjs. Never deploy the local replay harness.
+The account has an owner-only Access application for screeps-bridge.squishyaj.workers.dev.
+Saving a policy does not establish an active seat or a working login. Confirm both
+free plans, owner access, review and release gates first. Keep previews disabled.
+
+Use worker/wrangler.example.json as a template outside version control.
+Bind AUDIT to a dedicated D1 database initialized with worker/audit.sql.
+Set ISSUER to the HTTPS Access team origin without a trailing slash, AUDIENCE
+to the application AUD tag and OWNER_EMAIL to the exact allowed email using
+private Worker bindings. No credentials or identifiers belong in source.
+LIMITER throttles the room per location, not globally. The private audit is
+a bounded sample of up to 1,024 decisions with random replacement, not a
+complete history. Rate-limited attempts exit before the decision log.
+Do not enable the workers.dev route before confirming the Access policy.
+
+The edge accepts GET /, /report and /v1/report/W19N23. Check denial without a
+session, sign in as the owner, compare the tick with a fresh telemetry-data
+digest and confirm a new tick after the cache window. Inspect audit decisions.
+On failure disable the route and retain Access protection. No game commands.
