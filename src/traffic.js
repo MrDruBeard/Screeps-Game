@@ -16,6 +16,8 @@ const ROAD_PLAN_INTERVAL = 500;
 const MAX_ROADS_PER_INTERVAL = 3;
 const MAX_PENDING_ROAD_SITES = 8;
 const MIN_AUTO_ROAD_SCORE = 300;
+const SURPLUS_SHARE = 0.0015;
+const SURPLUS_SCORE = 220;
 const MIN_AUTO_ROAD_CONFIDENCE = 2;
 const GLOBAL_SITE_LIMIT = 100;
 const ROOM_SITE_LIMIT = 10;
@@ -280,6 +282,7 @@ function scoreConnectivity(x, y, infrastructure) {
 function getRoadCandidates(room, limit) {
   if (!ownedRoom(room)) return [];
   const mem = getMemory(room);
+  const policy = roadPolicy(room);
   const candidates = [];
   if (mem.totalMoves < MIN_TILE_HITS) return candidates;
 
@@ -293,7 +296,7 @@ function getRoadCandidates(room, limit) {
     const y = Number(parts[1]);
     const tile = mem.tiles[key];
     const share = tile.hits / mem.totalMoves;
-    if (tile.hits < MIN_TILE_HITS || share < MIN_TRAFFIC_SHARE) continue;
+    if (tile.hits < MIN_TILE_HITS || share < policy.minShare) continue;
     if (!isRoadEligible(room, x, y, workTiles, terrain)) continue;
 
     const connection = scoreConnectivity(x, y, infrastructure);
@@ -336,8 +339,19 @@ function getPlannedInfrastructure(room) {
     }));
 }
 
+// Keep normal confidence independent of the lower surplus share threshold.
+function approved(candidate, history, policy) {
+  if (!history || Game.time - history.lastSampleTick > CONFIDENCE_MAX_SAMPLE_GAP) return false;
+  if (candidate.share >= MIN_TRAFFIC_SHARE && candidate.score >= MIN_AUTO_ROAD_SCORE &&
+      (history.standardSamples == null ? history.samples : history.standardSamples) >= MIN_AUTO_ROAD_CONFIDENCE) return true;
+  return policy.minShare === SURPLUS_SHARE && candidate.score >= SURPLUS_SCORE &&
+    candidate.share >= SURPLUS_SHARE && history.freshRepeat === true &&
+    Game.time - history.lastSampleTick < policy.interval;
+}
+
 function getDecisionTiles(room, candidates) {
   const mem = getMemory(room);
+  const policy = roadPolicy(room);
   const candidateMap = {};
   (candidates || getRoadCandidates(room, MAX_TILES)).forEach(candidate => {
     candidateMap[candidate.x + ':' + candidate.y] = candidate;
@@ -373,28 +387,26 @@ function getDecisionTiles(room, candidates) {
     } else if (tile.hits < MIN_TILE_HITS) {
       state = 'insufficient-evidence';
       reason = 'Effective movement evidence is below ' + MIN_TILE_HITS + ' weighted hits';
-    } else if (share < MIN_TRAFFIC_SHARE) {
+    } else if (share < policy.minShare) {
       state = 'below-share';
-      reason = 'Weighted room traffic share is below ' + (MIN_TRAFFIC_SHARE * 100).toFixed(2) + '%';
+      reason = 'Weighted room traffic share is below ' + (policy.minShare * 100).toFixed(2) + '%';
     } else {
       const candidate = candidateMap[key];
       const history = mem.candidateHistory[key];
       confidenceSamples = history ? history.samples || 1 : 0;
       if (candidate) {
         score = candidate.score;
-        const confident = history && history.samples >= MIN_AUTO_ROAD_CONFIDENCE &&
-          Game.time - history.lastSampleTick <= CONFIDENCE_MAX_SAMPLE_GAP;
-        if (candidate.score >= MIN_AUTO_ROAD_SCORE && confident) {
+        if (approved(candidate, history, policy)) {
           state = 'approved';
           reason = 'Score and repeated-confidence requirements passed';
         } else if (confidenceSamples >= 2) {
           state = 'emerging';
-          reason = candidate.score < MIN_AUTO_ROAD_SCORE
+          reason = candidate.score < policy.minScore
             ? 'Connected candidate is below the automatic score threshold'
-            : 'Candidate needs one more qualifying confidence snapshot';
+            : policy.minShare === SURPLUS_SHARE ? 'Waiting for a new visit between surplus reviews' : 'Candidate needs one more qualifying confidence snapshot';
         } else {
           state = 'candidate';
-          reason = candidate.score < MIN_AUTO_ROAD_SCORE
+          reason = candidate.score < policy.minScore
             ? 'Connected candidate is below the automatic score threshold'
             : 'Waiting for repeated confidence observations';
         }
@@ -448,7 +460,8 @@ function compactDecision(tile) {
 function recordCandidateSnapshot(room) {
   if (!ownedRoom(room)) return false;
   const mem = getMemory(room);
-  if (Game.time - (mem.lastDashboardSnapshot || 0) < (roadPolicy(room).interval === 100 ? 100 : CONFIDENCE_SAMPLE_INTERVAL)) {
+  const policy = roadPolicy(room);
+  if (Game.time - (mem.lastDashboardSnapshot || 0) < (policy.interval === 100 ? 100 : CONFIDENCE_SAMPLE_INTERVAL)) {
     // Older Memory versions predate dashboardDecisionTiles. Backfill the first
     // decision overlay immediately without consuming a confidence sample.
     if (Array.isArray(mem.dashboardDecisionTiles)) return false;
@@ -467,7 +480,16 @@ function recordCandidateSnapshot(room) {
       Game.time - previous.lastSampleTick <= CONFIDENCE_MAX_SAMPLE_GAP;
     const samples = continuous ? Math.min(6, (previous.samples || 1) + 1) : 1;
     const firstSampleTick = continuous ? previous.firstSampleTick : Game.time;
+    const priorStandard = continuous ? (previous.standardSamples == null ? previous.samples : previous.standardSamples) : 0;
+    const standardSamples = candidate.share >= MIN_TRAFFIC_SHARE ? Math.min(6, (priorStandard || 0) + 1) : 0;
+    const surplusSample = policy.minShare === SURPLUS_SHARE && candidate.score >= SURPLUS_SCORE;
+    const seen = mem.tiles[key].lastSeen;
+    const freshRepeat = surplusSample && !!previous && previous.surplusSample === true &&
+      Game.time - previous.lastSampleTick >= policy.interval &&
+      Game.time - previous.lastSampleTick < 2 * policy.interval &&
+      seen > previous.lastSampleTick && seen <= Game.time;
     history[key] = {
+      standardSamples, surplusSample, freshRepeat,
       samples,
       firstSampleTick,
       lastSampleTick: Game.time,
@@ -504,8 +526,8 @@ function recordCandidateSnapshot(room) {
       .slice(0, 3).map(compactDecision),
     deferredOptions: ranked.filter(tile => !['approved', 'emerging', 'candidate', 'built', 'pending'].includes(tile.state))
       .slice(0, 3).map(compactDecision),
-    policy: { minHits: MIN_TILE_HITS, minShare: MIN_TRAFFIC_SHARE,
-      minScore: MIN_AUTO_ROAD_SCORE, minConfidence: MIN_AUTO_ROAD_CONFIDENCE,
+    policy: { minHits: MIN_TILE_HITS, minShare: policy.minShare,
+      minScore: policy.minScore, minConfidence: MIN_AUTO_ROAD_CONFIDENCE,
       decayInterval: DECAY_INTERVAL, tileDecayFactor: TILE_DECAY_FACTOR,
       aggregateDecayFactor: DECAY_FACTOR },
   });
@@ -534,8 +556,8 @@ function roadPolicy(room) {
   const surplus = room.memory.economicPolicy && room.memory.economicPolicy.state === 'surplus' &&
     room.energyCapacityAvailable > 0 && room.energyAvailable >= room.energyCapacityAvailable * 0.8 &&
     room.controller.ticksToDowngrade >= 3000;
-  return surplus ? { interval: 100, batch: 6, pending: 20, roomLimit: 25, roomReserve: 5 } :
-    { interval: ROAD_PLAN_INTERVAL, batch: MAX_ROADS_PER_INTERVAL, pending: MAX_PENDING_ROAD_SITES,
+  return surplus ? { minShare: SURPLUS_SHARE, minScore: SURPLUS_SCORE, interval: 100, batch: 6, pending: 20, roomLimit: 25, roomReserve: 5 } :
+    { minShare: MIN_TRAFFIC_SHARE, minScore: MIN_AUTO_ROAD_SCORE, interval: ROAD_PLAN_INTERVAL, batch: MAX_ROADS_PER_INTERVAL, pending: MAX_PENDING_ROAD_SITES,
       roomLimit: ROOM_SITE_LIMIT, roomReserve: ROOM_SITE_RESERVE };
 }
 
@@ -616,11 +638,10 @@ function hasRoadCandidates(room) {
 function getApprovedRoadCandidates(room, limit) {
   if (!ownedRoom(room)) return [];
   const mem = getMemory(room);
+  const policy = roadPolicy(room);
   return getRoadCandidates(room, MAX_TILES).filter(candidate => {
     const history = mem.candidateHistory[candidate.x + ':' + candidate.y];
-    return candidate.score >= MIN_AUTO_ROAD_SCORE && history &&
-      history.samples >= MIN_AUTO_ROAD_CONFIDENCE &&
-      Game.time - history.lastSampleTick <= CONFIDENCE_MAX_SAMPLE_GAP;
+    return approved(candidate, history, policy);
   }).map(candidate => {
     const history = mem.candidateHistory[candidate.x + ':' + candidate.y];
     candidate.confidenceSamples = history.samples;
@@ -672,8 +693,8 @@ function planAdaptiveRoads(room) {
   if (built > 0) {
     console.log(room.name + ' adaptive roads: created ' + built + ' site(s) from ' +
       candidates.length + ' repeated high-confidence candidate(s); score >= ' +
-      MIN_AUTO_ROAD_SCORE + ', confidence >= ' + MIN_AUTO_ROAD_CONFIDENCE +
-      ' snapshots, traffic share >= ' + (MIN_TRAFFIC_SHARE * 100).toFixed(2) +
+      policy.minScore + ', confidence >= ' + MIN_AUTO_ROAD_CONFIDENCE +
+      ' snapshots, traffic share >= ' + (policy.minShare * 100).toFixed(2) +
       '%; cap ' + policy.batch + '/' + policy.interval +
       ' ticks and ' + policy.pending + ' pending globally.');
   }

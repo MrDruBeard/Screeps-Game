@@ -631,3 +631,58 @@ test('surplus samples every 100 ticks and pending roads connect candidates', () 
   assert.equal(traffic.recordCandidateSnapshot(room),true);
   assert.equal(traffic.getApprovedRoadCandidates(room,10).length,1);
 });
+
+function surplusFixture() {
+  const room = makeRoom();
+  room.memory.economicPolicy = { state: 'surplus' };
+  room.energyAvailable = room.energyCapacityAvailable = 550;
+  room.controller.ticksToDowngrade = 9000;
+  room.structures.push({ structureType: 'road', pos: { x: 10, y: 10 } });
+  seedTraffic(room, { '11:10': 12 }, 8000);
+  const game = { time: 500, rooms: { W1N1: room }, creeps: {}, constructionSites: {} };
+  const traffic = loadTraffic(game);
+  traffic.recordCandidateSnapshot(room);
+  return { game, room, traffic, tile: room.memory.traffic.tiles['11:10'] };
+}
+
+test('surplus boundary requires a new visit and gates real placement on current reserves', () => {
+  const { game, room, traffic, tile } = surplusFixture();
+  game.time = 600;
+  tile.lastSeen = 500;
+  traffic.recordCandidateSnapshot(room);
+  assert.equal(traffic.getApprovedRoadCandidates(room).length, 0);
+  assert.equal(room.memory.traffic.dashboardDecisionTiles[0].state, 'emerging');
+  game.time = 701;
+  tile.lastSeen = 601;
+  traffic.recordCandidateSnapshot(room);
+  assert.equal(room.memory.traffic.dashboardDecisionTiles[0].state, 'approved');
+  assert.equal(traffic.getApprovedRoadCandidates(room).length, 1);
+  room.energyAvailable = 439;
+  assert.equal(traffic.planAdaptiveRoads(room), false);
+  assert.equal(room.sites.length, 0);
+  room.energyAvailable = 550;
+  assert.equal(traffic.planAdaptiveRoads(room), true);
+  assert.equal(room.sites.length, 1);
+});
+
+test('surplus observations cannot supply normal confidence or survive a missed review', () => {
+  const { game, room, traffic, tile } = surplusFixture();
+  game.time = 700;
+  tile.lastSeen = 699;
+  traffic.recordCandidateSnapshot(room);
+  assert.equal(traffic.getApprovedRoadCandidates(room).length, 0);
+  game.time = 800;
+  tile.lastSeen = 799;
+  traffic.recordCandidateSnapshot(room);
+  assert.equal(traffic.getApprovedRoadCandidates(room).length, 1);
+  game.time = 900;
+  assert.equal(traffic.getApprovedRoadCandidates(room).length, 0);
+  room.memory.economicPolicy.state = 'normal';
+  tile.hits = 32;
+  game.time = 1300;
+  traffic.recordCandidateSnapshot(room);
+  assert.equal(traffic.getApprovedRoadCandidates(room).length, 0);
+  game.time = 1800;
+  traffic.recordCandidateSnapshot(room);
+  assert.equal(traffic.getApprovedRoadCandidates(room).length, 1);
+});
