@@ -243,6 +243,7 @@ Make population decisions understandable and measure whether they improve the ro
 - Improve extension placement and road connectivity.
 - Plan storage and tower positions with access and coverage in mind.
 - Introduce links when the room level and economy justify them.
+- [ ] Verify client-independent, read-only development bridge against GitHub telemetry before live integration.
 - [ ] Develop owner choice B: complete terrain-aware wall perimeter with private rampart gates; account for construction and repair costs and preserve access.
 - Coordinate roads, containers, work positions, and future structure space.
 - Revisit layouts as the room develops, without destructive or wasteful replanning.
