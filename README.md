@@ -2,7 +2,7 @@
 
 Autonomous colony code for shard3, bounded telemetry and the [SquishyAJ Observatory](https://mrdrubeard.github.io/Screeps-Game/). Aim for reliable energy delivery and sustainable growth. Measure outcomes before changing policy.
 
-**Agents start with [AGENTS.md](AGENTS.md).** For the current assignment, use the [rolling checkpoint](https://github.com/MrDruBeard/Screeps-Storyboard/blob/HEAD/DEVELOPMENT_CHECKPOINT.md). For milestone status and dated evidence, use the [North Star](docs/DEVELOPMENT_NORTH_STAR.md).
+**Agents start with [AGENTS.md](AGENTS.md).** For the current assignment, use the [current checkpoint](STATUS.md). For milestone status and dated evidence, use the [North Star](docs/DEVELOPMENT_NORTH_STAR.md).
 
 ## Find the right code
 
