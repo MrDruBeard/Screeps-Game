@@ -59,7 +59,7 @@ jobs:
         run: |
           node scripts/ai-code-index.js > "${{ runner.temp }}/code-index.json"
           git rev-parse HEAD > "${{ runner.temp }}/code-index.sha"
-          git rev-parse HEAD:src HEAD:tests > "${{ runner.temp }}/code-index.trees"
+          git rev-parse HEAD:src HEAD:tests HEAD:scripts/ai-code-index.js > "${{ runner.temp }}/code-index.trees"
 
       - name: Check out telemetry archive branch
         uses: actions/checkout@v4
