@@ -1,9 +1,9 @@
 # Current checkpoint
-Next: verify subscription and set up private access before deployment. Cloudflare connector authenticated, zero Workers, squishyaj.workers.dev registered and verified by GET at 23:42 UTC, no active zone, Access disabled.
+Next: confirm Workers and Zero Trust free eligibility, verify an owner sign-in and complete independent review before enabling any route. Subscription read blocked. Access reports zero users allowed and no registered users.
 
-2026-12-19 23:42 UTC · feature/private-bridge-preview · evidence baseline main dc49d683e939c3ea2035f97c10f81700cc745023. Gameplay changes paused. See docs/DECISIONS.md.
+2026-12-19 23:53 UTC · feature/private-bridge-preview · evidence baseline main dc49d683e939c3ea2035f97c10f81700cc745023. Gameplay changes paused. See docs/DECISIONS.md.
 
-Private Worker /report and /v1/report/W19N23 require internal routing, GATEWAY verifying Access assertions with private audit and quotas, and fixed public GitHub digest retrieval. Gateway simulated only. Local network EACCES prevented raw URL verification. No deployment, dashboard navigation change, direct API or live MCP connection. Node 24 targeted tests 5/5. Hold for review and Pages approval. Reconcile #181, #183 and #184 before merging.
+Cloudflare owner-only app saved and policy verified for screeps-bridge.squishyaj.workers.dev. No Worker deployed. See docs/READ_BRIDGE.md for edge bindings, private audit and rate limits. Node 24 tests 8/8 with fixture identity and telemetry. Local SQLite tested 2,000 writes. Direct raw URL blocked locally. No live login, dashboard integration or MCP. Hold for independent review and Pages approval. Reconcile #181, #183 and #184 before merge.
 
 GitHub connector verified 3ac737a2410b718ebd42c9428adbf6fb8c88369c at 23:35:32 UTC, complete tick 84974068.
 
