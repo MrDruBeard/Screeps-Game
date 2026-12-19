@@ -21,3 +21,16 @@ Owner subsequently authorized gameplay development to resume within these B/C/A 
 ## Perimeter and development bridge — 2026-12-19
 - B/B/B | Enclose existing infrastructure, workers and future development space; incorporate natural terrain walls to improve protection and reduce construction; multiple private rampart gates aligned with useful travel routes; replan after significant infrastructure changes. Preserve progressive surplus-funded construction and planner-first validation. No live activation authorized.
 - B/B/B/B/B | Cloud-hosted Screeps development bridge; read-only by default with explicitly approved write commands; on-demand retrieval and lightweight heartbeat; integrated Command Centre; develop alongside gameplay. Prefer official API. Keep credentials outside repository and public UI; require authenticated, scoped access and verify actual tool connectivity before claiming it works. No hosting purchase, credential disclosure, console execution or deployment authorized by this design choice.
+
+## Bridge implementation selections — 2026-12-19
+Owner explicitly selected B/B/B/A/C/B/B/B:
+1. Custom authenticated MCP connector.
+2. Targeted data retrieval; full snapshots on request, subject to existing privacy controls.
+3. Read access and separately approved diagnostic commands only.
+4. Free services only; no paid upgrades or purchases.
+5. Automatic error detection and code repair proposals, not automatic merge or deployment.
+6. Existing GitHub telemetry backups as fallback; preserve encryption and freshness labels.
+7. Separate scoped credentials and command audit logs; never expose credentials or raw Memory.
+8. Verify AI connectivity and read-only API access before further implementation.
+
+Feasibility review (2026-12-19): [OpenAI custom MCP requirements](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) list Business and Enterprise/Edu; direct Plus connectivity is unverified and a blocker. Do not purchase an upgrade. [Cloudflare Workers Free](https://developers.cloudflare.com/workers/platform/limits/) is a candidate (100,000 requests/day, 10 ms CPU/request, 128 MB memory); benchmark authentication and parsing before selection. [OAuth security guidance](https://developers.cloudflare.com/agents/model-context-protocol/guides/securing-mcp-server/) applies. [Screeps token documentation](https://docs.screeps.com/auth-tokens.html) supports scoped tokens but external HTTP endpoints are undocumented; global 120/minute, Memory reads 1,440/day, segment reads 360/hour, console 360/hour. Use bounded on-demand reads, cache, backoff and fail closed. No actual MCP connection, live API probe or hosting deployment verified. First resolve eligible client connectivity without new spending, then test a read-only prototype with approved credentials; keep existing GitHub fallback. No live commands, new credentials, gameplay changes, hosting activation or paid services authorized by this record.
