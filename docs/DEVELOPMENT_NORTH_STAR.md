@@ -657,3 +657,11 @@ All 12 baseline miner purchases started full. Seven matched arrivals had 22–37
 Run `node scripts/route-window.js W19N23 summary*.json` and compare deliveryTargets alongside completed routes. Group by target type and exact tile per tick, distinguish travel from transfer, and only count cargo changes for consecutive valid worker observations. Unknown includes gaps, lost workers and unexplained increases. A decrease is a proxy for delivery. Unchanged cargo alone cannot establish cause.
 
 Baseline 15 archives through 84965559, 4513 distinct frames. Seven extension target-ticks with simultaneous transfers had 14 attempts, 8 decreases totaling 350 and 6 unchanged. All 57 solo extension attempts decreased cargo. With one transfer plus travel, 53 decreased and 2 were unknown. Multiple transfers at containers yielded 10 unchanged of 28, at spawns 1 of 6. Do not infer contention from proximity alone. Test a one-tick extension claim after accepted transfers only with owner approval. Compare travel, energy delivered, refill times and idle workers. Offline only, no bot, Memory or dashboard changes. Node 20 targeted 40/40. Verify CI and Pages.
+
+### 2026-12-19 · P11 extension delivery pilot
+
+#141 merged c6eafa0. Branch and PR passed 206/206. Main validation 50500322189 and Pages 50500322198 passed. Verified the public delivery baseline heading.
+
+Owner approved W19N23 extensions only. After an accepted transfer, count at most the hauler's carried energy up to the extension's free space. Later haulers skip that extension only once the full space is covered. Recompute each game tick. Failed requests and travel reserve nothing. No changes to pickups, other rooms, spawn, tower or container eligibility. The existing controller and storage fallback remains. Claims are transient, keyed by extension ID and bounded by targeted extensions. No additional path search or persistent Memory. Accepted intents can still fail during resolution.
+
+Local Node 20 targeted suite 44/44. Verify upload and snapshot. Compare new deliveryTargets against the #141 baseline, including solo, shared and travel observations, with comparable refill demand. Watch spawn refill delay, energy per completed journey and idle ticks. Revert via tested PR on regression. No further activation approved.

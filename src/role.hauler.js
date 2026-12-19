@@ -42,14 +42,25 @@ function collect(creep) {
   if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, target, 'withdraw'); creep.moveTo(target); }
 }
 
+// W19N23 pilot. Screeps applies intents after the loop, so later haulers
+// still see the pre-transfer free capacity. Never claim for travel alone.
+let claimTick;
+const extensionClaims = new Map();
+
 function deliver(creep) {
+  const pilot = creep.room.name === 'W19N23';
+  if (pilot && claimTick !== Game.time) {
+    extensionClaims.clear();
+    claimTick = Game.time;
+  }
   // 1. Spawn, extensions, towers
   let target = creep.pos.findClosestByPath(FIND_MY_STRUCTURES, {
     filter: s =>
       (s.structureType === STRUCTURE_SPAWN ||
         s.structureType === STRUCTURE_EXTENSION ||
         s.structureType === STRUCTURE_TOWER) &&
-      s.store.getFreeCapacity(E) > 0,
+      s.store.getFreeCapacity(E) > (pilot && s.structureType === STRUCTURE_EXTENSION
+        ? extensionClaims.get(s.id) || 0 : 0),
   });
 
   // 2. Otherwise top up the controller container, then storage
@@ -63,6 +74,10 @@ function deliver(creep) {
   if (!target) { activity.record(creep, 'idle', null, null, 'no-delivery'); return; }
 
   const result = creep.transfer(target, E);
+  if (pilot && result === OK && target.structureType === STRUCTURE_EXTENSION) {
+    const claimed = extensionClaims.get(target.id) || 0;
+    extensionClaims.set(target.id, Math.min(target.store.getFreeCapacity(E), claimed + creep.store[E]));
+  }
   activity.recordResult(creep, 'transfer', target, result, 'creep_to_target');
   if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, target, 'transfer'); creep.moveTo(target); }
 }
