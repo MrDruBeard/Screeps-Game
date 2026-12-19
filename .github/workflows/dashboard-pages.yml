@@ -6,6 +6,12 @@ on:
     paths:
       - 'dashboard/public/**'
       - 'dashboard/bundle.cjs'
+      - 'scripts/ai-*.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'AGENTS.md'
+      - 'STATUS.md'
+      - 'docs/DECISIONS.md'
       - 'docs/DEVELOPMENT_NORTH_STAR.md'
       - '.github/workflows/dashboard-pages.yml'
   # Archive pushes use GITHUB_TOKEN. Rebuild from trusted main after the
