@@ -1436,7 +1436,43 @@ const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
 const bar=(name,v,total,col,value=fmt(v))=>`<div class="barline"><div class="row"><span>${name}</span><b>${value}</b></div><div class="track"><div style="background:${col};width:${Math.min(100,100*v/(total||1))}%"></div></div></div>`;
 const archivedAt=new Date(data.capturedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC';
 $('intel').innerHTML=`<div class="row"><div><small class="mint">SquishyAJ · ${room.room} · ${data.shard}</small><h2>Colony insights</h2><p>Archive from ${archivedAt} · Economy tick ${fmt(room.latestSampleTick)}</p></div><label>Economy readings <select id="windowSize"><option value="0">All ${history.length}</option><option value="50">Last 50</option><option value="20">Last 20</option></select></label></div>
-<div id="analysisBody"></div>`;
+<section class="panel"><h3>Commander’s note</h3><p id="ownerNote" style="white-space:pre-wrap;overflow-wrap:anywhere">Checking for a public note…</p>
+<details><summary>Publish a note · owner only</summary><p>Sign in as MrDruBeard and publish a public gist named <code>squishyaj-command-centre.txt</code>. The latest matching note appears here after reload. Notes are public and cannot issue game orders.</p><a href="https://gist.github.com/" target="_blank" rel="noopener noreferrer">Open GitHub Gist</a></details></section>
+<div id="empireReview" class="cards"></div><div id="analysisBody"></div>`;
+async function ownerNote(request) {
+ const key='squishyaj-command-centre.txt';
+ const trusted=g=>g?.owner?.id===370049829 && g.public===true && Object.hasOwn(g.files||{},key);
+ const get=async path=>{
+  const response=await request('https://api.github.com/'+path,{credentials:'omit',signal:AbortSignal.timeout(8000)});
+  if(!response.ok)throw Error('GitHub unavailable');
+  return response.json();
+ };
+ const list=await get('users/MrDruBeard/gists?per_page=100');
+ const latest=list.filter(trusted).sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at))[0];
+ if(!latest)return 'No public note yet.';
+ if(!/^[a-f0-9]{10,64}$/i.test(latest.id))throw Error('Invalid gist');
+ const gist=await get('gists/'+latest.id);
+ if(!trusted(gist)||gist.id!==latest.id)throw Error('Unverified note');
+ return gist.files[key].content.slice(0,2000);
+}
+ownerNote(fetch).then(note=>{$('ownerNote').textContent=note}).catch(()=>{$('ownerNote').textContent='Public note unavailable.'});
+for (const colony of data.rooms) {
+ const card=document.createElement('section');
+ card.className='panel';
+ const title=document.createElement('h3');
+ title.textContent=colony.room+' · RCL '+fmt(colony.controller?.level);
+ card.append(title);
+ const region=colony.regional;
+ const lines=['Spawn energy '+fmt(colony.spawnEnergyAvailable)+' / '+fmt(colony.spawnEnergyCapacity)];
+ if(region){
+  lines.push(fmt(region.observed)+' explored · '+fmt(region.risky)+' last seen unsafe · '+fmt(region.frontier)+' possible expansion fronts');
+  if(Number.isFinite(region.ringTiles))lines.push('Perimeter preview · '+fmt(region.ringTiles)+' tiles');
+  if(Number.isFinite(region.energyChange))lines.push('Energy price vs prior week · '+fmt(region.energyChange)+'% · '+
+    (region.energyChange>=15?'Review sale':region.energyChange<=-15?'Review purchase':'Hold'));
+ }
+ for(const line of lines){const p=document.createElement('p');p.textContent=line;card.append(p)}
+ $('empireReview').append(card);
+}
 function flowPanels(room){
  const flow=room.energyFlow, work=room.workReport;
  const number=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'—';

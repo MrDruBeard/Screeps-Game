@@ -693,3 +693,16 @@ Chromium with captured public responses showed 66 roads at 84965977, 31 on a his
 #145 merged 131c645, main validation 50501567078 passed 216/216 and Pages 50501567122 published. Backup-triggered Pages rebuild 50501635258 also passed.
 
 Owner reported pinch zoom unavailable. The canvas held one drag and disabled native touch gestures. Track map pointers including worker labels, anchor zoom at the ground below the midpoint, and translate with two fingers. Retain one-finger orbit, tap inspection and desktop controls. Suppress taps after pinches and rebase the remaining pointer on release or cancellation. No bot changes. Node 20 subset 60/60 and Chromium touch emulation at 390 × 844 passed zoom 1× to 2× to 1×, pan, cancellation and subsequent orbit. Verify Pages and physical-device feedback.
+
+### 2026-12-19 · Milestones 4–6 · Five gameplay prototypes
+
+Owner selected defense, exploration, base planning, remote mining and expansion in order. Local branch gameplay/colony-growth based on #146 (595e012), separate from offline economic review. See [prototype controls and limitations](COLONY_GROWTH.md). No live policy change, selected destination, deployment or dashboard work. Start release review with defense alone. Keep mining and claiming behind readiness review and explicit destination selection. Last reviewed home snapshot RCL 3 and 800 capacity cannot fund a claimer while preserving the 35% reserve. Local Node 20 test coverage includes tower targets, retreat, scouting, preview, remote cargo, recall and settlement handoff. Live CPU, route access and survival still need verification.
+
+Local Node 20 validation passed 229/229 including ten new scenarios. Unpublished.
+
+Owner answers 1A 2C 3A 4B 5D 6C 7B 8B 9C 10A recorded in the prototype guide. Local update targets all foreign creeps, allows essential repairs, routes scouts up to two exits, protects busy lanes, supports a standing defended mining order and separates settlement suggestions from exact-room approval. Defense remains local. Self-sufficiency before specialization and broad gameplay coverage before optimization are roadmap priorities. Node 20 validation passed 234/234. No live changes.
+
+Round 2 choices recorded in [Colony growth](COLONY_GROWTH.md). Local defense and scouting work adds adaptive outpost guards, reinforcement and survey-based recovery, plus weighted settlement suggestions. Fortification, resource pooling and market features remain advisory. Command Centre adds read-only colony cards. Local Node 20 validation passed 239/239. Card rendering checked against a historical summary and synthetic regional values using a DOM stub. No live orders, publication or browser test.
+
+### 2026-12-19 · Gameplay release candidate
+Owner authorized validated deployment. Enable first tower at W19N23, defense, planning and advisory reviews. Expeditions remain dormant without orders. Round 3 direction recorded in the colony guide. Public Command Centre reads an owner-ID-checked GitHub note as text only. No game orders through public Pages. Verify CI, Pages and upload snapshot.

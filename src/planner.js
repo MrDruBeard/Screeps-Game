@@ -51,6 +51,9 @@ function isBuildable(room, terrain, keepClear, x, y) {
   for (const o of keepClear) {
     if (chebyshev(o.pos, { x, y }) <= 2) return false;
   }
+  const tiles = room.memory.traffic && room.memory.traffic.tiles;
+  const traffic = tiles && tiles[x + ':' + y];
+  if (traffic && traffic.hits >= 10) return false;
   for (const t of room.lookAt(x, y)) {
     if (t.type === LOOK_STRUCTURES || t.type === LOOK_CONSTRUCTION_SITES) return false;
   }
@@ -79,7 +82,33 @@ function planControllerContainer(room, spawn) {
   return 0;
 }
 
-function planExtensions(room, spawn, count) {
+// Preview a small core on the same checkerboard as extensions. Keep the
+// intervening lanes open and avoid replacing roads or existing buildings.
+function corePlan(room, spawn, sites) {
+  const built = room.find(FIND_MY_STRUCTURES).concat(sites);
+  const types = [STRUCTURE_TOWER, STRUCTURE_STORAGE, STRUCTURE_LINK].filter(type =>
+    !built.some(s => s.structureType === type));
+  const terrain = room.getTerrain();
+  const keep = room.find(FIND_SOURCES).concat(room.find(FIND_MINERALS), room.controller);
+  const plan = [];
+  let searches = 0;
+  for (let r = 2; r <= 6 && types.length; r++) {
+    for (let dx = -r; dx <= r && types.length; dx++) {
+      for (let dy = -r; dy <= r && types.length; dy++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || (dx + dy) % 2) continue;
+        const x = spawn.pos.x + dx, y = spawn.pos.y + dy;
+        if (!isBuildable(room, terrain, keep, x, y)) continue;
+        if (++searches > 8) return plan;
+        const target = new RoomPosition(x, y, room.name);
+        if (PathFinder.search(spawn.pos, { pos:target, range:1 }, PATH_OPTS).incomplete) continue;
+        plan.push({ type:types.shift(), x, y });
+      }
+    }
+  }
+  return plan;
+}
+
+function planExtensions(room, spawn, count, reserved) {
   const terrain = room.getTerrain();
   const keepClear = [].concat(
     room.find(FIND_SOURCES),
@@ -95,6 +124,7 @@ function planExtensions(room, spawn, count) {
         if (Math.abs(dx + dy) % 2 !== 0) continue;
         const x = spawn.pos.x + dx;
         const y = spawn.pos.y + dy;
+        if (reserved.some(p => p.x === x && p.y === y)) continue;
         if (!isBuildable(room, terrain, keepClear, x, y)) continue;
         if (room.createConstructionSite(x, y, STRUCTURE_EXTENSION) === OK) placed++;
       }
@@ -133,6 +163,7 @@ function planRoads(room, spawn) {
 }
 
 module.exports = {
+  corePlan,
   run(room, options) {
     if (!room.controller || !room.controller.my) return;
 
@@ -154,6 +185,12 @@ module.exports = {
       if (planSourceContainers(room, spawn) > 0) return;
     }
 
+    mem.core = corePlan(room, spawn, sites);
+    const tower = mem.core.find(p => p.type === STRUCTURE_TOWER);
+    if (tower && slots > 0 && CONTROLLER_STRUCTURES[STRUCTURE_TOWER][rcl] &&
+        (room.memory.buildTower === true || (room.name === 'W19N23' && room.memory.buildTower !== false)) &&
+        room.createConstructionSite(tower.x, tower.y, tower.type) === OK) return;
+
     const allowed = CONTROLLER_STRUCTURES[STRUCTURE_EXTENSION][rcl] || 0;
     const built = room.find(FIND_MY_STRUCTURES, {
       filter: s => s.structureType === STRUCTURE_EXTENSION,
@@ -162,7 +199,7 @@ module.exports = {
     const missing = allowed - built - planned;
 
     if (missing > 0) {
-      if (slots > 0) planExtensions(room, spawn, Math.min(missing, slots));
+      if (slots > 0) planExtensions(room, spawn, Math.min(missing, slots), mem.core);
       return;
     }
 

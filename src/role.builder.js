@@ -4,7 +4,7 @@ const activity = require('activity');
 function prioritySites(sites) {
   const containers = sites.filter(site => site.structureType === STRUCTURE_CONTAINER);
   if (containers.length) return containers;
-  const capacity = sites.filter(site => site.structureType === 'spawn' ||
+  const capacity = sites.filter(site => site.structureType === 'tower' || site.structureType === 'spawn' ||
     site.structureType === 'extension' || site.structureType === 'storage');
   if (capacity.length) return capacity;
   const roads = sites.filter(site => site.structureType === 'road');
