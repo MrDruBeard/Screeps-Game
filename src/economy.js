@@ -107,6 +107,30 @@ function sourceStocks(sources, containers, piles) {
   return rows;
 }
 
+// Sample the inputs only. Forecasting runs in the backup collector.
+function minerTiming(room, sources) {
+  const spawns = room.find(FIND_MY_SPAWNS);
+  const miners = Object.values(Game.creeps).filter(c =>
+    c.memory.home === room.name && c.memory.role === 'miner');
+  const slots = sources.slice(0, 3).map(source => {
+    const assigned = miners.filter(c => c.memory.sourceId === source.id);
+    const active = assigned.filter(c => !c.spawning);
+    const lifetimes = active.map(c => c.ticksToLive);
+    const distance = room.memory.dist && room.memory.dist[source.id];
+    return {
+      source: source.id, active: active.length, spawning: assigned.length - active.length,
+      // The live policy maintains one worker per source. Use the last survivor.
+      ttl: active.length && lifetimes.every(Number.isInteger) ? Math.max(...lifetimes) : null,
+      distance: Number.isInteger(distance) && distance > 0 ? distance : null,
+      away: active.some(c => c.room && c.room.name !== room.name),
+    };
+  });
+  return {
+    tick: Game.time, slots,
+    queues: spawns.slice(0, 3).map(s => s.spawning ? s.spawning.remainingTime : 0),
+  };
+}
+
 function snapshot(room) {
   const sources = room.find(FIND_SOURCES);
   const containers = utils.sourceContainers(room);
@@ -139,6 +163,11 @@ function snapshot(room) {
   } catch (_) {
     sample.sourceStocks = null;
   }
+  try {
+    sample.minerTiming = minerTiming(room, sources);
+  } catch (_) {
+    sample.minerTiming = null;
+  }
   sample.performance = performanceMetrics();
   return sample;
 }
@@ -146,6 +175,8 @@ function snapshot(room) {
 function appendSample(memory, sample) {
   memory.samples = Array.isArray(memory.samples) ? memory.samples : [];
   memory.samples.push(sample);
+  // Only the most recent queue snapshot is needed for the forecast.
+  if (memory.samples.length > 1) delete memory.samples[memory.samples.length - 2].minerTiming;
   // Retain four endpoints, sufficient to cover the 301-frame activity window.
   if (memory.samples.length > 4) delete memory.samples[memory.samples.length - 5].sourceStocks;
   if (memory.samples.length > MAX_SAMPLES) memory.samples.splice(0, memory.samples.length - MAX_SAMPLES);
@@ -222,6 +253,7 @@ module.exports = {
     appendSample(memory, snapshot(room));
   },
   getSummary(room) { return summarize(room.memory.economy); },
+  minerTiming,
   sourceStocks,
   appendSample,
   summarize,
