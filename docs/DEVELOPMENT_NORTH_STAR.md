@@ -673,3 +673,9 @@ Local Node 20 targeted suite 44/44. Verify upload and snapshot. Compare new deli
 Owner reported a stale Observatory. The visitor replay loop began 15 minutes behind the snapshot and open tabs lacked automatic data checks. Both modes now start paused at the newest known tick. Show snapshot age and manual refresh in visitor mode. Check the latest telemetry commit on open and every five minutes while visible, with a throttled visibility check. Download only the newer public summary from the pinned commit. Refresh the latest map, deferring updates during replay or profile editing. Keep cached data on failure. Backups remain periodic.
 
 Targeted Node 20 tests 47/47. Chromium with captured responses advanced from 84965879 to 84965977 on the new layout with matching RCL 3 progress 10160/135000. Checked visitor and command modes, mobile and desktop, and failed-request fallback. Verify Pages publication. Existing open tabs require a one-time reload.
+
+### 2026-12-19 · Miscellaneous / Dashboard · Rolling eight-hour map
+
+#143 merged c1035ca. Main validation 50500889463 passed 213/213. Pages 50500889454 passed, published map reached tick 84965977. Owner clarified the replay window itself needs to slide forward with time.
+
+Move both ends every 30 seconds and on visibility changes. Show eight hours ending now, limit the cursor to recorded times, mark unrecorded edges and retain internal gaps. Preserve historical inspection until the selected time ages out. A fully expired archive stays visible as a labelled last snapshot with playback disabled. Package by capture time, removing the 100-file cap. Rebuild Pages after successful main backup and upload workflows. No bot changes. Local Node 20 subset 49/49 including 151 dense fixtures. Chromium checked the 28800000 ms span. Verify CI, Pages and subsequent producer-triggered publication when available.

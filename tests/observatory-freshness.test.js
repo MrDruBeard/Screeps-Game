@@ -44,3 +44,45 @@ test('open the latest tick paused and retain explicit rewind and refresh control
   assert.match(html,/setInterval\(\(\)=>checkSnapshot\(\),300000\)/);
   assert.match(html,/clockTime<endTime\|\|\$\('commandMap'\).hidden/);
 });
+
+test('eight-hour slider advances on wall time, preserving a valid historical cursor', () => {
+  const hour = 3600000;
+  const fields = { range:{style:{}}, play:{}, jump:{}, watch:{}, period:{} };
+  const scope = { $:id=>fields[id], Date:{now:()=>scope.now}, now:10*hour,
+    frames:[{time:0}], gaps:[[3*hour,4*hour]], stamp:String, endTime:9*hour,
+    clockTime:3*hour, play:()=>{} };
+  const roll = vm.runInNewContext(html.slice(html.indexOf('const replaySpan='),html.indexOf('let clockTime='))+'\nrollWindow',scope);
+  roll();
+  assert.equal(fields.range.min,2*hour);
+  assert.equal(fields.range.max,10*hour);
+  assert.equal(fields.range.value,3*hour);
+  scope.now += 2*hour;
+  roll();
+  assert.equal(fields.range.min,4*hour);
+  assert.equal(fields.range.value,4*hour);
+  assert.equal(fields.range.max-fields.range.min,8*hour);
+  assert.equal(fields.range.disabled,false);
+  scope.now = 18*hour;
+  roll();
+  assert.equal(fields.range.disabled,true);
+  assert.match(fields.period.textContent,/No recent recording/);
+});
+
+test('dense captures cannot push the start of the last eight hours out of the bundle', t => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'observatory-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const dst = path.join(dir,'bundle.gz');
+  for (let i=0; i<=150; i++) {
+    const row=structuredClone(next);
+    row.capturedAt=new Date(Date.UTC(2026,11,19,0,i*4)).toISOString();
+    const layout=row.rooms[0].layout;
+    layout.tick=layout.creepFrames[0].tick=i;
+    const file=row.capturedAt.replace(/[:.]/g,'-')+'-1.summary.json';
+    fs.writeFileSync(path.join(dir,file),JSON.stringify(row));
+  }
+  require('node:child_process').execFileSync(process.execPath,
+    [path.join(__dirname,'../dashboard/bundle.cjs'),dir,dst]);
+  const {recordings}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(dst)));
+  assert.ok(recordings.anchors.at(-1)[1]-recordings.anchors[0][1]>=8*3600000);
+  assert.equal(recordings.frames.at(-1).tick,150);
+});

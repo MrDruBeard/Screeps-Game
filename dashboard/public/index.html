@@ -185,7 +185,31 @@ for(let i=0;i<frames.length;i++){
  lastFacing.set(p.key,dir);p.heading=dir;p.moving=!!moving
  }
 }
-const earliest=Math.max(endTime-28800000,frames[0].time);
+// The slider tracks wall time. The playhead can only reach captured frames.
+const replaySpan=8*60*60*1000;
+let earliest,windowEnd;
+function rollWindow(){
+ windowEnd=Math.max(Date.now(),endTime);
+ const start=windowEnd-replaySpan;
+ earliest=Math.min(endTime,Math.max(start,frames[0].time));
+ clockTime=Math.max(earliest,Math.min(clockTime,endTime));
+ const r=$('range');
+ r.min=start;r.max=windowEnd;r.step=1;r.value=clockTime;
+ const expired=endTime<start;
+ r.disabled=expired;
+ for(const id of ['play','jump','watch'])$(id).disabled=expired;
+ if(expired)play(false);
+ const pct=t=>Math.min(100,Math.max(0,(t-start)/replaySpan*100))+'%';
+ const stops=['#344553 0%','#344553 '+pct(earliest),'#599e8e '+pct(earliest)];
+ for(const [a,b] of gaps)if(b>earliest&&a<endTime){
+  stops.push('#599e8e '+pct(a),'#885042 '+pct(a),'#885042 '+pct(b),'#599e8e '+pct(b));
+ }
+ stops.push('#599e8e '+pct(endTime),'#344553 '+pct(endTime),'#344553 100%');
+ r.style.background='linear-gradient(to right,'+stops.join(',')+')';
+ $('period').textContent='Last 8 hours · '+stamp(start)+' – '+stamp(windowEnd)+' UTC · '+
+  (expired?'No recent recording. Showing last saved snapshot.':
+   'Latest '+stamp(endTime)+' · Rust = gaps · Grey = unrecorded');
+}
 let clockTime=endTime,inGap=false,activeLayout=null;
 const stamp=ms=>new Date(ms).toISOString().slice(11,19);
 function locateTime(t){
@@ -204,17 +228,13 @@ function replayUI(){
   if(fast)fast.textContent=toggle.checked?'96× · Skip gaps':'96× · 8h in 5 min'
  };
  toggle.onchange();
- const r=$('range');r.min=earliest;r.max=endTime;r.step=1;
- const stops=['#599e8e 0%'];
- for(const [a,b] of gaps)if(b>earliest){
- const x=Math.max(0,(a-earliest)/(endTime-earliest)*100)+'%',y=((b-earliest)/(endTime-earliest)*100)+'%';
- stops.push('#599e8e '+x,'#885042 '+x,'#885042 '+y,'#599e8e '+y)
- }
- r.style.background='linear-gradient(to right,'+stops.join(',')+')';
- $('period').textContent=stamp(earliest)+' – '+stamp(endTime)+' UTC · Estimated times · Rust marks missing ticks';
+ const r=$('range');
+ rollWindow();
+ setInterval(rollWindow,30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollWindow()});
  $('play').onclick=()=>{if(clockTime>=endTime)clockTime=Math.max(earliest,endTime-900000);play(!playing)};
- r.oninput=()=>{play(false);clockTime=+r.value};
- $('jump').onchange=e=>{if(!e.target.value)return;clockTime=Math.max(earliest,endTime-+e.target.value*60000);last=performance.now();play(clockTime<endTime);e.target.value=''};
+ r.oninput=()=>{play(false);clockTime=Math.max(earliest,Math.min(endTime,+r.value))};
+ $('jump').onchange=e=>{if(!e.target.value)return;clockTime=e.target.value==='0'?endTime:Math.max(earliest,Math.min(endTime,windowEnd-+e.target.value*60000));last=performance.now();play(clockTime<endTime);e.target.value=''};
  $('skip').onclick=()=>{clockTime=frames[Math.floor(locateTime(clockTime))+1]?.time??endTime};
  play(false)
 }

@@ -8,6 +8,12 @@ on:
       - 'dashboard/bundle.cjs'
       - 'docs/DEVELOPMENT_NORTH_STAR.md'
       - '.github/workflows/dashboard-pages.yml'
+  # Archive pushes use GITHUB_TOKEN. Rebuild from trusted main after the
+  # producer completes so the replay also contains intermediate captures.
+  workflow_run:
+    workflows: ['Backup Screeps Memory', 'Deploy to Screeps']
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +27,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
