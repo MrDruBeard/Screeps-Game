@@ -2,7 +2,7 @@
 Owner selected 2026-12-19. Soft context targets: startup 1500 tokens; task research 8000; handoff 500; report 300. Not billing caps. Correctness, approvals and validation override budgets.
 - Read AGENTS + STATUS once; batch HEAD/open PR/check queries. Read relevant functions or sections, not whole archives. Cache immutable SHA evidence within session; refresh mutable state before writes.
 - Filter telemetry locally using `node scripts/telemetry-digest.js summary.json`; never print raw Memory, secrets or full frame arrays. Request only compact fields from connectors where supported. If unavailable, disclose retrieval cost.
-- Use routine reasoning for straightforward work; escalate for complex debugging, architecture or risky changes. Do not assume a model or account entitlement.
+- Follow [selective delegation](#selective-delegation). Model availability and billing vary by account.
 - Run targeted tests during iteration; full Node 20 validation before merge. Batch workflow checks with backoff per runbook. Never skip deployment verification.
 - Update STATUS once per meaningful checkpoint, changelog per release, decisions only for changed approvals. Use STATUS as the sole active checkpoint. Avoid repeating historical context in reports.
 - Track input characters, tool calls, test runs and elapsed time when available; actual billed tokens/credits only from authoritative usage data. Do not invent savings. Compare equivalent tasks.
@@ -56,3 +56,24 @@ On the #166 tree, 14 literal joins in VM tests represented 13 distinct source/te
 The parser accepts literal `path.join(__dirname, '..', 'src', 'file.js')` and combined segments such as `'../src/file.js'` for indexed files. It never evaluates test code. A path hint can be unused or shadowed. Always run full Node 20 validation.
 
 On #167, neither utils nor role.builder selected container-maintenance. Declaring its two paths explicitly preserves VM load order and adds this test to each list (9 → 10 and 1 → 2). The remaining dynamic loader in telemetryResilience already appears for both utils and upgradeBudget through reverse dependencies. Recheck when those dependencies change.
+
+## Selective delegation
+
+Use direct tools for lookups and simple checks. Prefer 6.3 Low for coordination and ordinary work. Delegate a self-contained routine task to 6.2 Instant when available and likely to save repeated reading or effort. Reserve 6.3 Medium for complex debugging, architecture and consequential decisions. Ask before exceeding medium. Respect host permissions and available controls. Never assume an exact model mapping, free usage or a parent model switch.
+
+Give one worker the revision, scope, files it owns, constraints and acceptance checks. Request a short result with evidence and limitations. Review the diff and verify consequential claims. Avoid repeating discovery. Report meaningful checkpoints. Ask the owner about uncertain trade-offs using grouped multiple-choice options with a recommendation and safe default. Keep mandatory approvals and full validation.
+
+### Optional local comparison
+
+Run `node scripts/ai-efficiency-score.js --routing /tmp/direct.json /tmp/delegated.json` from the repository root. Keep records local and free of secrets, raw Memory and transcripts. Example inputs below are illustrative.
+
+```json
+{"route":"direct","task":"economy","revision":"0a40d36","acceptanceChecks":["snapshot","economy suite"],"result":{"status":"passed","signature":"same snapshot, suite passed"},"delegations":0,"retries":0,"testRuns":1}
+```
+```json
+{"route":"delegated","task":"economy","revision":"0a40d36","acceptanceChecks":["snapshot","economy suite"],"result":{"status":"passed","signature":"same snapshot, suite passed"},"delegations":1,"retries":0,"testRuns":1}
+```
+
+Pin identical inputs and checks. Independently verify results and supply a stable result identifier in `signature`. The tool compares declarations and cannot verify the underlying work. Use one record per route. Measure elapsedMs from dispatch through acceptance including waits and retries. Sum toolCalls, modelCalls, delegations, retries, testRuns and retrievedBytes across parent and workers, counting each event once. Include failed attempts. Use the same byte boundary on both sides. Omit unknown totals or use null. A positive delta means delegation used more. Compare repeated pairs before changing policy.
+
+The #168 replay returned 16,850 whole-file bytes and 6,497 selective bytes for the same three scenarios on both routes. These are local payload measurements. The worker retried after a reporting error. Successful shell durations exclude coordination and that retry. Neither the scenario script's simulated calls nor those timings establish model traffic or credit savings.
