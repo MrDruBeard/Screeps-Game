@@ -1,9 +1,61 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path');
-function index(root='.'){
- const list=dir=>fs.readdirSync(path.join(root,dir)).filter(n=>n.endsWith('.js')).sort();
- const tests=list('tests');
- return list('src').map(name=>{const source=fs.readFileSync(path.join(root,'src',name),'utf8');const stem=name.replace(/\.js$/,'');return {file:'src/'+name,lines:source.split('\n').length,functions:[...source.matchAll(/^\s*(?:async\s+)?function\s+(\w+)\s*\(/gm)].map(m=>m[1]),requires:[...new Set([...source.matchAll(/\brequire\(['"]([^'"]+)['"]\)/g)].map(m=>m[1]))],candidateTests:tests.filter(t=>t.toLowerCase().includes(stem.toLowerCase())).map(t=>'tests/'+t)};});
+const fs = require('node:fs');
+const path = require('node:path');
+const { isBuiltin } = require('node:module');
+const acorn = require('acorn');
+
+function inspect(source) {
+  const functions = [], imports = new Set();
+  const callable = node => ['ArrowFunctionExpression', 'FunctionExpression'].includes(node?.type);
+  function walk(node) {
+    if (!node?.type) return;
+    let name;
+    if (node.type === 'FunctionDeclaration') name = node.id?.name;
+    if (node.type === 'VariableDeclarator' && callable(node.init)) name = node.id.name;
+    if (node.type === 'Property' && !node.computed && callable(node.value))
+      name = node.key.name ?? node.key.value;
+    if (typeof name === 'string') functions.push({name, node});
+    if (node.type === 'CallExpression' && node.callee.name === 'require' &&
+        node.arguments.length === 1 && typeof node.arguments[0].value === 'string')
+      imports.add(node.arguments[0].value);
+    for (const child of Object.values(node)) {
+      if (Array.isArray(child)) child.forEach(walk);
+      else if (child?.type) walk(child);
+    }
+  }
+  walk(acorn.parse(source, {ecmaVersion: 'latest', locations: true}));
+  return {functions, requires: [...imports]};
 }
-if(require.main===module){const q=process.argv[2]?.toLowerCase();console.log(JSON.stringify(index().filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q))));}
-module.exports={index};
+
+// Only Screeps source modules use bare local names. Tests run under Node.
+function resolveLocal(file, request, files) {
+  let target;
+  if (/^\.\.?\//.test(request)) target = path.posix.join(path.posix.dirname(file), request);
+  else if (file.startsWith('src/') && /^[\w$-][\w$.-]*$/.test(request) && !isBuiltin(request))
+    target = 'src/' + request;
+  else return;
+  if (!target.endsWith('.js')) target += '.js';
+  if (files.has(target)) return target;
+}
+
+function index(root = '.') {
+  const list = dir => fs.readdirSync(path.join(root, dir)).filter(n => n.endsWith('.js')).sort().map(n => dir + '/' + n);
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const files = new Set(list('src'));
+  const tests = list('tests').map(file => ({
+    file, imports: inspect(read(file)).requires.map(r => resolveLocal(file, r, files))
+  }));
+  return [...files].map(file => {
+    const source = read(file);
+    const {functions, requires} = inspect(source);
+    const stem = path.basename(file, '.js').toLowerCase();
+    const candidateTests = tests.filter(t => t.imports.includes(file) ||
+      path.basename(t.file).toLowerCase().includes(stem)).map(t => t.file);
+    return {file, lines: source.split('\n').length, functions: functions.map(f => f.name), requires, candidateTests};
+  });
+}
+if (require.main === module) {
+  const query = process.argv[2]?.toLowerCase();
+  console.log(JSON.stringify(index().filter(x => !query || JSON.stringify(x).toLowerCase().includes(query))));
+}
+module.exports = {index, inspect, resolveLocal};

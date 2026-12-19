@@ -31,8 +31,21 @@ Owner selected 2026-12-19. Soft context targets: startup 1500 tokens; task resea
 Prefer matching source and test tree fingerprints plus the index generator blob in telemetry-data/code-index.trees against `git rev-parse HEAD:src HEAD:tests HEAD:scripts/ai-code-index.js`; exact commit SHA remains the fallback. A documentation-only commit need not invalidate an unchanged index. The third fingerprint automatically detects generator changes.
 
 ## Exact function retrieval
-Use `node scripts/ai-function-extract.js src/file.js functionName` for parser-backed complete named declarations and variable-bound functions. Multiple matches require disambiguation; noncomputed named object methods and function properties are supported; the approximate index still primarily lists declarations. Use `node scripts/ai-task-benchmark.js` for equivalent function retrieval payload comparisons; this is not end-to-end agent timing or billing.
+Use `node scripts/ai-function-extract.js src/file.js functionName` for parser-backed complete named declarations and variable-bound functions. Multiple matches require disambiguation; noncomputed named object methods and function properties are supported; the index and locate command use the same parser. Use `node scripts/ai-task-benchmark.js` for equivalent function retrieval payload comparisons; this is not end-to-end agent timing or billing.
 
 The Command Centre header links to a generated read-only efficiency report. Pages builds generate it from trusted main; it contains only aggregate local index measurements and structural audit results, no secrets or billing estimates.
 
 Pages also publishes `efficiency-benchmark.json` with equivalent named-function retrieval measurements. The report includes these measurements; elapsed time is local extraction only, not end-to-end agent time.
+
+### Local scenarios, 2026-12-19
+Run `node scripts/ai-scenario-benchmark.js` from the root after installing dependencies. One Node 20 sample compares whole files with selective results. Each pair checks equivalent answers and runs the same targeted suite once per side. Calls count local tool requests including a four-byte test result. Timings include parsing and tests and vary with cache and load.
+
+| Task | Response bytes | Calls | Elapsed ms |
+| --- | ---: | ---: | ---: |
+| Economy snapshot | 11141 → 1592 | 2 → 2 | 162 → 135 |
+| Telemetry digest function | 1069 → 881 | 2 → 2 | 117 → 122 |
+| Resume with instructions, checkpoint and next approved task | 4180 → 3914 | 4 → 2 | 350 → 339 |
+
+Measured savings total 10,003 bytes. At a rough four bytes per token this suggests about 2,500 fewer input tokens. Connector traffic, agent reasoning and billed credits were not measured. Resume payloads change with STATUS.
+
+Use `node scripts/ai-workflow-audit.js tests src/diagnostics.js` for candidates (zero before, five after). Static literal requires and filename hints can miss VM loaders, dynamic calls and renamed or deleted files. Bare source names assume Screeps resolves matching top-level modules. Always run full validation. If parser installation or indexing fails, the backup retains the previous fingerprints. Verify freshness before use.

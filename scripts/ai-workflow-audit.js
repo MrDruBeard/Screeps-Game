@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const {index}=require('./ai-code-index');
+const {index,inspect,resolveLocal}=require('./ai-code-index');
 function freshness({head,indexSha,sourceTrees,indexTrees,capturedAt,now=Date.now(),maxAgeMs=45*60000}){
  const age=now-Date.parse(capturedAt);
  return {indexCurrent:sourceTrees&&indexTrees?sourceTrees.trim().split(/\s+/).length===3&&sourceTrees.trim()===indexTrees.trim():!!head&&head===indexSha?.trim(),telemetryCurrent:Number.isFinite(age)&&age>=0&&age<=maxAgeMs,ageMs:Number.isFinite(age)?age:null};
@@ -12,13 +12,27 @@ function excerpt(file,start,end,root='.'){
  return lines.slice(start-1,end).map((line,i)=>({line:start+i,text:line}));
 }
 function locate(name,root='.'){
- if(!/^\w+$/.test(name))throw Error('Function name required');
- return index(root).filter(m=>m.functions.includes(name)).flatMap(m=>fs.readFileSync(path.join(root,m.file),'utf8').split('\n').flatMap((line,i)=>new RegExp('^\\s*(?:async\\s+)?function\\s+'+name+'\\s*\\(').test(line)?[{file:m.file,line:i+1}]:[]));
+ if(!/^[$\w]+$/.test(name))throw Error('Function name required');
+ return index(root).filter(m => m.functions.includes(name)).flatMap(({file}) =>
+   inspect(fs.readFileSync(path.join(root,file),'utf8')).functions
+     .filter(f => f.name === name).map(f => ({file, line:f.node.loc.start.line})));
 }
 function selectTests(changed,entries=index()){
- const modules=new Set(changed.filter(p=>p.startsWith('src/')));
- let added=true;
- while(added){added=false;for(const m of entries){if(!modules.has(m.file)&&m.requires.some(r=>r.startsWith('./')&&modules.has('src/'+r.slice(2).replace(/\.js$/,'')+'.js'))){modules.add(m.file);added=true;}}}
+ const files = new Set(entries.map(m => m.file));
+ const reverse = new Map();
+ for (const m of entries) {
+   for (const request of m.requires) {
+     const target = resolveLocal(m.file, request, files);
+     if (!target) continue;
+     if (!reverse.has(target)) reverse.set(target, []);
+     reverse.get(target).push(m.file);
+   }
+ }
+ const modules = new Set(changed.filter(file => files.has(file)));
+ // Set iteration visits newly added dependents once, including in cycles.
+ for (const file of modules) {
+   for (const dependent of reverse.get(file) || []) modules.add(dependent);
+ }
  return {candidateTests:[...new Set([...changed.filter(p=>/^tests\/.*\.js$/.test(p)),...entries.filter(m=>modules.has(m.file)).flatMap(m=>m.candidateTests)])].sort(),fullValidationRequired:true};
 }
 function nextTask(tasks,gameplayPaused=true){

@@ -55,9 +55,12 @@ jobs:
           done
 
       - name: Generate source index
+        id: index
+        continue-on-error: true
         working-directory: source
         run: |
-          node scripts/ai-code-index.js > "${{ runner.temp }}/code-index.json"
+          npm install --prefix "$RUNNER_TEMP/parser" --ignore-scripts --no-audit --no-fund --fetch-retries=1 acorn@8.15.0
+          NODE_PATH="$RUNNER_TEMP/parser/node_modules" node scripts/ai-code-index.js > "${{ runner.temp }}/code-index.json"
           git rev-parse HEAD > "${{ runner.temp }}/code-index.sha"
           git rev-parse HEAD:src HEAD:tests HEAD:scripts/ai-code-index.js > "${{ runner.temp }}/code-index.trees"
 
@@ -78,10 +81,13 @@ jobs:
           latest=$(find backups -maxdepth 1 -name '*.digest.json' | sort | tail -1)
           test -n "$latest"
           cp "$latest" latest-digest.json
-          cp "${{ runner.temp }}/code-index.json" code-index.json
-          cp "${{ runner.temp }}/code-index.sha" code-index.sha
-          cp "${{ runner.temp }}/code-index.trees" code-index.trees
-          git add backups latest-digest.json code-index.json code-index.sha code-index.trees
+          git add backups latest-digest.json
+          if [[ "${{ steps.index.outcome }}" == success ]]; then
+            cp "$RUNNER_TEMP"/code-index.{json,sha,trees} .
+            git add code-index.json code-index.sha code-index.trees
+          else
+            echo "::warning::Index unavailable. Retaining previous index and fingerprints."
+          fi
           if git diff --cached --quiet; then
             echo "No telemetry changes to commit."
           else

@@ -1,16 +1,9 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),acorn=require('acorn');
+const fs=require('node:fs'),path=require('node:path'),{inspect}=require('./ai-code-index');
 function extract(source,name){
- const ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'script',locations:true});
- const matches=[];
- function walk(n){if(!n||typeof n!=='object')return;
- if(n.type==='FunctionDeclaration'&&n.id?.name===name)matches.push(n);
- if(n.type==='VariableDeclarator'&&n.id?.name===name&&['ArrowFunctionExpression','FunctionExpression'].includes(n.init?.type))matches.push(n);
- if(n.type==='Property'&&!n.computed&&(n.key?.name===name||n.key?.value===name)&&['FunctionExpression','ArrowFunctionExpression'].includes(n.value?.type))matches.push(n);
- for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(walk);else if(v?.type)walk(v);}
- }
- walk(ast);
- return matches.map(n=>({start:n.loc.start.line,end:n.loc.end.line,source:source.slice(n.start,n.end)}));
+ return inspect(source).functions.filter(f => f.name === name).map(({node}) => ({
+   start: node.loc.start.line, end: node.loc.end.line, source: source.slice(node.start, node.end)
+ }));
 }
 function fromFile(file,name,root='.'){
  if(!/^src\/[\w.-]+\.js$/.test(file)||!/^[$\w]+$/.test(name))throw Error('Invalid source path or function name');
