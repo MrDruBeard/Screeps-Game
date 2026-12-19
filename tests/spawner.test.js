@@ -198,3 +198,17 @@ test('pre-container setup keeps one harvester per source and prioritises four bu
   assert.equal(plan.role, 'builder');
   assert.deepEqual(Array.from(plan.body), ['work', 'work', 'carry', 'move']);
 });
+
+ test('surplus builder expansion is bounded and reserve guarded', () => {
+  const spawner = loadSpawner();
+  const room = { memory: { economicPolicy: { state: 'surplus' } }, energyAvailable: 800, energyCapacityAvailable: 800, controller: { ticksToDowngrade: 9000 } };
+  const sites = [{ progressTotal: 20000, progress: 0 }];
+  assert.equal(spawner.workloadBuilderCount(sites, room), 3);
+  assert.equal(spawner.workloadBuilderCount([], room), 0);
+  assert.equal(spawner.workloadBuilderCount([{ progressTotal: 20000, progress: 19000 }], room), 2);
+  room.energyAvailable = 300;
+  assert.equal(spawner.workloadBuilderCount(sites, room), 2);
+  room.energyAvailable = 800;
+  room.controller.ticksToDowngrade = 2000;
+  assert.equal(spawner.workloadBuilderCount(sites, room), 2);
+});

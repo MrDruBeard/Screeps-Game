@@ -76,6 +76,16 @@ function builderCount(siteCount, sourceInfrastructureIncomplete) {
   if (sourceInfrastructureIncomplete) return 4;
   return siteCount >= 5 ? 3 : 2;
 }
+function workloadBuilderCount(sites, room) {
+  const baseline = builderCount(sites.length, false);
+  if (!baseline || !room.memory.economicPolicy ||
+      room.memory.economicPolicy.state !== 'surplus' ||
+      room.energyAvailable < room.energyCapacityAvailable * 0.8 ||
+      !room.controller || room.controller.ticksToDowngrade < 3000) return baseline;
+  const remaining = sites.reduce((sum, site) => sum +
+    Math.max(0, (site.progressTotal || 0) - (site.progress || 0)), 0);
+  return Math.max(baseline, Math.min(3, Math.ceil(remaining / 5000)));
+}
 function upgraderCount(sourceCount) { return Math.max(1, Math.min(2, sourceCount)); }
 
 function nextPlan(room, spawn, sources, containered, siteCount) {
@@ -113,7 +123,7 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
     .reduce((sum, h) => sum + h.body.filter(p => p.type === CARRY).length, 0);
   if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(available), memory: {},
     reason: 'Active hauler CARRY capacity ' + haveCarry + ' is below distance-based need ' + needCarry };
-  if (creepsOf(room, 'builder').filter(alive).length < builderCount(siteCount)) {
+  if (creepsOf(room, 'builder').filter(alive).length < (typeof room.find === 'function' ? workloadBuilderCount(room.find(FIND_CONSTRUCTION_SITES), room) : builderCount(siteCount))) {
     return { role: 'builder', body: bodyBuilder(available), memory: {},
       reason: 'Construction workload has ' + siteCount + ' site(s); builder coverage is below target' };
   }
@@ -245,5 +255,6 @@ module.exports = {
   bodyUpgrader,
   bodyBuilder,
   builderCount,
+  workloadBuilderCount,
   upgraderCount,
 };
