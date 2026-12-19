@@ -82,6 +82,16 @@ function calculateBudget(room) {
     reason = 'surplus-with-delivery-capacity';
   }
 
+  // Reserve part of the surplus upgrade allowance for active construction.
+  // Never reduce the existing baseline or emergency allowance.
+  if (share > UPGRADE_BASE_SHARE && room.controller &&
+      room.controller.ticksToDowngrade >= 3000 &&
+      room.find(FIND_CONSTRUCTION_SITES).some(site =>
+        site.progressTotal > site.progress)) {
+    share = Math.max(UPGRADE_BASE_SHARE, share / 2);
+    reason += '-construction-reserve';
+  }
+
   return {
     sourceCount,
     estimatedIncomePerTick,

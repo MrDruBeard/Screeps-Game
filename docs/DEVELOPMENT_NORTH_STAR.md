@@ -549,3 +549,6 @@ These entries describe the local prototype. Publishing the roadmap does not publ
 
 ### Adaptive construction workforce trial (2026-12-18)
 When established-room economic policy reports surplus, spawn energy is at least 80%, and controller downgrade time is at least 3000 ticks, remaining construction progress can raise the existing builder target to three (one per 5000 remaining progress, rounded up, bounded by existing baseline and three). Existing recovery, mining, hauling and starter infrastructure priorities remain unchanged. Initial thresholds are provisional; review actual construction throughput, reserve pressure and controller progress before further expansion. Regression validation passed at 0254775370a5c2f4f102bb851903d10153c9defc (run 50445290149); live verification pending.
+
+### Construction surplus allowance trial
+When unfinished construction exists and controller downgrade time is at least 3000 ticks, halve surplus controller upgrade allowance (20/40% becomes 10/20%). Preserve baseline and emergency tiers. This is an indirect reservation, not a guaranteed builder energy allocation; measure actual builder throughput and unused upgrade budget. Initial adaptive builder deployment snapshot passed live heartbeat/module checks. New trial validation pending.
