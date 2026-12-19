@@ -1,8 +1,9 @@
+# Owner decisions
+
 ## 2026-12-19 owner selection B / A / B+D / A
 
 Prioritize Cloudflare connectivity and Command Centre visualization before resuming gameplay changes. Diagnose and recommend fixes for approval only. Free services only, no payment details or purchases. Keep production access and audit gates in place.
 
-# Owner decisions
 Authoritative detailed historical choices: [colony growth](COLONY_GROWTH.md), [historical archive](archive/2026-12-19-north-star.md), and [historical strategy and 20 owner decisions](archive/storyboard-screeps-ai-development-handover.md). Preserve scope and exact choices; no blanket activation. Owner approved documentation overhaul and multiple-choice questions with recommendations, compact handoffs and unattended reversible work. New entries: date | question | choice | scope | evidence | supersedes.
 
 ## Active standing decisions
