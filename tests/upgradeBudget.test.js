@@ -13,6 +13,7 @@ const context = {
   Game: game,
   RESOURCE_ENERGY: 'energy',
   FIND_SOURCES: 'sources',
+  FIND_CONSTRUCTION_SITES: 'sites',
   FIND_MY_STRUCTURES: 'myStructures',
   FIND_DROPPED_RESOURCES: 'dropped',
   STRUCTURE_SPAWN: 'spawn',
@@ -203,4 +204,20 @@ test('the room-wide budget is selected once per tick and exposes its evidence', 
   assert.equal(summary.reason, 'surplus-and-delivery-saturated');
   assert.equal(summary.sourceContainerRatio, 1);
   assert.equal(summary.spent, 2);
+});
+
+ test('active construction reserves half of saturated upgrade allowance unless downgrade is near', () => {
+  const room = makeRoom(2, {
+    sourceContainers: [{ store: makeStore(4000, 4000) }],
+    structures: [{ structureType: 'spawn', store: makeStore(300, 300) }],
+  });
+  const find = room.find.bind(room);
+  room.find = type => type === 'sites' ? [{ progress: 0, progressTotal: 5000 }] : find(type);
+  room.controller.ticksToDowngrade = 9000;
+  assert.equal(budget.calculateBudget(room).budget, 4);
+  room.controller.ticksToDowngrade = 2000;
+  assert.equal(budget.calculateBudget(room).budget, 8);
+  room.controller.ticksToDowngrade = 9000;
+  room.energyAvailable = 100;
+  assert.equal(budget.calculateBudget(room).budget, 1);
 });
