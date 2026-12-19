@@ -45,6 +45,7 @@ Start with [AGENTS.md](../AGENTS.md) and the [current checkpoint](../STATUS.md).
 - [x] Enforce construction-site headroom, a hard maximum of 8 pending road sites globally, the room-level cap, and a maximum of 3 new road sites per 500 ticks.
 - [x] Keep construction decisions observable through candidate explanations, decision overlays, and bounded road outcome telemetry.
 - [x] Record bounded road-review and construction-decision events, including leading options, rejected/deferred reasons, selected sites, and construction-capacity limits.
+- [ ] Develop owner choice C: wider early planned road network, accounting for maintenance and economic capacity; preserve current live policy until approved activation.
 - [ ] Review completed-road and post-build traffic outcomes over time; direct travel-time and delivery-impact evidence is still needed.
 
 ### 1.4 Validate the benefit
@@ -242,7 +243,7 @@ Make population decisions understandable and measure whether they improve the ro
 - Improve extension placement and road connectivity.
 - Plan storage and tower positions with access and coverage in mind.
 - Introduce links when the room level and economy justify them.
-- Consider rampart protection and repair costs.
+- [ ] Develop owner choice B: complete terrain-aware wall perimeter with private rampart gates; account for construction and repair costs and preserve access.
 - Coordinate roads, containers, work positions, and future structure space.
 - Revisit layouts as the room develops, without destructive or wasteful replanning.
 
@@ -254,6 +255,7 @@ Make population decisions understandable and measure whether they improve the ro
 
 **Goal:** Expand only when the home room can support it, then operate remote rooms safely and efficiently.
 
+- [ ] Develop owner choice A: adjacent-room scouting and outpost recommendations only; defer new remote operations and mission activation.
 - Evaluate candidate rooms for sources, distance, route safety, and hostile activity.
 - Require a stable home-room economy before expansion.
 - Establish remote mining, hauling, and reservation operations as appropriate.
@@ -291,7 +293,7 @@ Make population decisions understandable and measure whether they improve the ro
 
 ## Implementation sequence
 
-Start with a trustworthy baseline. The initial sequence is P01 telemetry audit → P02 per-source flow → P03 idle diagnosis → P05 workforce forecasting → P07 reservation simulation. Check package dependencies and the rolling checkpoint before starting. Test recommendations against outcomes before requesting approval for any live change.
+Gameplay development resumed on 2026-12-19. Review current evidence, then prioritize scoped B/C/A increments (defensive perimeter, wider roads, advisory scouting). Preserve all live activation and deployment gates. Start with a trustworthy baseline. The initial sequence is P01 telemetry audit → P02 per-source flow → P03 idle diagnosis → P05 workforce forecasting → P07 reservation simulation. Check package dependencies and the rolling checkpoint before starting. Test recommendations against outcomes before requesting approval for any live change.
 
 
 ## Miscellaneous / Dashboard
