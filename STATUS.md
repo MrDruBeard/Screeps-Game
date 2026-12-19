@@ -1,10 +1,8 @@
 # Current checkpoint
-Next: review the local Worker results and keep hosting off. Node 20 passed 288 tests including Worker regressions. Before any cloud trial, agree on authenticated access, private auditing, digest delivery and deployment scope. No production identity or live API connection has been tested.
+2026-12-19 23:30 UTC · docs/bridge-read-verification · tested main dc49d683e939c3ea2035f97c10f81700cc745023 (#180). Next, choose GitHub on-demand reads or approve a separate authenticated hosting trial. Keep hosting off pending identity, private audit, digest delivery and deployment decisions.
 
-2026-12-19 UTC · feature/cloudflare-local-digest · evidence baseline main f1e9c2dc7549e53318258a30a4b56bd717752d88 (#178). #177 merged d9f5f25, main 50549603276 passed. #178 main 50549696752 passed. Combined Node 20 suite 284 passed. No bot or Pages trigger for either feature. #179 Pages 50549091782 published the roadmap. #160 superseded.
+For an on-demand read resolve telemetry-data HEAD in the authenticated GitHub connector, fetch only latest-digest.json pinned to that SHA, and supply its text through scripts/bridge-core.js backup callback. Re-resolve for a new snapshot. See docs/READ_BRIDGE.md. This session verified the manual connector path, not an unattended poller, hosted MCP or direct Screeps API.
 
-Owner approved automatic merges of validated, approved features subject to required reviews and checks. Never merge across an unauthorized upload boundary. Cloudflare option A is local only. See docs/READ_BRIDGE.md and docs/DECISIONS.md.
-
-Archive ac0c8955358c11cb29540bf874a4c15655808d1e, shard3 22:37 UTC, heartbeat 84973195, zero consecutive failures and telemetry errors. Local Miniflare replay passed 30/30 room reads. No hosted CPU or latency claim. Offline perimeter proposals remain inactive.
+Archive b0a3ffb5c99a84de90a48cee0e51ef6de3878ee3 captured 23:05:53 UTC, shard3 tick 84973622, complete, zero consecutive failures and telemetry errors. Local Node 24 returned all six queries from one cached read and rejected unauthorized access with a test authorizer. Two pinned digests with simulated cache expiry advanced from stale tick 84973195 to 84973622. No full suite rerun for this checkpoint. #181 and #183 validation passed, independent review and publication gates remain. #182 separate, #160 superseded. No deployment, gameplay or credential changes.
 
 Screeps-Game is the sole active repository. Gameplay development resumed by explicit owner request. Live activation and uploads remain approval-gated. The deployed bot and scheduled backups should continue.
