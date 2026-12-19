@@ -59,6 +59,7 @@ jobs:
         run: |
           node scripts/ai-code-index.js > "${{ runner.temp }}/code-index.json"
           git rev-parse HEAD > "${{ runner.temp }}/code-index.sha"
+          git rev-parse HEAD:src HEAD:tests > "${{ runner.temp }}/code-index.trees"
 
       - name: Check out telemetry archive branch
         uses: actions/checkout@v4
@@ -79,7 +80,8 @@ jobs:
           cp "$latest" latest-digest.json
           cp "${{ runner.temp }}/code-index.json" code-index.json
           cp "${{ runner.temp }}/code-index.sha" code-index.sha
-          git add backups latest-digest.json code-index.json code-index.sha
+          cp "${{ runner.temp }}/code-index.trees" code-index.trees
+          git add backups latest-digest.json code-index.json code-index.sha code-index.trees
           if git diff --cached --quiet; then
             echo "No telemetry changes to commit."
           else

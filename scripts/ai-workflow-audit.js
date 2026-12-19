@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const {index}=require('./ai-code-index');
-function freshness({head,indexSha,capturedAt,now=Date.now(),maxAgeMs=45*60000}){
+function freshness({head,indexSha,sourceTrees,indexTrees,capturedAt,now=Date.now(),maxAgeMs=45*60000}){
  const age=now-Date.parse(capturedAt);
- return {indexCurrent:!!head&&head===indexSha?.trim(),telemetryCurrent:Number.isFinite(age)&&age>=0&&age<=maxAgeMs,ageMs:Number.isFinite(age)?age:null};
+ return {indexCurrent:sourceTrees&&indexTrees?sourceTrees.trim()===indexTrees.trim():!!head&&head===indexSha?.trim(),telemetryCurrent:Number.isFinite(age)&&age>=0&&age<=maxAgeMs,ageMs:Number.isFinite(age)?age:null};
 }
 function excerpt(file,start,end,root='.'){
  if(!/^src\/[\w.-]+\.js$/.test(file)||!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end-start>=250)throw Error('Require source file and bounded line range');
