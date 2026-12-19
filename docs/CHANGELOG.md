@@ -8,3 +8,5 @@ Historical entries through #147: [immutable baseline archive](archive/2026-12-19
 - 2026-12-19 | #165 | [Dependency selection and local benchmarks](AI_EFFICIENCY.md). #164 validation and benchmark publication verified. Main validation 50530968233 and Pages 50531067232 passed. Verified archive and 22 published cases. Resume benchmark accepts a completed queue.
 
 - 2026-12-19 | ai/static-vm-discovery | [Six missing VM test links](AI_EFFICIENCY.md#vm-test-discovery) recovered. Roadmap points to STATUS. #166 main validation and Pages passed. Verify regenerated index after merge.
+
+- 2026-12-19 | ai/explicit-vm-fixture | Both builder and utils now select container maintenance. Skip VM path collection while indexing source modules. #167 validation, backup index and Pages verified in [STATUS](../STATUS.md).

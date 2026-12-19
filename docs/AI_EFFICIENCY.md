@@ -53,4 +53,6 @@ Use `node scripts/ai-workflow-audit.js tests src/diagnostics.js` for candidates 
 ## VM test discovery
 On the #166 tree, 14 literal joins in VM tests represented 13 distinct source/test pairs. The index found 7 before and 13 after (+198 bytes). Run `node scripts/ai-workflow-audit.js tests src/reporter.js` to see both newly linked tests. Candidate counts also rose for main (2 → 3), role.builder (0 → 1) and role.hauler (0 → 2).
 
-The parser accepts literal `path.join(__dirname, '..', 'src', 'file.js')` and combined segments such as `'../src/file.js'` for indexed files. It never evaluates test code. A path hint can be unused or shadowed. Two loaders in container-maintenance and telemetryResilience build dynamic names and remain outside this rule. Always run full Node 20 validation.
+The parser accepts literal `path.join(__dirname, '..', 'src', 'file.js')` and combined segments such as `'../src/file.js'` for indexed files. It never evaluates test code. A path hint can be unused or shadowed. Always run full Node 20 validation.
+
+On #167, neither utils nor role.builder selected container-maintenance. Declaring its two paths explicitly preserves VM load order and adds this test to each list (9 → 10 and 1 → 2). The remaining dynamic loader in telemetryResilience already appears for both utils and upgradeBudget through reverse dependencies. Recheck when those dependencies change.
