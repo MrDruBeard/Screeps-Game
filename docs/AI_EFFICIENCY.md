@@ -46,6 +46,6 @@ Run `node scripts/ai-scenario-benchmark.js` from the root after installing depen
 | Telemetry digest function | 1069 → 881 | 2 → 2 | 117 → 122 |
 | Resume with instructions, checkpoint and next approved task | 4180 → 3914 | 4 → 2 | 350 → 339 |
 
-Measured savings total 10,003 bytes. At a rough four bytes per token this suggests about 2,500 fewer input tokens. Connector traffic, agent reasoning and billed credits were not measured. Resume payloads change with STATUS.
+Measured savings total 10,003 bytes. At a rough four bytes per token this suggests about 2,500 fewer input tokens. Connector traffic, agent reasoning and billed credits were not measured. Resume payloads change with STATUS and queue state. An empty approved queue returns null.
 
 Use `node scripts/ai-workflow-audit.js tests src/diagnostics.js` for candidates (zero before, five after). Static literal requires and filename hints can miss VM loaders, dynamic calls and renamed or deleted files. Bare source names assume Screeps resolves matching top-level modules. Always run full validation. If parser installation or indexing fails, the backup retains the previous fingerprints. Verify freshness before use.

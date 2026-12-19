@@ -5,4 +5,4 @@ Historical entries through #147: [immutable baseline archive](archive/2026-12-19
 
 - #153–156: context automation, workflow audit and three-fingerprint freshness verified; published fingerprints matched main. #157 parser-backed extraction merged and main validation passed. #158 read-only efficiency report merged; Pages verification pending. Gameplay remains paused.
 
-- 2026-12-19 | ai/dependency-discovery | [Dependency selection and local benchmarks](AI_EFFICIENCY.md). #164 validation and benchmark publication verified. Check branch CI, archive and Pages on merge.
+- 2026-12-19 | #165 | [Dependency selection and local benchmarks](AI_EFFICIENCY.md). #164 validation and benchmark publication verified. Main validation 50530968233 and Pages 50531067232 passed. Verified archive and 22 published cases. Resume benchmark accepts a completed queue.
