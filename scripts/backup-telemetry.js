@@ -339,6 +339,49 @@ async function fetchWorldTick(fetchImpl = fetch) {
   return result.time;
 }
 
+function compareModules(modules, sourceDir = path.join(__dirname, '..', 'src')) {
+  if (!modules || typeof modules !== 'object' || Array.isArray(modules)) return 'unknown';
+  try {
+    const files = fs.readdirSync(sourceDir).filter(file => file.endsWith('.js'));
+    if (!files.includes('main.js')) return 'unknown';
+    if (Object.keys(modules).length !== files.length) return 'mismatch';
+    return files.every(file => modules[path.basename(file, '.js')] ===
+      fs.readFileSync(path.join(sourceDir, file), 'utf8')) ? 'match' : 'mismatch';
+  } catch (_) {
+    return 'unknown';
+  }
+}
+
+// Only retain the comparison. Never log branch names, modules, credentials or error bodies.
+async function checkActiveBranch(token, target, fetchImpl = fetch, checks = {}) {
+  try {
+    const response = await fetchImpl('https://screeps.com/api/user/code?branch=%24activeWorld', {
+      method: 'GET', redirect: 'error', headers: { 'X-Token': token, Accept: 'application/json' },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return 'unknown';
+    const data = await response.json();
+    if (data?.ok !== 1 || typeof data.branch !== 'string' || !data.branch.trim() ||
+        data.branch.startsWith('$')) return 'unknown';
+    checks.moduleCheck = compareModules(data.modules);
+    return data.branch === target ? 'match' : 'mismatch';
+  } catch (_) {
+    return 'unknown';
+  }
+}
+
+// The Memory and clock reads are sequential. Small offsets alone cannot diagnose a stall.
+function runtimeWarnings(summary) {
+  const warnings = [];
+  if (summary.moduleCheck === 'mismatch') warnings.push('runtime-code-mismatch');
+  if (summary.activeBranchCheck === 'mismatch') warnings.push('active-branch-mismatch');
+  if (summary.runtimeHeartbeat?.consecutiveFailures > 0) warnings.push('loop-failures');
+  if (summary.freshness.rooms.some(room => room.frameLagTicks > 10)) warnings.push('frame-lag');
+  if (!summary.freshness.rooms.length || summary.freshness.rooms.some(room => room.frameLagTicks === null))
+    warnings.push('freshness-unknown');
+  return warnings;
+}
+
 async function runBackup(options = {}) {
   const token = options.token || process.env.SCREEPS_TOKEN;
   if (!token) throw new Error('Missing SCREEPS_TOKEN secret');
@@ -353,6 +396,10 @@ async function runBackup(options = {}) {
     catch (_) { console.warn('Telemetry freshness: independent game clock unavailable'); }
   }
   summary.freshness = assessFreshness(summary, worldTick);
+  summary.moduleCheck = 'unknown';
+  summary.activeBranchCheck = options.payload ? 'unknown' :
+    await checkActiveBranch(token, process.env.SCREEPS_BRANCH || 'default', options.fetchImpl, summary);
+  summary.runtimeWarnings = runtimeWarnings(summary);
   const encrypted = encryptSnapshot(decoded.compressed, key);
   const outputDir = options.outputDir || process.env.TELEMETRY_OUTPUT_DIR || path.join(process.cwd(), 'telemetry-export');
   const stamp = capturedAt.replace(/[:.]/g, '-');
@@ -384,6 +431,9 @@ async function main(argv) {
   console.log('Backed up Screeps Memory:', result.archiveName);
   console.log('Wrote summary:', result.summaryName);
   console.log('Telemetry freshness:', JSON.stringify(result.summary.freshness));
+  console.log('Active world branch vs upload target:', result.summary.activeBranchCheck);
+  if (result.summary.activeBranchCheck === 'unknown') console.warn('::warning::Active branch unavailable');
+  for (const warning of result.summary.runtimeWarnings) console.warn('::warning::Screeps telemetry ' + warning);
   console.log('Rooms:', result.summary.roomCount, '| creep memory entries:', result.summary.creepMemoryCount);
 }
 
@@ -396,5 +446,5 @@ if (require.main === module) {
 
 module.exports = {
   decodeMemoryResponse, parseEncryptionKey, encryptSnapshot, decryptSnapshot,
-  buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
+  compareModules, checkActiveBranch, runtimeWarnings, buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
 };

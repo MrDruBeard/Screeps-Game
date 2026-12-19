@@ -523,3 +523,10 @@ These entries describe the local prototype. Publishing the roadmap does not publ
 ### Bot deployment scope — 2026-12-18
 
 - [x] Restrict automatic bot uploads to changes matching the uploader's top-level `src/*.js` modules. Preserve manual dispatch, validation and independent Pages publishing. AGENTS.md already skipped bot uploads. Tests, tools and configuration alone now skip them too. Verify publication in the linked release runs before treating a change as live.
+
+### P01 archive diagnostics — 2026-12-18
+
+- [x] Verify deployment filtering in #116. Main validation 50419673450 and Pages 50419673394 passed without a bot upload.
+- [x] Add a read-only active World branch comparison and bounded archive warnings outside the game loop. Capture 50417928535 showed a 383-tick lag after recovery. Recheck the release snapshot before diagnosing another outage. No gameplay changes or automatic recovery.
+- [x] Link the World API and document the external read-only checks, authentication boundaries and deployment target in AGENTS.md.
+- [x] Owner disabled repository sync after the editor showed root files and a blank main. Rerunning validated deployment 50411379340 restored a successful heartbeat at 84953052 with one tick of lag. Compare the full module set and contents during backups to catch same-branch replacement. The cause remains unconfirmed.
