@@ -6,6 +6,7 @@ function extract(source,name){
  function walk(n){if(!n||typeof n!=='object')return;
  if(n.type==='FunctionDeclaration'&&n.id?.name===name)matches.push(n);
  if(n.type==='VariableDeclarator'&&n.id?.name===name&&['ArrowFunctionExpression','FunctionExpression'].includes(n.init?.type))matches.push(n);
+ if(n.type==='Property'&&!n.computed&&(n.key?.name===name||n.key?.value===name)&&['FunctionExpression','ArrowFunctionExpression'].includes(n.value?.type))matches.push(n);
  for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(walk);else if(v?.type)walk(v);}
  }
  walk(ast);

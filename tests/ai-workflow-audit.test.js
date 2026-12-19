@@ -6,3 +6,5 @@ test('bounded excerpts reject traversal',()=>assert.throws(()=>excerpt('../AGENT
 test('test selection includes reverse dependencies and retains full validation',()=>{const r=selectTests(['src/a.js'],[{file:'src/a.js',requires:[],candidateTests:['a']},{file:'src/b.js',requires:['./a'],candidateTests:['b']}]);assert.deepEqual(r.candidateTests,['a','b']);assert.equal(r.fullValidationRequired,true);});
 test('task queue respects pause and explicit approval',()=>{assert.equal(nextTask([{id:'a',category:'gameplay',approved:true,state:'ready',priority:1},{id:'b',category:'efficiency',approved:false,state:'ready',priority:2}]),null);});
 test('audit and benchmark report actual repository metrics',()=>{assert.ok(audit().withinBudget);assert.ok(benchmark().modules>0);});
+
+test('current instructions preserve live operation and single repository policy',()=>{const r=audit();assert.equal(r.pauseRecorded,true);assert.equal(r.singleRepository,true);assert.equal(r.liveOperationRecorded,true);});
