@@ -31,7 +31,7 @@ function preflight(run = command, read = p => fs.readFileSync(p,'utf8'), offline
   const digest = parse(archiveFile('latest-digest.json'));
   const openPRs = parse(gh('pr','list','--repo',repo,'--limit','20','--json','number,headRefName,isDraft'));
   const runs = remoteMain ? parse(gh('run','list','--repo',repo,'--commit',remoteMain,
-    '--limit','10','--json','databaseId,workflowName,status,conclusion,event')) : null;
+    '--limit','10','--json','databaseId,workflowName,status,conclusion,event,headSha,createdAt')) : null;
   return {head, branch:git('branch','--show-current'), dirty:git('status','--porcelain'),
     remoteMain, openPRs, status, baseline, changes, digest, archive, sourceTrees, indexTrees, indexSha, runs,
     indexDirty:git('status','--porcelain','--','src','tests','scripts/ai-code-index.js')};

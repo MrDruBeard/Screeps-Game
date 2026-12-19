@@ -59,7 +59,7 @@ On #167, neither utils nor role.builder selected container-maintenance. Declarin
 
 ## Selective delegation
 
-Use direct tools for lookups and simple checks. Prefer 6.3 Low for coordination and ordinary work. Delegate a self-contained routine task to 6.2 Instant when available and likely to save repeated reading or effort. Reserve 6.3 Medium for complex debugging, architecture and consequential decisions. Ask before exceeding medium. Respect host permissions and available controls. Never assume an exact model mapping, free usage or a parent model switch.
+Use direct tools for lookups and simple checks. Prefer 6.3 Low for coordination and ordinary work. Delegate a self-contained routine task to 6.2 Instant when available and likely to save repeated reading or effort. The owner means Plus Instant specifically by “6.2”. If that mapping is unverified, use direct tools or ask before substituting a worker. Reserve 6.3 Medium for complex debugging, architecture and consequential decisions. Ask before exceeding medium. Respect host permissions and available controls. Never assume an exact model mapping, free usage or a parent model switch.
 
 Give one worker the revision, scope, files it owns, constraints and acceptance checks. Request a short result with evidence and limitations. Review the diff and verify consequential claims. Avoid repeating discovery. Report meaningful checkpoints. Ask the owner about uncertain trade-offs using grouped multiple-choice options with a recommendation and safe default. Keep mandatory approvals and full validation.
 

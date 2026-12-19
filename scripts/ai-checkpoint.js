@@ -17,7 +17,20 @@ function checkpoint(p, next, blockers, details = {}) {
     note:'Draft only. Verify approvals, validation and deployment separately. Never overwrite STATUS automatically.'};
 }
 
+// Pages runs triggered by backups can supersede the push deployment.
+function pagesEvidence(runs, sha) {
+  const pages = (runs || []).filter(r => sha && r.headSha === sha &&
+    r.workflowName === 'Deploy telemetry dashboard to GitHub Pages' &&
+    ['push','workflow_run'].includes(r.event))
+    .sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.databaseId - a.databaseId);
+  const latest = pages[0];
+  const superseded = latest?.conclusion === 'success'
+    ? pages.slice(1).filter(r => r.conclusion === 'cancelled').map(r => r.databaseId) : [];
+  return {latest:latest?.databaseId ?? null, conclusion:latest?.conclusion ?? null, superseded};
+}
+
 function resume(p, tasks, now = Date.now()) {
+  const pages = pagesEvidence(p.runs, p.remoteMain);
   const evidence = freshness({...p, capturedAt:p.digest?.capturedAt, now});
   const clean = p.indexDirty === '';
   const baseline = p.baseline;
@@ -31,14 +44,14 @@ function resume(p, tasks, now = Date.now()) {
   if (!baseline || baseline !== p.head) verify.push('Compare STATUS evidence with HEAD before reusing it.');
   if (!Array.isArray(p.openPRs)) verify.push('Check open PRs.');
   if (!p.runs?.some(r => r.workflowName === 'Validate Screeps code' && r.conclusion === 'success') ||
-      p.runs.some(r => r.conclusion !== 'success')) verify.push('Check main validation and deployments.');
+      p.runs.some(r => r.conclusion !== 'success' && !pages.superseded.includes(r.databaseId))) verify.push('Check main validation and deployments.');
   if (!clean || !evidence.sourceCurrent) verify.push('Use local source or rebuild the index.');
   else if (!evidence.testCandidatesCurrent) verify.push('Refresh test candidates locally.');
   if (!evidence.telemetryCurrent) verify.push('Refresh telemetry before live claims.');
   return {
     head:p.head, branch:p.branch, remoteMain:p.remoteMain, baseline,
     changedSinceBaseline:changedFiles && {count:changedFiles.length, files:changedFiles.slice(0,12)},
-    openPRs:p.openPRs, mainRuns:p.runs, archive:p.archive,
+    openPRs:p.openPRs, mainRuns:p.runs, pages, archive:p.archive,
     indexForLocalHead:{changed:evidence.changed, source:clean && evidence.sourceCurrent,
       tests:clean && evidence.testCandidatesCurrent},
     telemetry:{capturedAt:p.digest?.capturedAt ?? null, tick:p.digest?.heartbeat?.tick ?? null,
@@ -60,4 +73,4 @@ if (require.main === module) {
     console.log(JSON.stringify(checkpoint(preflight(), first, second, details)));
   }
 }
-module.exports = {checkpoint, resume};
+module.exports = {checkpoint, resume, pagesEvidence};
