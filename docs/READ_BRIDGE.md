@@ -33,3 +33,22 @@ a new trigger and authenticated write/dispatch capability, introduce queue delay
 and need a private response channel. Workers Free could serve on-demand reads
 but requires authorization, authentication and a measured 10 ms CPU budget.
 Neither cloud path has been benchmarked. No live connection established.
+
+## Cloudflare Worker local replay
+
+Use Node 20 and install miniflare@3.20250718.3 in an isolated tools directory.
+Set NODE_PATH to that directory's node_modules. From the repository root run
+`node worker/replay.cjs ARCHIVE_SHA` with the full local telemetry-data commit.
+The harness reads only latest-digest.json. Miniflare binds loopback, blocks
+outbound fetches and supplies a mock authorization decision. It checks denied
+access, unsupported requests and 30 room reads, then disposes the runtime.
+No Wrangler deployment config, credentials, account or cloud resources needed.
+
+GET /v1/health, /v1/errors, /v1/freshness and /v1/{room,economy,defense}/W19N23
+share the bridge core. Requests outside the local harness are disabled by
+default. Never deploy the mock. Production would require a verified identity
+bound to each request, audit logging, quotas and an approved digest source.
+
+Archive ac0c8955358c11cb29540bf874a4c15655808d1e, Windows Node 20, local
+Miniflare 30/30 room reads, p50 2.91 ms and p95 4.08 ms. Local elapsed time
+includes the emulator, not a measurement of Workers CPU or network latency.
