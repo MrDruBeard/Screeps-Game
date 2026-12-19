@@ -1415,6 +1415,17 @@ function flowPanels(room){
    (forecast.review==='check-delivery-demand'?'<p>Check delivery space and reachable targets before adding haulers.</p>':'')+
    '<small>Assumes current spawns finish and expiring creeps leave. Route-based demand is still unknown.</small></section>';
  }
+ const trips=room.haulJourneys, review=room.surplusReview;
+ if(trips?.version===1&&Array.isArray(trips.routes)){
+   result+='<section class="panel wide"><h3>Hauling journeys</h3><p>'+number(trips.firstDeliveries)+' first deliveries · '+number(trips.outwardWaiting)+' of '+number(trips.outwardTicks)+' outbound ticks without a destination · '+number(trips.interrupted)+' incomplete cycles</p>'+
+    (trips.routes.length?trips.routes.map(r=>'<p><b>'+label(r.from)+' → '+label(r.to)+'</b> · '+number(r.capacity)+' capacity · '+number(r.count)+' cycles · median '+number(r.medianTicks)+' ticks · p90 '+number(r.p90Ticks)+' ticks<br>'+number(r.moved)+' moves · '+number(r.waiting)+' waiting · '+number(r.fatigued)+' fatigued · '+number(r.stationary)+' stationary travel ticks</p>').join(''):'<small>No complete pickup-to-pickup cycle in this recording.</small>')+'</section>';
+ }
+ if(review?.version===1){
+   const suggestion=review.review==='review-builders'?'Check builder availability before adding upgrade capacity.':
+     review.review==='trial-upgrader-work'?'Consider testing one additional upgrader WORK part within the current budget.':
+     review.review==='protect-controller'?'Review controller downgrade risk first.':'No staffing change suggested.';
+   result+='<section class="panel wide"><h3>Surplus review · advisory</h3><p>'+suggestion+'</p><small>Unfinished construction · '+number(review.backlog)+' progress units. No spawn orders issued by this report.</small></section>';
+ }
  return result;
 }
 function insights(){

@@ -378,6 +378,13 @@ function buildSummary(memory, capturedAt, compressed) {
     }
     try { room.workforceForecast = require('./workforce-forecast').forecast(room); }
     catch (_) { room.workforceForecast = null; }
+    try {
+      const { journeys, surplus } = require('./route-review');
+      room.haulJourneys = journeys(room.layout?.creepFrames);
+      room.surplusReview = Array.isArray(memory.rooms[room.room].layout?.sites) ? surplus(room) : null;
+    } catch (_) {
+      room.haulJourneys = room.surplusReview = null;
+    }
   }
   return {
     schemaVersion: 2,

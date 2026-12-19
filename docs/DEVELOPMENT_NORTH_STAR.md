@@ -155,6 +155,11 @@ Recover from common economic stalls without permanently overreacting to short-li
 - [ ] Exit recovery gradually when delivery and production indicators recover; use hysteresis to prevent oscillation.
 - [ ] Report the trigger, suspected cause, selected recovery action, and the evidence that recovery has succeeded.
 
+### 2.7.1 Surplus and route review · 2026-12-18
+
+- [~] P04/P05 shadow evidence. Two historical complete cycles took 218 and 183 ticks including 180 and 152 ticks without delivery targets. Compare confirmed cargo changes, movement, fatigue and waiting in the collector. More trips, terrain, road coverage and source-level attribution remain open.
+- [x] Report construction backlog and flag a possible one-WORK upgrader trial only after sustained surplus with headroom. No gameplay activation. P05 #121 validated with 135 tests and matching modules in archive 50442424931.
+
 ### 2.8 Spawn scheduling, body sizing, and replacement planning
 
 - [~] P05 · 2026-12-18. First archive-only turnover scenario. Four disjoint 200-tick windows ending 84954343, 84954843, 84955443 and 84956143 showed full source containers at capture and 85–93% of hauler ticks loaded without a delivery target. Compare expiring and spawning parts separately. Keep measured hauling need unknown until route cycles are available. Remaining work includes P04 travel evidence, regeneration and boost adjustments, builder backlog and retrospective accuracy. No gameplay activation.

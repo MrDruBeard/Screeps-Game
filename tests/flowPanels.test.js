@@ -32,3 +32,10 @@ test('turnover scenario separates unknown waits from observed zero',()=>{
  forecast.loadedWaitShare=0;
  assert.match(panel({workforceForecast:forecast}),/target · 0.0%/);
 });
+
+test('journeys and surplus use evidence labels and handle incomplete cycles',()=>{
+ const out=panel({haulJourneys:{version:1,routes:[]},surplusReview:{version:1,review:'trial-upgrader-work',backlog:0}});
+ assert.match(out,/No complete pickup/);
+ assert.match(out,/one additional upgrader WORK/);
+ assert.match(out,/No spawn orders/);
+});
