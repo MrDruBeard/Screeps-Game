@@ -245,6 +245,7 @@ Make population decisions understandable and measure whether they improve the ro
 - Introduce links when the room level and economy justify them.
 - [x] Exercise offline read-only queries against a pinned GitHub digest and benchmark local retrieval (#177).
 - [x] Replay the offline perimeter planner and check gate reachability on W19N23 layouts (#178).
+- [x] Test a local Cloudflare Worker with a pinned compact GitHub digest and mock access checks.
 - [ ] Verify client-independent, read-only development bridge against GitHub telemetry before live integration.
 - [ ] Develop owner choice B: complete terrain-aware wall perimeter with private rampart gates; account for construction and repair costs and preserve access.
 - Coordinate roads, containers, work positions, and future structure space.

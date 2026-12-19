@@ -4,7 +4,7 @@ Read this file and [STATUS.md](STATUS.md) first. Use the [resume command](docs/S
 
 ## Work cycle
 - Select the next scoped task from STATUS and the [roadmap](docs/ROADMAP.md). Measure first; keep CPU and Memory bounded; preserve stored data and live stability. Prefer adaptive, reversible, tested changes.
-- Routine work within standing approval may proceed unattended. Gameplay changes require explicit scoped owner approval; dashboard work requires scoped authorization. Never extend an expedition, claim or spending approval by inference.
+- Implement approved features and merge their validated heads after required checks and reviews without repeat owner confirmation. Hold any merge that would trigger an unapproved upload. Gameplay changes require explicit scoped owner approval; dashboard work requires scoped authorization. Never extend an expedition, claim or spending approval by inference.
 - When input matters, including uncertain trade-offs between valid options, batch independent questions with A–D options, recommended choice, trade-offs and safe default. Record answers in DECISIONS; do not ask again unless circumstances materially change. If unattended, continue independent reversible work; defer unapproved activation.
 - Work on a feature branch; add regression tests. Update relevant records once, link evidence instead of copying it. Keep the canonical roadmap checklist current for dashboard publication.
 - Use the [readiness checklist](docs/GAMEPLAY_READINESS.md) for gameplay audits. Follow [RUNBOOK](docs/RUNBOOK.md) for validation, merge authorization, deployment and recovery. Never claim live verification from a merge alone.

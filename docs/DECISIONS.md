@@ -38,3 +38,7 @@ Feasibility review (2026-12-19): [OpenAI custom MCP requirements](https://help.o
 ## Client independence and merge authority — 2026-12-19
 - Owner instruction | Preserve a client-independent query core. Start with existing authenticated GitHub access to telemetry, retain backup fallback, and support authenticated MCP separately. Installed Codex CLI advertises Streamable HTTP and bearer environment variables. Account eligibility and live connectivity remain unverified. No new hosting, credentials or commands authorized.
 - Owner selection | #175 and subsequent validated documentation-only PRs may merge subject to required checks and reviews. No extension to code, workflow or deployment permissions.
+
+## Standing authority for approved features — 2026-12-19
+- Owner instruction | Implement already approved features and merge the validated head without repeat owner confirmation once required checks and reviews pass. Includes #177 and #178. Supersedes the documentation-only limitation for approved features. Maintain feature branches, PRs, post-merge verification and scoped approvals. If a merge would trigger an unauthorized gameplay upload, hold it until that upload is authorized. No new paid service, credentials, live commands, remote missions or deployment rights.
+- Owner option A | Build and test a local Cloudflare Worker against the compact GitHub digest. Keep deployment, credentials, paid services and live access off.
