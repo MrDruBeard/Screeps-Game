@@ -38,13 +38,15 @@ module.exports = {
     if (creep.spawning) return;
     const working = utils.updateWorking(creep);
     const sites = creep.room.find(FIND_CONSTRUCTION_SITES);
-    const target = utils.maintenanceTarget(creep.room, creep.memory.repairContainer);
+    const buildingContainer = sites.some(s => s.structureType === STRUCTURE_CONTAINER);
+    const target = !buildingContainer && creep.memory &&
+      utils.maintenanceTarget(creep.room, creep.memory.repairContainer);
     const urgent = target && target.hits / target.hitsMax <= 0.10;
-    if (target && (!sites.length || (urgent && !sites.some(s => s.structureType === STRUCTURE_CONTAINER)))) {
+    if (target && (!sites.length || urgent)) {
       maintain(creep, target, working);
       return;
     }
-    if (!target) delete creep.memory.repairContainer;
+    if (!buildingContainer && !target && creep.memory) delete creep.memory.repairContainer;
     if (working) {
       // Source containers unlock stationary mining and efficient hauling; finish them first.
       const preferred = prioritySites(sites);
