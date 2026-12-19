@@ -83,3 +83,19 @@ test('advisory batch requires repeated surplus and available slots, gates first'
   assert.deepEqual(p.batch.slice(0,2),p.stages[0]);
   assert.equal(plan(l,{surplusWindows:3,spareSites:1}).batch.length,1);
 });
+test('worker on natural wall fails closed even with surplus',()=>{
+  const l=layout(), map=[...l.terrainMap];
+  map[index(l.creeps[0])]='1';
+  l.terrainMap=map.join('');
+  const p=plan(l,{surplusWindows:2,spareSites:3});
+  assert.equal(p.status,'blocked');
+  assert.deepEqual(p.batch,[]);
+});
+test('any worker on wall blocks while swamp remains walkable',()=>{
+  const l=layout(), map=[...l.terrainMap];
+  l.creeps.push(tile(27,25));
+  map[index(l.creeps[1])]='1'; l.terrainMap=map.join('');
+  assert.equal(plan(l).reason,'worker on wall terrain');
+  map[index(l.creeps[1])]='2'; l.terrainMap=map.join('');
+  assert.equal(plan(l).status,'proposal');
+});

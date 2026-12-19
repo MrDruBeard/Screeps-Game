@@ -8,3 +8,5 @@ Owner approved automatic merges of validated, approved features subject to requi
 Archive ac0c8955358c11cb29540bf874a4c15655808d1e, shard3 22:37 UTC, heartbeat 84973195, zero consecutive failures and telemetry errors. Local Miniflare replay passed 30/30 room reads. No hosted CPU or latency claim. Offline perimeter proposals remain inactive.
 
 Screeps-Game is the sole active repository. Gameplay development resumed by explicit owner request. Live activation and uploads remain approval-gated. The deployed bot and scheduled backups should continue.
+
+2026-12-19 UTC - feature/perimeter-worker-validation (local, based on dc49d68): reported workers on natural wall terrain now block the offline proposal and its batch. Local Node 24 validation passed 290 tests; the temporary LF workaround for deploy.yml was restored. Node 20 CI and independent review are pending. No gameplay activation or upload.
