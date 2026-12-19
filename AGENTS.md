@@ -1,6 +1,6 @@
 # Screeps agent instructions
 
-Read this file and [STATUS.md](STATUS.md) first. Check main SHA and open PRs; reconcile stale status before edits. Treat STATUS evidence SHA as a verified baseline, not necessarily current HEAD; compare intervening files and validation before deciding whether evidence remains applicable. Never treat successful CI as live verification. Read only relevant sections of the linked records. Latest explicit owner instructions take precedence over project rules, then standing decisions, current status, roadmap and historical evidence, subject to platform constraints. Never infer new approval from history.
+Read this file and [STATUS.md](STATUS.md) first. Use the [resume command](docs/START_CHAT.md) for fresh chats. Check main SHA and open PRs; reconcile stale status before edits. Treat STATUS evidence SHA as a verified baseline, not necessarily current HEAD; compare intervening files and validation before deciding whether evidence remains applicable. Never treat successful CI as live verification. Read only relevant sections of the linked records. Latest explicit owner instructions take precedence over project rules, then standing decisions, current status, roadmap and historical evidence, subject to platform constraints. Never infer new approval from history.
 
 ## Work cycle
 - Select the next scoped task from STATUS and the [roadmap](docs/ROADMAP.md). Measure first; keep CPU and Memory bounded; preserve stored data and live stability. Prefer adaptive, reversible, tested changes.

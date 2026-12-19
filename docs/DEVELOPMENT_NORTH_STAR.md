@@ -298,6 +298,7 @@ Start with a trustworthy baseline. The initial sequence is P01 telemetry audit â
 - [x] Index Screeps dependencies and parser-supported functions, recommend regression tests and [measure local retrieval scenarios](AI_EFFICIENCY.md).
 - [x] Link static VM test paths and container maintenance fixtures to indexed source files and [measure missed candidates](AI_EFFICIENCY.md#vm-test-discovery).
 - [x] Document [selective delegation](AI_EFFICIENCY.md#selective-delegation) and compare optional local records for equivalent tasks.
+- [x] Support [fresh chats and orchestrator handoffs](START_CHAT.md) without npm dependencies and flag stale index components.
 
 These items are presentation, tooling, documentation, and operator-workflow improvements. They do not represent Screeps game-policy changes.
 

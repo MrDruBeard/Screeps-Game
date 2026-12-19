@@ -35,6 +35,13 @@
     "priority": 5
   },
   {
+    "id": "chat-resume",
+    "category": "efficiency",
+    "approved": true,
+    "state": "done",
+    "priority": 6
+  },
+  {
     "id": "gameplay-resume",
     "category": "gameplay",
     "approved": false,

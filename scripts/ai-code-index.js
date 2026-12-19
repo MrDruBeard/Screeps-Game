@@ -2,7 +2,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { isBuiltin } = require('node:module');
-const acorn = require('acorn');
 
 // VM tests often store the filename before reading it. Treat a literal join
 // as a candidate hint only. Never evaluate code or open a path from a test.
@@ -17,6 +16,13 @@ function staticSourcePath({callee, arguments: args}) {
 }
 
 function inspect(source, {includePaths = true} = {}) {
+  let acorn;
+  try {
+    acorn = require('acorn');
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND' || !error.message.startsWith("Cannot find module 'acorn'")) throw error;
+    throw new Error('Source inspection requires Acorn. Run npm install in the repository to install the development dependencies.', {cause: error});
+  }
   const functions = [], imports = new Set(), paths = includePaths ? new Set() : null;
   const callable = node => ['ArrowFunctionExpression', 'FunctionExpression'].includes(node?.type);
   function walk(node) {
