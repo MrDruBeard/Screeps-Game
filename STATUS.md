@@ -1,3 +1,3 @@
 # Current checkpoint
-Evidence baseline: main ae2fc23c, #150 merged. Gameplay paused by owner.
-Next: validate automated efficiency tools PR, then verify scheduled digest publication; do not upload bot. #150 pre-merge CI passed. Last gameplay evidence #147 verified upload; tick 84967063 heartbeat complete, tower site 855/5000. No expedition activation approved.
+Evidence baseline: main 825ef178, #151 merged; main validation, Pages and backup passed. Gameplay paused by owner.
+Next: benchmark preflight and code index with local checkout; review regression comparison freshness and update efficiency records. #151 digest published 400 B vs 2211740 B summary; tick 84967814, zero consecutive failures, tower complete, 800/800 spawn energy, surplus. No new bot upload or expedition approval. Resume gameplay only on owner request.
