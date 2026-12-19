@@ -39,3 +39,15 @@ test('oversized and invalid digests are unavailable',async()=>{
     assert.equal((await call(setup(body).env)).status,503);
   }
 });
+
+test('private Command Centre page labels old evidence and blocks unauthenticated reads', async()=>{
+  const {env}=setup(JSON.stringify({...fixture,capturedAt:new Date(0).toISOString()}));
+  const url='https://bridge.internal/report';
+  assert.equal((await worker.fetch(new Request(url),env)).status,403);
+  const res=await worker.fetch(new Request(url,{headers:{'Cf-Access-Jwt-Assertion':'fixture'}}),env);
+  assert.match(res.headers.get('cache-control'),/no-store/);
+  const html=await res.text();
+  assert.match(html,/Outdated backup/);
+  assert.match(html,/800 \/ 800/);
+  assert.doesNotMatch(html,/fixture/);
+});
