@@ -35,7 +35,7 @@ function collect(creep) {
 
   let target = creep.memory.pickupId && Game.getObjectById(creep.memory.pickupId);
   if (!target || target.store[E] < 50) target = choosePickup(creep);
-  if (!target) return;
+  if (!target) { activity.record(creep, 'idle', null, null, 'no-pickup'); return; }
 
   const result = creep.withdraw(target, E);
   activity.recordResult(creep, 'withdraw', target, result, 'target_to_creep');
@@ -60,7 +60,7 @@ function deliver(creep) {
       target = creep.room.storage;
     }
   }
-  if (!target) return;
+  if (!target) { activity.record(creep, 'idle', null, null, 'no-delivery'); return; }
 
   const result = creep.transfer(target, E);
   activity.recordResult(creep, 'transfer', target, result, 'creep_to_target');

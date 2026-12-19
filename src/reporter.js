@@ -71,6 +71,7 @@ function captureRoomLayout(room) {
       key: object.id, x: object.pos.x, y: object.pos.y,
       role: object.memory.role || 'unassigned',
       action: current ? current.action : 'idle',
+      state: object.spawning ? 1 : object.fatigue > 0 && current && current.action === 'travel' ? 2 : 0,
       detail: current ? current.detail : null,
       targetId: current ? current.targetId : null,
       targetX: current ? current.targetX : null,
@@ -88,12 +89,16 @@ function captureRoomLayout(room) {
   });
   layout.creeps = creeps;
   if (!Array.isArray(layout.creepFrames)) layout.creepFrames = [];
-  const compactCreeps = creeps.map(creep => [
+  const compactCreeps = creeps.map(creep => {
+    const tuple = [
     creep.key, creep.x, creep.y, creep.role, creep.action, creep.detail,
     creep.targetId, creep.targetX, creep.targetY, creep.targetType, creep.direction,
     creep.energyAmount, creep.energyAmountKind, creep.cargoEnergy,
     creep.cargoCapacity, creep.working,
-  ]);
+    ];
+    if (creep.state) tuple.push(creep.state);
+    return tuple;
+  });
   layout.creepFrames.push({ tick: Game.time, creeps: compactCreeps });
   const oldestTick = Game.time - CREEP_HISTORY_TICKS;
   layout.creepFrames = layout.creepFrames.filter(frame => frame.tick >= oldestTick).slice(-MAX_CREEP_FRAMES);

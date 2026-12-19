@@ -260,6 +260,8 @@ Make population decisions understandable and measure whether they improve the ro
 
 ## Creep movement and activity observability
 
+- [x] P03 · 2026-12-18. Group work and travel observations by role, retain explicit no-target reasons for haulers and distinguish fatigue from stationary travel. 128 local tests passed, including hauler action traces. P02 #118 uploaded successfully with matching modules and heartbeat 84953304. Await complete source windows before forecasting.
+
 - [x] Capture owned-creep positions once per game tick after role intents are selected.
 - [x] Record the current action intent and target coordinates for travel, harvesting, pickup, withdrawal, transfer, building, upgrading, healing, and attacking.
 - [x] Keep the dashboard frame history bounded to 301 consecutive ticks per room (roughly 15 minutes at normal tick speed); compact tuple records reduce persistent Memory overhead.

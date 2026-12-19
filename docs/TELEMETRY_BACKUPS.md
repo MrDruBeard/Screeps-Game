@@ -77,3 +77,7 @@ The backup script uses Node.js built-in modules only. Its tests cover response d
 Optional room.energyFlow v1 stores latest stocks and up to three 100-tick comparisons. The last four economy samples retain sourceStocks. Shared containers and ambiguous drops remain in room totals only. Nearby drops indicate location, not origin. Windows use [start, end) pre-action observations. Deduplicate across captures by shard, room, start and end.
 
 Compare stockDelta with harvestEstimate. Their sum (unexplainedSourceDelta) can include regeneration, other actors and estimation error. regenerationPossible flags a positive delta or a known reset countdown within the window. Missing frames or unknown amounts invalidate estimated totals. Destinations group transfer intents by target type without claiming attribution to a specific source. Container and storage deltas measure net stock only.
+
+## P03 worker observations
+
+Optional workReport v1 uses up to 301 unique frames. Each observed worker contributes once per frame. Missing frames have no assigned activity. Travel compares positions only on consecutive ticks for the same worker. Stationary travel does not prove congestion. Work is a recorded intent. No delivery or pickup target means the existing selector returned none. This cannot distinguish full destinations from inaccessible ones. Legacy idle records retain cargo context when available. New compact frame tuples optionally append spawning (1) or travel fatigue (2) at index 16.
