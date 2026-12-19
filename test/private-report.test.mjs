@@ -51,3 +51,14 @@ test('private Command Centre page labels old evidence and blocks unauthenticated
   assert.match(html,/800 \/ 800/);
   assert.doesNotMatch(html,/fixture/);
 });
+
+test('only the fixed public digest is requested without user credentials',async()=>{
+  const {env}=setup('');
+  env.DIGEST_SOURCE.fetch=async(url,init)=>{
+    assert.equal(url,'https://raw.githubusercontent.com/MrDruBeard/Screeps-Game/telemetry-data/latest-digest.json');
+    assert.equal(init.redirect,'error');
+    assert.deepEqual(init.headers,{Accept:'application/json'});
+    return new Response(JSON.stringify({...fixture,capturedAt:new Date().toISOString()}));
+  };
+  assert.equal((await call(env)).status,200);
+});
