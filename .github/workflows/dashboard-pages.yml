@@ -58,7 +58,9 @@ jobs:
         run: cp docs/DEVELOPMENT_NORTH_STAR.md dashboard/public/north-star.md
       - name: Generate read-only AI efficiency report
         run: |
+          npm install --ignore-scripts --no-audit --no-fund
           node scripts/ai-efficiency-report.js dashboard/public/efficiency.html
+          node scripts/ai-task-benchmark.js > dashboard/public/efficiency-benchmark.json
       - name: Upload dashboard
         uses: actions/upload-pages-artifact@v3
         with:
