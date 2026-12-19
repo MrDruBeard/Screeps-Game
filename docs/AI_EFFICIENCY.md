@@ -32,3 +32,5 @@ Prefer matching source and test tree fingerprints plus the index generator blob 
 
 ## Exact function retrieval
 Use `node scripts/ai-function-extract.js src/file.js functionName` for parser-backed complete named declarations and variable-bound functions. Multiple matches require disambiguation; object methods are not yet supported. Use `node scripts/ai-task-benchmark.js` for equivalent function retrieval payload comparisons; this is not end-to-end agent timing or billing.
+
+The Command Centre header links to a generated read-only efficiency report. Pages builds generate it from trusted main; it contains only aggregate local index measurements and structural audit results, no secrets or billing estimates.

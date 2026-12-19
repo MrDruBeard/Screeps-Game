@@ -56,6 +56,9 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Publish the canonical North Star alongside the dashboard
         run: cp docs/DEVELOPMENT_NORTH_STAR.md dashboard/public/north-star.md
+      - name: Generate read-only AI efficiency report
+        run: |
+          node scripts/ai-efficiency-report.js dashboard/public/efficiency.html
       - name: Upload dashboard
         uses: actions/upload-pages-artifact@v3
         with:
