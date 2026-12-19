@@ -3,16 +3,9 @@ name: Deploy to Screeps
 on:
   push:
     branches: [main, master]
-    # Publishing presentation or project notes alone needs no bot upload.
-    paths-ignore:
-      - '**/*.md'
-      - 'dashboard/public/**'
-      - 'dashboard/bundle.cjs'
-      - 'tests/documentation.test.js'
-      - 'tests/dashboard3d.test.js'
-      - 'tests/dashboardAnalytics.test.js'
-      - '.github/workflows/dashboard-pages.yml'
-      - '.github/workflows/deploy.yml'
+    # Match the top-level modules read by scripts/deploy.js.
+    paths:
+      - 'src/*.js'
   workflow_dispatch:
 
 permissions:
