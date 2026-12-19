@@ -687,3 +687,9 @@ Move both ends every 30 seconds and on visibility changes. Show eight hours endi
 Owner retired the guest view and reported mismatched replay and snapshot times. Start directly in Command Centre for all links. Keep crew profiles and nickname sharing inside the stats panel. Label the frame clock as Replay or Latest in UTC, show road count from the displayed layout and provide a Latest button that stops playback, selects the snapshot layout and checks for updates. Historical frames still use the last known layout at their tick.
 
 Chromium with captured public responses showed 66 roads at 84965977, 31 on a historical layout and 66 after Latest. This verifies switching between layouts, not the age or origin of a particular open tab. Targeted Node 20 tests 57/57. No gameplay edits. Verify published site.
+
+### 2026-12-19 · Miscellaneous / Dashboard · Mobile pinch zoom
+
+#145 merged 131c645, main validation 50501567078 passed 216/216 and Pages 50501567122 published. Backup-triggered Pages rebuild 50501635258 also passed.
+
+Owner reported pinch zoom unavailable. The canvas held one drag and disabled native touch gestures. Track map pointers including worker labels, anchor zoom at the ground below the midpoint, and translate with two fingers. Retain one-finger orbit, tap inspection and desktop controls. Suppress taps after pinches and rebase the remaining pointer on release or cancellation. No bot changes. Node 20 subset 60/60 and Chromium touch emulation at 390 × 844 passed zoom 1× to 2× to 1×, pan, cancellation and subsequent orbit. Verify Pages and physical-device feedback.
