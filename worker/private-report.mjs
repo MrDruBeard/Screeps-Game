@@ -28,7 +28,7 @@ export default {
     const url = new URL(request.url);
     if (request.method !== 'GET') return reply(405,{error:'read only'});
     if (url.origin !== 'https://bridge.internal' || url.search ||
-        url.pathname !== '/v1/report/W19N23') return reply(404,{error:'unknown report'});
+        !['/v1/report/W19N23','/report'].includes(url.pathname)) return reply(404,{error:'unknown report'});
     try {
       const token = request.headers.get('Cf-Access-Jwt-Assertion');
       if (!token || !env.GATEWAY) return reply(403,{error:'denied'});
@@ -46,6 +46,24 @@ export default {
       if (room.stale) advice.push('Check the scheduled backup before using these figures.');
       if (!health.value.complete || health.value.errors || health.value.failures)
         advice.push('Review the heartbeat and collector logs before proposing a fix.');
+      if (url.pathname === '/report') {
+        const {economy,roads,defense} = room.value;
+        const status = room.stale ? 'Outdated backup' : advice.length ? 'Review needed' : 'Heartbeat complete';
+        return new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command Centre · W19N23</title>
+<style>body{background:#091624;color:#edf5ff;font:1.1rem/1.6 system-ui;margin:8vh auto;padding:1rem;max-width:42rem}
+small,a{color:#80eddb}strong{color:${advice.length?'#ffd181':'#80eddb'}}section{padding:1rem;background:#122840;border-radius:1rem}
+h1{margin:0}b{display:block;font-size:1.6rem}progress{width:100%;accent-color:#50dfbe}</style>
+<main><small>SQUISHYAJ / COMMAND CENTRE</small><h1>W19N23 · shard3</h1>
+<strong>${status}</strong><p>GitHub backup · ${room.capturedAt} · Tick ${room.tick}</p>
+<section>Spawn energy<b>${economy.energy} / ${economy.capacity} · ${economy.state}</b>
+<progress aria-label="Spawn energy" max="${Math.max(1,economy.capacity)}" value="${economy.energy}"></progress>
+<p>${roads} roads · Towers ${defense.towers}</p>Consecutive failures ${health.value.failures} · Telemetry errors ${health.value.errors}</section>
+${advice.map(line=>'<p>'+line+'</p>').join('')}<p><a href="./report">Refresh report</a> · Cached for up to 2 minutes</p></main></html>`,
+          {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
+            'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}});
+      }
       return reply(200,{...room,health:health.value,advice});
     } catch { return reply(503,{error:'report unavailable'}); }
   }
