@@ -2,8 +2,22 @@
 const fs=require('node:fs'),path=require('node:path');
 const {index,inspect,resolveLocal}=require('./ai-code-index');
 function freshness({head,indexSha,sourceTrees,indexTrees,capturedAt,now=Date.now(),maxAgeMs=45*60000}){
- const age=now-Date.parse(capturedAt);
- return {indexCurrent:sourceTrees&&indexTrees?sourceTrees.trim().split(/\s+/).length===3&&sourceTrees.trim()===indexTrees.trim():!!head&&head===indexSha?.trim(),telemetryCurrent:Number.isFinite(age)&&age>=0&&age<=maxAgeMs,ageMs:Number.isFinite(age)?age:null};
+ const age = now - Date.parse(capturedAt);
+ const parts = value => typeof value === 'string' ? value.trim().split(/\s+/) : [];
+ const local = parts(sourceTrees), archived = parts(indexTrees);
+ const names = ['source', 'tests', 'generator'];
+ const valid = values => values.length === 3 && values.every(v => /^[0-9a-f]+$/i.test(v));
+ const comparable = valid(local) && valid(archived);
+ const changed = comparable ? names.filter((name, i) => local[i] !== archived[i]) : null;
+ // Missing fingerprints allow an exact commit fallback. Conflicting evidence wins.
+ const exact = !!head && head === indexSha?.trim();
+ const indexCurrent = comparable ? changed.length === 0 :
+   !!(exact && (sourceTrees == null || indexTrees == null));
+ const sourceCurrent = indexCurrent || (comparable && changed.length === 1 && changed[0] === 'tests');
+ return {indexCurrent, sourceCurrent, changed,
+   testCandidatesCurrent: indexCurrent,
+   telemetryCurrent:Number.isFinite(age)&&age>=0&&age<=maxAgeMs,
+   ageMs:Number.isFinite(age)?age:null};
 }
 function excerpt(file,start,end,root='.'){
  if(!/^src\/[\w.-]+\.js$/.test(file)||!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end-start>=250)throw Error('Require source file and bounded line range');
