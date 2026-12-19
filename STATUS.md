@@ -8,3 +8,7 @@ Owner approved automatic merges of validated, approved features subject to requi
 Archive ac0c8955358c11cb29540bf874a4c15655808d1e, shard3 22:37 UTC, heartbeat 84973195, zero consecutive failures and telemetry errors. Local Miniflare replay passed 30/30 room reads. No hosted CPU or latency claim. Offline perimeter proposals remain inactive.
 
 Screeps-Game is the sole active repository. Gameplay development resumed by explicit owner request. Live activation and uploads remain approval-gated. The deployed bot and scheduled backups should continue.
+
+
+## Offline MCP adapter failure handling
+2026-12-19: feature/mcp-auth-failure-audit is based on dc49d68. Local Node 24 npm run validate passed 290/290 tests with a temporary LF workflow checkout workaround, restored afterward. Authorizer failures deny and attempt audit; audit failures block reads. Independent review and Node 20 CI remain pending. This is not production identity, durable audit, or an MCP transport; hosting remains off and remote operations require scoped approval.

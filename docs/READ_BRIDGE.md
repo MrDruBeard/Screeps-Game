@@ -52,3 +52,6 @@ bound to each request, audit logging, quotas and an approved digest source.
 Archive ac0c8955358c11cb29540bf874a4c15655808d1e, Windows Node 20, local
 Miniflare 30/30 room reads, p50 2.91 ms and p95 4.08 ms. Local elapsed time
 includes the emulator, not a measurement of Workers CPU or network latency.
+
+### Local MCP failure handling
+The injected authorizer's rejection is treated as a denial and an audit is attempted before any read. Audit failure blocks the read and returns a generic error; neither provider's error details are returned. This is a local handler safeguard, not production identity verification, durable audit storage, timeout enforcement, or an MCP transport.
