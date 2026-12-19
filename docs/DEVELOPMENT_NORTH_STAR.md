@@ -665,3 +665,11 @@ Baseline 15 archives through 84965559, 4513 distinct frames. Seven extension tar
 Owner approved W19N23 extensions only. After an accepted transfer, count at most the hauler's carried energy up to the extension's free space. Later haulers skip that extension only once the full space is covered. Recompute each game tick. Failed requests and travel reserve nothing. No changes to pickups, other rooms, spawn, tower or container eligibility. The existing controller and storage fallback remains. Claims are transient, keyed by extension ID and bounded by targeted extensions. No additional path search or persistent Memory. Accepted intents can still fail during resolution.
 
 Local Node 20 targeted suite 44/44. Verify upload and snapshot. Compare new deliveryTargets against the #141 baseline, including solo, shared and travel observations, with comparable refill demand. Watch spawn refill delay, energy per completed journey and idle ticks. Revert via tested PR on regression. No further activation approved.
+
+### 2026-12-19 · Miscellaneous / Dashboard · Observatory freshness
+
+#142 merged e747854. Both branch and PR passed 210/210. Main validation 50500462734, Pages 50500462806 and upload 50500462780 passed. Encrypted snapshot at 84965977 matched the branch and modules. Wait for comparable delivery samples before interpreting the pilot.
+
+Owner reported a stale Observatory. The visitor replay loop began 15 minutes behind the snapshot and open tabs lacked automatic data checks. Both modes now start paused at the newest known tick. Show snapshot age and manual refresh in visitor mode. Check the latest telemetry commit on open and every five minutes while visible, with a throttled visibility check. Download only the newer public summary from the pinned commit. Refresh the latest map, deferring updates during replay or profile editing. Keep cached data on failure. Backups remain periodic.
+
+Targeted Node 20 tests 47/47. Chromium with captured responses advanced from 84965879 to 84965977 on the new layout with matching RCL 3 progress 10160/135000. Checked visitor and command modes, mobile and desktop, and failed-request fallback. Verify Pages publication. Existing open tabs require a one-time reload.
