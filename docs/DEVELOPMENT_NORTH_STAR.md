@@ -565,4 +565,17 @@ Sample candidates every 100 ticks in protected surplus, 500 otherwise; retain tw
 ### 2026-12-19 · Milestone 1 road review and P04/P05 evidence
 Feature branch report only. Run `node scripts/road-review.js before.summary.json after.summary.json W19N23` on two ordered summaries from the same shard. Compare new reviews and timestamped road records by frame, economy samples by sample tick. Counts cover retained evidence only (48 events, 50 records). Missing fields return null where the collector preserves absence. Check heartbeat and module match separately.
 
-Local replay of #127 deployment 50447364681 to scheduled backup 50448371293 found one new review at 84957244. Of 65 tiles, 24 already had roads, 39 lacked hits, two missed traffic share and none qualified. No observed placements or completions. Economy 84957143–84957243 gained 196 controller progress, with 550 spawn and 4000 source energy stored at both ends, dropped energy up 251, CPU 6.63 to 6.77, bucket 10000. One interval cannot establish impact. Gather more distinct samples before tuning. No bot, dashboard or Memory changes. Publication pending CI.
+Local replay of #127 deployment 50447364681 to scheduled backup 50448371293 found one new review at 84957244. Of 65 tiles, 24 already had roads, 39 lacked hits, two missed traffic share and none qualified. No observed placements or completions. Economy 84957143–84957243 gained 196 controller progress, with 550 spawn and 4000 source energy stored at both ends, dropped energy up 251, CPU 6.63 to 6.77, bucket 10000. One interval cannot establish impact. Gather more distinct samples before tuning. No bot, dashboard or Memory changes. Report tracked in [#128](https://github.com/MrDruBeard/Screeps-Game/pull/128).
+
+#### 2026-12-19 · Offline threshold replay only
+Replayed reviews 84957144 and 84957244 with main ca8f447 traffic scoring, starting with empty confidence history. Reconstructed weighted hits from archived share times review total moves (approximate due to rounding). Used matching room layouts and miner positions, unchanged protection and connectivity, two observations. Results are scoring approvals at the second review, before construction limits. They do not measure travel savings.
+
+| Minimum hits | Share | Score | Candidates first / second | Approved |
+| --- | --- | --- | --- | --- |
+| 8 | 0.35% | 300 | 0 / 0 | 0 |
+| 8 | 0.20% | 300 | 2 / 0 | 0 |
+| 8 | 0.15% | 300 | 5 / 2 | 0 |
+| 8 | 0.15% | 220 | 5 / 2 | 2 |
+| 6 | 0.10% | 200 | 8 / 5 | 4 |
+
+At 0.15% and 220, (24,17) and (27,20) scored approximately 288 and 233. Last-visit ages rose from 436 to 536 and 74 to 174 ticks. Neither received a new visit between reviews. Keep live settings unchanged and test requiring a new visit before increasing confidence on a relaxed policy. No deployment of simulated thresholds.
