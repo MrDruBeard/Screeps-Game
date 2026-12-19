@@ -1,0 +1,2 @@
+# Owner decisions
+Authoritative detailed historical choices: [colony growth](COLONY_GROWTH.md), [historical archive](archive/2026-12-19-north-star.md), and [Storyboard handover](https://github.com/MrDruBeard/Screeps-Storyboard/blob/HEAD/SCREEPS_AI_DEVELOPMENT_HANDOVER.md). Preserve scope and exact choices; no blanket activation. Owner approved documentation overhaul and multiple-choice questions with recommendations, compact handoffs and unattended reversible work. New entries: date | question | choice | scope | evidence | supersedes.
