@@ -161,6 +161,47 @@ function activateSafeModeIfThreatened(room, hostiles) {
   return false;
 }
 
+// Measure room energy on the ticks following an accepted spawn intent.
+// Keep only one active observation. Another purchase ends the comparison.
+function startRefill(room, role, cost) {
+  const rows = Array.isArray(room.memory.spawnRefills) ? room.memory.spawnRefills : [];
+  const previous = rows[rows.length - 1];
+  if (previous && previous.status === 'tracking') previous.status = 'overlap';
+  rows.push({
+    tick: Game.time, lastTick: Game.time, role, cost, before: room.energyAvailable,
+    capacity: room.energyCapacityAvailable, reserveTicks: null, fullTicks: null, status: 'tracking',
+  });
+  if (rows.length > 12) rows.splice(0, rows.length - 12);
+  room.memory.spawnRefills = rows;
+}
+
+function observeRefill(room) {
+  const rows = room.memory.spawnRefills;
+  if (!Array.isArray(rows)) return;
+  const row = rows[rows.length - 1];
+  if (!row || row.status !== 'tracking' || row.lastTick === Game.time) return;
+  if (row.lastTick !== Game.time - 1 || !Number.isInteger(row.tick) || row.tick >= Game.time) {
+    row.status = 'gap';
+    return;
+  }
+  if (!(row.capacity > 0) || room.energyCapacityAvailable !== row.capacity ||
+      !Number.isFinite(room.energyAvailable)) {
+    row.status = 'invalidated';
+    return;
+  }
+  const elapsed = Game.time - row.tick;
+  row.lastTick = Game.time;
+  if (row.reserveTicks === null && room.energyAvailable >= Math.ceil(row.capacity * 0.8)) {
+    row.reserveTicks = elapsed;
+  }
+  if (room.energyAvailable >= row.capacity) {
+    row.fullTicks = elapsed;
+    row.status = 'full';
+  } else if (elapsed >= 500) {
+    row.status = 'timeout';
+  }
+}
+
 function trySpawn(room, spawn, plan) {
   if (!plan) return false;
   if (plan.body.length === 0) {
@@ -180,6 +221,7 @@ function trySpawn(room, spawn, plan) {
   const memory = Object.assign({ role: plan.role, home: room.name }, plan.memory);
   const result = spawn.spawnCreep(plan.body, name, { memory });
   if (result === OK) {
+    startRefill(room, plan.role, cost);
     diagnostics.record(room, 'spawn', 'Spawned ' + plan.role + ' (' + plan.body.length + ' parts, ' + cost + ' energy). ' +
       (plan.reason || 'Selected by current role-demand priority') + '.');
     console.log('Spawning', name, '(' + plan.body.length + ' parts)');
@@ -193,6 +235,7 @@ function trySpawn(room, spawn, plan) {
 
 module.exports = {
   run(room) {
+    observeRefill(room);
     const hostiles = room.find(FIND_HOSTILE_CREEPS);
     if (hostiles.length > 0) activateSafeModeIfThreatened(room, hostiles);
     const spawns = room.find(FIND_MY_SPAWNS);

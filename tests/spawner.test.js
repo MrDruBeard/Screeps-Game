@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function loadSpawner(creeps = {}, events = []) {
+function loadSpawner(creeps = {}, events = [], game = { creeps, time: 100 }) {
   const module = { exports: {} };
   const context = {
     module,
     exports: module.exports,
-    Game: { creeps, time: 100 },
+    Game: game,
     WORK: 'work',
     CARRY: 'carry',
     MOVE: 'move',
@@ -211,4 +211,82 @@ test('pre-container setup keeps one harvester per source and prioritises four bu
   room.energyAvailable = 800;
   room.controller.ticksToDowngrade = 2000;
   assert.equal(spawner.workloadBuilderCount(sites, room), 2);
+});
+
+function refillFixture() {
+  const game = { time: 100, creeps: {} };
+  const spawn = { spawning: false, spawnCreep: () => 0 };
+  const room = {
+    name: 'W1N1', energyCapacityAvailable: 550, energyAvailable: 550, memory: {},
+    find: type => type === 1 ? [spawn] : [],
+  };
+  const spawner = loadSpawner(game.creeps, [], game);
+  function advance(available, skip = 1) {
+    game.time += skip;
+    room.energyAvailable = available;
+    spawner.run(room);
+  }
+  return { room, game, spawn, spawner, advance };
+}
+
+test('refill observation survives a module reset and busy spawn without issuing another intent', () => {
+  const { room, game, spawn, spawner, advance } = refillFixture();
+  let calls = 0;
+  spawn.spawnCreep = () => { calls++; return 0; };
+  spawner.run(room);
+  const row = room.memory.spawnRefills[0];
+  assert.equal(row.cost, 400);
+  assert.equal(row.role, 'harvester');
+  spawn.spawning = true;
+  advance(439);
+  assert.equal(row.reserveTicks, null);
+  advance(440);
+  assert.equal(row.reserveTicks, 2);
+  game.time++;
+  room.energyAvailable = 550;
+  loadSpawner(game.creeps, [], game).run(room);
+  assert.equal(row.status, 'full');
+  assert.equal(row.fullTicks, 3);
+  assert.equal(calls, 1);
+});
+
+test('failed spawns are excluded and overlapping purchases cannot imply full refills', () => {
+  const { room, spawn, spawner, advance } = refillFixture();
+  spawn.spawnCreep = () => -6;
+  spawner.run(room);
+  assert.equal(room.memory.spawnRefills, undefined);
+  spawn.spawnCreep = () => 0;
+  for (let i = 0; i < 15; i++) advance(400);
+  assert.equal(room.memory.spawnRefills.length, 12);
+  assert.ok(room.memory.spawnRefills.slice(0, -1).every(r => r.status === 'overlap' && r.fullTicks === null));
+  assert.equal(room.memory.spawnRefills.at(-1).status, 'tracking');
+});
+
+test('refill observations distinguish clock gaps, capacity changes and timeout', () => {
+  for (const status of ['gap', 'invalidated', 'timeout']) {
+    const { room, spawn, spawner, advance } = refillFixture();
+    spawner.run(room);
+    spawn.spawning = true;
+    if (status === 'gap') advance(550, 2);
+    if (status === 'invalidated') { room.energyCapacityAvailable = 600; advance(600); }
+    if (status === 'timeout') for (let i = 0; i < 500; i++) advance(100);
+    assert.equal(room.memory.spawnRefills[0].status, status);
+    assert.equal(room.memory.spawnRefills[0].fullTicks, null);
+  }
+});
+
+test('summary exports bounded spawn observations without arbitrary Memory fields', () => {
+  const { buildSummary } = require('../scripts/backup-telemetry');
+  const read = spawnRefills => buildSummary({ rooms: { W1N1: {
+    economy: { samples: [{ tick: 300 }] }, spawnRefills,
+  } } }, 'test', Buffer.alloc(0)).rooms[0].spawnRefills;
+  assert.equal(read(undefined), null);
+  const row = { tick: 100, lastTick: 120, before: 550, capacity: 550, cost: 200,
+    status: 'full', role: 'upgrader', reserveTicks: 5, fullTicks: 20 };
+  assert.deepEqual(read([null, { ...row, extra: 'private' }]), [row]);
+  const output = read(Array(25).fill({ ...row, status: 'gap', role: 'unknown', reserveTicks: 200 }));
+  assert.equal(output.length, 12);
+  assert.equal(output[0].role, 'other');
+  assert.equal(output[0].reserveTicks, null);
+  assert.equal(output[0].fullTicks, null);
 });
