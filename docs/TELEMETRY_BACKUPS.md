@@ -4,9 +4,9 @@ This project uses scheduled GitHub Actions rather than an always-on collector.
 
 ## Schedule and collection window
 
-The workflow requests the complete Screeps Memory object from shard3 once per hour, at 17 minutes past the hour (UTC). GitHub Actions scheduled workflows can start later than their nominal time, and a scheduled run can occasionally be delayed or missed. Manual workflow dispatch remains available.
+The [scheduled workflow](../.github/workflows/telemetry-backup.yml) requests shard3 Memory every 15 minutes in UTC. Runs can be delayed or missed. Manual dispatch is available. The [deploy workflow](../.github/workflows/deploy.yml) also snapshots after the shard advances at least 10 ticks from the pre-upload reading. Both workflows share a concurrency group.
 
-In-game economy observations are sampled every 100 ticks and retain the latest 250 samples per owned room. At normal tick speed this represents about 25,000 ticks, or roughly 6.9 hours. The backup therefore preserves a rolling window that overlaps the hourly snapshots. This is a bounded history, not a guarantee that every tick or every event is recorded.
+In-game economy observations are sampled every 100 ticks and retain the latest 250 samples per owned room. At normal tick speed this represents about 25,000 ticks. Wall time varies with tick speed. The backup therefore preserves a rolling window that overlaps successive snapshots. This is a bounded history, not a guarantee that every tick or every event is recorded.
 
 Each economy sample includes:
 - Source energy, source-container energy/capacity, dropped energy, spawn energy, and stored energy by structure category.
@@ -24,7 +24,14 @@ The workflow stores:
 - Latest and rolling performance measurements where available.
 - Capture timestamp, archive format, compressed size, and SHA-256 digest.
 
-The summary deliberately avoids creep names and other per-creep Memory details. Per-tick creep playback includes only bounded cargo balances and the working-mode flag needed to distinguish observed collection- and delivery-mode idle frames. The encrypted archive preserves the complete Memory object for later recovery or deeper analysis.
+Public summaries can include room layouts, positions, worker keys, cargo, activity, decisions, traffic, heartbeat and bounded error details. Treat all exported fields as public. Only the full Memory payload is encrypted.
+
+## Verify a deployment
+
+1. In [backups](https://github.com/MrDruBeard/Screeps-Game/tree/telemetry-data/backups), match the deploy run ID to both files. Compare the summary with the preceding capture for the same shard and room.
+2. Check `freshness.worldTick`, the room's `frameTick`, signed `frameLagTicks`, `economyTick`, and `runtimeHeartbeat.lastSuccess`. Expect the frame and success ticks to advance across captures. Missing clocks or frames mean unknown. Economy samples can trail frames.
+3. If frames stall, compare compressed digests, heartbeat phase, consecutive failures, last failure and telemetry errors. A successful upload alone cannot confirm the active code branch. Separate recovery windows from normal operation.
+4. Deduplicate frames by shard, room and tick. Overlapping archives and identical payloads cannot establish independent outcomes. Record gaps and sampled CPU, bucket and Memory size.
 
 ## Important limitations
 
@@ -41,7 +48,7 @@ The repository is public. Full Memory archives must therefore be encrypted befor
 
 AES-256-GCM encryption uses the GitHub Actions secret TELEMETRY_ENCRYPTION_KEY. It must contain a randomly generated 32-byte key encoded as 64 hexadecimal characters or base64. Keep a secure copy of this key outside GitHub. Without it, encrypted archives cannot be recovered.
 
-The existing SCREEPS_TOKEN secret is used only to read Memory. Its Screeps auth-token scope must permit GET /api/user/memory. The workflow never writes to Screeps.
+The backup step uses SCREEPS_TOKEN to read Memory. The deploy step separately uses it to upload code. Its Screeps auth-token scope must permit GET /api/user/memory. The workflow never writes to Screeps.
 
 The archives are stored on the separate telemetry-data branch. This is intentional: commits to that branch do not trigger the bot's main-branch deployment workflow.
 

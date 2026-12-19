@@ -1,6 +1,6 @@
 # Screeps Memory schema migrations
 
-Screeps persists `Memory` separately from the uploaded JavaScript. A code deployment/global reset does not require clearing that data. The bot runs `src/migrations.js` at the beginning of its first game-loop tick after a reset.
+Screeps persists `Memory` separately from the uploaded JavaScript. A code deployment/global reset does not require clearing that data. The bot runs `src/migrations.js` each tick before creep cleanup. The runner skips completed versions.
 
 ## Adding a schema change
 
@@ -23,4 +23,6 @@ Screeps persists `Memory` separately from the uploaded JavaScript. A code deploy
 
 ## Current schema
 
-Version 1 ensures that `Memory.creeps` and `Memory.rooms` are objects while preserving their existing entries. Future schema changes should be added as version 2, version 3, and so on.
+- **v1** initializes missing or invalid creep and room roots.
+- **v2** is a shipped, one-time colony reset. Outside shard3 it completes without resetting data. On shard3 it returns false until W19N23 is owned with an owned spawn, so the runner retries on a later tick. It then replaces room data, keeps only live creep records in or assigned to the home room, and records `Memory.__colony`. Never lower the version to replay it.
+- Append v3 for the next change. Preserve existing data and test deferred execution as well as successful upgrades. See [implementation](../src/migrations.js) and [tests](../tests/migrations.test.js).

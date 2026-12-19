@@ -5,21 +5,20 @@ on:
     branches: [main, master]
     # Publishing presentation or project notes alone needs no bot upload.
     paths-ignore:
-      - 'docs/DEVELOPMENT_NORTH_STAR.md'
+      - '**/*.md'
       - 'dashboard/public/**'
       - 'dashboard/bundle.cjs'
-      - 'dashboard/README.md'
+      - 'tests/documentation.test.js'
       - 'tests/dashboard3d.test.js'
       - 'tests/dashboardAnalytics.test.js'
       - '.github/workflows/dashboard-pages.yml'
-      - 'AGENTS.md'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
-# Serialize deployment snapshots with the hourly backup workflow.
+# Serialize deployment snapshots with the scheduled backup workflow.
 concurrency:
   group: screeps-telemetry-backup
   cancel-in-progress: false
