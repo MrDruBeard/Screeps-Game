@@ -529,13 +529,23 @@ function getConstructionSiteCounts(room) {
   return { globalSites, globalRoadSites, roomSites, roomRoadSites };
 }
 
+function roadPolicy(room) {
+  const surplus = room.memory.economicPolicy && room.memory.economicPolicy.state === 'surplus' &&
+    room.energyCapacityAvailable > 0 && room.energyAvailable >= room.energyCapacityAvailable * 0.8 &&
+    room.controller.ticksToDowngrade >= 3000;
+  return surplus ? { interval: 100, batch: 6, pending: 20, roomLimit: 25, roomReserve: 5 } :
+    { interval: ROAD_PLAN_INTERVAL, batch: MAX_ROADS_PER_INTERVAL, pending: MAX_PENDING_ROAD_SITES,
+      roomLimit: ROOM_SITE_LIMIT, roomReserve: ROOM_SITE_RESERVE };
+}
+
 function hasConstructionCapacity(room, additionalSites) {
+  const policy = roadPolicy(room);
   const counts = getConstructionSiteCounts(room);
   const pending = additionalSites || 0;
   return counts.globalSites + pending < GLOBAL_SITE_LIMIT - GLOBAL_SITE_RESERVE &&
-    counts.roomSites + pending < ROOM_SITE_LIMIT - ROOM_SITE_RESERVE &&
-    counts.globalRoadSites + pending < MAX_PENDING_ROAD_SITES &&
-    counts.roomRoadSites + pending < MAX_PENDING_ROAD_SITES;
+    counts.roomSites + pending < policy.roomLimit - policy.roomReserve &&
+    counts.globalRoadSites + pending < policy.pending &&
+    counts.roomRoadSites + pending < policy.pending;
 }
 
 function recordRoadSite(room, candidate) {
@@ -621,6 +631,7 @@ function getApprovedRoadCandidates(room, limit) {
 
 function planAdaptiveRoads(room) {
   if (!ownedRoom(room)) return false;
+  const policy = roadPolicy(room);
   sampleBuiltRoads(room);
   const candidates = getApprovedRoadCandidates(room, 10);
   if (candidates.length === 0) {
@@ -629,14 +640,14 @@ function planAdaptiveRoads(room) {
   }
 
   const mem = getRoadMemory(room);
-  if (Game.time - mem.lastRun < ROAD_PLAN_INTERVAL) return true;
+  if (Game.time - mem.lastRun < policy.interval) return true;
   mem.lastRun = Game.time;
 
   let built = 0;
   let deferredReason = null;
   const created = [];
   for (const candidate of candidates) {
-    if (built >= MAX_ROADS_PER_INTERVAL) { deferredReason = 'Per-interval road-site limit reached'; break; }
+    if (built >= policy.batch) { deferredReason = 'Per-interval road-site limit reached'; break; }
     if (!hasConstructionCapacity(room, built)) { deferredReason = 'Construction-site reserve or pending-road cap reached'; break; }
     const result = room.createConstructionSite(candidate.x, candidate.y, STRUCTURE_ROAD);
     if (result === OK) {
@@ -654,16 +665,16 @@ function planAdaptiveRoads(room) {
     candidatesConsidered: candidates.length,
     created,
     deferredReason,
-    limits: { maxPerInterval: MAX_ROADS_PER_INTERVAL, intervalTicks: ROAD_PLAN_INTERVAL,
-      maxPendingGlobally: MAX_PENDING_ROAD_SITES },
+    limits: { maxPerInterval: policy.batch, intervalTicks: policy.interval,
+      maxPendingGlobally: policy.pending },
   });
   if (built > 0) {
     console.log(room.name + ' adaptive roads: created ' + built + ' site(s) from ' +
       candidates.length + ' repeated high-confidence candidate(s); score >= ' +
       MIN_AUTO_ROAD_SCORE + ', confidence >= ' + MIN_AUTO_ROAD_CONFIDENCE +
       ' snapshots, traffic share >= ' + (MIN_TRAFFIC_SHARE * 100).toFixed(2) +
-      '%; cap ' + MAX_ROADS_PER_INTERVAL + '/' + ROAD_PLAN_INTERVAL +
-      ' ticks and ' + MAX_PENDING_ROAD_SITES + ' pending globally.');
+      '%; cap ' + policy.batch + '/' + policy.interval +
+      ' ticks and ' + policy.pending + ' pending globally.');
   }
   reportRoadResults(room);
   return true;
@@ -685,5 +696,5 @@ function reportCandidates(room) {
 module.exports = {
   run, getSummary, getRoadCandidates, getDecisionTiles, reportCandidates, drawHeatmap,
   planAdaptiveRoads, getApprovedRoadCandidates, hasRoadCandidates, getRoadMemory, sampleRoadOutcomes,
-  recordCandidateSnapshot,
+  recordCandidateSnapshot, roadPolicy,
 };
