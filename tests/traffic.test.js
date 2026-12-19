@@ -597,3 +597,19 @@ test('traffic summary exposes candidate freshness and road outcome counts', () =
   assert.equal(summary.roadOutcomePending, 2);
   assert.equal(summary.roadOutcomeSamples, 1);
 });
+
+ test('surplus road policy accelerates placement only with protected reserves', () => {
+  const room = makeRoom();
+  room.memory.economicPolicy = { state: 'surplus' };
+  room.energyAvailable = room.energyCapacityAvailable = 550;
+  room.controller.ticksToDowngrade = 9000;
+  const traffic = loadTraffic({ time: 1000, rooms: { W1N1: room }, creeps: {} });
+  assert.equal(traffic.roadPolicy(room).interval, 100);
+  assert.equal(traffic.roadPolicy(room).batch, 6);
+  assert.equal(traffic.roadPolicy(room).pending, 20);
+  room.energyAvailable = 100;
+  assert.equal(traffic.roadPolicy(room).pending, 8);
+  room.energyAvailable = 550;
+  room.controller.ticksToDowngrade = 2000;
+  assert.equal(traffic.roadPolicy(room).interval, 500);
+});
