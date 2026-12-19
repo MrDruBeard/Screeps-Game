@@ -83,10 +83,39 @@ function profile(trips) {
     p90Ticks: values[Math.ceil(n * 0.9) - 1], totals };
 }
 
+// Group by exact destination within one tick. An en-route worker has no
+// accepted transfer. Only a consecutive observation can confirm cargo loss.
+function recordTargets(workers, totals) {
+  const stops = new Map();
+  for (const c of workers.values()) {
+    if (c.energy <= 0 || !c.type || !tile(c.targetX, c.targetY)) continue;
+    const moving = c.action === 'travel' && c.detail === 'transfer';
+    if (!moving && c.action !== 'transfer') continue;
+    const key = stop(c);
+    if (!stops.has(key)) stops.set(key, { type:c.type, transfers:[], travel:0 });
+    const group = stops.get(key);
+    if (moving) group.travel++;
+    else group.transfers.push(c);
+  }
+  for (const {type, transfers, travel} of stops.values()) {
+    const mode = transfers.length > 1 ? 'multiple-transfers' :
+      transfers.length === 1 ? (travel ? 'transfer-and-travel' : 'solo') : 'travel-only';
+    const key = JSON.stringify([type, mode]);
+    if (!totals.has(key)) totals.set(key, { type, mode, targetTicks:0, travelTicks:0,
+      attempts:0, unknown:0, unchanged:0, decreased:0, energyDecrease:0 });
+    const row = totals.get(key);
+    row.targetTicks++;
+    row.travelTicks += travel;
+    row.attempts += transfers.length;
+    row.unknown += transfers.length;
+    for (const c of transfers) c.outcome = row;
+  }
+}
+
 function routeWindow(summaries, name) {
   const data = collect(summaries, name);
   const ticks = [...data.frames.keys()].sort((a,b) => a-b);
-  const groups = new Map();
+  const groups = new Map(), destinations = new Map();
   let previous = new Map(), interrupted = 0, completed = 0, mapIndex = -1;
   for (const tick of ticks) {
     while (data.mapTicks[mapIndex + 1] <= tick) mapIndex++;
@@ -103,6 +132,14 @@ function routeWindow(summaries, name) {
       if (!p || p.tick !== tick-1 || p.capacity !== capacity || distance(x,y,p) > 1) continue;
       previous.delete(key);
       const delta = energy - p.energy;
+      if (p.outcome && delta <= 0) {
+        p.outcome.unknown--;
+        if (!delta) p.outcome.unchanged++;
+        else {
+          p.outcome.decreased++;
+          p.outcome.energyDecrease -= delta;
+        }
+      }
       const pickup = delta > 0 && ['pickup','withdraw'].includes(p.action);
       const delivery = delta < 0 && p.action === 'transfer';
       let trip = p.trip;
@@ -131,11 +168,13 @@ function routeWindow(summaries, name) {
       c.trip = trip;
     }
     for (const c of previous.values()) if (c.trip) interrupted++;
+    recordTargets(current, destinations);
     previous = current;
   }
   for (const c of previous.values()) if (c.trip) interrupted++;
   return { shard: data.shard, room: name, frames: ticks.length, repeatedFrames: data.repeats,
     conflictingFrames: data.conflicts, completed, interrupted,
+    deliveryTargets: [...destinations.values()],
     routes: [...groups.values()].map(profile) };
 }
 

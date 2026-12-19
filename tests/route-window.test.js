@@ -85,3 +85,42 @@ test('a worker appearing twice in one frame is excluded and empty history is not
   assert.equal(result.conflictingFrames, 1);
   assert.throws(() => routeWindow([archive([])], 'W1N1'), /No usable/);
 });
+
+function transferPair() {
+  const a = { ...frames()[5].creeps[0], targetType:'extension' };
+  const b = { ...a, key:'b' };
+  return [{ tick:10, creeps:[a,b] }, { tick:11, creeps:[
+    { ...a, action:'idle', cargoEnergy:50 }, { ...b, action:'idle' }] }];
+}
+
+test('one shared extension, one partial delivery and one unchanged cargo across overlaps', () => {
+  const pair = transferPair();
+  const report = routeWindow([archive(pair), archive(pair.slice(0,1))], 'W1N1');
+  assert.deepEqual(report.deliveryTargets, [{ type:'extension', mode:'multiple-transfers',
+    targetTicks:1, travelTicks:0, attempts:2, unknown:0, unchanged:1, decreased:1, energyDecrease:50 }]);
+});
+
+test('distinguish travel from a second transfer and separate nearby extensions', () => {
+  const pair = transferPair();
+  const b = pair[0].creeps[1];
+  b.action = 'travel';
+  b.detail = 'transfer';
+  const read = () => routeWindow([archive(pair)], 'W1N1').deliveryTargets;
+  assert.equal(read()[0].mode, 'transfer-and-travel');
+  assert.equal(read()[0].attempts, 1);
+  b.targetX++;
+  assert.deepEqual(read().map(r => r.mode), ['solo','travel-only']);
+});
+
+test('missing frames, positive cargo deltas and lost workers remain unknown', () => {
+  for (const change of [p => p[1].tick++, p => p.pop(), p => {
+    p[0].creeps[0].cargoEnergy = 25;
+    p[1].creeps.pop();
+  }]) {
+    const pair = transferPair();
+    change(pair);
+    const [row] = routeWindow([archive(pair)], 'W1N1').deliveryTargets;
+    assert.equal(row.unknown, 2);
+    assert.equal(row.unchanged, 0);
+  }
+});
