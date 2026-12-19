@@ -8,3 +8,10 @@ Authoritative detailed historical choices: [colony growth](COLONY_GROWTH.md), [h
 - 2026-12-19 | Owner selected [selective delegation](AI_EFFICIENCY.md#selective-delegation), optional local comparisons and grouped multiple-choice questions for uncertain trade-offs. Explicit approval required above medium reasoning.
 - 2026-12-19 | Owner selected clean startup, reviewed handoffs, component freshness, fresh-chat simulations and a reusable [starter prompt](START_CHAT.md). No change to gameplay authorization.
 - 2026-12-19 | Option B supersedes the Instant-only preference. Always use 6.3 Low for orchestration and heavy tasks. Prefer 6.2 Astra Low for routine delegated work. No standing Sol authorization. Cost differences remain unverified.
+
+## Owner planning selections — 2026-12-19
+- 2026-12-19 | Home defenses | B | Plan a complete terrain-aware wall perimeter with private rampart gates; accept increased construction and repair costs | Explicit owner response to Codex questionnaire, relayed in ChatGPT | Supersedes the recommended limited-defense option for this planning scope.
+- 2026-12-19 | Road and room planning | C | Plan a wider road network for early construction; accept increased maintenance | Same owner response | Supersedes the recommended incremental road option for this planning scope.
+- 2026-12-19 | Scouting and energy outposts | A | Add adjacent-room scout and outpost recommendations only; defer new remote operations | Same owner response | No new mission or outpost activation authorized.
+
+These are planning decisions only. Gameplay development and uploads remain paused. No implementation, live missions, construction activation, spending, or deployment is authorized by this record. Existing validation, scoped approval and merge requirements remain unchanged.
