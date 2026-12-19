@@ -6,3 +6,9 @@ Owner selected 2026-12-19. Soft context targets: startup 1500 tokens; task resea
 - Run targeted tests during iteration; full Node 20 validation before merge. Batch workflow checks with backoff per runbook. Never skip deployment verification.
 - Update STATUS once per meaningful checkpoint, changelog per release, decisions only for changed approvals. Storyboard points to STATUS. Avoid repeating historical context in reports.
 - Track input characters, tool calls, test runs and elapsed time when available; actual billed tokens/credits only from authoritative usage data. Do not invent savings. Compare equivalent tasks.
+
+## Automated retrieval
+- Prefer telemetry-data/latest-digest.json; historical digests accompany scheduled backups. Missing digest: use offline extractor; never assume freshness.
+- Run `node scripts/ai-preflight.js` from repository root (Git and optional authenticated gh). Null means unavailable; reconcile remote state before writes.
+- Run `node scripts/ai-code-index.js keyword` for approximate function/dependency/test navigation. Verify matches; not a complete AST or test coverage map.
+- Run `node scripts/ai-regression.js before.json after.json` on comparable digests. Snapshot differences are not causal or sustained throughput evidence.
