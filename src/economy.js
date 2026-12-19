@@ -84,13 +84,35 @@ function performanceMetrics() {
   };
 }
 
+// Read only existing observations. Shared containers and piles stay unattributed.
+function sourceStocks(sources, containers, piles) {
+  if (!sources.length || sources.length > 3) return null;
+  const rows = sources.map(s => ({
+    id: s.id, energy: Number.isFinite(s.energy) ? s.energy : null,
+    regenerationIn: Number.isFinite(s.ticksToRegeneration) ? s.ticksToRegeneration : null,
+    containers: [], nearbyDrops: 0,
+  }));
+  function owner(item) {
+    const adjacent = sources.filter(s => s.pos.inRangeTo(item.pos, 1));
+    return adjacent.length === 1 ? rows[sources.indexOf(adjacent[0])] : null;
+  }
+  for (const c of containers) {
+    const row = owner(c);
+    if (row) row.containers.push({ id: c.id, energy: c.store[E] || 0, capacity: c.store.getCapacity(E) });
+  }
+  for (const pile of piles) {
+    const row = owner(pile);
+    if (row) row.nearbyDrops += pile.amount;
+  }
+  return rows;
+}
+
 function snapshot(room) {
   const sources = room.find(FIND_SOURCES);
   const containers = utils.sourceContainers(room);
-  const dropped = room.find(FIND_DROPPED_RESOURCES)
-    .filter(resource => resource.resourceType === E)
-    .reduce((sum, resource) => sum + resource.amount, 0);
-  return {
+  const piles = room.find(FIND_DROPPED_RESOURCES).filter(resource => resource.resourceType === E);
+  const dropped = piles.reduce((sum, resource) => sum + resource.amount, 0);
+  const sample = {
     tick: Game.time,
     sourceCount: sources.length,
     sourceEnergy: sources.reduce((sum, source) => sum + source.energy, 0),
@@ -110,13 +132,22 @@ function snapshot(room) {
       progress: room.controller.progress,
       progressTotal: room.controller.progressTotal,
     } : null,
-    performance: performanceMetrics(),
+
   };
+  try {
+    sample.sourceStocks = sourceStocks(sources, containers, piles);
+  } catch (_) {
+    sample.sourceStocks = null;
+  }
+  sample.performance = performanceMetrics();
+  return sample;
 }
 
 function appendSample(memory, sample) {
   memory.samples = Array.isArray(memory.samples) ? memory.samples : [];
   memory.samples.push(sample);
+  // Retain four endpoints, sufficient to cover the 301-frame activity window.
+  if (memory.samples.length > 4) delete memory.samples[memory.samples.length - 5].sourceStocks;
   if (memory.samples.length > MAX_SAMPLES) memory.samples.splice(0, memory.samples.length - MAX_SAMPLES);
   memory.version = 1;
   memory.lastSampleTick = sample.tick;
@@ -191,6 +222,7 @@ module.exports = {
     appendSample(memory, snapshot(room));
   },
   getSummary(room) { return summarize(room.memory.economy); },
+  sourceStocks,
   appendSample,
   summarize,
   constants: { SAMPLE_INTERVAL, MAX_SAMPLES, TREND_THRESHOLD },

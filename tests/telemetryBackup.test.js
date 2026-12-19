@@ -277,3 +277,22 @@ test('independent shard clock validates response and sends no token', async () =
   }), 123);
   await assert.rejects(telemetry.fetchWorldTick(async () => ({ok: true, json: async () => ({time: null})})), /Invalid game clock/);
 });
+
+test('source windows keep regeneration and concurrent estimates separate, skip gaps and resets', () => {
+  const row = (tick, energy) => ({tick, sourceStocks: [{id:'a', energy, regenerationIn: 50,
+    containers:[{id:'c',energy:2000}]}]});
+  const samples = [row(100,50),row(200,2990)];
+  const action = (action,targetId) => ({action,targetId,energyAmount:5,energyAmountKind:'estimated'});
+  const frames = Array.from({length:100}, (_,i) => ({tick:i+100, creeps:[]}));
+  frames[0].creeps.push(action('harvest','a'),action('harvest','a'),action('withdraw','c'));
+  const flow = telemetry.energyFlow(samples, frames.concat(frames));
+  const source = flow.windows[0].sources[0];
+  assert.equal(source.harvestEstimate,10);
+  assert.equal(source.unexplainedSourceDelta,2950);
+  assert.equal(source.regenerationPossible,true);
+  assert.equal(source.withdrawalEstimate,5);
+  assert.equal(telemetry.energyFlow(samples,frames.slice(1)).windows[0].sources[0].harvestEstimate,null);
+  assert.equal(telemetry.energyFlow([row(1,0),row(300,12)],[]).windows.length,0);
+  assert.equal(telemetry.energyFlow([{tick:1}],[]),null);
+  assert.equal(telemetry.energyFlow([row(100,0)],[]).windows.length,0);
+});

@@ -75,6 +75,54 @@ function summarizeHeartbeat(value) {
       tick: number(failure.tick), phase: str(failure.phase, 120), message: str(failure.message, 200) } : null };
 }
 
+// Compare pre-intent stocks with actions in [start, end). Never interpolate missing ticks.
+function energyFlow(samples, frames) {
+  const endpoints = samples.slice(-4);
+  const latest = endpoints.at(-1);
+  if (!Array.isArray(latest?.sourceStocks)) return null;
+  const observed = new Map((frames || []).map(f => [f.tick, f.creeps]));
+  const windows = [];
+  for (let i = 1; i < endpoints.length; i++) {
+    const a = endpoints[i - 1], b = endpoints[i];
+    if (b.tick - a.tick !== 100 || !Array.isArray(a.sourceStocks) || !Array.isArray(b.sourceStocks)) continue;
+    const actions = [];
+    let coverage = 0;
+    for (let t = a.tick; t < b.tick; t++) {
+      const workers = observed.get(t);
+      if (Array.isArray(workers)) { coverage++; actions.push(...workers); }
+    }
+    const estimate = selected => selected.every(c => c.energyAmountKind === 'estimated' && Number.isFinite(c.energyAmount))
+      && coverage === 100 ? selected.reduce((n, c) => n + c.energyAmount, 0) : null;
+    const sources = b.sourceStocks.map(end => {
+      const start = a.sourceStocks.find(s => s.id === end.id);
+      if (!start) return { id: end.id, comparable: false };
+      const harvest = actions.filter(c => c.action === 'harvest' && c.targetId === end.id);
+      const withdrawals = actions.filter(c => c.action === 'withdraw' &&
+        start.containers.some(container => container.id === c.targetId));
+      const stockDelta = Number.isFinite(start.energy) && Number.isFinite(end.energy)
+        ? end.energy - start.energy : null;
+      const harvestEstimate = estimate(harvest);
+      const regenerationPossible = stockDelta > 0 ||
+        (Number.isFinite(start.regenerationIn) && start.regenerationIn <= 100);
+      return { id: end.id, comparable: true, stockDelta, regenerationPossible,
+        harvestIntents: harvest.length, harvestEstimate, withdrawalEstimate: estimate(withdrawals),
+        unexplainedSourceDelta: stockDelta === null || harvestEstimate === null ? null : stockDelta + harvestEstimate,
+        containers: end.containers.map(c => {
+          const prior = start.containers.find(p => p.id === c.id);
+          return { id: c.id, delta: prior ? c.energy - prior.energy : null };
+        }) };
+    });
+    const transfers = actions.filter(c => c.action === 'transfer');
+    const destinations = [...new Set(transfers.map(c => c.targetType || 'unknown'))].map(type => ({
+      type, estimated: estimate(transfers.filter(c => (c.targetType || 'unknown') === type)),
+    }));
+    windows.push({ start: a.tick, end: b.tick, observedTicks: coverage, sources, destinations,
+      storageDelta: Number.isFinite(a.structureEnergy?.storage) && Number.isFinite(b.structureEnergy?.storage)
+        ? b.structureEnergy.storage - a.structureEnergy.storage : null });
+  }
+  return { version: 1, tick: latest.tick, stocks: latest.sourceStocks, windows };
+}
+
 function buildSummary(memory, capturedAt, compressed) {
   const rooms = Object.entries(memory.rooms || {}).filter(([, roomMemory]) => {
     const samples = roomMemory && roomMemory.economy && roomMemory.economy.samples;
@@ -281,6 +329,13 @@ function buildSummary(memory, capturedAt, compressed) {
     };
   }).sort((a, b) => a.room.localeCompare(b.room));
 
+  for (const room of rooms) {
+    try {
+      room.energyFlow = energyFlow(memory.rooms[room.room].economy.samples, room.layout?.creepFrames);
+    } catch (_) {
+      room.energyFlow = null; // Malformed optional observations must never stop a backup.
+    }
+  }
   return {
     schemaVersion: 2,
     runtimeHeartbeat: summarizeHeartbeat(memory.runtimeHeartbeat),
@@ -446,5 +501,5 @@ if (require.main === module) {
 
 module.exports = {
   decodeMemoryResponse, parseEncryptionKey, encryptSnapshot, decryptSnapshot,
-  compareModules, checkActiveBranch, runtimeWarnings, buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
+  compareModules, checkActiveBranch, runtimeWarnings, energyFlow, buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
 };

@@ -130,3 +130,18 @@ test('summary safely handles a missing or empty history', () => {
   assert.equal(economy.summarize(undefined), null);
   assert.equal(economy.summarize({ samples: [] }), null);
 });
+
+test('source stocks use unique adjacency and retain only four observations', () => {
+  const sources = ['a','b'].map(id => ({ id, energy: 2000, pos: { inRangeTo: p => p.includes(id) } }));
+  const store = { energy: 2000, getCapacity: () => 2000 };
+  const stocks = economy.sourceStocks(sources, [{ id:'c', pos:'a', store }, { id:'d', pos:'ab', store }],
+    [{pos:'b', amount:20},{pos:'ab',amount:500}]);
+  assert.equal(stocks[0].containers.length, 1);
+  assert.equal(stocks[0].containers[0].energy, 2000);
+  assert.equal(stocks[1].containers.length, 0);
+  assert.equal(stocks[1].nearbyDrops, 20);
+  const m = { samples: [{ tick: 1, legacy: true }] };
+  for (let tick = 100; tick <= 600; tick += 100) economy.appendSample(m, { tick, sourceStocks: stocks });
+  assert.equal(m.samples.filter(s => s.sourceStocks).length, 4);
+  assert.equal(m.samples[0].legacy, true);
+});
