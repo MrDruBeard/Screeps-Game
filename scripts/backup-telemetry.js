@@ -402,6 +402,8 @@ function buildSummary(memory, capturedAt, compressed) {
       const samples = memory.rooms[room.room].economy.samples;
       room.minerForecast = require('./miner-forecast').forecastMiners(room, samples.at(-1)?.minerTiming);
     } catch (_) { room.minerForecast = null; }
+    try { room.minerArrivals = require('./miner-arrivals').minerArrivals(room); }
+    catch (_) { room.minerArrivals = null; }
     try { room.maintenance = require('./infrastructure-review').maintenanceStatus(room); }
     catch (_) { room.maintenance = null; }
     try { room.haulReservations = require('./haul-reservations').reservationReview(room); }
