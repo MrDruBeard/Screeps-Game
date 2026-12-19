@@ -55,7 +55,7 @@ footer{flex-direction:column;align-items:stretch;gap:5px;padding:9px 17px}footer
 @media(max-width:870px){header{height:auto;min-height:70px;padding:8px 12px;flex-wrap:wrap}#tabs{order:9;width:100%;margin:0}#tabs button{flex:1}.cards{grid-template-columns:1fr}.page{padding-top:17px}.panel{padding:14px}}
 @media(max-width:470px){.brand svg{width:36px}.brand h1{font-size:19px}.brand small{font-size:8px}header{gap:4px;padding:6px}.page button,.page select{padding:7px}#tabs button{font-size:12px;padding:9px 4px}.roadgroup summary span{float:none;display:block}.skipToggle{font-size:11px}footer{padding:6px}.page .row{gap:5px}}
 
-#welcome,#tourBar,#guide,.visitor #stats,.visitor #tabs,.visitor #refresh,.visitor #date,.visitor footer,.visitor #markers,.visitor #crewLabels,.visitor #info,.visitor .tools button:not(#plus):not(#minus):not(#reset),.visitor .hint,.visitor [data-mode]{display:none}
+#welcome,#tourBar,#guide,.visitor #stats,.visitor #tabs,.visitor #date,.visitor footer,.visitor #markers,.visitor #crewLabels,.visitor #info,.visitor .tools button:not(#plus):not(#minus):not(#reset),.visitor .hint,.visitor [data-mode]{display:none}
 #modeSwitch{color:#10261f;background:var(--green);border:none;padding:11px 15px}
 .visitor #guide{display:block;padding:26px 24px;background:linear-gradient(155deg,#132a2d,#101923 66%);border-left:1px solid #ffffff18}
 .visitor.night #guide{background:linear-gradient(152deg,#1e2848,#0c1325 74%)}
@@ -101,6 +101,8 @@ dialog::backdrop{background:#020b13ab;backdrop-filter:blur(3px)}
 @media(max-width:620px){.visitor header{min-height:58px;gap:5px}.visitor #catalog{display:none}#modeSwitch{font-size:12px;padding:9px}.visitor #tourBar{padding:9px 10px;gap:5px}.visitor nav{top:8px;right:8px}.visitor .tools{left:9px;bottom:10px}.visitor #viewer{height:54dvh;min-height:365px}#tourText{font-size:12px}#tourText small{font-size:8px}#guide #guideTabs{position:sticky;top:4px;background:#12232d;z-index:2}.visitor .brand h1{font-size:20px}.visitor nav button,.visitor nav select{font-size:12px}.visitor #stage{overflow:hidden}}
 @media(max-width:420px){header:not(.visitor header) #refresh{font-size:0}header:not(.visitor header) #refresh:after{content:'↻';font-size:16px}.visitor #modeSwitch{margin-left:auto}}
 
+#refresh{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.visitor #refresh{font-size:11px;padding:7px 5px}.visitor header{padding-inline:8px}}
 </style>
 <body class="visitor"><div id="boot"><div>Welcome to SquishyAJ</div><p>Preparing the island and its residents…</p><button onclick="location.reload()">Reload</button></div>
 <script>setTimeout(()=>{const node=document.querySelector('#boot p');if(node)node.textContent='Loading is taking longer than usual. This island needs WebGL 2 and a current browser. Try reloading if it stays here.'},15000)</script>
@@ -114,35 +116,39 @@ dialog::backdrop{background:#020b13ab;backdrop-filter:blur(3px)}
 <div id="tourBar"><div id="tourText"><small>Colony replay</small><span id="shot">A floating home</span></div><button id="watch">Pause</button><button id="tour">Pause tour</button><button id="nextShot" aria-label="Next stop">Next ›</button></div><footer><div class="row" style="margin:0;width:100%"><button id="play">Ⅱ Pause</button><span id="tick"></span><button id="skip" hidden>Skip gap</button><div class="grow"></div><label class="skipToggle"><input type="checkbox" id="autoSkip"> Auto-skip gaps</label><select id="jump" aria-label="Rewind"><option value="">Rewind</option><option value="15">15 min ago</option><option value="60">1 hour ago</option><option value="240">4 hours ago</option><option value="480">8 hours ago</option><option value="0">Latest tick</option></select><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option><option value="96">96× · 8h in 5 min</option></select></div><input id="range" aria-label="Replay time" type="range"><span id="period"></span></footer></section><aside id="guide"></aside><aside id="stats"></aside></main><div class="page" id="intel" role="tabpanel" hidden></div><div class="page" id="north" role="tabpanel" hidden></div>
 <script src="./analytics.js"></script><script type="module">
 import * as T from './three.module.min.js';
-const response=await fetch('./colony.json.gz');if(!response.ok)throw Error('No archive');const dataset=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+const response=await fetch('./colony.json.gz',{cache:'no-store'});if(!response.ok)throw Error('No archive');const dataset=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
 const archive=dataset.snapshot;
 const $=id=>document.getElementById(id), fmt=n=>n?.toLocaleString('en-US')??'—';
 const roles={miner:'#ffd46a',hauler:'#64e3df',defender:'#ff8782',upgrader:'#c4a0ff',builder:'#99df8e',harvester:'#ffac65'};
+// Only load the readable summary from the newest telemetry commit.
+function compatibleSnapshot(s) {
+ const r=s?.rooms?.find?.(v=>v.room==='W19N23');
+ return s?.shard==='shard3'&&Number.isFinite(Date.parse(s.capturedAt))&&
+   Number.isSafeInteger(r?.layout?.creepFrames?.at(-1)?.tick)&&r.layout.terrainMap?.length===2500&&
+   Array.isArray(r.layout.structures)&&!!(r.economyHistory?.length&&r.controller&&r.workforce?.roles&&r.logistics&&r.traffic?.tiles);
+}
+async function newerSnapshot(current){
+ const get=async url=>{
+  const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!res.ok)throw Error('Snapshot unavailable');
+  return res.json();
+ };
+ const repo='MrDruBeard/Screeps-Game';
+ const head=await get('https://api.github.com/repos/'+repo+'/commits/telemetry-data');
+ const path=head.files?.find(f=>/^backups\/[\dTZ.-]+\.summary\.json$/.test(f.filename))?.filename;
+ if(!path||!/^[0-9a-f]{40}$/.test(head.sha))throw Error('No public summary');
+ if(path.split('/')[1].slice(0,24)<=current.capturedAt.replace(/[:.]/g,'-'))return null;
+ const next=await get('https://raw.githubusercontent.com/'+repo+'/'+head.sha+'/'+path);
+ if(!compatibleSnapshot(next))throw Error('Incompatible snapshot');
+ return Date.parse(next.capturedAt)>Date.parse(current.capturedAt)?next:null;
+}
 let data=archive;
-try{const local=JSON.parse(sessionStorage.getItem('squishy-public'));if(local?.capturedAt>archive.capturedAt)data=local}catch{}
 try{
- const fetchNew=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(2200)});if(!r.ok)throw Error();return r.json()};
- const entries=await fetchNew('https://api.github.com/repos/MrDruBeard/Screeps-Game/contents/backups?ref=telemetry-data');
- const latest=entries.filter(f=>f.name.endsWith('.summary.json')).sort((a,b)=>b.name.localeCompare(a.name))[0];
- if(latest?.name>archive.capturedAt.slice(0,19).replaceAll(':','-')+'-999'){
- const candidate=await fetchNew(latest.download_url),r=candidate.rooms?.find(v=>v.room==='W19N23');
- if(candidate.capturedAt>data.capturedAt&&r?.layout?.creepFrames?.length&&r.economyHistory?.length&&r.controller&&r.workforce?.roles&&r.logistics&&r.traffic?.tiles)data=candidate
- }
+ const local=JSON.parse(sessionStorage.getItem('squishy-public'));
+ if(compatibleSnapshot(local)&&Date.parse(local.capturedAt)>Date.parse(archive.capturedAt))data=local;
 }catch{}
-
 const room=data.rooms.find(r=>r.room==='W19N23'),w=room.layout,c=room.controller,energy=room.logistics,history=room.economyHistory;
 $('date').textContent='Snapshot · '+data.capturedAt.slice(5,16).replace('T',' ')+' UTC';
-$('refresh').onclick=async()=>{
- const b=$('refresh');b.disabled=true;b.textContent='Checking…';
- try{
- const get=async url=>{const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error(res.status);return res.json()};
- const list=await get('https://api.github.com/repos/MrDruBeard/Screeps-Game/contents/backups?ref=telemetry-data');
- const file=list.filter(f=>f.name.endsWith('.summary.json')).sort((a,b)=>a.name.localeCompare(b.name)).at(-1);
- const next=await get(file.download_url),r=next.rooms.find(r=>r.room===room.room);
- if(!r?.layout?.creepFrames?.length||r.layout.terrainMap.length!==2500||!r.economyHistory?.length||!r.workforce?.roles||!r.logistics||!r.controller||!r.traffic?.tiles)throw Error();
- if(next.capturedAt>data.capturedAt){sessionStorage.setItem('squishy-public',JSON.stringify(next));location.reload()}else b.textContent='Up to date'
- }catch{b.textContent='Retry refresh';alert('Could not load a compatible W19N23 archive. Keeping the displayed snapshot.')}finally{b.disabled=false}
-};
 const free=Object.values(energy).find(v=>v?.totalFree!=null)?.totalFree;
 const pct=(100*c.progress/c.progressTotal).toFixed(1),series=history.map(h=>h.droppedEnergy),max=Math.max(...series,1);
 $('stats').innerHTML=`<div class="row"><small>${data.shard} / Room</small><b class="mint">${room.economicState.toUpperCase()}</b></div>
@@ -180,7 +186,7 @@ for(let i=0;i<frames.length;i++){
  }
 }
 const earliest=Math.max(endTime-28800000,frames[0].time);
-let clockTime=Math.max(earliest,endTime-900000),inGap=false,activeLayout=null;
+let clockTime=endTime,inGap=false,activeLayout=null;
 const stamp=ms=>new Date(ms).toISOString().slice(11,19);
 function locateTime(t){
  let l=0,r=frames.length;
@@ -210,7 +216,7 @@ function replayUI(){
  r.oninput=()=>{play(false);clockTime=+r.value};
  $('jump').onchange=e=>{if(!e.target.value)return;clockTime=Math.max(earliest,endTime-+e.target.value*60000);last=performance.now();play(clockTime<endTime);e.target.value=''};
  $('skip').onclick=()=>{clockTime=frames[Math.floor(locateTime(clockTime))+1]?.time??endTime};
- play(true)
+ play(false)
 }
 function syncLayout(tick){
  const layout=layouts.findLast(v=>v.tick<=tick)||layouts[0];
@@ -1181,7 +1187,7 @@ function tag(name,x,y,h){
 for(const p of [...w.sources.map(p=>({...p,type:'source'})),...w.minerals.map(p=>({...p,type:'mineral'})),...w.structures]){
  targets.push(p);if(['source','controller','spawn','mineral'].includes(p.type))tag(p.type.toUpperCase(),p.x,p.y,p.type==='spawn'?5.1:p.type==='controller'?4.4:3.3)
 }
-let zoom=1,angle=.38,tilt=.65,cx=0,cz=0,width,height,scale,drag,playing=true,frame=locateTime(clockTime),effects=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let zoom=1,angle=.38,tilt=.65,cx=0,cz=0,width,height,scale,drag,playing=false,frame=locateTime(clockTime),effects=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vec=new T.Vector3();
 function view(){
  width=stage.clientWidth;height=stage.clientHeight;
@@ -1671,7 +1677,7 @@ for(const ev of ['pointerdown','wheel'])canvas.addEventListener(ev,()=>{if(visit
 for(const k of ['plus','minus','reset'])$(k).addEventListener('click',()=>{if(visitor)enableTour(false)});
 $('tour').onclick=()=>enableTour(!touring);
 $('nextShot').onclick=()=>{tourSeconds=(Math.floor(tourSeconds/10)+1)*10;enableTour(true)};
-$('watch').onclick=()=>play(!playing);
+$('watch').onclick=()=>$('play').click();
 function setVisitor(on){
  if(on&&$('commandMap').hidden)openTab(tabs[0]);
  visitor=on;document.body.classList.toggle('visitor',on);
@@ -1687,8 +1693,48 @@ function setVisitor(on){
  resize();scrollTo(0,0)
 }
 $('modeSwitch').onclick=()=>setVisitor(!visitor);
-setVisitor(location.hash!=='#command');
+let openVisitor=location.hash!=='#command';
+try{
+ const mode=sessionStorage.getItem('squishy-mode');
+ if(mode)openVisitor=mode==='visitor';
+ sessionStorage.removeItem('squishy-mode');
+}catch{}
+setVisitor(openVisitor);
 $('boot')?.remove();
+// Refresh an unattended latest view. Leave historical playback and edits alone.
+let lastCheck=0,checking=false,pendingSnapshot=null,checkFailed=false;
+function snapshotLabel(){
+ const age=Math.max(0,Math.floor((Date.now()-Date.parse(data.capturedAt))/60000));
+ const ago=age<60?age+'m':Math.floor(age/60)+'h '+age%60+'m';
+ const b=$('refresh');
+ b.textContent=checking?'Checking…':pendingSnapshot?'Load newer':checkFailed?'Retry · '+ago:'↻ '+ago+' ago';
+ b.title='Latest snapshot · '+data.capturedAt+' · Check for updates and jump to latest tick';
+ b.setAttribute('aria-label',b.textContent+' · '+b.title);
+}
+async function checkSnapshot(manual=false){
+ if(checking||(!manual&&(document.hidden||Date.now()-lastCheck<240000)))return;
+ const b=$('refresh');
+ if(manual){clockTime=endTime;play(false)}
+ checking=true;lastCheck=Date.now();b.disabled=true;snapshotLabel();
+ try{
+  pendingSnapshot=pendingSnapshot||await newerSnapshot(data);
+  checkFailed=false;
+  if(!pendingSnapshot)return;
+  if(!manual&&(document.hidden||playing||clockTime<endTime||$('commandMap').hidden||
+     document.querySelector('dialog[open],input:focus,textarea:focus,[contenteditable]:focus')||profileKey))return;
+  sessionStorage.setItem('squishy-public',JSON.stringify(pendingSnapshot));
+  sessionStorage.setItem('squishy-mode',visitor?'visitor':'command');
+  location.reload();
+ }catch{checkFailed=true}
+ finally{checking=false;b.disabled=false;snapshotLabel()}
+}
+$('refresh').onclick=()=>checkSnapshot(true);
+setInterval(snapshotLabel,30000);
+setInterval(()=>checkSnapshot(),300000);
+document.addEventListener('visibilitychange',()=>checkSnapshot());
+snapshotLabel();
+checkSnapshot();
+
 
 
 // Preserve the diagnostics from the operations dashboard without loading a second map.
