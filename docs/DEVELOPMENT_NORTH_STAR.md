@@ -641,3 +641,11 @@ Match a full-cost miner purchase only to a unique new active miner at the expect
 Run `node scripts/miner-window.js W19N23 10 summary*.json` with public summaries. Deduplicate by source and purchase tick, reconcile refill records by tick, exclude conflicts and keep unknown gaps separate. Source ending 47 had four observed gaps totaling 122 ticks (22–37), source 48 three totaling 35 (9–13). Advancing each purchase independently by 30 ticks leaves 12 and 0 gap ticks with 10 and 55 excess ticks respectively. At 10 ticks earlier, 82 and 6 remain. These are arithmetic scenarios with fixed travel. Excess is not measured overlap. Prior observed full refill is a proxy only. Missing purchases, spawn occupancy, energy eligibility and simultaneous changes limit interpretation. No income estimate or live threshold change.
 
 Local Node 20 targeted tests 7/7. Offline only, no loop, Memory or dashboard code changes. Verify CI and Pages after publication. Next compare queue occupancy and affordability before P10 activation.
+
+### 2026-12-19 · P10 guarded miner replacement in W19N23
+
+#139 merged 39e80b8, main validation 50499151928 passed 199/199 and Pages 50499151959 published the P06 replay. Owner approved both measured leads, full room energy, existing workforce priority and validated automatic deployment.
+
+Start one 550-energy miner at or below 80 TTL for source ending 47 (42,18) or 60 for 48 (12,19) when all sources have containers and normal roles including reserve defense are covered. Prefer lower TTL if both qualify. Retain ordinary coverage at 50 and emergency priorities. No new Memory, pathfinding or dashboard code. The shadow forecast's liveThreshold and liveRoadGap describe the 50-tick fallback only. Inspect spawn reasons for actual early purchases.
+
+All 12 baseline miner purchases started full. Seven matched arrivals had 22–37 and 9–13 tick gaps respectively. Replay the next cycles per source using miner-window.js with 0 advance. Check gaps, overlap on the container, refill, delayed roles and controller progress as the two purchase schedules drift apart. A clean upload alone cannot confirm improvement. Revert via validated PR if needed. Local Node 20 subset 32/32. Verify merge, upload, ten ticks, encrypted snapshot, active modules and Pages in Storyboard.
