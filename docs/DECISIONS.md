@@ -15,3 +15,5 @@ Authoritative detailed historical choices: [colony growth](COLONY_GROWTH.md), [h
 - 2026-12-19 | Scouting and energy outposts | A | Add adjacent-room scout and outpost recommendations only; defer new remote operations | Same owner response | No new mission or outpost activation authorized.
 
 Owner subsequently authorized gameplay development to resume within these B/C/A selections. Implementation and regression testing may proceed in scoped feature branches. Live activation, new missions, spending and deployment remain subject to existing scoped approvals. Existing validation, scoped approval and merge requirements remain unchanged.
+
+- 2026-12-19 | B/A/B follow-up | Progressive perimeter construction from economic surplus; planner and tests before activation; frequent grouped questions at meaningful milestones | Explicit owner selection | No live activation authorized.
