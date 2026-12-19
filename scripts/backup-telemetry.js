@@ -223,6 +223,14 @@ function buildSummary(memory, capturedAt, compressed) {
       .sort((a, b) => b.hits - a.hits).slice(0, 100);
     return {
       room: name,
+      // Keep coordinates, identifiers, stockpiles and mission orders private.
+      regional: {
+        observed: Object.keys(roomMemory.neighbors || {}).length,
+        risky: Object.values(roomMemory.neighbors || {}).filter(r => r && r.dangerous).length,
+        frontier: Object.values(roomMemory.neighbors || {}).filter(r => r && r.frontier).length,
+        ringTiles: roomMemory.fortificationPreview?.perimeter?.ring?.length ?? null,
+        energyChange: Number.isFinite(memory.empire?.energy?.change) ? memory.empire.energy.change : null,
+      },
       layout: roomMemory.layout && typeof roomMemory.layout === 'object' ? {
         tick: roomMemory.layout.tick || null,
         controller: roomMemory.layout.controller || null,

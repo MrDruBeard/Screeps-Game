@@ -257,7 +257,7 @@ function trySpawn(room, spawn, plan) {
 }
 
 module.exports = {
-  run(room) {
+  run(room, expedition) {
     observeRefill(room);
     const hostiles = room.find(FIND_HOSTILE_CREEPS);
     if (hostiles.length > 0) activateSafeModeIfThreatened(room, hostiles);
@@ -320,6 +320,17 @@ module.exports = {
       trySpawn(room, spawn, { role: 'builder', body: [WORK, CARRY, MOVE], memory: {},
         reason: 'A source or controller container is at or below 20% health' });
     } else {
+      const mission = expedition && containered && expedition.plan(room);
+      if (mission) {
+        if (trySpawn(room, spawn, mission)) {
+          const task = room.memory.expedition;
+          const job = mission.memory.job;
+          if (['guard','backup','survey'].includes(job)) task[job] = Game.time;
+          else task.launched = Game.time;
+          task.launches = (task.launches || 0) + 1;
+        }
+        return;
+      }
       recordSpawnDecision(room, 'no-plan',
         'No spawn request: core role targets and reserve defender coverage are currently satisfied.');
     }

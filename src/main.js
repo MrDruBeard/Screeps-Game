@@ -1,4 +1,4 @@
-let planner, spawner, reporter, traffic, economy, economicPolicy, migrations, roles;
+let expedition, defense, planner, spawner, reporter, traffic, economy, economicPolicy, migrations, roles;
 let loaded = false;
 module.exports.loop = function () {
   let phase = 'migrations';
@@ -13,6 +13,8 @@ module.exports.loop = function () {
   const load = name => { phase = 'module loading: ' + name; return require(name); };
   try {
     if (!loaded) {
+      defense = load('defense');
+      expedition = load('expedition');
       planner = load('planner');
       spawner = load('spawner');
       reporter = load('reporter');
@@ -22,6 +24,7 @@ module.exports.loop = function () {
       migrations = load('migrations');
       
       roles = {
+        expedition,
         harvester: load('role.harvester'),
         upgrader: load('role.upgrader'),
         builder: load('role.builder'),
@@ -45,9 +48,12 @@ module.exports.loop = function () {
     phase = 'traffic observation';
     traffic.run();
 
+    const hazards = {};
     for (const roomName in Game.rooms) {
       const room = Game.rooms[roomName];
       if (room.controller && room.controller.my) {
+        phase = 'room defense (' + roomName + ')';
+        hazards[roomName] = defense.run(room);
         phase = 'room planning (' + roomName + ')';
         traffic.drawHeatmap(room);
         // Confidence snapshots feed the guarded road approval rule before the builder runs.
@@ -62,17 +68,22 @@ module.exports.loop = function () {
         phase = 'room economy and spawning (' + roomName + ')';
         economy.run(room);
         economicPolicy.run(room, economy);
-        spawner.run(room);
+        spawner.run(room, expedition);
       }
     }
 
     phase = 'creep role execution';
     for (const name in Game.creeps) {
       const creep = Game.creeps[name];
+      if (creep.room && defense.retreat(creep, hazards[creep.room.name])) continue;
       const role = roles[creep.memory.role];
       if (role) role.run(creep);
     }
 
+    if (Game.time % 500 === 0 && Game.cpu) {
+      try { require('empire').run(); }
+      catch (error) { Memory.empire = { tick:Game.time, unavailable:true }; }
+    }
     phase = 'telemetry capture';
     reporterAttempted = true;
     reporter.run();
