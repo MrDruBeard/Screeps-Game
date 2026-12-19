@@ -1371,6 +1371,44 @@ const bar=(name,v,total,col,value=fmt(v))=>`<div class="barline"><div class="row
 const archivedAt=new Date(data.capturedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC';
 $('intel').innerHTML=`<div class="row"><div><small class="mint">SquishyAJ · ${room.room} · ${data.shard}</small><h2>Colony insights</h2><p>Archive from ${archivedAt} · Economy tick ${fmt(room.latestSampleTick)}</p></div><label>Economy readings <select id="windowSize"><option value="0">All ${history.length}</option><option value="50">Last 50</option><option value="20">Last 20</option></select></label></div>
 <div id="analysisBody"></div>`;
+function flowPanels(room){
+ const flow=room.energyFlow, work=room.workReport;
+ const number=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'—';
+ const signed=n=>Number.isFinite(n)?(n>0?'+':'')+number(n):'—';
+ const label=s=>String(s).replace(/[^a-zA-Z0-9 _-]/g,'').slice(0,32);
+ const meter=(value,capacity)=>Number.isFinite(value)&&capacity>0?
+   '<progress style="width:100%;accent-color:#8ce8c4" aria-label="Container fill" max="'+Number(capacity)+'" value="'+Math.min(capacity,Math.max(0,value))+'"></progress>':'';
+ let result='';
+ if(flow?.version===1&&Array.isArray(flow.stocks)){
+   const w=flow.windows?.at(-1);
+   const cards=flow.stocks.map((s,i)=>{
+     const sample=w?.end===flow.tick?w.sources.find(x=>x.id===s.id):null;
+     const bins=s.containers||[];
+     const stock=bins.reduce((n,c)=>n+c.energy,0),cap=bins.reduce((n,c)=>n+c.capacity,0);
+     return '<section class="panel"><small class="mint">Source '+(i+1)+' · '+label(s.id).slice(-6)+'</small>'+
+       '<h3>'+number(s.energy)+' energy at source</h3>'+
+       (bins.length?meter(stock,cap)+'<p>Containers <b>'+number(stock)+' / '+number(cap)+'</b></p>':'<p>No uniquely linked container</p>')+
+       '<p>Nearby drops <b>'+number(s.nearbyDrops)+'</b> · Regen in '+number(s.regenerationIn)+' ticks</p>'+
+       (sample?.comparable?'<p>Source change <b>'+signed(sample.stockDelta)+'</b> · Unexplained <b>'+signed(sample.unexplainedSourceDelta)+'</b></p>'+
+       '<p>Estimated harvest <b>'+number(sample.harvestEstimate)+'</b> · Withdrawals <b>'+number(sample.withdrawalEstimate)+'</b></p>'+
+       (sample.regenerationPossible?'<small>Regeneration may affect this interval.</small>':''):'<small>Waiting for comparable readings.</small>')+'</section>';
+   }).join('');
+   result+='<div class="panel wide"><h3>Energy by source</h3><p>Stock at tick '+number(flow.tick)+
+     (w?.end===flow.tick?' · '+number(w.observedTicks)+' / 100 activity frames · Storage change '+signed(w.storageDelta):'')+'</p>'+
+     (w?.end===flow.tick&&w.destinations?.length?'<p>Estimated transfers by destination · '+w.destinations.map(d=>label(d.type)+' '+number(d.estimated)).join(' · ')+'</p>':'')+
+     '<small>Estimates use recorded intents. A dash means unavailable. Regeneration and unobserved actions can affect the unexplained change.</small></div>'+cards;
+ }
+ if(work?.version===1&&work.roles?.length){
+   const names={workIntent:'work intents',travelMoved:'moved',travelStationary:'travel without movement',
+     travelUnknown:'travel outcome unknown',fatigue:'fatigued',spawning:'spawning',noDeliveryTarget:'no delivery target',
+     noPickupTarget:'no pickup target',loadedIdle:'loaded idle',emptyIdle:'empty idle',blockedIntent:'blocked intents',unknown:'unknown'};
+   result+='<section class="panel wide"><h3>Worker activity</h3><p>'+number(work.observedTicks)+' frames · '+number(work.missingTicks)+' missing ticks · Through '+number(work.end)+'</p>'+
+     work.roles.map(row=>'<p><b class="mint">'+label(row.role)+' · '+number(row.observations)+'</b><br>'+
+       Object.entries(row.reasons).sort((a,b)=>b[1]-a[1]).map(([k,n])=>number(n)+' '+(Object.hasOwn(names,k)?names[k]:'unknown')).join(' · ')+'</p>').join('')+
+     '<small>Counts are worker ticks. A missing target can mean full destinations or no usable path. Stationary travel alone does not establish congestion.</small></section>';
+ }
+ return result;
+}
 function insights(){
  const a=history.slice(-Number($('windowSize').value)),haulers=room.workforceDemand?.haulers,perf=room.performance,roads=room.traffic.roadRecords||[];
  const full=a.filter(x=>x.spawnEnergyCapacity>0&&x.spawnEnergyAvailable===x.spawnEnergyCapacity),partial=a.filter(x=>x.spawnEnergyAvailable<x.spawnEnergyCapacity);
@@ -1382,7 +1420,7 @@ function insights(){
  const line=(key,color)=>`<polyline points="${a.filter(x=>Number.isFinite(x[key])).map(x=>X(x)+','+Y(x[key])).join(' ')}" fill="none" stroke="${color}" stroke-width="2.7" vector-effect="non-scaling-stroke"/>`;
  const bottleneck=free===0&&room.droppedEnergy>0;
  $('analysisBody').innerHTML=`<div class="headline"><small class="mint">Latest reading</small><h3>${bottleneck?'Delivery destinations are full':fmt(free)+' free delivery capacity'}</h3><p><b>${fmt(room.droppedEnergy)} energy</b> on the ground. ${haulers?'Haulers have '+fmt(haulers.activeCarry)+' active CARRY parts against '+fmt(haulers.requiredCarry)+' needed. ':''}${bottleneck&&haulers?.carryGap===0?'Check where the colony can spend or store energy before spawning another hauler.':'Compare carrying capacity with available delivery space.'}</p></div>
- <div class="cards"><div class="panel wide"><div class="row"><h3>Where energy accumulates</h3><small>${a.length} readings · ${fmt(span)} ticks</small></div>
+ <div class="cards">${flowPanels(room)}<div class="panel wide"><div class="row"><h3>Where energy accumulates</h3><small>${a.length} readings · ${fmt(span)} ticks</small></div>
  <p id="readout"></p><svg id="energyPlot" tabindex="0" role="img" aria-label="Energy history. Use the arrow keys to inspect samples." viewBox="0 0 1000 200">
  ${[0,.5,1].map(v=>`<path d="M52 ${Y(v*top)} H970" stroke="#ffffff22"/><text x="44" text-anchor="end" y="${Y(v*top)+5}" fill="#aac2ca" font-size="14">${fmt(Math.round(v*top))}</text>`).join('')}
  ${line('sourceContainerEnergy',mint)}${line('spawnEnergyAvailable',blue)}${line('droppedEnergy',amber)}

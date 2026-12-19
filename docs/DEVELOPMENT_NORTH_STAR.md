@@ -534,3 +534,8 @@ These entries describe the local prototype. Publishing the roadmap does not publ
 - [x] Add a read-only active World branch comparison and bounded archive warnings outside the game loop. Capture 50417928535 showed a 383-tick lag after recovery. Recheck the release snapshot before diagnosing another outage. No gameplay changes or automatic recovery.
 - [x] Link the World API and document the external read-only checks, authentication boundaries and deployment target in AGENTS.md.
 - [x] Owner disabled repository sync after the editor showed root files and a blank main. Rerunning validated deployment 50411379340 restored a successful heartbeat at 84953052 with one tick of lag. Compare the full module set and contents during backups to catch same-branch replacement. The cause remains unconfirmed.
+
+### Source and worker insights · 2026-12-18
+
+- [x] #118 and #119 passed deployment and encrypted backup checks. Archive 50423561751 covered all 100 frames from 84953343 to 84953443 (end exclusive). Stock fell 204 and 200, consistent with estimated harvest. 104 worker ticks had no delivery target in eight recent frames. This does not establish why. CPU 6.69 and Memory 1,055,679 bytes were sampled before #119 took effect.
+- [x] Show latest source readings, estimated transfers, residuals, worker activity and coverage in Colony insights. Legacy snapshots omit unavailable panels. 131 tests passed locally. Verify Pages independently of the bot.
