@@ -287,6 +287,15 @@ module.exports = {
       const body = bodyDefender(room.energyAvailable);
       trySpawn(room, spawn, { role: 'defender', body, memory: {},
         reason: 'Essential role targets are met; maintain one low-cost ranged reserve defender' });
+    } else if (containered && !siteCount && room.energyAvailable === room.energyCapacityAvailable &&
+        room.energyAvailable - UNIT_COST >= room.energyCapacityAvailable * 0.35 &&
+        room.controller && room.controller.ticksToDowngrade >= 3000 &&
+        !creepsOf(room, 'builder').length &&
+        !creepsOf(room, 'miner').some(c => !c.spawning && c.ticksToLive <= 100) &&
+        utils.maintenanceTarget(room)) {
+      // One small builder after the regular queue. Avoid a second dedicated role.
+      trySpawn(room, spawn, { role: 'builder', body: [WORK, CARRY, MOVE], memory: {},
+        reason: 'A source or controller container is at or below 20% health' });
     } else {
       recordSpawnDecision(room, 'no-plan',
         'No spawn request: core role targets and reserve defender coverage are currently satisfied.');
