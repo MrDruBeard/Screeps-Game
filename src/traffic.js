@@ -235,6 +235,7 @@ function getProtectedWorkTiles(room) {
 function getInfrastructure(room) {
   const structures = room.find(FIND_STRUCTURES);
   const roads = structures.filter(s => s.structureType === STRUCTURE_ROAD);
+  const pendingRoads = room.find(FIND_CONSTRUCTION_SITES).filter(s => s.structureType === STRUCTURE_ROAD);
   const anchors = structures.filter(s =>
     s.structureType === STRUCTURE_SPAWN ||
     s.structureType === STRUCTURE_EXTENSION ||
@@ -244,7 +245,7 @@ function getInfrastructure(room) {
     s.structureType === STRUCTURE_LINK ||
     s.structureType === STRUCTURE_CONTAINER
   );
-  return { roads, anchors };
+  return { roads, anchors, pendingRoads };
 }
 
 function scoreConnectivity(x, y, infrastructure) {
@@ -252,7 +253,7 @@ function scoreConnectivity(x, y, infrastructure) {
   let adjacentAnchor = false;
   let nearRoad = false;
   let nearAnchor = false;
-  for (const road of infrastructure.roads) {
+  for (const road of infrastructure.roads.concat(infrastructure.pendingRoads || [])) {
     const range = Math.max(Math.abs(road.pos.x - x), Math.abs(road.pos.y - y));
     if (range <= 1) adjacentRoad = true;
     else if (range <= 2) nearRoad = true;
@@ -303,7 +304,7 @@ function getRoadCandidates(room, limit) {
     const connectivityScore = connection.score;
     const score = trafficScore + connectivityScore;
     const reasons = ['repeated movement'];
-    if (connection.adjacentRoad) reasons.push('adjacent to existing road');
+    if (connection.adjacentRoad) reasons.push('adjacent to existing or pending road');
     if (connection.adjacentAnchor) reasons.push('adjacent to infrastructure');
     else if (connection.withinTwoTiles) reasons.push('within two tiles of infrastructure');
     candidates.push({
@@ -447,7 +448,7 @@ function compactDecision(tile) {
 function recordCandidateSnapshot(room) {
   if (!ownedRoom(room)) return false;
   const mem = getMemory(room);
-  if (Game.time - (mem.lastDashboardSnapshot || 0) < CONFIDENCE_SAMPLE_INTERVAL) {
+  if (Game.time - (mem.lastDashboardSnapshot || 0) < (roadPolicy(room).interval === 100 ? 100 : CONFIDENCE_SAMPLE_INTERVAL)) {
     // Older Memory versions predate dashboardDecisionTiles. Backfill the first
     // decision overlay immediately without consuming a confidence sample.
     if (Array.isArray(mem.dashboardDecisionTiles)) return false;
