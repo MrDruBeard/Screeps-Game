@@ -561,3 +561,8 @@ When economic state is surplus, spawn reserve >=80% and downgrade >=3000, allow 
 
 ### Adaptive road discovery (owner selected)
 Sample candidates every 100 ticks in protected surplus, 500 otherwise; retain two distinct qualifying observations. Pending road sites contribute connectivity alongside completed roads, without relaxing protected tiles or traffic thresholds. Observe road completion and CPU before further acceleration.
+
+### 2026-12-19 · Milestone 1 road review and P04/P05 evidence
+Feature branch report only. Run `node scripts/road-review.js before.summary.json after.summary.json W19N23` on two ordered summaries from the same shard. Compare new reviews and timestamped road records by frame, economy samples by sample tick. Counts cover retained evidence only (48 events, 50 records). Missing fields return null where the collector preserves absence. Check heartbeat and module match separately.
+
+Local replay of #127 deployment 50447364681 to scheduled backup 50448371293 found one new review at 84957244. Of 65 tiles, 24 already had roads, 39 lacked hits, two missed traffic share and none qualified. No observed placements or completions. Economy 84957143–84957243 gained 196 controller progress, with 550 spawn and 4000 source energy stored at both ends, dropped energy up 251, CPU 6.63 to 6.77, bucket 10000. One interval cannot establish impact. Gather more distinct samples before tuning. No bot, dashboard or Memory changes. Publication pending CI.
