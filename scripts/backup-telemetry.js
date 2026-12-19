@@ -161,6 +161,27 @@ function workReport(frames) {
     missingTicks: ticks.at(-1) - ticks[0] + 1 - ticks.length, roles: [...roles.values()] };
 }
 
+// Only export the fixed record fields. Legacy rooms have no observations.
+function spawnRefills(rows) {
+  if (!Array.isArray(rows)) return null;
+  const statuses = ['tracking', 'overlap', 'full', 'gap', 'invalidated', 'timeout'];
+  const roles = ['miner', 'hauler', 'upgrader', 'builder', 'defender', 'harvester'];
+  return rows.slice(-12).filter(row => row && statuses.includes(row.status) &&
+    [row.tick, row.lastTick, row.cost, row.before, row.capacity].every(Number.isSafeInteger) &&
+    row.cost > 0 && row.capacity >= row.before && row.before >= row.cost &&
+    row.lastTick >= row.tick && row.lastTick - row.tick <= 500
+  ).map(row => {
+    const duration = n => Number.isInteger(n) && n > 0 && n <= row.lastTick - row.tick ? n : null;
+    return {
+      tick: row.tick, lastTick: row.lastTick, status: row.status,
+      role: roles.includes(row.role) ? row.role : 'other',
+      cost: row.cost, before: row.before, capacity: row.capacity,
+      reserveTicks: duration(row.reserveTicks),
+      fullTicks: row.status === 'full' ? duration(row.fullTicks) : null,
+    };
+  });
+}
+
 function buildSummary(memory, capturedAt, compressed) {
   const rooms = Object.entries(memory.rooms || {}).filter(([, roomMemory]) => {
     const samples = roomMemory && roomMemory.economy && roomMemory.economy.samples;
@@ -248,6 +269,7 @@ function buildSummary(memory, capturedAt, compressed) {
         })) : [],
       } : null,
       economySampleCount: samples.length,
+      spawnRefills: spawnRefills(roomMemory.spawnRefills),
       firstSampleTick: samples.length ? samples[0].tick : null,
       latestSampleTick: latest ? latest.tick : null,
       sourceEnergy: latest ? latest.sourceEnergy : null,
