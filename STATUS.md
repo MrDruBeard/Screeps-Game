@@ -8,3 +8,5 @@ Owner approved automatic merges of validated, approved features subject to requi
 Archive ac0c8955358c11cb29540bf874a4c15655808d1e, shard3 22:37 UTC, heartbeat 84973195, zero consecutive failures and telemetry errors. Local Miniflare replay passed 30/30 room reads. No hosted CPU or latency claim. Offline perimeter proposals remain inactive.
 
 Screeps-Game is the sole active repository. Gameplay development resumed by explicit owner request. Live activation and uploads remain approval-gated. The deployed bot and scheduled backups should continue.
+
+Local branch checkpoint (unmerged): feature/bounded-digest-reader at dc49d68. The bounded response reader is offline and uses an injected source; it is not integrated into a deployed Worker. Windows Node 24: 295 tests passed using isolated Acorn 8.15.0 and an LF checkout workaround; syntax check passed for 55 JavaScript files. CI and required independent reviews remain pending. No remote writes, cloud activation or gameplay upload were performed.

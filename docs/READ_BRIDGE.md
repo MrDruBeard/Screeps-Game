@@ -52,3 +52,21 @@ bound to each request, audit logging, quotas and an approved digest source.
 Archive ac0c8955358c11cb29540bf874a4c15655808d1e, Windows Node 20, local
 Miniflare 30/30 room reads, p50 2.91 ms and p95 4.08 ms. Local elapsed time
 includes the emulator, not a measurement of Workers CPU or network latency.
+
+## Bounded digest response seam
+
+`scripts/bounded-digest.js` exports `boundedDigest(readResponse)`, which returns an
+async function accepting an optional AbortSignal and resolving to a UTF-8 string.
+The injected source receives that signal and must return a Response-like object.
+The reader opens no connection and is not wired into the Worker or collector.
+
+It requires status 200, no reported redirect and a byte stream. It rejects invalid
+Content-Length, more than 65,536 streamed bytes and malformed UTF-8, and attempts
+cancellation on failure or abort. The streamed limit applies even without a length.
+Tests use synthetic responses only: `node --test tests/bounded-digest.test.js`.
+
+This is not a source trust or transport policy. Before live use, the host must
+select an approved source, reject redirects before following them, enforce a
+transport/acquisition timeout and honor rate limits. Production also still needs
+verified identity, private audit, shared quotas and scoped approval. No cloud
+activation, credential or live read is implied by this offline seam.
