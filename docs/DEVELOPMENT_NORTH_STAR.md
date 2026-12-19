@@ -157,6 +157,8 @@ Recover from common economic stalls without permanently overreacting to short-li
 
 ### 2.8 Spawn scheduling, body sizing, and replacement planning
 
+- [~] P05 · 2026-12-18. First archive-only turnover scenario. Four disjoint 200-tick windows ending 84954343, 84954843, 84955443 and 84956143 showed full source containers at capture and 85–93% of hauler ticks loaded without a delivery target. Compare expiring and spawning parts separately. Keep measured hauling need unknown until route cycles are available. Remaining work includes P04 travel evidence, regeneration and boost adjustments, builder backlog and retrospective accuracy. No gameplay activation.
+
 Make spawn decisions as a prioritized plan rather than a sequence of unrelated role checks.
 
 - [ ] Represent role requests with priority, requested capacity, reason, and urgency.

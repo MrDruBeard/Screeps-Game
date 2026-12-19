@@ -1407,6 +1407,14 @@ function flowPanels(room){
        Object.entries(row.reasons).sort((a,b)=>b[1]-a[1]).map(([k,n])=>number(n)+' '+(Object.hasOwn(names,k)?names[k]:'unknown')).join(' · ')+'</p>').join('')+
      '<small>Counts are worker ticks. A missing target can mean full destinations or no usable path. Stationary travel alone does not establish congestion.</small></section>';
  }
+ const forecast=room.workforceForecast;
+ if(forecast?.version===1&&forecast.carry){
+   const carry=forecast.carry;
+   result+='<section class="panel wide"><h3>Hauling capacity · scenario</h3><p>'+number(carry.availableNow)+' CARRY now · '+number(carry.expiring)+' near expiry · '+number(carry.spawning)+' spawning · '+number(carry.afterTurnover)+' after turnover</p>'+
+   '<p>Loaded without a delivery target · '+(Number.isFinite(forecast.loadedWaitShare)?(100*forecast.loadedWaitShare).toFixed(1)+'%':'unknown')+' of '+number(forecast.haulerTicks)+' hauler ticks</p>'+
+   (forecast.review==='check-delivery-demand'?'<p>Check delivery space and reachable targets before adding haulers.</p>':'')+
+   '<small>Assumes current spawns finish and expiring creeps leave. Route-based demand is still unknown.</small></section>';
+ }
  return result;
 }
 function insights(){

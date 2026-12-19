@@ -81,3 +81,9 @@ Compare stockDelta with harvestEstimate. Their sum (unexplainedSourceDelta) can 
 ## P03 worker observations
 
 Optional workReport v1 uses up to 301 unique frames. Each observed worker contributes once per frame. Missing frames have no assigned activity. Travel compares positions only on consecutive ticks for the same worker. Stationary travel does not prove congestion. Work is a recorded intent. No delivery or pickup target means the existing selector returned none. This cannot distinguish full destinations from inaccessible ones. Legacy idle records retain cargo context when available. New compact frame tuples optionally append spawning (1) or travel fatigue (2) at index 16.
+
+## P05 shadow scenario
+
+Optional workforceForecast v1 runs in the collector only. Available now counts active plus near-expiry parts. After turnover assumes current spawns finish and creeps with at most 50 ticks remaining expire. No new spawns are assumed. baselineGap uses the existing standard WORK or distance-based CARRY target, not measured demand. No round-trip evidence means measuredCarryRequirement stays null.
+
+Use consecutive complete 100-tick intervals ending at the latest economy reading. At least two are needed for per-source estimated rates and loaded wait share. The review flag requires a majority of observed non-spawning hauler ticks loaded without a delivery target, full spawn and source pools at the endpoint and positive dropped stock. This is a diagnostic heuristic, not proof of wasted capacity or a spawn instruction.
