@@ -558,3 +558,6 @@ Builders prefer containers, then spawn/extension/storage capacity, then roads, t
 
 ### Surplus road expansion trial
 When economic state is surplus, spawn reserve >=80% and downgrade >=3000, allow six approved roads per 100 ticks, 20 pending globally, room site ceiling 25 with five reserved. Otherwise retain policy B limits. Existing confidence, traffic and eligibility requirements unchanged. Measure actual placements and completion; thresholds provisional.
+
+### Adaptive road discovery (owner selected)
+Sample candidates every 100 ticks in protected surplus, 500 otherwise; retain two distinct qualifying observations. Pending road sites contribute connectivity alongside completed roads, without relaxing protected tiles or traffic thresholds. Observe road completion and CPU before further acceleration.
