@@ -321,3 +321,11 @@ These items are presentation, tooling, documentation, and operator-workflow impr
 - [ ] Verify ongoing publication freshness and live gameplay outcomes.
 
 Historical evidence: [archive](archive/2026-12-19-north-star.md). Current work: [STATUS](../STATUS.md).
+
+
+### Strategic road simulation checkpoint — 2026-12-20
+- [x] Archive adapter, terrain-aware route generation and coverage report (#194–196).
+- [x] Owner B: offline surplus strategic threshold scenarios and historical review integration (#197–198).
+- [ ] Compare distinct archived candidate samples and quantify construction, maintenance and movement trade-offs.
+- [ ] Validate advisory preview before requesting scoped gameplay activation.
+- Evidence: one archived layout at 00:42 UTC had 35 of 39 advisory route tiles already built, four missing, no unreachable targets and zero approved candidates. Experimental score thresholds 220/180/150 are not calibrated. No runtime policy change.
