@@ -42,7 +42,9 @@ function run(room) {
       towers.find(t => t.store[RESOURCE_ENERGY] - TOWER_ENERGY_COST >= t.store.getCapacity(RESOURCE_ENERGY) * 0.8);
     if (repairer) {
       const structures = room.find(FIND_STRUCTURES);
-      const target = structures.filter(s =>
+      const fragile = room.fortRepair && room.fortRepair.structureType === 'rampart' &&
+        room.fortRepair.hits < 1000;
+      const target = (fragile && room.fortRepair) || structures.filter(s =>
         (s.structureType === STRUCTURE_CONTAINER || (s.my && s.structureType === STRUCTURE_SPAWN)) &&
         s.hits < s.hitsMax * 0.2).sort((a,b) => a.hits / a.hitsMax - b.hits / b.hitsMax)[0] ||
         (room.fortRepair && room.fortRepair.hits < 3000 && room.fortRepair) ||

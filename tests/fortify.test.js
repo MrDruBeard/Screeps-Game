@@ -29,6 +29,10 @@ test('all 62 intents retain friendly access and require repairs before advancing
   }
   run(r,p);
   assert.equal(r.fortRepair.structureType,'rampart');
+  r.hostile=[{pos:{x:1,y:6}}];
+  run(r,p);
+  assert.equal(r.fortRepair.structureType,'constructedWall');
+  r.hostile=[];
   r.structures.at(-1).hits=9000;
   run(r,p);
   assert.equal(r.fortRepair,r.structures.at(-1));
