@@ -76,6 +76,10 @@ test('spawner fills builder demand before adding controller upgraders', () => {
   const room = { name: 'W1N1', energyCapacityAvailable: 800, energyAvailable: 300, memory: { dist: { s1: 10, s2: 10 } } };
   const sources = [{ id: 's1' }, { id: 's2' }];
 
+  const shieldRoom = {...room, fortSite:true, energyAvailable:800, find:()=>[{}]};
+  assert.equal(spawner.workloadBuilderCount([{}],shieldRoom),1);
+  assert.equal(spawner.nextPlan(shieldRoom,{},sources,true,1).body.length,4);
+  assert.equal(spawner.nextPlan({...shieldRoom,energyAvailable:400},{},sources,true,1),null);
   const builderPlan = spawner.nextPlan(room, {}, sources, true, 3);
   assert.equal(builderPlan.role, 'builder');
   assert.match(builderPlan.reason, /Construction workload/);
@@ -96,7 +100,7 @@ test('reserve defender is a low-cost ranged unit', () => {
   assert.deepEqual(Array.from(spawner.bodyDefender(200)), []);
 });
 
-test('Safe Mode activates only when a hostile is close to a critical owned structure', () => {
+test('Safe Mode is simulated without activation when a hostile is close to a critical owned structure', () => {
   const spawner = loadSpawner();
   let activations = 0;
   const structure = { structureType: 'spawn', pos: { x: 10, y: 10 } };
@@ -110,10 +114,10 @@ test('Safe Mode activates only when a hostile is close to a critical owned struc
   };
   const distant = { pos: { inRangeTo: () => false } };
   const nearby = { pos: { inRangeTo: (pos, range) => range === 5 } };
-  assert.equal(spawner.activateSafeModeIfThreatened(room, [distant]), false);
+  assert.equal(spawner.simulateSafeMode(room, [distant]), false);
   assert.equal(activations, 0);
-  assert.equal(spawner.activateSafeModeIfThreatened(room, [nearby]), true);
-  assert.equal(activations, 1);
+  assert.equal(spawner.simulateSafeMode(room, [nearby]), true);
+  assert.equal(activations, 0);
 });
 
 test('spawner creates one reserve defender after essential pre-container roles are staffed', () => {

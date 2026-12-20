@@ -34,7 +34,7 @@ test('all 62 intents retain friendly access and require repairs before advancing
   assert.equal(r.fortRepair,r.structures.at(-1));
 });
 test('no placement under threat, wrong room, depleted reserves, pending work or changed terrain',()=>{
-  for(const change of [{hostile:[{}]},{name:'W1N1'},{energyAvailable:100},{sites:[{}]},
+  for(const change of [{hostile:[{}]},{name:'W1N1'},{energyAvailable:100},{sites:[{pos:{x:25,y:17},structureType:"rampart"}]},
     {getTerrain:()=>({get:()=>0})},{memory:{}}]){
     assert.equal(run(Object.assign(fixture(),change),p),undefined);
   }

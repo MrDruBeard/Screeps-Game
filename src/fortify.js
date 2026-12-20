@@ -57,6 +57,8 @@ function run(room,p) {
       defenses.push(s);
     }
   }
+  const sites=room.find(FIND_CONSTRUCTION_SITES);
+  room.fortSite=sites.length===1 && plan.some(j=>j.i===index(sites[0]) && j.type===sites[0].structureType);
   const rich = room.memory.economicPolicy && room.memory.economicPolicy.state==='surplus' &&
     room.energyAvailable>=room.energyCapacityAvailable*0.8 && room.controller.ticksToDowngrade>=3000;
   const threat = room.find(FIND_HOSTILE_CREEPS).length>0;
@@ -68,7 +70,7 @@ function run(room,p) {
     s.hits<Math.min(s.hitsMax,room.controller.level*(threat?20000:10000))).sort((a,b)=>a.hits-b.hits)[0];
   room.fortRepair = weak[0] || extra || null;
   if (threat || !rich || !missing.length || Game.time%5 || room.controller.level<3 ||
-      room.find(FIND_CONSTRUCTION_SITES).length || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
+      sites.length || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
   const tower=map.get('tower'+p.core[1]), spawn=map.get('spawn'+p.core[0]);
   if (!spawn || !spawn.my || !tower || !tower.my || !tower.isActive() ||
       tower.store[RESOURCE_ENERGY]<tower.store.getCapacity(RESOURCE_ENERGY)*0.8) return;
