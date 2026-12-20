@@ -130,6 +130,10 @@ module.exports.loop = function () {
     }
     throw error;
   } finally {
+    if (typeof RawMemory !== 'undefined') {
+      try { require('privateMonitor').run(); }
+      catch (_) { if (Game.time%500===0) console.log('Private monitor unavailable'); }
+    }
     // Capture room positions/actions even when planning or a creep role throws.
     // If the game loop already failed, never replace that original exception with a
     // secondary telemetry failure; record the latter when possible and let the next

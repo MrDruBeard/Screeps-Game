@@ -97,7 +97,11 @@ function run(room,p,policy=require('defensivePolicy')) {
   room.fortCost = creep=>policy.repairCost(creep,room.fortRepair);
   room.repairClaims = new Map();
   room.fortCanSpend = cost=>policy.canSpend(room,cost);
-  room.fortSpend = cost=>policy.spend(room,cost);
+  room.fortSpend = (cost,tower=false)=>{
+    policy.spend(room,cost);
+    const key=tower?'monitorTower':'monitorWorker';
+    room[key]=(room[key]||0)+cost;
+  };
   if (threat || !rich || !missing.length || Game.time%5 || room.controller.level<3 ||
       sites.length>=45 || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
   const tower=map.get('tower'+p.core[1]), spawn=map.get('spawn'+p.core[0]);
