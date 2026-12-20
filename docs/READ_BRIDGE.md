@@ -77,3 +77,14 @@ two complete snapshots in order, not interval totals or causal effects.
 Error counts cover up to 12 recent telemetry entries. Tower and road counts
 reflect sampled layouts. To assess a deployment, pin captures on both sides
 of the verified upload and check other changes before attributing effects.
+
+### Pending private workflow
+
+docs/private-screeps.yml.example is inactive. After separate activation approval,
+review the pinned source revision and copy the template into .github/workflows/
+in a private repository. Restrict the screeps-read environment to the default
+branch, configure its dedicated SCREEPS_READ_TOKEN and restrict log access.
+Only dispatch manually. No secrets go to the download step. The optional
+baseline is a prior telemetry-data commit. The private log contains the
+compact report. Confirm source=collector and advancing ticks before claiming
+a live read. Never publish the log or use a public repository for this job.

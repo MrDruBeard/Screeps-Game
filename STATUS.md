@@ -1,6 +1,6 @@
 # Current checkpoint
 
-Next: verify a private read against the next shard3 backup once a dedicated
+Next: hold the private workflow template until activation approval. Then verify a private read against the next shard3 backup once a dedicated
 read-only credential is available. Never connect raw Memory to the public Worker.
 Reconcile overlapping records on #184, #185 and #186 before merging those PRs.
 
