@@ -106,3 +106,6 @@ Owner expanded four road conflicts to all 145 legacy walls in shard3 W19N23. Sup
 
 ## W19N23 activation · 2026-12-20 UTC
 Owner explicitly lifted the perimeter hold. Build private spawn and tower shields, 20 approved road tiles, two private gates and 38 walls using surplus. Stabilize all before extra reinforcement. Preserve tower combat reserves, unrelated approvals and Memory. No live safe mode, remote mining, claims, unrelated destruction or spending.
+
+## Native live map visuals — 2026-12-20
+Owner selected C/C/C excluding heatmaps/B/B: objective arrows, destination highlights and existing paths; role-colored outlines and activity symbols; construction priorities, planned infrastructure, perimeter, reserved positions and logistics bottlenecks; action and recorded reason; adaptive CPU and clutter limits. Preserve existing overlays and gameplay. Traffic heatmap remains hidden. First increment covers current-tick intent rendering; cached paths and additional planning annotations remain follow-up work. Live CPU overhead must be measured before claiming performance validation.
