@@ -1,4 +1,4 @@
-const defaults={mode:'full',opacity:0.7,overlays:{}};
+const defaults={mode:'full',opacity:0.45,overlays:{}};
 const modes=['full','standard','simple','off'];
 function read(memory){
  const s=memory.visualSettings||{};
