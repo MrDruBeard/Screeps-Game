@@ -42,10 +42,12 @@ Start with [AGENTS.md](../AGENTS.md) and the [current checkpoint](../STATUS.md).
 - [x] Enable guarded construction for eligible traffic tiles using live policy B: movement share ≥ 0.35%, at least 8 movement hits, 2 qualifying confidence snapshots, within 2 tiles of a completed road or owned infrastructure, and score ≥ 300.
 - [x] Candidate scoring protects source/container and current miner work positions.
 - [x] Candidate scoring checks terrain, structures, construction sites, and useful connectivity.
-- [x] Enforce construction-site headroom, a hard maximum of 8 pending road sites globally, the room-level cap, and a maximum of 3 new road sites per 500 ticks.
+- [x] Enforce construction-site headroom and room-level reserves. Normal policy: 8 pending roads globally and 3 new sites per 500 ticks. Existing guarded surplus policy: 20 pending roads globally and 6 new sites per 100 ticks (traffic.js).
 - [x] Keep construction decisions observable through candidate explanations, decision overlays, and bounded road outcome telemetry.
 - [x] Record bounded road-review and construction-decision events, including leading options, rejected/deferred reasons, selected sites, and construction-capacity limits.
 - [x] Implement W19N23 surplus road care and adjacent builder supply. Verify the upload and resulting behavior separately in STATUS.
+- [x] Record B/B/C hybrid planning decisions and add offline ranking prototype (#192, main validation passed). Experimental route bonus is 50 points; no runtime integration.
+- [ ] Connect archived layouts and approved traffic candidates to the offline comparison; evaluate maintenance and budget effects before live preview.
 - [ ] Develop owner choice C: wider early planned road network, accounting for maintenance and economic capacity; preserve current live policy until approved activation.
 - [ ] Review completed-road and post-build traffic outcomes over time; direct travel-time and delivery-impact evidence is still needed.
 
