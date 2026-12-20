@@ -151,3 +151,5 @@ Owner approved map readability C/C/B: adaptive corner markers and outlines, glob
 Owner superseded standard-mode default: show all overlays by default with unobtrusive styling and CPU safeguards. Provide persistent native console controls (full, simple, standard, off, opacity, reset); defer Command Centre visualization controls.
 
 2026-12-20 | Owner superseded numeric native wall and rampart labels with bars only and requested lighter overlays. Use 45% default opacity and preserve saved controls.
+
+2026-12-20 | Overnight C/B/C | Owner prioritizes defense and extra roads with surplus, idle builders assisting maintenance and upgrading, and balanced economic operation with monitoring. Preserve essential and combat reserves. No remote activation. Keep the existing 10% shared defense allocation and upgrade limits pending measurement.

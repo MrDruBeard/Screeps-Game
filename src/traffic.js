@@ -296,7 +296,7 @@ function getRoadCandidates(room, limit) {
     const y = Number(parts[1]);
     const tile = mem.tiles[key];
     const share = tile.hits / mem.totalMoves;
-    if (tile.hits < MIN_TILE_HITS || share < policy.minShare) continue;
+    if (tile.hits < policy.minHits || share < policy.minShare) continue;
     if (!isRoadEligible(room, x, y, workTiles, terrain)) continue;
 
     const connection = scoreConnectivity(x, y, infrastructure);
@@ -344,7 +344,9 @@ function approved(candidate, history, policy) {
   if (!history || Game.time - history.lastSampleTick > CONFIDENCE_MAX_SAMPLE_GAP) return false;
   if (candidate.share >= MIN_TRAFFIC_SHARE && candidate.score >= MIN_AUTO_ROAD_SCORE &&
       (history.standardSamples == null ? history.samples : history.standardSamples) >= MIN_AUTO_ROAD_CONFIDENCE) return true;
-  return policy.minShare === SURPLUS_SHARE && candidate.score >= SURPLUS_SCORE &&
+  if (policy.expand && candidate.adjacentRoad && candidate.score >= policy.minScore &&
+      history.extraRepeat && Game.time - history.lastSampleTick < policy.interval) return true;
+  return policy.interval === 100 && candidate.score >= SURPLUS_SCORE &&
     candidate.share >= SURPLUS_SHARE && history.freshRepeat === true &&
     Game.time - history.lastSampleTick < policy.interval;
 }
@@ -384,9 +386,9 @@ function getDecisionTiles(room, candidates) {
     } else if (infrastructure.roads.some(road => road.pos.x === x && road.pos.y === y)) {
       state = 'built';
       reason = 'Road is completed on this tile';
-    } else if (tile.hits < MIN_TILE_HITS) {
+    } else if (tile.hits < policy.minHits) {
       state = 'insufficient-evidence';
-      reason = 'Effective movement evidence is below ' + MIN_TILE_HITS + ' weighted hits';
+      reason = 'Effective movement evidence is below ' + policy.minHits + ' weighted hits';
     } else if (share < policy.minShare) {
       state = 'below-share';
       reason = 'Weighted room traffic share is below ' + (policy.minShare * 100).toFixed(2) + '%';
@@ -403,7 +405,7 @@ function getDecisionTiles(room, candidates) {
           state = 'emerging';
           reason = candidate.score < policy.minScore
             ? 'Connected candidate is below the automatic score threshold'
-            : policy.minShare === SURPLUS_SHARE ? 'Waiting for a new visit between surplus reviews' : 'Candidate needs one more qualifying confidence snapshot';
+            : policy.interval === 100 ? 'Waiting for a new visit between surplus reviews' : 'Candidate needs one more qualifying confidence snapshot';
         } else {
           state = 'candidate';
           reason = candidate.score < policy.minScore
@@ -481,15 +483,19 @@ function recordCandidateSnapshot(room) {
     const samples = continuous ? Math.min(6, (previous.samples || 1) + 1) : 1;
     const firstSampleTick = continuous ? previous.firstSampleTick : Game.time;
     const priorStandard = continuous ? (previous.standardSamples == null ? previous.samples : previous.standardSamples) : 0;
-    const standardSamples = candidate.share >= MIN_TRAFFIC_SHARE ? Math.min(6, (priorStandard || 0) + 1) : 0;
-    const surplusSample = policy.minShare === SURPLUS_SHARE && candidate.score >= SURPLUS_SCORE;
+    const standardSamples = mem.tiles[key].hits >= MIN_TILE_HITS && candidate.share >= MIN_TRAFFIC_SHARE ? Math.min(6, (priorStandard || 0) + 1) : 0;
+    const surplusSample = policy.interval === 100 && mem.tiles[key].hits >= MIN_TILE_HITS &&
+      candidate.share >= SURPLUS_SHARE && candidate.score >= SURPLUS_SCORE;
+    const extraSample = !!policy.expand && candidate.adjacentRoad && candidate.score >= policy.minScore;
     const seen = mem.tiles[key].lastSeen;
-    const freshRepeat = surplusSample && !!previous && previous.surplusSample === true &&
+    const revisited = !!previous &&
       Game.time - previous.lastSampleTick >= policy.interval &&
       Game.time - previous.lastSampleTick < 2 * policy.interval &&
       seen > previous.lastSampleTick && seen <= Game.time;
     history[key] = {
-      standardSamples, surplusSample, freshRepeat,
+      standardSamples, surplusSample, extraSample,
+      freshRepeat: surplusSample && revisited && previous.surplusSample === true,
+      extraRepeat: extraSample && revisited && previous.extraSample === true,
       samples,
       firstSampleTick,
       lastSampleTick: Game.time,
@@ -526,7 +532,7 @@ function recordCandidateSnapshot(room) {
       .slice(0, 3).map(compactDecision),
     deferredOptions: ranked.filter(tile => !['approved', 'emerging', 'candidate', 'built', 'pending'].includes(tile.state))
       .slice(0, 3).map(compactDecision),
-    policy: { minHits: MIN_TILE_HITS, minShare: policy.minShare,
+    policy: { minHits: policy.minHits, minShare: policy.minShare,
       minScore: policy.minScore, minConfidence: MIN_AUTO_ROAD_CONFIDENCE,
       decayInterval: DECAY_INTERVAL, tileDecayFactor: TILE_DECAY_FACTOR,
       aggregateDecayFactor: DECAY_FACTOR },
@@ -556,8 +562,17 @@ function roadPolicy(room) {
   const surplus = room.memory.economicPolicy && room.memory.economicPolicy.state === 'surplus' &&
     room.energyCapacityAvailable > 0 && room.energyAvailable >= room.energyCapacityAvailable * 0.8 &&
     room.controller.ticksToDowngrade >= 3000;
-  return surplus ? { minShare: SURPLUS_SHARE, minScore: SURPLUS_SCORE, interval: 100, batch: 6, pending: 20, roomLimit: 50, roomReserve: 5 } :
-    { minShare: MIN_TRAFFIC_SHARE, minScore: MIN_AUTO_ROAD_SCORE, interval: ROAD_PLAN_INTERVAL, batch: MAX_ROADS_PER_INTERVAL, pending: MAX_PENDING_ROAD_SITES,
+  // Only expand the road frontier with current, protected W19N23 surplus.
+  const budget = room.memory.defensiveBudget;
+  const expand = surplus && room.name === 'W19N23' && Game.shard?.name === 'shard3' &&
+    budget?.tick === Game.time && budget.enabled && room.energyAvailable === room.energyCapacityAvailable &&
+    room.memory.defensiveObjective?.tier !== 'emergency' &&
+    room.memory.economicPolicy.forecast?.accessible >= 2000 &&
+    !room.find(FIND_CONSTRUCTION_SITES).length;
+  if (expand) return { expand:true, minHits:6, minShare:0.0008, minScore:160,
+    interval:100, batch:6, pending:20, roomLimit:50, roomReserve:5 };
+  return surplus ? { minHits:MIN_TILE_HITS, minShare: SURPLUS_SHARE, minScore: SURPLUS_SCORE, interval: 100, batch: 6, pending: 20, roomLimit: 50, roomReserve: 5 } :
+    { minHits:MIN_TILE_HITS, minShare: MIN_TRAFFIC_SHARE, minScore: MIN_AUTO_ROAD_SCORE, interval: ROAD_PLAN_INTERVAL, batch: MAX_ROADS_PER_INTERVAL, pending: MAX_PENDING_ROAD_SITES,
       roomLimit: ROOM_SITE_LIMIT, roomReserve: ROOM_SITE_RESERVE };
 }
 
@@ -644,6 +659,8 @@ function getApprovedRoadCandidates(room, limit) {
     return approved(candidate, history, policy);
   }).map(candidate => {
     const history = mem.candidateHistory[candidate.x + ':' + candidate.y];
+    candidate.extra = !!policy.expand && !history.freshRepeat && !(history.standardSamples >= 2 &&
+      candidate.share >= MIN_TRAFFIC_SHARE && candidate.score >= MIN_AUTO_ROAD_SCORE);
     candidate.confidenceSamples = history.samples;
     candidate.confidenceLabel = 'repeated';
     candidate.confidenceWindowTicks = Game.time - history.firstSampleTick;
@@ -665,10 +682,12 @@ function planAdaptiveRoads(room) {
   if (Game.time - mem.lastRun < policy.interval) return true;
   mem.lastRun = Game.time;
 
+  candidates.sort((a,b)=>Number(a.extra)-Number(b.extra));
   let built = 0;
   let deferredReason = null;
   const created = [];
   for (const candidate of candidates) {
+    if (candidate.extra && built) break;
     if (built >= policy.batch) { deferredReason = 'Per-interval road-site limit reached'; break; }
     if (!hasConstructionCapacity(room, built)) { deferredReason = 'Construction-site reserve or pending-road cap reached'; break; }
     if (room.name==='W19N23' && Game.shard && Game.shard.name==='shard3' &&

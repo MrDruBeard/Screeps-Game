@@ -96,7 +96,11 @@ module.exports = {
     }
     const towerAssigned = repair && creep.room.towerRampartRepair === repair.id;
     const nearby = repair && working && creep.pos.getRangeTo && creep.pos.getRangeTo(repair) <= 3;
-    if (!constructionOnly && repair && affordable && !towerAssigned && !creep.room.repairClaims?.has(repair.id) && (covered ? fragile && !towerAssigned : (repair.structureType !== 'rampart' ? !sites.length || fragile : !towerAssigned && (fragile || nearby)))) {
+    // A repairer elsewhere in the room does not cover an unclaimed objective.
+    const assist = managed && repair && !sites.length && working && creep.room.fortCost(creep) > 0;
+    const fallback = !managed && !covered && (repair?.structureType === 'rampart' ? nearby : !sites.length);
+    if (!constructionOnly && repair && affordable && !towerAssigned &&
+        !creep.room.repairClaims?.has(repair.id) && (fragile || assist || fallback)) {
       maintain(creep, repair, working);
       return;
     }

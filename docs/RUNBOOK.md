@@ -20,3 +20,9 @@
 Use `visuals.status()`, `visuals.full()`, `visuals.standard()`, `visuals.simple()`, `visuals.off()`, `visuals.opacity(0.45)` or `visuals.overlay('defense', 0.5)` in the native console. Settings persist until changed or restored with `visuals.reset()`. Low CPU headroom can suppress drawing. Command Centre settings remain deferred.
 
 Default opacity is 45% unless overridden. Walls and ramparts show only a bar, thicker for the active target. The HP bar shows progress to the active goal or normal band. The balance credits 10% of positive consecutive eligible room stock changes up to a provisional 100 energy. It counts local owned stores, containers, carried and dropped energy. This proxy can include imports and salvage. Missing perimeter jobs, threats or failed economic gates clear credit and pause discretionary work. Emergencies bypass credit while tower combat and healing retain priority. Spent counts accepted defensive repair intents this tick, including emergencies, without confirming the resulting HP.
+
+## Surplus construction monitoring
+
+On shard3 W19N23, one extra adjacent road may enter an empty queue after two surplus reviews 100–199 ticks apart with new movement. Trial thresholds are six weighted hits, 0.08% share and score 160. Require full spawn energy, forecast accessible energy at least 2,000, current enabled defensive budget and no emergency objective. Ordinary approved roads retain priority. Compare road completions and subsequent use before tuning.
+
+With no construction, loaded builders can claim an affordable unassigned defensive target, then fall back to budgeted upgrading when no repair is available. Compare successive archive summary rooms[].defense discretionaryTotal and emergencyTotal values for accepted energy intents. Missing or decreasing totals indicate an unavailable baseline. These totals exclude construction and do not confirm actual HP gains.
