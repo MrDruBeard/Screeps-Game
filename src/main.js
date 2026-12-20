@@ -71,7 +71,7 @@ module.exports.loop = function () {
         traffic.reportCandidates(room);
         traffic.sampleRoadOutcomes(room);
         // A missing visual API must never interrupt spawning or creep actions.
-        try { if (require('visualSettings').read(Memory).mode !== 'off') traffic.drawPlans(room); } catch (error) {
+        try { traffic.drawPlans(room, require('visualSettings').read(Memory)); } catch (error) {
           if (Game.time % 500 === 0) console.log('Plan overlay unavailable in ' + roomName);
         }
 
