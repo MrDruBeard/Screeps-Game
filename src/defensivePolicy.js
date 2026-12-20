@@ -9,4 +9,11 @@ function objectives(level,state,threat=false){
 function surplusBudget(availableSurplus,state,threat=false){
  return state==='surplus'&&!threat?Math.floor(Math.max(0,availableSurplus)*SURPLUS_SHARE):0;
 }
-module.exports={objectives,surplusBudget,SURPLUS_SHARE};
+function repairBands(level,state,threat=false,hitsMax=Infinity){
+ const {minimum,normal}=objectives(level,state,threat);
+ const cap=n=>Math.min(hitsMax,n);
+ return {emergency:{start:cap(minimum),stop:cap(minimum*2)},
+ routine:{start:cap(Math.floor(normal*0.8)),stop:cap(normal)},
+ surplusBatch:Math.max(25000,Math.floor(normal*0.25))};
+}
+module.exports={objectives,surplusBudget,repairBands,SURPLUS_SHARE};
