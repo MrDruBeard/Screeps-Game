@@ -46,3 +46,15 @@ test('reject stale frames, missing rooms, mismatched shards and clock resets', (
   assert.throws(() => compareRoads(a, a, 'W1N1'), /Missing/);
   assert.throws(() => compareRoads(a, { ...a, shard: 'shard2' }, 'W19N23'), /shard/);
 });
+
+test('strategic comparisons require distinct candidate samples',()=>{
+ const a=summary(153,143), b=summary(307,243);
+ a.rooms[0].traffic={candidateSampleTick:140};
+ b.rooms[0].traffic={candidateSampleTick:140,decisionTiles:[]};
+ b.rooms[0].layout={terrainMap:'0'.repeat(2500),structures:[{type:'spawn',x:10,y:10}],sources:[{x:15,y:10}],controller:{x:10,y:15}};
+ assert.equal(compareRoads(a,b,'W19N23').strategic,null);
+ b.rooms[0].traffic.candidateSampleTick=240;
+ const result=compareRoads(a,b,'W19N23',3).strategic;
+ assert.equal(result.candidateSampleTick,240);
+ assert.deepEqual(result.scenarios.map(s=>s.threshold),[220,180,150]);
+});
