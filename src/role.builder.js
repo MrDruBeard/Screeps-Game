@@ -1,5 +1,6 @@
 const utils = require('utils');
 const activity = require('activity');
+const collection = require('energyCollection');
 
 function prioritySites(sites) {
   const containers = sites.filter(site => site.structureType === STRUCTURE_CONTAINER);
@@ -16,6 +17,7 @@ function prioritySites(sites) {
 function maintain(creep, target, working) {
   if (target !== creep.room.fortRepair) creep.memory.repairContainer = target.id;
   if (!working) {
+    if (collection.collect(creep)) return;
     // A miner can occupy the target. Withdraw at range one, never displace it.
     if (!target.store || !target.store[RESOURCE_ENERGY]) return utils.getEnergy(creep);
     const result = creep.withdraw(target, RESOURCE_ENERGY);
@@ -69,7 +71,7 @@ module.exports = {
         utils.upgrade(creep); // nothing to build, so help upgrade
       }
     } else {
-      utils.getEnergy(creep);
+      if (!collection.collect(creep)) utils.getEnergy(creep);
     }
   },
 };

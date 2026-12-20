@@ -1,0 +1,11 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {choose}=require('../src/energyCollection');
+const drop={target:{id:'drop'},amount:80,action:'pickup'};
+const container={target:{id:'container'},amount:500,action:'withdraw'};
+const distance=t=>t.id==='drop'?1:8;
+test('nearby drop beats distant container',()=>assert.equal(choose([container,drop],100,new Map(),distance).target.id,'drop'));
+test('small drop loses to better yield',()=>assert.equal(choose([container,{...drop,amount:5}],100,new Map(),distance).target.id,'container'));
+test('reserved drop cannot be stolen',()=>assert.equal(choose([container,drop],100,new Map([['drop',50]]),distance).target.id,'container'));
+test('withdraw is limited to unreserved energy',()=>assert.equal(choose([container],100,new Map([['container',475]]),distance).amount,25));
+test('empty or unreachable candidates are rejected',()=>assert.equal(choose([drop],100,new Map(),()=>Infinity),null));
