@@ -1,9 +1,11 @@
 # Current checkpoint
 
-Next: Check segment 91 worker rows against live ticks and monitor CPU. Keep workforce and repair policies unchanged. Verify the isolated forecast against actual outcomes.
+Next: Verify Midnight backlog locally, compare segment 91 worker rows with live ticks and CPU, and validate one-hour forecasts against actual outcomes. Then stage owner-approved parallel repairs, adaptive budget and workforce changes. No gameplay changes before validation.
 
 2026-12-20 · Verified 080f19c3836e9088ba0046b0dd4716a8408d72de (#250). 413 tests, validation 50666497218, deployment 50666497213, scheduled backup 50671272894 and Pages 50671308496 passed. Native appearance unconfirmed.
 
-shard3 W19N23 · 0f49076 tick 84991627, zero lag and consecutive failures, matching branch and modules. Desktop received 100 consecutive ticks. feat/worker-observations adds private samples only. No strategic input pending.
+shard3 W19N23 · 0f49076 tick 84991627, zero lag and consecutive failures, matching branch and modules. Desktop received 100 consecutive ticks. feat/worker-observations adds private samples only. Owner 1C/2B/3C/4B/5B/6B recorded in docs/DECISIONS.md.
+
+2026-12-20 · Main 34b3ab786fe690c8d1e01aa0a75d924fa6615439 (#251): validation 50671741190, deployment 50671741175 and Pages 50671741220 passed. Archive digest at 20:18 UTC: tick 84992834, 800/800 spawn energy, surplus, 100 roads, zero consecutive failures or telemetry errors. Private worker and forecast validation still outstanding.
 
 Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized. Safe Mode simulation only; no remote operations, claims, unrelated destruction or spending. Preserve Memory and combat reserves. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue. See docs/DECISIONS.md for approvals.
