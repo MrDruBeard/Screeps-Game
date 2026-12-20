@@ -16,4 +16,4 @@ Reference: [North Star](docs/NORTH_STAR.md), [decisions](docs/DECISIONS.md), [ch
 
 For each gameplay feature, review in-game visuals and Command Centre displays. Ask the owner grouped multiple-choice questions with recommended options for relevant visualization improvements before feature completion. Keep visuals configurable and CPU-conscious; preserve existing approval and validation requirements.
 
-Visualization standard: preserve native map readability using adaptive corner markers, transparent outlines and edge bars; support global and per-overlay opacity plus minimal/standard/detailed modes. Default to standard. Apply to new and revised visuals; test CPU gates and visibility.
+Visualization standard: preserve native map readability using adaptive corner markers, transparent outlines and edge bars; support global and per-overlay opacity plus minimal/standard/detailed modes. Default to detailed (all overlays), subject to CPU safeguards. Prefer persistent native Screeps console controls; defer Command Centre settings UI. Apply to new and revised visuals; test CPU gates and visibility.
