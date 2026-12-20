@@ -10,6 +10,7 @@ function setup() {
   const context = { Game: { time: 1 }, RESOURCE_ENERGY: 'energy', STRUCTURE_CONTAINER: 'container',
     FIND_CONSTRUCTION_SITES: 'sites', ERR_NOT_IN_RANGE: -9 };
   const modules = {
+    energyCollection: { collect: () => false },
     activity: { recordResult: (c, action) => calls.push(action), travel: () => calls.push('travel') },
     upgradeBudget: { run: () => calls.push('upgrade') },
   };
