@@ -1,5 +1,5 @@
-// Shared collection scoring; reservations expire every tick.
-const activity = require('activity');
+// Shared collection scoring; travel reservations expire without progress.
+
 let tick, claims = new Map(), cache = new Map(), journeys = new Map();
 function reset(now) {
   if (tick !== now) {
@@ -19,6 +19,8 @@ function choose(candidates, free, reserved, distance) {
   for (const candidate of candidates) {
     const amount = Math.min(free, Math.max(0, candidate.amount - (reserved.get(candidate.target.id) || 0)));
     if (!amount) continue;
+    // Pickup cannot specify an amount; do not consume another creep's reservation.
+    if (candidate.action === 'pickup' && amount < Math.min(free, candidate.amount)) continue;
     const range = distance(candidate.target);
     if (!Number.isFinite(range) || range < 0) continue;
     const value = amount / (1 + Math.max(0, range - 1));
@@ -27,6 +29,7 @@ function choose(candidates, free, reserved, distance) {
   return best;
 }
 function collect(creep, allowedStores) {
+  const activity = require('activity');
   reset(Game.time);
   const room = creep.room, free = creep.store.getFreeCapacity(RESOURCE_ENERGY);
   if (!free) return false;
