@@ -7,7 +7,7 @@ Use this checklist for an audit. Report evidence, unknowns, blockers and a safe 
 3. **Economy.** Compare at least two disjoint complete windows from the same room, shard and gameplay version. Name intervals, gaps, exclusions and denominators. Check drops, source stocks, delivery capacity, controller progress within a level, staffing and turnover, backlog, post-spawn recovery, completed trips, waiting and measured carry need. Report missing evidence. Do not add overlapping route counts, treat repeated sample ticks as new observations or infer a cause from a trend.
 4. **Defense.** Check controller downgrade margin, tower count, energy and damage, hostiles and response evidence. Missing energy or a lack of combat observations leaves capability unverified.
 5. **Expansion.** Check [growth gates](COLONY_GROWTH.md) against current code. Report full spawn pool, staffing, replacement risk, downgrade and bucket margins, recent safe intel, danger, named mission authority, spare GCL, exact room and spawn tile, capacity and 35% reserve separately. Distinguish scouting, mining and settlement. Unknown gates cannot authorize activation.
-6. **Decision.** State what the evidence supports, what could disprove it and which action needs approval. Preserve gameplay and upload pauses. Offer choices when material trade-offs remain.
+6. **Decision.** State what the evidence supports, what could disprove it and which action needs approval. Apply standing routine gameplay and upload authorization; preserve any explicit scoped pause. Offer choices when material trade-offs remain.
 
 ## Historical comparison
 
