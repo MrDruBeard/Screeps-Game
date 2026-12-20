@@ -2,7 +2,7 @@ import core from '../scripts/bridge-core.js';
 
 const source = 'https://raw.githubusercontent.com/MrDruBeard/Screeps-Game/telemetry-data/latest-digest.json';
 const protocols = ['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
-const info = {name:'screeps-public-digest',version:'1.0.1'};
+const info = {name:'screeps-public-digest',version:'1.0.2'};
 const catalog = {
   screeps_health:['health','Check shard3 heartbeat, failures and aggregate errors.'],
   screeps_room:['room','Summarize W19N23 energy, economy, roads, tower count and sample tick.'],
@@ -37,7 +37,13 @@ export function createWorker(get) {
   let stage='start';
   const query=core.bridge({backup:async signal=>{
     stage='fetch';
-    const r=await get(source,{signal,redirect:'error',headers:{Accept:'application/json','User-Agent':'SquishyAJ-Screeps-Bridge'}});
+    let r;
+    try {
+      r=await get(source,{signal,redirect:'manual',headers:{Accept:'application/json','User-Agent':'SquishyAJ-Screeps-Bridge'}});
+    } catch(e) {
+      stage=signal.aborted?'timeout':e instanceof TypeError?'fetch-type-error':'network';
+      throw e;
+    }
     stage='github-'+r.status;
     if (r.status!==200) throw Error('unavailable');
     const raw=await bounded(r.body,65536);
