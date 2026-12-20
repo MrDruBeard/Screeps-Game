@@ -95,18 +95,19 @@ dialog::backdrop{background:#020b13ab;backdrop-filter:blur(3px)}
 
 #refresh{white-space:nowrap;font-variant-numeric:tabular-nums}
 
+#tabs{flex-wrap:wrap}#perimeterViews pre{font:12px/1.2 monospace;overflow:auto}#perimeterViews canvas{width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;touch-action:auto;cursor:default}
 </style>
 <body><div id="boot"><div>Welcome to SquishyAJ</div><p>Preparing the island and its residents…</p><button onclick="location.reload()">Reload</button></div>
 <script>setTimeout(()=>{const node=document.querySelector('#boot p');if(node)node.textContent='Loading is taking longer than usual. This island needs WebGL 2 and a current browser. Try reloading if it stays here.'},15000)</script>
 <header><div class="brand"><svg width="54" height="50" viewBox="0 0 56 52" aria-label="SquishyAJ capybara" role="img">
 <circle cx="28" cy="26" r="24" fill="#26453e"/><path fill="#69c498" d="M5 36Q24 32 51 36L44 43H12Z"/><circle cx="16" cy="16" r="5" fill="#944d31"/><circle cx="34" cy="15" r="5" fill="#944d31"/><path fill="#d48d51" d="M10 37Q9 12 23 12Q34 10 40 24Q48 27 45 37Q38 43 10 37"/><rect x="27" y="23" width="20" height="14" rx="7" fill="#78452d"/><path d="M18 24q3 3 6 0M37 26v3m5-3v3M35 32q3 2 6 0" stroke="#2d2020" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="25" cy="10" r="6" fill="#ffae3c"/><path d="M25 6Q25 0 34 3Q31 7 25 6" fill="#a2ed94"/><path d="M6 38h15m12 2h14m-27 4h11" stroke="#ace7da" stroke-width="2" stroke-linecap="round"/></svg>
-<div><h1>SquishyAJ</h1><small>Command Centre</small></div></div><div id="tabs" role="tablist" aria-label="Command centre"><button role="tab" aria-selected="true" aria-controls="commandMap">Map</button><button role="tab" aria-selected="false" aria-controls="intel">Colony insights</button><button role="tab" aria-selected="false" aria-controls="north">North Star</button><a href="./efficiency.html" target="_blank" rel="noopener">AI efficiency</a></div><div class="grow"></div><span class="cap" id="date"></span><button id="catalog">Models</button><button id="refresh">Latest snapshot</button></header>
+<div><h1>SquishyAJ</h1><small>Command Centre</small></div></div><div id="tabs" role="tablist" aria-label="Command centre"><button role="tab" aria-selected="true" aria-controls="commandMap">Map</button><button role="tab" aria-selected="false" aria-controls="intel">Colony insights</button><button role="tab" aria-selected="false" aria-controls="north">North Star</button><button role="tab" aria-selected="false" aria-controls="perimeter">Perimeter Planning</button><a href="./efficiency.html" target="_blank" rel="noopener">AI efficiency</a></div><div class="grow"></div><span class="cap" id="date"></span><button id="catalog">Models</button><button id="refresh">Latest snapshot</button></header>
 <main id="commandMap" role="tabpanel"><section id="viewer"><div id="stage"><canvas id="map"></canvas><div id="crewLabels"><svg id="leaders"></svg></div><div id="gap" hidden>No recorded movement here</div><div id="markers" hidden></div>
 <nav><button class="on" data-mode="0">Colony</button><button data-mode="1">Traffic</button><button data-mode="2">Road decisions</button><div class="grow"></div><button id="auto" title="Follow local time · Day 06:00–18:00">Auto</button><select id="theme" aria-label="Landscape"><option value="Mosslight">☀ Mosslight</option><option value="Moonwell">☾ Moonwell</option><option value="Sunspire">Sunspire</option></select><button id="full">Full screen</button></nav>
 <div id="info" hidden></div><div id="key" hidden></div>
 <div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Fit</button><button id="base">Base</button><button id="portrait">Spawn</button><button class="on" id="names">Creeps</button><button id="labels">Places</button><button id="effects">Effects</button><div class="grow"></div><span class="hint">Drag to orbit · Pinch to zoom · Two fingers or Shift-drag to pan</span></div></div>
 <footer><div class="row" style="margin:0;width:100%"><button id="play">Ⅱ Pause</button><button id="latest">Latest</button><span id="tick"></span><span id="roadCount"></span><button id="skip" hidden>Skip gap</button><div class="grow"></div><label class="skipToggle"><input type="checkbox" id="autoSkip"> Auto-skip gaps</label><select id="jump" aria-label="Rewind"><option value="">Rewind</option><option value="15">15 min ago</option><option value="60">1 hour ago</option><option value="240">4 hours ago</option><option value="480">8 hours ago</option><option value="0">Latest tick</option></select><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option><option value="96">96× · 8h in 5 min</option></select></div><input id="range" aria-label="Replay time" type="range"><span id="period"></span></footer></section><aside id="stats"></aside></main><div class="page" id="intel" role="tabpanel" hidden></div><div class="page" id="north" role="tabpanel" hidden></div>
-<script src="./analytics.js"></script><script type="module">
+<div class="page" id="perimeter" role="tabpanel" hidden><h2>Perimeter Planning</h2><p id="perimeterStatus">Loading archived plan…</p><div id="perimeterViews"></div></div><script src="./perimeter-view.js"></script><script src="./analytics.js"></script><script type="module">
 import * as T from './three.module.min.js';
 const response=await fetch('./colony.json.gz',{cache:'no-store'});if(!response.ok)throw Error('No archive');const dataset=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
 const archive=dataset.snapshot;
@@ -1423,13 +1424,14 @@ function openTab(tab){
  if(!$('commandMap').hidden&&id!=='commandMap'){wasPlaying=playing;play(false)}
  for(const el of tabs){el.setAttribute('aria-selected',el===tab);el.tabIndex=el===tab?0:-1;$(el.getAttribute('aria-controls')).hidden=el!==tab}
  if(id==='commandMap'){last=performance.now();resize();play(wasPlaying)}
+ if(id==='perimeter')window.loadPerimeter();
  if(id==='north'&&firstRoad){firstRoad=false;syncRoad()}
  scrollTo(0,0)
 }
 tabs.forEach((tab,i)=>{
  tab.tabIndex=i?-1:0;
  tab.onclick=()=>{if(tab.getAttribute('aria-selected')!=='true')openTab(tab)};
- tab.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const next=tabs[(i+(e.key==='ArrowRight'?1:2))%3];next.focus();next.click()}
+ tab.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const next=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];next.focus();next.click()}
 });
 const amber='#ffc779',mint='#84dfb5',blue='#80caff';
 const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
