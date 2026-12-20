@@ -131,3 +131,6 @@ Owner additionally approved up to 20 simultaneous construction sites, retaining 
 Owner approved continued road expansion and recommended useful colony structures within unlocked RCL limits, shared 20-site queue, economic reserves and connectivity safeguards. Prioritize measured traffic, essential energy infrastructure and approved perimeter; no unrelated destruction or expansion of remote scope.
 
 Owner superseded the 20-site limit with a shared ceiling of 50. Retain staged placement, prioritized completion, adaptive six-builder initial cap and essential reserves. Shared enforcement across planners remains pending.
+
+### 2026-12-20 — Adaptive construction management (B/C/C/C/B/C/C)
+Owner approved shared 50-site ceiling; adaptive road limits based on traffic and economic surplus; dynamic project priority based on economic benefit, protection and urgency; coordinated builder teams based on project size, distance and urgency; automatic planning of useful newly unlocked structures within RCL and access constraints; adaptive workforce replacement and economic forecast reserves; gradual builder expansion beyond six only with measured benefit. Implement incrementally with regression tests, validated PRs, deployment and live telemetry verification. No unrelated destruction or remote expansion. Approval is recorded; full implementation remains pending.
