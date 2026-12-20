@@ -40,6 +40,7 @@ module.exports.loop = function () {
     phase = 'migrations';
     // Runs on the first tick after a code/global reset; migrations are version-gated.
     migrations.run();
+    global.visuals = require('visualSettings').install(Memory);
 
     phase = 'creep memory cleanup';
     for (const name in Memory.creeps) {
@@ -70,7 +71,7 @@ module.exports.loop = function () {
         traffic.reportCandidates(room);
         traffic.sampleRoadOutcomes(room);
         // A missing visual API must never interrupt spawning or creep actions.
-        try { traffic.drawPlans(room); } catch (error) {
+        try { if (require('visualSettings').read(Memory).mode !== 'off') traffic.drawPlans(room); } catch (error) {
           if (Game.time % 500 === 0) console.log('Plan overlay unavailable in ' + roomName);
         }
 
@@ -101,7 +102,7 @@ module.exports.loop = function () {
     // Optional visual diagnostics must never interrupt gameplay or telemetry.
     if (typeof RoomVisual !== 'undefined') {
       try {
-        const cost = require('objectiveVisuals').draw(Game, RoomVisual);
+        const cost = require('objectiveVisuals').draw(Game, RoomVisual, require('visualSettings').read(Memory));
         if (Game.time % 100 === 0 && Number.isFinite(cost)) console.log('Objective overlay CPU: '+cost.toFixed(3));
       }
       catch (error) { if (Game.time % 500 === 0) console.log('Objective overlay unavailable'); }
