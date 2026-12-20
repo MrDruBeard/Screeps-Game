@@ -20,6 +20,7 @@ function fixture() {
       OK:0, ERR_NOT_IN_RANGE:-9,
       require(name) {
         if (name === 'utils') return { updateWorking:() => true, controllerContainer:r => r.cc };
+        if (name === 'energyCollection') return { collect() { throw Error('unexpected collection'); } };
         if (name === 'activity') return { recordResult() {}, record() {}, travel() {} };
         throw Error(name);
       },
