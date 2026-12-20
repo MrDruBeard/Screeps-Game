@@ -26,6 +26,8 @@ function loadSpawner(creeps = {}, events = [], game = { creeps, time: 100 }) {
     BODYPART_COST: { work: 100, carry: 50, move: 50, tough: 10, ranged_attack: 150 },
     _: { filter: (collection, fn) => Object.values(collection).filter(fn) },
     require(name) {
+      if (name === 'role.repairer') return { candidates: room => room.repair ? [room.repair] : [] };
+      if (name === 'economicForecast') return { assess: room => ({ reserve: room.testReserve || 0 }) };
       if (name === 'utils') return { controllerContainer: () => null, maintenanceTarget: room => room.repair };
       if (name === 'diagnostics') return { record(room, type, summary) { events.push({ type, summary }); } };
       throw new Error('Unexpected module: ' + name);
@@ -295,44 +297,22 @@ test('summary exports bounded spawn observations without arbitrary Memory fields
   assert.equal(output[0].fullTicks, null);
 });
 
-test('maintenance uses one 200-energy builder only after core staffing and refill', () => {
-  const creeps = {
-    miner: creep('miner', ['work'], { ticksToLive: 500,
-      memory: { home: 'W1N1', role: 'miner', sourceId: 's1' } }),
-    hauler: creep('hauler', Array(5).fill('carry')),
-    upgrader: creep('upgrader', ['work']),
-    defender: creep('defender', ['move']),
-  };
-  const spawner = loadSpawner(creeps);
-  const attempts = [];
-  const spawn = { spawnCreep(body, name, opts) { attempts.push([body.join(','), opts.memory.role]); return 0; } };
-  const source = { id:'s1', pos: { findInRange: () => [{}] } };
-  const room = {
-    name:'W1N1', energyAvailable:550, energyCapacityAvailable:550, memory:{ dist:{ s1:10 } },
-    controller:{ my:true, ticksToDowngrade:9000 },
-    find(type) { return type === 1 ? [spawn] : type === 3 ? [source] : []; },
-  };
-  spawner.run(room);
-  room.repair = { hits: 30000 };
-  room.energyAvailable = 500;
-  spawner.run(room);
-  room.energyAvailable = 550;
-  creeps.miner.ticksToLive = 90;
-  spawner.run(room);
-  creeps.miner.ticksToLive = 500;
-  creeps.builder = creep('builder', ['work'], { ticksToLive: 5 });
-  spawner.run(room);
-  delete creeps.builder;
-  room.controller.ticksToDowngrade = 2000;
-  spawner.run(room);
-  assert.equal(attempts.length, 0);
-  room.controller.ticksToDowngrade = 9000;
-  spawner.run(room);
-  assert.deepEqual(attempts, [['work,carry,move','builder']]);
-  delete creeps.miner;
-  spawner.run(room);
-  assert.equal(attempts[1][1], 'miner');
+test('permanent repairer spawns without repair demand and respects replacement reserve', () => {
+ const creeps = {
+ miner: creep('miner',['work'],{memory:{home:'W1N1',role:'miner',sourceId:'s1'},ticksToLive:500}),
+ hauler:creep('hauler',Array(5).fill('carry')),
+ upgrader:creep('upgrader',['work']),defender:creep('defender',['move'])};
+ const attempts=[];
+ const spawn={spawnCreep(body,name,opts){attempts.push([body.join(','),opts.memory.role]);return 0;}};
+ const source={id:'s1',pos:{findInRange:()=>[{}]}};
+ const room={name:'W1N1',energyAvailable:400,energyCapacityAvailable:800,memory:{dist:{s1:10}},controller:{my:true,ticksToDowngrade:9000},find(type){return type===1?[spawn]:type===3?[source]:[];}};
+ const bot=loadSpawner(creeps);
+ room.testReserve=550;bot.run(room);assert.equal(attempts.length,0);
+ room.testReserve=0;bot.run(room);assert.deepEqual(attempts,[['work,carry,move,work,carry,move','repairer']]);
+ creeps.repairer=creep('repairer',['work']);bot.run(room);assert.equal(attempts.length,1);
+ delete creeps.miner;bot.run(room);assert.equal(attempts[1][1],'miner');
 });
+
 
 function pilot(longTTL = 80, shortTTL = 100, energy = 800) {
   const home = 'W19N23';
