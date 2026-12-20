@@ -36,3 +36,7 @@ Owner choices 1C, 2B, 3C, 4C, 5A, 6D, 7D, 8D, 9C, 10D. All foreign creeps count 
 
 ## Round 3
 C C D D C D C D D D. Target demand-based mineral stocks and labs, balanced factory production, generated colony identities with overrides, advisory learning, a unified timeline, proportional emergency coordination, owner-only controls, economic and military power planning and sustainable expansion without a fixed cap. These are roadmap decisions. Public notes use only the verified owner’s public GitHub gist. Notes are inert. The public dashboard has no game write endpoint.
+
+## W19N23 surplus support
+
+With confirmed surplus, full spawn pool and at least 3,000 downgrade ticks, loaded haulers without a structure destination may top up adjacent working builders during construction. One accepted transfer per builder per tick, no pursuit. A full tower may spend one shot every 25 ticks on the weakest road at or below 20% health with at least five traffic hits and movement within 500 ticks. Attack, healing and emergency infrastructure repairs remain first. Setting room Memory surplusSupport to false disables both additions. No new spawn or site requests.

@@ -7,6 +7,26 @@ function priority(c) {
   return c.getActiveBodyparts(WORK) || c.getActiveBodyparts(CLAIM) ? 1 : 0;
 }
 
+// One optional shot per 25 ticks, with the entire tower reserve available
+// before firing. Reuse the structure scan and existing movement history.
+function wornRoad(room, tower, structures) {
+  if (room.name !== 'W19N23' || Game.time % 25 !== 0 || !room.memory ||
+      room.memory.surplusSupport === false || !room.memory.economicPolicy ||
+      room.memory.economicPolicy.state !== 'surplus' || !(room.energyCapacityAvailable > 0) ||
+      !room.controller || !room.controller.my || !(room.controller.ticksToDowngrade >= 3000) ||
+      tower.store[RESOURCE_ENERGY] !== tower.store.getCapacity(RESOURCE_ENERGY)) return null;
+  const tiles = room.memory.traffic && room.memory.traffic.tiles;
+  if (!tiles) return null;
+  let best = null;
+  for (const road of structures) {
+    if (road.structureType !== STRUCTURE_ROAD || !(road.hits > 0 && road.hits <= road.hitsMax * 0.2)) continue;
+    const tile = tiles[road.pos.x + ':' + road.pos.y];
+    if (tile && tile.hits >= 5 && tile.lastSeen <= Game.time && Game.time - tile.lastSeen <= 500 &&
+        (!best || road.hits / road.hitsMax < best.hits / best.hitsMax)) best = road;
+  }
+  return best;
+}
+
 function run(room) {
   const threats = room.find(FIND_HOSTILE_CREEPS)
     .sort((a,b) => priority(b) - priority(a) || a.hits - b.hits);
@@ -21,9 +41,11 @@ function run(room) {
     const repairer = !threats.length && !patient && room.energyAvailable === room.energyCapacityAvailable &&
       towers.find(t => t.store[RESOURCE_ENERGY] - TOWER_ENERGY_COST >= t.store.getCapacity(RESOURCE_ENERGY) * 0.8);
     if (repairer) {
-      const target = room.find(FIND_STRUCTURES).filter(s =>
+      const structures = room.find(FIND_STRUCTURES);
+      const target = structures.filter(s =>
         (s.structureType === STRUCTURE_CONTAINER || (s.my && s.structureType === STRUCTURE_SPAWN)) &&
-        s.hits < s.hitsMax * 0.2).sort((a,b) => a.hits / a.hitsMax - b.hits / b.hitsMax)[0];
+        s.hits < s.hitsMax * 0.2).sort((a,b) => a.hits / a.hitsMax - b.hits / b.hitsMax)[0] ||
+        wornRoad(room, repairer, structures);
       if (target) repairer.repair(target);
     }
     for (const tower of towers) {
