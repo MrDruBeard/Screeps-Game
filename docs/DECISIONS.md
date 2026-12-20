@@ -172,3 +172,31 @@ Owner approved upload-only blocking verification: validated revision, successful
 
 ## 2026-12-20 — Deployment efficiency
 Current policy supersedes older routine per-change approval, global gameplay pauses and mandatory post-upload tick/backup waits; scoped strategic restrictions remain. Owner approved B/B/B/B: reuse exact validated PR evidence where safe, overlap independent work, batch related commits/cache npm/cancel obsolete validation, publish Pages only for public inputs or recordings. Missing exact evidence requires full validation. Do not bypass merge or simulation safeguards. See [workflow](DEVELOPMENT_WORKFLOW.md).
+
+
+## 2026-12-20 — Empire and workforce architecture (owner approved)
+Body/role decisions C/B/B/B/B: fully generated job-specific bodies, consolidated categories, lifetime efficiency, changeable role identity. Reassignment compares productivity, travel cost, remaining lifespan and urgency; preserve assignments unless switching is worthwhile or essential demand overrides.
+Follow-up 1B/2C/3B/4B/5C/6B: adaptive local and long-distance haulers, expandable to four subtypes (distribution and specialized resource transport only when justified); conditional dedicated upgraders; combined builder/general repair worker; dedicated maintenance with idle fallback; expandable in-game security; adaptive scouts; body selection by role, job, terrain and distance. Owner approved expanded logistics, worker, body-generation and reassignment diagrams.
+Owner approved expansion progression and development priorities, and explicitly permits consideration and incremental development of remote mining and scouting. No blanket remote development prohibition remains; live trials require staged readiness and scoped authorization. Claims, unrelated destruction, spending and live Safe Mode remain outside this approval.
+Final questionnaire: all 20 C, management architecture approved:
+1. Empire manager with autonomous room managers.
+2. Dynamic economic priorities protecting essential operations.
+3. Continuous experimental optimization.
+4. Planning across multiple creep generations.
+5. Workload-based staffing with predictive demand.
+6. Hybrid periodic and event-driven reassignment.
+7. Cached body designs recalculated when conditions change.
+8. Dynamic comparison of shortage recovery options.
+9. Predictive replacement including travel and workload.
+10. Adaptive exploration based on economic opportunities.
+11. Persistent room intelligence with freshness and confidence.
+12. Remote selection by estimated net lifetime profit.
+13. Adaptive expansion after successful trials.
+14. Remote infrastructure based on return on investment.
+15. Suspend, reassess and resume unprofitable operations when viable.
+16. Autonomous live activation within approved scope, readiness gates and rollback safeguards.
+17. Measure economic growth, CPU, reliability and lifetime productivity.
+18. Small coordinated releases with overlapping development.
+19. Dependency-based progression.
+20. Adaptive short-, medium- and long-term objectives.
+See [canonical workforce architecture](WORKFORCE_ARCHITECTURE.md). Implementation safeguards proposed by assistant: bounded experiments, baseline comparisons and rollback; no numerical tuning thresholds approved yet. Earlier questionnaire whose options were not displayed is not reconstructed.
