@@ -255,6 +255,7 @@ Make population decisions understandable and measure whether they improve the ro
 - [x] Add allowlisted diagnostics and offline perimeter previews without game writes.
 - [ ] Verify a private shard3 Memory read with a dedicated read-only credential and compare with the next backup. Keep the public Worker isolated.
 - [x] Implement offline directional perimeter access and planned road preview per #208; distinct gates for useful directions, routes and gates before walls.
+- [x] Activate staged W19N23 construction and verify private spawn shield repair in telemetry (#220–222).
 - [ ] Verify live shield upkeep, road continuity, both private gates and 38 walls at the shared durability floor. Remote activation remains held.
 - Coordinate roads, containers, work positions, and future structure space.
 - Revisit layouts as the room develops, without destructive or wasteful replanning.

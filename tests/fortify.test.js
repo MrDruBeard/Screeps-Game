@@ -53,3 +53,25 @@ test('snapshot costs count gate paving separately and discount partial work',()=
   const a=report(l).progress;
   assert.equal(a.cost,10091);assert.equal(a.ready,1);assert.equal(a.sites,1);
 });
+
+test('archived closure needs private gates and detects diagonal gaps and tunnels',()=>{
+  const structures=jobs(p).map(({i,type})=>({x:i%50,y:Math.floor(i/50),type,hits:10000,isPublic:false}));
+  const layout={terrainMap,structures,sites:[],sources:[],controller:{x:28,y:24}};
+  const progress=()=>report(layout).progress;
+  assert.equal(progress().outerAccess,'closed');
+  assert.equal(progress().privateGates,2);
+  assert.equal(progress().cost,0);
+  const gate=structures.find(s=>s.type==='rampart' && s.x===47);
+  gate.isPublic=true;
+  assert.equal(progress().outerAccess,'open');
+  gate.isPublic=false;
+  const gap=structures.find(s=>s.type==='constructedWall' && s.x===47 && s.y===23);
+  gap.hits=0;
+  assert.equal(progress().outerAccess,'open');
+  gap.hits=10000;
+  const tunnel={...layout,structures:structures.concat(Array.from({length:18},(_,y)=>({x:25,y,type:'road'})))};
+  assert.equal(report(tunnel).progress.outerAccess,'open');
+  const summary=require('../scripts/backup-telemetry').buildSummary(
+    {rooms:{W19N23:{layout,economy:{samples:[{tick:1}]}}}},new Date().toISOString(),Buffer.from('test'));
+  assert.equal(summary.rooms[0].fortification.outerAccess,'closed');
+});

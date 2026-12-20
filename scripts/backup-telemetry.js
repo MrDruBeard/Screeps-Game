@@ -399,6 +399,10 @@ function buildSummary(memory, capturedAt, compressed) {
   }).sort((a, b) => a.room.localeCompare(b.room));
 
   for (const room of rooms) {
+    if (room.room === 'W19N23' && room.layout) {
+      try { room.fortification = require('./fortification-report').report(room.layout).progress; }
+      catch (_) { room.fortification = null; }
+    }
     try { room.workReport = workReport(room.layout?.creepFrames); }
     catch (_) { room.workReport = null; }
     try {

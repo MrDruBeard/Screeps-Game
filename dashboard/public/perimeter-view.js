@@ -29,7 +29,7 @@ window.loadPerimeter=async function(){
  const legend=document.createElement('p');legend.textContent='Orange walls · Cyan shields and gates · Purple access roads · Dark green built · Light green pending · Yellow construction · Red below 10k HP or half road health';root.append(legend);
  if(r.progress){
    const p=document.createElement('p'),a=r.progress;
-   p.textContent='Core shields '+a.core+'/2 · Access roads '+a.roads+'/20 · Gates '+a.gates+'/2 · Walls '+a.walls+'/38 · Outer coverage '+(a.walls+a.gates)+'/40 · '+a.sites+' sites · Weakest built defense '+(a.minimum??'—')+' HP · '+a.ready+'/42 at 10k HP · ≈ '+a.cost.toLocaleString()+' energy remaining to 10k (excluding decay and travel).';
+   p.textContent='Outer walking routes '+a.outerAccess+' · Confirmed private '+a.privateShields+'/2 shields and '+a.privateGates+'/2 gates · Core shields '+a.core+'/2 · Access roads '+a.roads+'/20 · Gates '+a.gates+'/2 · Walls '+a.walls+'/38 · Outer coverage '+(a.walls+a.gates)+'/40 · '+a.sites+' sites · Weakest built defense '+(a.minimum??'—')+' HP · '+a.ready+'/42 at 10k HP · ≈ '+a.cost.toLocaleString()+' energy remaining to 10k (excluding decay and travel).';
    root.insertBefore(p,cards);
  }
  }catch(e){root.replaceChildren();status.textContent='Perimeter report unavailable: '+e.message}
