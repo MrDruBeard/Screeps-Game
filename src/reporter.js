@@ -26,10 +26,15 @@ function captureRoomLayout(room) {
   let layout = memory.layout;
   // Refresh the archived geometry once after the completed legacy cleanup.
   const completedCleanup = room.name === 'W19N23' && memory.legacyCursor84978043 === 145;
-  if (completedCleanup || !layout || Game.time - (layout.tick || 0) >= LAYOUT_INTERVAL) {
+  const active = room.name === 'W19N23' && (room.fortSite || room.fortRepair ||
+    (layout && layout.sites && layout.sites.length));
+  const refresh = active && layout && (Game.time-layout.tick >= 5 ||
+    room.find(FIND_CONSTRUCTION_SITES).length !== (layout.sites || []).length);
+  if (completedCleanup || refresh || !layout || Game.time - (layout.tick || 0) >= LAYOUT_INTERVAL) {
     const position = object => ({ x: object.pos.x, y: object.pos.y });
     const structures = room.find(FIND_STRUCTURES).map(object => ({
       x: object.pos.x, y: object.pos.y, type: object.structureType,
+      isPublic: object.structureType === 'rampart' ? object.isPublic : undefined,
       hits: typeof object.hits === 'number' ? object.hits : null,
       hitsMax: typeof object.hitsMax === 'number' ? object.hitsMax : null,
       storeUsed: object.store && typeof object.store.getUsedCapacity === 'function'

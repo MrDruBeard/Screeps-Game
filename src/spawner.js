@@ -77,6 +77,7 @@ function builderCount(siteCount, sourceInfrastructureIncomplete) {
   return siteCount >= 5 ? 3 : 2;
 }
 function workloadBuilderCount(sites, room) {
+  if (room.fortSite && sites.length === 1) return 1;
   const baseline = builderCount(sites.length, false);
   if (!baseline || !room.memory.economicPolicy ||
       room.memory.economicPolicy.state !== 'surplus' ||
@@ -131,7 +132,10 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(available), memory: {},
     reason: 'Active hauler CARRY capacity ' + haveCarry + ' is below distance-based need ' + needCarry };
   if (creepsOf(room, 'builder').filter(alive).length < (typeof room.find === 'function' ? workloadBuilderCount(room.find(FIND_CONSTRUCTION_SITES), room) : builderCount(siteCount))) {
-    return { role: 'builder', body: bodyBuilder(available), memory: {},
+    const budget = room.fortSite && siteCount === 1 ?
+      Math.min(400, available - Math.ceil(room.energyCapacityAvailable * 0.35)) : available;
+    if (room.fortSite && budget < UNIT_COST) return null;
+    return { role: 'builder', body: bodyBuilder(budget), memory: {},
       reason: 'Construction workload has ' + siteCount + ' site(s); builder coverage is below target' };
   }
   if (creepsOf(room, 'upgrader').filter(alive).length < upgraderCount(sources.length)) {
@@ -165,23 +169,15 @@ function bodyDefender(energy) {
   return body;
 }
 
-function activateSafeModeIfThreatened(room, hostiles) {
+function simulateSafeMode(room, hostiles) {
   const controller = room.controller;
-  if (!controller || controller.safeMode || !(controller.safeModeAvailable > 0) ||
-      typeof controller.activateSafeMode !== 'function') return false;
+  if (!controller || controller.safeMode || !(controller.safeModeAvailable > 0)) return false;
   const protectedTypes = ['spawn', 'extension', 'tower', 'storage', 'terminal'];
   const protectedStructures = room.find(FIND_MY_STRUCTURES)
     .filter(structure => protectedTypes.includes(structure.structureType));
   const threat = hostiles.some(hostile => protectedStructures.some(structure =>
     hostile.pos.inRangeTo(structure.pos, 5)));
-  if (!threat) return false;
-  const result = controller.activateSafeMode();
-  if (result === OK) {
-    diagnostics.record(room, 'defence', 'Safe Mode activated: hostile within 5 tiles of a critical owned structure');
-    return true;
-  }
-  diagnostics.record(room, 'defence', 'Safe Mode activation attempted but Screeps returned ' + result);
-  return false;
+  return threat;
 }
 
 // Measure room energy on the ticks following an accepted spawn intent.
@@ -260,7 +256,6 @@ module.exports = {
   run(room, expedition) {
     observeRefill(room);
     const hostiles = room.find(FIND_HOSTILE_CREEPS);
-    if (hostiles.length > 0) activateSafeModeIfThreatened(room, hostiles);
     const spawns = room.find(FIND_MY_SPAWNS);
     const spawn = spawns.find(s => !s.spawning);
     if (!spawn) {
@@ -335,7 +330,7 @@ module.exports = {
         'No spawn request: core role targets and reserve defender coverage are currently satisfied.');
     }
   },
-  activateSafeModeIfThreatened,
+  simulateSafeMode,
   nextPlan,
   bodyDefender,
   bodyUpgrader,
