@@ -68,7 +68,7 @@ function run(room) {
         repaired = repairer.repair(target) === OK;
         if (repaired) room.repairClaims?.set(target.id,repairer.id);
         if (repaired && managed && target === objective) {
-          room.fortSpend(TOWER_ENERGY_COST);
+          room.fortSpend(TOWER_ENERGY_COST,true);
           room.towerRampartRepair = target.id;
         }
       }
@@ -82,7 +82,7 @@ function run(room) {
         if (target && tower.repair(target) === OK) {
           room.towerRampartRepair = target.id;
           room.repairClaims?.set(target.id,tower.id);
-          if (managed) room.fortSpend(TOWER_ENERGY_COST);
+          if (managed) room.fortSpend(TOWER_ENERGY_COST,true);
         }
       }
     }
