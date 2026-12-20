@@ -28,6 +28,7 @@ module.exports.loop = function () {
         harvester: load('role.harvester'),
         upgrader: load('role.upgrader'),
         builder: load('role.builder'),
+        repairer: load('role.repairer'),
         miner: load('role.miner'),
         hauler: load('role.hauler'),
         defender: load('role.defender'),
