@@ -136,3 +136,24 @@ test('only reachable exit directions are required',()=>{
   assert.equal(reachesEdge(l,p),false);
   assert.equal(reachesEdge(l,p,p.stages[0]),true);
 });
+
+test('natural walls beside the contour leave straight paved gate approaches',()=>{
+  const l=layout(), terrain=[...l.terrainMap];
+  for(let y=15;y<25;y++)terrain[y*50+17]='1';
+  l.terrainMap=terrain.join('');
+  const p=plan(l);
+  assert.equal(p.status,'proposal');
+  const roads=new Set([...p.accessRoads,...l.structures.filter(q=>q.type==='road')].map(index));
+  const walls=new Set([...p.stages[1],...p.retained].map(index));
+  assert.equal(p.accessRoutes.length,4);
+  for(const {gate,path} of p.accessRoutes){
+    const k=path.findIndex(q=>index(q)===index(gate));
+    assert.ok(k>0&&k<path.length-1);
+    for(const axis of ['x','y'])assert.equal(path[k-1][axis]+path[k+1][axis],2*gate[axis]);
+    for(const q of path.slice(0,-1)){
+      assert.notEqual(terrain[index(q)],'1');
+      assert.ok(roads.has(index(q))&&!walls.has(index(q)));
+    }
+    assert.ok(reachesEdge(l,p,[gate]));
+  }
+});
