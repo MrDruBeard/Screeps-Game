@@ -147,3 +147,5 @@ Owner approved uncapped surplus HP and requested maintenance ranges to avoid dec
 Owner approved defensive visualization C/C/B/B: color-coded HP ranges with numerical HP and progress; highlight active repair objectives with assigned workers and objective HP; display shared surplus budget and expenditure; individually configurable overlays. Integrate with actual policy state and measured expenditure, not fabricated values. Keep CPU bounded and preserve existing visual settings.
 
 Owner approved map readability C/C/B: adaptive corner markers and outlines, global and individual overlay opacity controls, and minimal/standard/detailed modes. Standard is the default. Prefer unobstructed tile centers, offset labels and thin edge progress bars; retain CPU safeguards.
+
+Owner superseded standard-mode default: show all overlays by default with unobtrusive styling and CPU safeguards. Provide persistent native console controls (full, simple, standard, off, opacity, reset); defer Command Centre visualization controls.
