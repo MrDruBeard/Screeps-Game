@@ -12,7 +12,7 @@ test('MCP handshake, list, five reads and bounded projection',async()=>{
  const app=createWorker(async (path,init)=>{
   count++;
   assert.equal(path,'https://raw.githubusercontent.com/MrDruBeard/Screeps-Game/telemetry-data/latest-digest.json');
-  assert.deepEqual(init.headers,{Accept:'application/json'});
+  assert.deepEqual(init.headers,{Accept:'application/json','User-Agent':'SquishyAJ-Screeps-Bridge'});
   assert.equal(init.redirect,'error');
   return Response.json({...data,capturedAt:new Date(Date.now()-3600000).toISOString(),privateField:'never-forward'});
  });
