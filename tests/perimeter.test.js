@@ -29,7 +29,7 @@ test('closed to diagonals, each private gate preserves exit access',()=>{
   const l=layout(),p=plan(l);
   assert.equal(p.status,'proposal');
   assert.deepEqual(p,plan(l));
-  assert.equal(p.stages[0].length,2);
+  assert.equal(p.stages[0].length,4);
   assert.equal(reachesEdge(l,p),false);
   for(const gate of p.stages[0]){
     assert.equal(gate.public,false);
@@ -74,13 +74,15 @@ test('no exits, unreachable worker, unsafe border or invalid input fail closed',
   assert.throws(()=>plan({...l,terrainMap:'0'}));
   assert.throws(()=>plan({...l,creeps:[tile(-1,0)]}));
 });
-test('advisory batch requires repeated surplus and available slots, gates first',()=>{
+test('advisory batch requires repeated surplus and available slots, access roads first',()=>{
   const l=layout();
   for(const options of [{},{surplusWindows:1,spareSites:10},{surplusWindows:3,spareSites:0}])
     assert.deepEqual(plan(l,options).batch,[]);
   const p=plan(l,{surplusWindows:2,spareSites:8});
   assert.equal(p.batch.length,3);
-  assert.deepEqual(p.batch.slice(0,2),p.stages[0]);
+  assert.deepEqual(p.batch,p.accessRoads.slice(0,3));
+  assert.equal(p.activationHold,true);
+  assert.deepEqual(p.constructionOrder,[p.accessRoads,...p.stages]);
   assert.equal(plan(l,{surplusWindows:3,spareSites:1}).batch.length,1);
 });
 test('worker on natural wall fails closed even with surplus',()=>{
@@ -98,4 +100,39 @@ test('any worker on wall blocks while swamp remains walkable',()=>{
   assert.equal(plan(l).reason,'worker on wall terrain');
   map[index(l.creeps[1])]='2'; l.terrainMap=map.join('');
   assert.equal(plan(l).status,'proposal');
+});
+
+const side=(p,d)=>({north:p.y===0,east:p.x===49,south:p.y===49,west:p.x===0})[d];
+test('every useful direction has a distinct private gate and traversable road path',()=>{
+  const l=layout(),p=plan(l,{reserve:[tile(27,27)]});
+  assert.deepEqual(p.accessRoutes.map(r=>r.direction),['north','east','south','west']);
+  const gates=new Set(p.stages[0].map(index)), walls=new Set(p.stages[1].map(index));
+  const roads=new Set([...l.structures.filter(s=>s.type==='road'),...p.accessRoads].map(index));
+  const obstacles=new Set([...l.structures.filter(s=>s.type!=='road'),...l.sites,...l.sources,l.controller,tile(27,27)].map(index));
+  assert.equal(gates.size,4);
+  for(const {direction,gate,path} of p.accessRoutes){
+    assert.ok(gates.has(index(gate)));
+    assert.equal(path.filter(q=>gates.has(index(q))).length,1);
+    assert.ok(side(path.at(-1),direction));
+    assert.ok(Math.max(Math.abs(path[0].x-25),Math.abs(path[0].y-25))===1);
+    for(const [i,q] of path.entries()){
+      assert.ok(!walls.has(index(q))&&!obstacles.has(index(q))&&l.terrainMap[index(q)]!=='1');
+      if(i<path.length-1)assert.ok(roads.has(index(q)));
+      if(i)assert.equal(Math.max(Math.abs(q.x-path[i-1].x),Math.abs(q.y-path[i-1].y)),1);
+    }
+    assert.ok(reachesEdge(l,p,[gate]));
+  }
+  assert.equal(new Set(p.accessRoads.map(index)).size,p.accessRoads.length);
+  assert.ok(p.accessRoads.every(q=>q.x>0&&q.x<49&&q.y>0&&q.y<49));
+});
+test('only reachable exit directions are required',()=>{
+  const l=layout(),terrain=Array(2500).fill('0');
+  for(let i=0;i<2500;i++)if(i%50===0||i%50===49||Math.floor(i/50)===49)terrain[i]='1';
+  l.terrainMap=terrain.join('');
+  const p=plan(l);
+  assert.equal(p.status,'proposal');
+  assert.deepEqual(p.accessRoutes.map(r=>r.direction),['north']);
+  assert.equal(p.stages[0].length,1);
+  assert.equal(reachesEdge(l,p),false);
+  assert.equal(reachesEdge(l,p,p.stages[0]),true);
 });
