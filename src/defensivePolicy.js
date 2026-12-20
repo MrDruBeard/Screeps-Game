@@ -45,7 +45,8 @@ function accrue(previous,tick,stock,enabled){
  const valid=Number.isFinite(stock)&&stock>=0;
  const continuous=enabled&&p.enabled&&p.tick===tick-1&&valid&&Number.isFinite(p.stock);
  const credit=continuous?Math.max(0,stock-p.stock)*SURPLUS_SHARE:0;
- return {tick,stock:valid?stock:null,enabled:!!enabled,balance:enabled?Math.min(100,Math.max(0,p.balance||0)+credit):0,spent:0};
+ return {tick,discretionaryTotal:p.discretionaryTotal||0,emergencyTotal:p.emergencyTotal||0,
+   stock:valid?stock:null,enabled:!!enabled,balance:enabled?Math.min(100,Math.max(0,p.balance||0)+credit):0,spent:0};
 }
 function canSpend(room,cost){
  const o=room.memory.defensiveObjective,b=room.memory.defensiveBudget;
@@ -56,6 +57,8 @@ function spend(room,cost){
  if(!o || !b)return;
  if(o.tier!=='emergency')b.balance=Math.max(0,b.balance-cost);
  b.spent+=cost;
+ const key=o.tier==='emergency'?'emergencyTotal':'discretionaryTotal';
+ b[key]=(b[key]||0)+cost;
 }
 // Count each local unit once regardless of haul distance or internal transfers.
 function stock(room,structures){

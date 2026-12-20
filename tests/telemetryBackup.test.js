@@ -296,3 +296,10 @@ test('source windows keep regeneration and concurrent estimates separate, skip g
   assert.equal(telemetry.energyFlow([{tick:1}],[]),null);
   assert.equal(telemetry.energyFlow([row(100,0)],[]).windows.length,0);
 });
+
+test('defensive diagnostics export bounded counters without target identifiers',()=>{
+ const room={economy:{samples:[{tick:70}]},defensiveObjective:{id:'private',tier:'routine',goal:100000},
+   defensiveBudget:{tick:70,enabled:true,balance:4,spent:3,discretionaryTotal:42,emergencyTotal:10}};
+ const d=telemetry.buildSummary({rooms:{W19N23:room}},'2026-12-20T00:00:00Z',Buffer.from('gzip')).rooms[0].defense;
+ assert.deepEqual(d,{tick:70,enabled:true,balance:4,spent:3,discretionaryTotal:42,emergencyTotal:10,tier:'routine',goal:100000,suspended:false});
+});

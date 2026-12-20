@@ -53,6 +53,7 @@ test('tower, builder and repairer share charges and claims only for accepted int
  const next=()=>{Game.time++;room.repairClaims=new Map();delete room.towerRampartRepair;};
  next();defense.run(room);builder.run(creep('b'));repairer.run(creep('r'));
  assert.deepEqual([calls,ledger.balance,ledger.spent],[0,4,10]);
+ Game.creeps.other={memory:{home:room.name,role:'repairer'},ticksToLive:900};
  next();builder.run(creep('b'));repairer.run(creep('r'));
  assert.deepEqual([calls,ledger.balance,ledger.spent],[1,2,12]);
  next();result=-9;repairer.run(creep('r'));
@@ -60,7 +61,13 @@ test('tower, builder and repairer share charges and claims only for accepted int
  next();result=0;repairer.run(creep('r'));builder.run(creep('b'));
  assert.deepEqual([calls,ledger.balance,ledger.spent],[3,0,14]);
  next();builder.run(creep('b'));repairer.run(creep('r'));assert.equal(calls,3);
+ assert.equal(ledger.discretionaryTotal,14);
+ let upgrades=0;
+ modules.utils.upgrade=()=>upgrades++;
+ next();builder.run(creep('b'));assert.equal(upgrades,1);
  next();room.memory.defensiveObjective.tier='emergency';ledger.enabled=false;
  repairer.run(creep('r'));builder.run(creep('b'));
  assert.deepEqual([calls,ledger.balance,ledger.spent],[4,0,16]);
+ const after=policy.accrue(ledger,100,0,false);
+ assert.deepEqual([after.discretionaryTotal,after.emergencyTotal,after.spent],[14,2,0]);
 });

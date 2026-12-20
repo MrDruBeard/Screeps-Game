@@ -706,3 +706,36 @@ test('live plans distinguish paved gates, conflicts, core and sites without memo
   traffic.drawPlans({...room,name:'W1N1'});
   assert.ok(!has(47,22,'#50e2ff'));
 });
+
+test('one extra adjacent road requires two protected surplus samples and fresh movement',()=>{
+ const room=makeRoom('W19N23');
+ room.memory.economicPolicy={state:'surplus',forecast:{accessible:2200}};
+ room.energyAvailable=room.energyCapacityAvailable=550;
+ room.controller.ticksToDowngrade=9000;
+ room.structures.push({structureType:'road',pos:{x:10,y:10}});
+ seedTraffic(room,{'11:10':6,'10:11':6,'12:10':6},7000);
+ const game={time:500,shard:{name:'shard3'},rooms:{W19N23:room},creeps:{},constructionSites:{}};
+ const traffic=loadTraffic(game);
+ const review=t=>{
+  game.time=t;
+  room.memory.defensiveBudget={enabled:true,tick:t};
+  traffic.recordCandidateSnapshot(room);
+ };
+ review(500);review(600);
+ assert.equal(traffic.getApprovedRoadCandidates(room).length,0);
+ for(const tile of Object.values(room.memory.traffic.tiles))tile.lastSeen=690;
+ review(700);
+ assert.equal(traffic.getApprovedRoadCandidates(room).length,2);
+ room.memory.defensiveBudget.enabled=false;
+ assert.equal(traffic.planAdaptiveRoads(room),false);
+ room.memory.defensiveBudget.enabled=true;
+ room.memory.defensiveObjective={tier:'emergency'};
+ assert.equal(traffic.planAdaptiveRoads(room),false);
+ delete room.memory.defensiveObjective;
+ room.energyAvailable=549;
+ assert.equal(traffic.planAdaptiveRoads(room),false);
+ room.energyAvailable=550;
+ assert.equal(traffic.planAdaptiveRoads(room),true);
+ assert.equal(room.sites.length,1);
+ assert.equal(traffic.roadPolicy(room).expand,undefined);
+});

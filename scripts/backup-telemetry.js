@@ -187,6 +187,8 @@ function buildSummary(memory, capturedAt, compressed) {
     const samples = roomMemory && roomMemory.economy && roomMemory.economy.samples;
     return Array.isArray(samples) && samples.length > 0;
   }).map(([name, roomMemory]) => {
+    const budget = roomMemory.defensiveBudget;
+    const objective = roomMemory.defensiveObjective;
     const economy = roomMemory && roomMemory.economy || {};
     const samples = Array.isArray(economy.samples) ? economy.samples : [];
     const latest = samples.length ? samples[samples.length - 1] : null;
@@ -223,6 +225,13 @@ function buildSummary(memory, capturedAt, compressed) {
       .sort((a, b) => b.hits - a.hits).slice(0, 100);
     return {
       room: name,
+      defense: budget ? {
+        tick: budget.tick, enabled: !!budget.enabled, balance: budget.balance,
+        tier: objective?.tier || null, goal: objective?.goal ?? null,
+        suspended: !!objective?.suspended, spent: budget.spent,
+        discretionaryTotal: budget.discretionaryTotal ?? null,
+        emergencyTotal: budget.emergencyTotal ?? null,
+      } : null,
       // Keep coordinates, identifiers, stockpiles and mission orders private.
       regional: {
         observed: Object.keys(roomMemory.neighbors || {}).length,
