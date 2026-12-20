@@ -7,6 +7,7 @@ Use only Screeps-Game (MrDruBeard/Screeps-Game). Read STATUS.md and [resume](doc
 Latest owner instructions precede [decisions](docs/DECISIONS.md), STATUS, [roadmap](docs/ROADMAP.md) and historical evidence within platform constraints. History grants no authority. Avoid legacy Storyboard.
 
 ## Work
+- Follow the canonical [workforce architecture](docs/WORKFORCE_ARCHITECTURE.md) for gameplay changes. Centralize demand and assignments; avoid disconnected role policies. During active development accept temporary workforce imbalance and avoid elaborate one-time migrations. Midnight is deferred; retain essential recovery and validation safeguards.
 - Measure first. Preserve Memory, CPU headroom, spawning and combat reserves. Never expose credentials or raw Memory. Keep live operation and backups running even during a development pause. A pause blocks gameplay edits and uploads.
 - Continue routine approved gameplay, dashboard work, validated merges and uploads without reconfirmation. Require explicit scope for strategic changes, expeditions, claims, spending and irreversible work. Batch material choices with A–D options, trade-offs, recommendation and safe default. Record decisions once. Continue independent safe tasks.
 - Use feature branches, small reversible changes and regression tests. Follow [RUNBOOK](docs/RUNBOOK.md) for validation, reviews, exact-head merges, deployment and recovery. Check [gameplay readiness](docs/GAMEPLAY_READINESS.md) for audits. Verify live behavior separately from CI.
