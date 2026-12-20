@@ -8,15 +8,12 @@ on:
       - 'dashboard/bundle.cjs'
       - 'package.json'
       - 'package-lock.json'
-      - 'AGENTS.md'
-      - 'STATUS.md'
-      - 'docs/DECISIONS.md'
       - 'docs/DEVELOPMENT_NORTH_STAR.md'
       - '.github/workflows/dashboard-pages.yml'
   # Archive pushes use GITHUB_TOKEN. Rebuild from trusted main after the
   # producer completes so the replay also contains intermediate captures.
   workflow_run:
-    workflows: ['Backup Screeps Memory', 'Deploy to Screeps']
+    workflows: ['Backup Screeps Memory']
     branches: [main]
     types: [completed]
   workflow_dispatch:
