@@ -1,0 +1,37 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {draw}=require('../src/objectiveVisuals');
+function fixture(bucket=9000) {
+  const calls=[];
+  class Visual {
+    circle(...a){calls.push(['circle',...a]);}
+    line(...a){calls.push(['line',...a]);}
+    text(...a){calls.push(['text',...a]);}
+  }
+  const room={name:'W1N1',controller:{my:true}};
+  const creep={room,pos:{x:10,y:10,roomName:room.name},memory:{role:'builder',
+    __dashboardAction:{tick:42,action:'travel',detail:'build',targetId:'site'}}};
+  const target={pos:{x:15,y:15,roomName:room.name}};
+  const game={time:42,creeps:{one:creep},cpu:{limit:20,bucket,getUsed:()=>1},getObjectById:()=>target};
+  return {game,Visual,calls,creep,target};
+}
+test('fresh intent renders arrow, target and purpose without mutating memory',()=>{
+  const f=fixture(), before=JSON.stringify(f.creep.memory);
+  assert.equal(draw(f.game,f.Visual),0);
+  assert.equal(f.calls.filter(c=>c[0]==='line').length,3);
+  assert.ok(f.calls.some(c=>c[0]==='text' && c[1]==='travel: build'));
+  assert.equal(JSON.stringify(f.creep.memory),before);
+});
+test('stale and cross-room targets do not draw arrows',()=>{
+  const f=fixture(); f.creep.memory.__dashboardAction.tick=41;
+  draw(f.game,f.Visual); assert.equal(f.calls.length,1);
+  f.calls.length=0; f.creep.memory.__dashboardAction.tick=42; f.target.pos.roomName='W2N2';
+  draw(f.game,f.Visual); assert.ok(!f.calls.some(c=>c[0]==='line'));
+});
+test('CPU gates suppress or simplify visuals',()=>{
+  const f=fixture(999); draw(f.game,f.Visual); assert.equal(f.calls.length,0);
+  f.game.cpu.bucket=2000; draw(f.game,f.Visual);
+  assert.ok(!f.calls.some(c=>c[0]==='text' && c[1]==='travel: build'));
+  f.calls.length=0; f.game.cpu.getUsed=()=>17; draw(f.game,f.Visual);
+  assert.equal(f.calls.length,0);
+});
