@@ -1,15 +1,18 @@
 // Render recorded intents only; never select targets or calculate paths.
 const colors = { miner:'#fcdc64', harvester:'#fcdc64', hauler:'#6aea99',
-  builder:'#ff985b', upgrader:'#50e2ff', defender:'#ff405e', expedition:'#bc91ff' };
+  repairer:'#d6b45c', builder:'#ff985b', upgrader:'#50e2ff', defender:'#ff405e', expedition:'#bc91ff' };
 const symbols = { build:'B', repair:'R', harvest:'H', transfer:'T', withdraw:'W',
   pickup:'P', upgrade:'U', upgradeController:'U', travel:'>', blocked:'!', idle:'-' };
 function valid(x,y) { return Number.isInteger(x) && Number.isInteger(y) && x>=0 && x<50 && y>=0 && y<50; }
-function draw(game, Visual) {
+function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
+  if(settings.mode==='off')return 0;
+  const alpha=settings.opacity;
+  const overlay=(name,base)=>settings.overlays[name]===false?0:alpha*base*(typeof settings.overlays[name]==='number'?settings.overlays[name]:1);
   if (!Visual || !game.cpu || typeof game.cpu.getUsed !== 'function') return null;
   const cpu=game.cpu, start=cpu.getUsed();
   const budget=Math.min(0.5, Math.max(0,(cpu.limit || 0)*0.8-start));
   if (budget<=0 || cpu.bucket<1000) return 0;
-  const detailed=cpu.bucket>=5000;
+  const detailed=cpu.bucket>=5000 && settings.mode==='full';
   const visuals=new Map(), labels=new Set();
   let count=0;
   for (const name in game.creeps) {
@@ -20,8 +23,8 @@ function draw(game, Visual) {
     const v=visuals.get(c.room.name), color=colors[m.role] || '#aaaaaa';
     const a=m.__dashboardAction;
     const fresh=a && a.tick===game.time;
-    v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.08});
-    if (fresh) {
+    v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.05,opacity:overlay('workers',1)});
+    if (fresh && settings.mode!=='simple' && overlay('objectives',1)>0) {
       const symbol=symbols[a.action] || '?';
       v.text(symbol,p.x,p.y+0.18,{font:0.4,color});
       // Only resolve a target in the same room; unknown coordinates are not guessed.
@@ -31,9 +34,9 @@ function draw(game, Visual) {
         const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
         if (d>0.5) {
           const ux=dx/d,uy=dy/d,ex=q.x-ux*0.25,ey=q.y-uy*0.25;
-          v.line(p.x,p.y,ex,ey,{color,opacity:0.55,lineStyle:'dashed'});
-          v.line(ex,ey,ex-ux*0.3-uy*0.15,ey-uy*0.3+ux*0.15,{color});
-          v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color});
+          v.line(p.x,p.y,ex,ey,{color,opacity:overlay('arrows',0.36),lineStyle:'dashed'});
+          v.line(ex,ey,ex-ux*0.3-uy*0.15,ey-uy*0.3+ux*0.15,{color,opacity:overlay('arrows',0.36)});
+          v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color,opacity:overlay('arrows',0.36)});
         }
         v.circle(q.x,q.y,{radius:0.3,fill:'transparent',stroke:color});
         // Highlight selected construction objectives, not hypothetical priorities.
@@ -59,7 +62,7 @@ function draw(game, Visual) {
           const index=steps.findIndex(step=>step.x===p.x && step.y===p.y);
           if (index>=0) {
             const points=steps.slice(index,index+16).filter(step=>valid(step.x,step.y));
-            if (points.length>1) v.poly(points.map(step=>[step.x,step.y]),{stroke:color,opacity:0.4,lineStyle:'dotted'});
+            if (points.length>1) v.poly(points.map(step=>[step.x,step.y]),{stroke:color,opacity:overlay('paths',0.4),lineStyle:'dotted'});
           }
         } catch (_) { /* Ignore incompatible cache formats. */ }
       }
