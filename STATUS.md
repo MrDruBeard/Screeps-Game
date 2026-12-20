@@ -1,6 +1,6 @@
 # Current checkpoint
 
-Next: compare distinct archived candidate samples using scripts/road-review.js; measure costs before advisory preview. Verify #198 main checks (passed) and #199 validation.
+Next: review perimeter planner and construction/maintenance feasibility; then advisory outpost readiness. Defer road threshold tuning until perimeter or outpost activity produces new traffic evidence.
 
 2026-12-20 UTC | evidence baseline 224214cb6da2e682c0c567745d546dfa7ff19cb5.
 #194–198 merged; #197 main and Pages passed; #198 main passed.
