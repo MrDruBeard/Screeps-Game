@@ -10,12 +10,14 @@ test('Command Centre opens directly on one island canvas and no legacy model loa
  assert.equal(result.status,0,result.stderr);
  assert.equal(html.match(/id="map"/g).length,1);
  assert.doesNotMatch(html,/GLTFLoader|world3d-legend|iso-scene-card|\.glb\b|<svg[^>]+room-map/);
- for(const word of ['Welcome to SquishyAJ','Command Centre','id="latest"','id="roadCount"','Colony insights','North Star','./north-star.md'])assert.ok(html.includes(word),word);
+ for(const word of ['Welcome to SquishyAJ','Command Centre','id="latest"','id="roadCount"','AI Insights','North Star','./north-star.md'])assert.ok(html.includes(word),word);
  assert.doesNotMatch(html,/setVisitor|modeSwitch|class="visitor"|id="tourBar"/);
- assert.equal((html.match(/role="tab"/g)||[]).length,4);
- assert.match(html,/aria-controls="perimeter">Perimeter Planning/);
- assert.match(html,/id="perimeter" role="tabpanel" hidden/);
- assert.match(script,/if\(id===\x27perimeter\x27\)window\.loadPerimeter\(\)/);
+ assert.deepEqual([...html.matchAll(/role="tab"[^>]+aria-controls="(.*?)">([^<]+)/g)].map(m=>m.slice(1)),[['commandMap','Map'],['intel','AI Insights']]);
+ assert.equal((html.match(/role="tabpanel"/g)||[]).length,2);
+ for(const panel of ['perimeter','operations','goals'])assert.ok(script.includes('class="fold" id="'+panel+'"'));
+ assert.match(script,/window\.loadPerimeter\(\)/);
+ assert.ok(script.includes('room.fortification')&&script.includes('room.defense'));
+ assert.ok(!html.includes('href="./efficiency.html"'));
  assert.match(script,/%tabs\.length/);
 });
 test('the two exclusive map overlays are instanced below moving workers',()=>{

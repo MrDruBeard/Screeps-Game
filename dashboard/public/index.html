@@ -96,18 +96,41 @@ dialog::backdrop{background:#020b13ab;backdrop-filter:blur(3px)}
 #refresh{white-space:nowrap;font-variant-numeric:tabular-nums}
 
 #tabs{flex-wrap:wrap}#perimeterViews pre{font:12px/1.2 monospace;overflow:auto}#perimeterViews canvas{width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;touch-action:auto;cursor:default}
+#intel section{height:auto;min-height:0}
+#intel .briefHead,#intel .briefItem{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#intel .briefHead p,#intel .briefItem b{text-align:right}
+#intel .briefItem{border-top:1px solid #ffffff12;padding:10px 0;flex-wrap:wrap}
+#intel .briefItem span,#intel .briefMetrics span{color:var(--muted)}
+#intel .briefGrid,#intel .briefMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+#intel .briefMetrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+#intel .briefMetrics>div{background:#ffffff06;border-left:2px solid var(--green);padding:12px 16px}
+#intel .briefMetrics strong{display:block;font-size:clamp(18px,2vw,25px);margin:6px 0;font-variant-numeric:tabular-nums}
+#intel .briefMetrics span{font-size:13px}
+#intel .headline h3,#intel .panel h3{margin:6px 0 12px}
+#intel .headline p,#intel .buildBrief p{margin:5px 0}
+#intel .buildBrief{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:22px}
+#intel .fold{border-top:1px solid #ffffff25;padding:0 0 6px;overflow-wrap:anywhere}
+#intel .fold>summary{cursor:pointer;font-size:17px;font-weight:600;padding:18px 4px}
+#intel .fold>summary::marker{color:var(--green)}
+#intel .fold[open]>summary,#intel summary:hover{color:var(--green)}
+#intel .fold[open]{padding-bottom:24px}
+#intel .readingControls{justify-content:flex-end}
+#intel .panel,#intel .cards>*{min-width:0}
+#intel #perimeterViews canvas{display:block;margin:10px auto}
+#intel #perimeterViews select{max-width:100%}
+@media(max-width:800px){#intel .briefMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}#intel .briefGrid,#intel .buildBrief{grid-template-columns:1fr}#intel .briefHead{display:block}#intel .briefHead p{text-align:left}#intel .briefItem{gap:6px}#intel .briefMetrics>div{padding:10px}}
 </style>
 <body><div id="boot"><div>Welcome to SquishyAJ</div><p>Preparing the island and its residents…</p><button onclick="location.reload()">Reload</button></div>
 <script>setTimeout(()=>{const node=document.querySelector('#boot p');if(node)node.textContent='Loading is taking longer than usual. This island needs WebGL 2 and a current browser. Try reloading if it stays here.'},15000)</script>
 <header><div class="brand"><svg width="54" height="50" viewBox="0 0 56 52" aria-label="SquishyAJ capybara" role="img">
 <circle cx="28" cy="26" r="24" fill="#26453e"/><path fill="#69c498" d="M5 36Q24 32 51 36L44 43H12Z"/><circle cx="16" cy="16" r="5" fill="#944d31"/><circle cx="34" cy="15" r="5" fill="#944d31"/><path fill="#d48d51" d="M10 37Q9 12 23 12Q34 10 40 24Q48 27 45 37Q38 43 10 37"/><rect x="27" y="23" width="20" height="14" rx="7" fill="#78452d"/><path d="M18 24q3 3 6 0M37 26v3m5-3v3M35 32q3 2 6 0" stroke="#2d2020" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="25" cy="10" r="6" fill="#ffae3c"/><path d="M25 6Q25 0 34 3Q31 7 25 6" fill="#a2ed94"/><path d="M6 38h15m12 2h14m-27 4h11" stroke="#ace7da" stroke-width="2" stroke-linecap="round"/></svg>
-<div><h1>SquishyAJ</h1><small>Command Centre</small></div></div><div id="tabs" role="tablist" aria-label="Command centre"><button role="tab" aria-selected="true" aria-controls="commandMap">Map</button><button role="tab" aria-selected="false" aria-controls="intel">Colony insights</button><button role="tab" aria-selected="false" aria-controls="north">North Star</button><button role="tab" aria-selected="false" aria-controls="perimeter">Perimeter Planning</button><a href="./efficiency.html" target="_blank" rel="noopener">AI efficiency</a></div><div class="grow"></div><span class="cap" id="date"></span><button id="catalog">Models</button><button id="refresh">Latest snapshot</button></header>
+<div><h1>SquishyAJ</h1><small>Command Centre</small></div></div><div id="tabs" role="tablist" aria-label="Command centre"><button role="tab" aria-selected="true" aria-controls="commandMap">Map</button><button role="tab" aria-selected="false" aria-controls="intel">AI Insights</button></div><div class="grow"></div><span class="cap" id="date"></span><button id="catalog">Models</button><button id="refresh">Latest snapshot</button></header>
 <main id="commandMap" role="tabpanel"><section id="viewer"><div id="stage"><canvas id="map"></canvas><div id="crewLabels"><svg id="leaders"></svg></div><div id="gap" hidden>No recorded movement here</div><div id="markers" hidden></div>
 <nav><button class="on" data-mode="0">Colony</button><button data-mode="1">Traffic</button><button data-mode="2">Road decisions</button><div class="grow"></div><button id="auto" title="Follow local time · Day 06:00–18:00">Auto</button><select id="theme" aria-label="Landscape"><option value="Mosslight">☀ Mosslight</option><option value="Moonwell">☾ Moonwell</option><option value="Sunspire">Sunspire</option></select><button id="full">Full screen</button></nav>
 <div id="info" hidden></div><div id="key" hidden></div>
 <div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Fit</button><button id="base">Base</button><button id="portrait">Spawn</button><button class="on" id="names">Creeps</button><button id="labels">Places</button><button id="effects">Effects</button><div class="grow"></div><span class="hint">Drag to orbit · Pinch to zoom · Two fingers or Shift-drag to pan</span></div></div>
-<footer><div class="row" style="margin:0;width:100%"><button id="play">Ⅱ Pause</button><button id="latest">Latest</button><span id="tick"></span><span id="roadCount"></span><button id="skip" hidden>Skip gap</button><div class="grow"></div><label class="skipToggle"><input type="checkbox" id="autoSkip"> Auto-skip gaps</label><select id="jump" aria-label="Rewind"><option value="">Rewind</option><option value="15">15 min ago</option><option value="60">1 hour ago</option><option value="240">4 hours ago</option><option value="480">8 hours ago</option><option value="0">Latest tick</option></select><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option><option value="96">96× · 8h in 5 min</option></select></div><input id="range" aria-label="Replay time" type="range"><span id="period"></span></footer></section><aside id="stats"></aside></main><div class="page" id="intel" role="tabpanel" hidden></div><div class="page" id="north" role="tabpanel" hidden></div>
-<div class="page" id="perimeter" role="tabpanel" hidden><h2>Perimeter progress</h2><p id="perimeterStatus">Loading archived plan…</p><div id="perimeterViews"></div></div><script src="./perimeter-view.js"></script><script src="./analytics.js"></script><script type="module">
+<footer><div class="row" style="margin:0;width:100%"><button id="play">Ⅱ Pause</button><button id="latest">Latest</button><span id="tick"></span><span id="roadCount"></span><button id="skip" hidden>Skip gap</button><div class="grow"></div><label class="skipToggle"><input type="checkbox" id="autoSkip"> Auto-skip gaps</label><select id="jump" aria-label="Rewind"><option value="">Rewind</option><option value="15">15 min ago</option><option value="60">1 hour ago</option><option value="240">4 hours ago</option><option value="480">8 hours ago</option><option value="0">Latest tick</option></select><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option><option value="96">96× · 8h in 5 min</option></select></div><input id="range" aria-label="Replay time" type="range"><span id="period"></span></footer></section><aside id="stats"></aside></main><div class="page" id="intel" role="tabpanel" hidden></div>
+<script src="./perimeter-view.js"></script><script src="./analytics.js"></script><script type="module">
 import * as T from './three.module.min.js';
 const response=await fetch('./colony.json.gz',{cache:'no-store'});if(!response.ok)throw Error('No archive');const dataset=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
 const archive=dataset.snapshot;
@@ -1424,8 +1447,7 @@ function openTab(tab){
  if(!$('commandMap').hidden&&id!=='commandMap'){wasPlaying=playing;play(false)}
  for(const el of tabs){el.setAttribute('aria-selected',el===tab);el.tabIndex=el===tab?0:-1;$(el.getAttribute('aria-controls')).hidden=el!==tab}
  if(id==='commandMap'){last=performance.now();resize();play(wasPlaying)}
- if(id==='perimeter')window.loadPerimeter();
- if(id==='north'&&firstRoad){firstRoad=false;syncRoad()}
+ $('catalog').hidden=$('date').hidden=id!=='commandMap';
  scrollTo(0,0)
 }
 tabs.forEach((tab,i)=>{
@@ -1437,10 +1459,80 @@ const amber='#ffc779',mint='#84dfb5',blue='#80caff';
 const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
 const bar=(name,v,total,col,value=fmt(v))=>`<div class="barline"><div class="row"><span>${name}</span><b>${value}</b></div><div class="track"><div style="background:${col};width:${Math.min(100,100*v/(total||1))}%"></div></div></div>`;
 const archivedAt=new Date(data.capturedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC';
-$('intel').innerHTML=`<div class="row"><div><small class="mint">SquishyAJ · ${room.room} · ${data.shard}</small><h2>Colony insights</h2><p>Archive from ${archivedAt} · Economy tick ${fmt(room.latestSampleTick)}</p></div><label>Economy readings <select id="windowSize"><option value="0">All ${history.length}</option><option value="50">Last 50</option><option value="20">Last 20</option></select></label></div>
-<section class="panel"><h3>Commander’s note</h3><p id="ownerNote" style="white-space:pre-wrap;overflow-wrap:anywhere">Checking for a public note…</p>
+$('intel').innerHTML=`<div class="briefHead"><div><small class="mint">SquishyAJ · ${room.room} · ${data.shard}</small><h2>AI Insights</h2></div><p>Snapshot · ${archivedAt}<br>Economy tick ${fmt(room.latestSampleTick)}</p></div>
+<div id="brief" class="headline"></div>
+<div class="briefMetrics" id="briefMetrics"></div>
+<div class="briefGrid">
+ <div class="panel"><small class="mint">Defense</small><h3>Perimeter readiness</h3><div id="readiness"></div></div>
+ <div class="panel"><small class="mint">Maintenance</small><h3>Reinforcement</h3><div id="repairBrief"></div></div>
+</div>
+<div class="panel buildBrief"><div><small class="mint">Infrastructure</small><h3 id="buildTitle">Building plan</h3></div><div id="buildBrief"></div></div>
+<details class="fold" id="perimeter"><summary>Defense maps and future construction</summary><p id="perimeterStatus" role="status">Loading archived plan…</p><div id="perimeterViews"></div></details>
+<details class="fold" id="operations"><summary>Economy, workers and logistics</summary><div class="row readingControls"><label>Economy readings <select id="windowSize"><option value="0">All ${history.length}</option><option value="50">Last 50</option><option value="20">Last 20</option></select></label></div><div id="analysisBody"></div></details>
+<details class="fold"><summary>Diagnostics, decisions and regional activity</summary><div id="diagnosticPanels"></div><div id="empireReview" class="cards"></div></details>
+<details class="fold" id="goals"><summary>Roadmap and project priorities</summary><div id="north"></div></details>
+<template id="archivedNote"><section class="panel"><h3>Commander’s note</h3><p id="ownerNote" style="white-space:pre-wrap;overflow-wrap:anywhere">Checking for a public note…</p>
 <details><summary>Publish a note · owner only</summary><p>Sign in as MrDruBeard and publish a public gist named <code>squishyaj-command-centre.txt</code>. The latest matching note appears here after reload. Notes are public and cannot issue game orders.</p><a href="https://gist.github.com/" target="_blank" rel="noopener noreferrer">Open GitHub Gist</a></details></section>
-<div id="empireReview" class="cards"></div><div id="analysisBody"></div>`;
+</template>`;
+function renderBrief(){
+ const fort=room.fortification,ledger=room.defense,beat=data.runtimeHeartbeat;
+ const towers=(room.layout?.structures||[]).filter(s=>s.type==='tower');
+ const future=room.infrastructure?.footprints?.filter(p=>p.level===c.level+1);
+ const add=(id,tag,value)=>{const el=document.createElement(tag);el.textContent=value;$(id).append(el);return el};
+ function item(id,label,value){
+   const row=add(id,'div',''),name=document.createElement('span'),number=document.createElement('b');
+   row.className='briefItem';name.textContent=label;number.textContent=value;row.append(name,number);
+ }
+ const pairs=[
+  ['Controller','RCL '+fmt(c.level),Number.isFinite(+pct)?pct+'% progress':'Progress unavailable'],
+  ['Spawn energy',fmt(room.spawnEnergyAvailable)+' / '+fmt(room.spawnEnergyCapacity),room.economicState],
+  ['On the ground',fmt(room.droppedEnergy),'Dropped energy'],
+  ['Runtime',beat?.consecutiveFailures?'Check loop':beat?.phase==='complete'?'Complete':'Unverified','Tick '+fmt(beat?.tick)]
+ ];
+ for(const [title,value,sub] of pairs){
+   const card=add('briefMetrics','div','');
+   for(const [tag,v] of [['small',title],['strong',value],['span',sub]]) {
+     const el=document.createElement(tag);el.textContent=v;card.append(el);
+   }
+ }
+ let focus='Review the next construction stage',why='Check planned positions and access before the next controller unlock.';
+ if(beat?.consecutiveFailures||data.runtimeWarnings?.length||data.telemetryErrors?.length){
+   focus='Review runtime diagnostics';why='The snapshot reports failures, warnings or telemetry errors. Check diagnostics below.';
+ }else if(ledger?.tier==='emergency'||fort?.outerAccess==='open'){
+   focus='Check the perimeter';why='The archive reports an emergency repair or an open outer route.';
+ }else if(free===0&&room.droppedEnergy>0){
+   focus='Check delivery capacity';why='Tracked destinations were full with '+fmt(room.droppedEnergy)+' energy on the ground. Review available consumers before adding haulers.';
+ }else if(fort&&fort.ready<42){
+   focus='Review weaker defenses';why=fmt(42-fort.ready)+' planned defensive positions have not reached 10,000 HP.';
+ }
+ add('brief','small','Suggested focus');add('brief','h3',focus);add('brief','p',why);
+ if(fort){
+   item('readiness','Hostile walking routes',fort.outerAccess||'Unknown');
+   item('readiness','Walls · private gates · core shields',fmt(fort.walls)+'/38 · '+fmt(fort.privateGates)+'/2 · '+fmt(fort.privateShields)+'/2');
+   item('readiness','Access roads',fmt(fort.roads)+' / 20');
+   item('readiness','At least 10,000 HP',fmt(fort.ready)+' / 42');
+   item('readiness','Weakest planned defense',fmt(fort.minimum)+' HP');
+ }else add('readiness','p','Perimeter measurements unavailable for this snapshot.');
+ if(ledger){
+   item('repairBrief','Objective',ledger.tier||'None');
+   item('repairBrief','Target',ledger.goal==null?'—':fmt(ledger.goal)+' HP');
+   item('repairBrief','Surplus repairs',ledger.enabled?'Enabled':'Paused');
+   item('repairBrief','Defense energy available',fmt(ledger.balance));
+   item('repairBrief','Routine · emergency',fmt(ledger.discretionaryTotal)+' · '+fmt(ledger.emergencyTotal));
+   add('repairBrief','p','Energy totals count accepted repair orders since tracking began. Actual HP gains can differ.');
+ }else add('repairBrief','p','Repair spending was not recorded in this snapshot.');
+ $('buildTitle').textContent='RCL '+fmt(c.level)+' · '+fmt(towers.length)+' '+(towers.length===1?'tower':'towers');
+ add('buildBrief','p','Active layout · '+(towers.map(t=>'Tower ('+t.x+', '+t.y+')').join(' · ')||'No towers recorded')+' · '+fmt(room.layout?.sites?.length)+' construction sites');
+ if(c.level<8){
+   const counts=new Map();
+   for(const p of future||[])counts.set(p.type,(counts.get(p.type)||0)+1);
+   add('buildBrief','p','RCL '+(c.level+1)+' reservations · '+(future?Array.from(counts,([type,n])=>n+' × '+type).join(' · ')||'None':'Awaiting plan'));
+ }
+ add('buildBrief','p','Later levels are projections. Open the maps below to compare locations.');
+}
+renderBrief();
+$('perimeter').ontoggle=()=>{if($('perimeter').open&&!$('perimeterViews').childElementCount)window.loadPerimeter()};
+$('goals').ontoggle=()=>{if($('goals').open&&firstRoad){firstRoad=false;syncRoad()}};
 async function ownerNote(request) {
  const key='squishyaj-command-centre.txt';
  const trusted=g=>g?.owner?.id===370049829 && g.public===true && Object.hasOwn(g.files||{},key);
@@ -1457,7 +1549,7 @@ async function ownerNote(request) {
  if(!trusted(gist)||gist.id!==latest.id)throw Error('Unverified note');
  return gist.files[key].content.slice(0,2000);
 }
-ownerNote(fetch).then(note=>{$('ownerNote').textContent=note}).catch(()=>{$('ownerNote').textContent='Public note unavailable.'});
+if($('ownerNote'))ownerNote(fetch).then(note=>{$('ownerNote').textContent=note}).catch(()=>{$('ownerNote').textContent='Public note unavailable.'});
 for (const colony of data.rooms) {
  const card=document.createElement('section');
  card.className='panel';
@@ -1465,10 +1557,10 @@ for (const colony of data.rooms) {
  title.textContent=colony.room+' · RCL '+fmt(colony.controller?.level);
  card.append(title);
  const region=colony.regional;
- const lines=['Spawn energy '+fmt(colony.spawnEnergyAvailable)+' / '+fmt(colony.spawnEnergyCapacity)];
+ const lines=colony===room?[]:['Spawn energy '+fmt(colony.spawnEnergyAvailable)+' / '+fmt(colony.spawnEnergyCapacity)];
  if(region){
   lines.push(fmt(region.observed)+' explored · '+fmt(region.risky)+' last seen unsafe · '+fmt(region.frontier)+' possible expansion fronts');
-  if(Number.isFinite(region.ringTiles))lines.push('Perimeter preview · '+fmt(region.ringTiles)+' tiles');
+  // Perimeter readiness comes from the approved footprint in the defense summary.
   if(Number.isFinite(region.energyChange))lines.push('Energy price vs prior week · '+fmt(region.energyChange)+'% · '+
     (region.energyChange>=15?'Review sale':region.energyChange<=-15?'Review purchase':'Hold'));
  }
@@ -1579,7 +1671,7 @@ const baseURL='https://github.com/MrDruBeard/Screeps-Game/blob/',roadPath='/docs
 $('north').innerHTML=`<div class="row"><div><small class="mint">SquishyAJ · Project roadmap</small><h2>North Star</h2></div><div class="actions"><a id="sourceLink" target="_blank" rel="noopener">Open on GitHub ↗</a><button id="reloadRoad">Refresh</button></div></div>
 <div id="sourceNote" role="status"></div>
 <div class="actions"><button data-filter="all" class="on">All</button><button data-filter="done">Completed</button><button data-filter="working">In progress</button><button data-filter="planned">Planned</button><input id="searchRoad" type="search" placeholder="Find a goal or change" aria-label="Search roadmap"></div>
-<div id="roadGroups"></div><details class="roadgroup"><summary>Full source including notes and implementation sequence</summary><pre id="roadText"></pre></details>`;
+<div id="roadGroups"></div><details hidden class="roadgroup"><summary>Full source including notes and implementation sequence</summary><pre id="roadText"></pre></details>`;
 const states=['done','working','planned'],labels={done:'Completed',working:'In progress',planned:'Planned'};
 let tasks=[],filter='all';
 const clean=s=>s.replace(/\*\*|`/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1');
@@ -1625,8 +1717,12 @@ async function syncRoad(){
  if(!result.ok)throw Error();const text=await result.text();if(!text.includes('## Milestone 1')||!text.includes('## Miscellaneous'))throw Error();return text
  }
  try{
- const main=await get('main').catch(async()=>{const r=await fetch('./north-star.md');if(!r.ok)throw Error();return r.text()}),now=new Date().toLocaleTimeString();
- if(main.includes('### SquishyAJ command centre'))digest(main,'GitHub · main · Checked '+now,'main');
+ const response=await fetch('./north-star.md',{cache:'no-store'}).catch(()=>null);
+ const main=response?.ok?await response.text():await get('main'),now=new Date().toLocaleTimeString();
+ if(!main.trim())throw Error('Empty roadmap');
+ // Retain the prototype reader until the owner reviews the dashboard inventory.
+ const includePrototype=false;
+ if(!includePrototype)digest(main,'Published roadmap · Checked '+now,'main');
  else{
  digest(main,'GitHub · main · Checked '+now+' · Checking local prototype notes…','main');
  try{
@@ -1635,7 +1731,7 @@ async function syncRoad(){
  digest(main.replace('### Dashboard and 3D map changelog',notes+'\n\n### Dashboard and 3D map changelog'),'GitHub · main plus pending SquishyAJ notes · Checked '+now,'main')
  }catch{digest(main,'GitHub · main · Checked '+now+' · Prototype notes unavailable','main')}
  }
- }catch{if(!$('sourceNote').textContent.includes('offline'))$('sourceNote').textContent+=' · Refresh unavailable, showing last copy'}
+ }catch{$('sourceNote').textContent=tasks.length?'Refresh unavailable. Showing previous copy.':'Roadmap unavailable. Try Refresh.'}
  finally{btn.textContent='Refresh';btn.disabled=false}
 }
 $('sourceNote').textContent='Loading the roadmap…';
@@ -1789,12 +1885,12 @@ checkSnapshot();
 
 // Preserve the diagnostics from the operations dashboard without loading a second map.
 if(window.ScreepsAnalytics){
- const detail=document.createElement('div');$('intel').append(detail);
+ const detail=document.createElement('div');$('diagnosticPanels').append(detail);
  const stats=ScreepsAnalytics.analyzeRoom(room),report=ScreepsAnalytics.diagnoseRoom(room);
  const container=document.createElement('div');container.className='cards';detail.append(container);
  function panel(name){const n=document.createElement('div');n.className='panel';container.append(n);const h=document.createElement('h3');h.textContent=name;n.append(h);return n}
  function para(box,v){const p=document.createElement('p');p.textContent=v;box.append(p)}
- const activity=panel('Worker activity');
+ const activity=panel('Recorded energy actions');
  para(activity,fmt(stats.uniqueTickCount)+' recorded ticks · '+fmt(stats.missingTicks)+' missing. Loaded haulers spent '+fmt(stats.haulerIdle.deliveryMode)+' worker frames idle in delivery mode.');
  para(activity,'Energy actions captured · '+fmt(stats.energy.harvest)+' harvests, '+fmt(stats.energy.withdraw)+' withdrawals, '+fmt(stats.energy.transfer)+' deliveries and '+fmt(stats.energy.pickup)+' pickups.');
  para(activity,'Estimated volume across actions · '+fmt(stats.energy.estimatedAmount)+' energy. The same energy can be moved more than once.');
@@ -1802,9 +1898,12 @@ if(window.ScreepsAnalytics){
  const log=panel('Recent decisions');
  for(const item of (room.decisions||[]).slice(-4).reverse())para(log,fmt(item.tick)+' · '+item.summary);
  const policy=panel('Road planning');
- para(policy,'A road needs 0.35% of traffic, a score of at least 300 and 2 qualifying snapshots. The colony checks for nearby roads within 2 tiles and limits construction to 3 new sites per 500 ticks and 8 pending globally.');
+ para(policy,'Standard roads need 0.35% of traffic, a score of at least 300 and 2 qualifying snapshots. The colony checks for nearby roads within 2 tiles and limits construction to 3 new sites per 500 ticks and 8 pending globally.');
+ para(policy,'Surplus reviews can approve additional roads with fresh traffic. A single adjacent extension also requires full spawn reserves, an empty queue and protected surplus.');
  for(const tile of [...(room.traffic.decisionTiles||[])].sort((a,b)=>b.score-a.score).slice(0,3))para(policy,'('+tile.x+', '+tile.y+') · '+tile.state+' · '+tile.reason);
  const checks=panel('Colony diagnostics');
+ for(const warning of data.runtimeWarnings||[])para(checks,String(warning));
+ if(data.runtimeHeartbeat?.consecutiveFailures)para(checks,'Consecutive failures · '+fmt(data.runtimeHeartbeat.consecutiveFailures));
  para(checks,fmt(data.telemetryErrors?.length??0)+' telemetry errors reported · '+report.signals.length+' observations');
  for(const item of report.signals.slice(0,6)){
  const block=document.createElement('details'),title=document.createElement('summary');title.textContent=item.title;block.append(title);para(block,item.evidence);para(block,item.recommendation);checks.append(block)
