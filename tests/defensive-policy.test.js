@@ -60,3 +60,12 @@ test('emergency preemption preserves unfinished reinforcement',()=>{
  structures[1].hits=20000;
  assert.deepEqual(selectObjective(structures,emergency,3,'constrained',false),previous);
 });
+
+test('multiple repair actors cannot spend the same discretionary credits',()=>{
+ const {canSpend,spend}=require('../src/defensivePolicy');
+ const room={memory:{defensiveObjective:{tier:'routine'},defensiveBudget:{enabled:true,balance:12,spent:0}}};
+ for(const cost of [10,2,1])if(canSpend(room,cost))spend(room,cost);
+ assert.equal(room.memory.defensiveBudget.balance,0);
+ assert.equal(room.memory.defensiveBudget.spent,12);
+ assert.equal(canSpend(room,1),false);
+});
