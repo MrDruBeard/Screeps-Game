@@ -1,8 +1,8 @@
 # Current checkpoint
 
-Next: Validate and merge docs/approved-empire-workforce-plan; then implement phase 1 shared demand and assignment interfaces per [approved architecture](docs/WORKFORCE_ARCHITECTURE.md). All 20 final choices C recorded in DECISIONS. Midnight deferred; private worker/forecast evidence outstanding. Preserve isolated simulation and release validation.
+Next: Validate and merge documentation handoff; await owner direction to resume gameplay with GPT-6.3. First assignment: phase 1 in [implementation plan](docs/IMPLEMENTATION_PLAN.md). Midnight deferred; preserve isolated simulation and release validation.
 
-2026-12-20 · Main 13486e84fa6d16a06189728dfb8237618716bd87 (#255): validation 50681186412 passed; Pages 50681186441 cancelled. First policy C live uploader verification pending. Architecture documentation branch validation and Mermaid rendering pending.
+2026-12-20 · Main 87e8e484baf343f5d5b945d41f80dcb4064df6e2 (#256): PR validation 50686371017, main validation 50686761869 and Pages 50686761864 passed. All 20 final choices C recorded. First policy C live uploader verification pending.
 
 Last verified bot: 34b3ab786fe690c8d1e01aa0a75d924fa6615439 (#251), validation 50671741190, deployment 50671741175, Pages 50671741220 passed. Archive 20:18 UTC, shard3 W19N23 tick 84992834, spawn 800/800, surplus, 100 roads, zero consecutive failures or telemetry errors. Native appearance unverified.
 
