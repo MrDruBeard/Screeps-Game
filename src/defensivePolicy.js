@@ -31,4 +31,21 @@ function selectObjective(structures, previous, level, state, threat, complete=tr
  const s=weakest[0];
  return s?{id:s.id,tier:'surplus',goal:Math.min(s.hitsMax,s.hits+band(s).surplusBatch)}:null;
 }
-module.exports={objectives,surplusBudget,repairBands,selectObjective,SURPLUS_SHARE};
+// Accrue only from newly observed positive surplus flow, never from repeated stock.
+function accrue(previous,tick,stock,enabled){
+ const p=previous||{};
+ if(p.tick===tick)return p;
+ const valid=Number.isFinite(stock)&&stock>=0;
+ const continuous=enabled&&p.enabled&&p.tick===tick-1&&valid&&Number.isFinite(p.stock);
+ const credit=continuous?Math.max(0,stock-p.stock)*SURPLUS_SHARE:0;
+ return {tick,stock:valid?stock:null,enabled:!!enabled,balance:enabled?Math.min(100,Math.max(0,p.balance||0)+credit):0,spent:0};
+}
+function canSpend(room,cost){
+ const o=room.memory.defensiveObjective,b=room.memory.defensiveBudget;
+ return !!o&&(o.tier==='emergency'||(b&&b.enabled&&b.balance>=cost));
+}
+function spend(room,cost){
+ const o=room.memory.defensiveObjective,b=room.memory.defensiveBudget;
+ if(o&&o.tier!=='emergency'&&b){b.balance=Math.max(0,b.balance-cost);b.spent+=cost;}
+}
+module.exports={accrue,canSpend,spend,objectives,surplusBudget,repairBands,selectObjective,SURPLUS_SHARE};
