@@ -1,10 +1,8 @@
 # Current checkpoint
-Next: review the local Worker results and keep hosting off. Node 20 passed 288 tests including Worker regressions. Before any cloud trial, agree on authenticated access, private auditing, digest delivery and deployment scope. No production identity or live API connection has been tested.
+Next: verify public starter MCP deployment and tool discovery in the user client. Keep owner-only #185 separate. No gameplay changes. Reconcile #184 and #185 before publishing Pages.
 
-2026-12-19 UTC · feature/cloudflare-local-digest · evidence baseline main f1e9c2dc7549e53318258a30a4b56bd717752d88 (#178). #177 merged d9f5f25, main 50549603276 passed. #178 main 50549696752 passed. Combined Node 20 suite 284 passed. No bot or Pages trigger for either feature. #179 Pages 50549091782 published the roadmap. #160 superseded.
+2026-12-20 00:02 UTC · feature/starter-mcp-tools · evidence baseline main dc49d683e939c3ea2035f97c10f81700cc745023. User confirmed both free plans. Public digest-only tools for chatgpt-starter-mcp.squishyaj.workers.dev/mcp. Local Node 24 3/3 passed. Rollback version 75f7274b-18c2-484e-980c-3fd142b4a56d. No commands, secrets or raw Memory. #185 private policy saved, no private Worker deployed.
 
-Owner approved automatic merges of validated, approved features subject to required reviews and checks. Never merge across an unauthorized upload boundary. Cloudflare option A is local only. See docs/READ_BRIDGE.md and docs/DECISIONS.md.
+GitHub 3ac737a2410b718ebd42c9428adbf6fb8c88369c, 23:35:32 UTC Dec 19, shard3 tick 84974068 complete. Refresh before decisions.
 
-Archive ac0c8955358c11cb29540bf874a4c15655808d1e, shard3 22:37 UTC, heartbeat 84973195, zero consecutive failures and telemetry errors. Local Miniflare replay passed 30/30 room reads. No hosted CPU or latency claim. Offline perimeter proposals remain inactive.
-
-Screeps-Game is the sole active repository. Gameplay development resumed by explicit owner request. Live activation and uploads remain approval-gated. The deployed bot and scheduled backups should continue.
+Screeps-Game is the sole active repository. Previously gameplay development resumed by explicit owner request. Current priority defers gameplay changes. Live activation and uploads remain approval-gated. The deployed bot and scheduled backups should continue.
