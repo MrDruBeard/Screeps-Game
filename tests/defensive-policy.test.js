@@ -69,3 +69,20 @@ test('multiple repair actors cannot spend the same discretionary credits',()=>{
  assert.equal(room.memory.defensiveBudget.spent,12);
  assert.equal(canSpend(room,1),false);
 });
+
+test('ledger distinguishes cap loss and resets once per observed tick',()=>{
+ const {accrue}=require('../src/defensivePolicy');
+ const old={tick:10,enabled:true,balance:95,stock:1000,discretionaryTotal:42};
+ const full=accrue(old,11,1200,true);
+ assert.equal(full.balance,100);
+ assert.equal(full.cappedCredit,15);
+ assert.equal(accrue(full,11,1500,true),full);
+ const paused=accrue(accrue(full,12,null,false),13,null,false);
+ const resumed=accrue(paused,16,3000,true);
+ assert.equal(resumed.balance,0);
+ assert.equal(resumed.clearedCredit,100);
+ assert.equal(resumed.cappedCredit,15);
+ assert.equal(resumed.disabledTicks,2);
+ assert.equal(resumed.observedTicks,4);
+ assert.equal(resumed.discretionaryTotal,42);
+});

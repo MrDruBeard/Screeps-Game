@@ -45,8 +45,14 @@ function accrue(previous,tick,stock,enabled){
  const valid=Number.isFinite(stock)&&stock>=0;
  const continuous=enabled&&p.enabled&&p.tick===tick-1&&valid&&Number.isFinite(p.stock);
  const credit=continuous?Math.max(0,stock-p.stock)*SURPLUS_SHARE:0;
+ const balance=Math.max(0,p.balance||0);
+ const available=balance+credit;
  return {tick,discretionaryTotal:p.discretionaryTotal||0,emergencyTotal:p.emergencyTotal||0,
-   stock:valid?stock:null,enabled:!!enabled,balance:enabled?Math.min(100,Math.max(0,p.balance||0)+credit):0,spent:0};
+   observedTicks:(p.observedTicks||0)+1,
+   disabledTicks:(p.disabledTicks||0)+(enabled?0:1),
+   cappedCredit:(p.cappedCredit||0)+(enabled?Math.max(0,available-100):0),
+   clearedCredit:(p.clearedCredit||0)+(enabled?0:balance),
+   stock:valid?stock:null,enabled:!!enabled,balance:enabled?Math.min(100,available):0,spent:0};
 }
 function canSpend(room,cost){
  const o=room.memory.defensiveObjective,b=room.memory.defensiveBudget;

@@ -1,7 +1,7 @@
 # Current checkpoint
 
-Next: continue W19N23 shield and RCL4 checks. Dashboard A–E cleanup approved and applied on chore/dashboard-approved-cleanup from 844d521 (#241). Map and AI Insights retained. No pending deletion approvals.
+2026-12-20 15:05 UTC · main f895242 (#242), validation 50607239385 passed. Last bot upload 50176bb (#239), run 50605257438. Pages 50637692338 served Map and AI Insights with tick 84987507. Native display unconfirmed.
 
-2026-12-20 09:05:29 UTC | Verified baseline 50176bb9588e942442331ebdea621a6e1d3c6016 (main, #239). feature/next-level-infrastructure 5f66cc3 passed 405 local tests and CI 50605186246. Main validation 50605257447 passed. Deploy 50605257438 advanced from 84982647 to 84982657. Encrypted archive 0e1d445, current heartbeat and frame, matching branch and modules, zero failures or warnings. Live planner reserved storage (28,18) and ten extensions for RCL4 only. No new site in first capture. Pages 50605430666 verified with archived plan tick 84982647. Native appearance unconfirmed.
+shard3 W19N23 · 17ee34e to b99e983 (09:24–14:30 UTC), nine new encrypted backups, branch and modules matched, no new failures. RCL3 69534/135000 (+8844), 42/42 perimeter minimum 10201, 10 extension shields, 100 roads, no sites. Drops 12592 (+3243), source containers full. Accepted defense energy +1899 discretionary and +3349 emergency. Storage (28,18) and ten extensions reserved for RCL4.
 
-Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized. Safe Mode simulation only; no remote operations, claims, unrelated destruction or spending. Preserve Memory and combat reserves. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue. See docs/DECISIONS.md for approvals.
+Next on fix/defense-budget-diagnostics: validate and verify advancing encrypted snapshots after deployment. Compare ledger deltas before changing the 100 cap or 10% share. Check builder and repairer unknown activity and road eligibility. No pending strategic approvals. Preserve Memory, combat reserves and existing scope per docs/DECISIONS.md.
