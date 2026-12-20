@@ -73,15 +73,15 @@ test('spawner fills builder demand before adding controller upgraders', () => {
     miner2: creep('miner', ['work'], { memory: { home: 'W1N1', role: 'miner', sourceId: 's2' } }),
   };
   const hauler = creep('hauler', Array(10).fill('carry'));
-  const gameCreeps = Object.assign({}, miners, { hauler });
+  const gameCreeps = Object.assign({}, miners, { hauler, repairer1:creep('repairer',['work']), repairer2:creep('repairer',['work']) });
   const spawner = loadSpawner(gameCreeps);
   const room = { name: 'W1N1', energyCapacityAvailable: 800, energyAvailable: 300, memory: { dist: { s1: 10, s2: 10 } } };
   const sources = [{ id: 's1' }, { id: 's2' }];
 
   const shieldRoom = {...room, fortSite:true, energyAvailable:800, find:()=>[{}]};
-  assert.equal(spawner.workloadBuilderCount([{}],shieldRoom),1);
-  assert.equal(spawner.nextPlan(shieldRoom,{},sources,true,1).body.length,4);
-  assert.equal(spawner.nextPlan({...shieldRoom,energyAvailable:400},{},sources,true,1),null);
+  assert.equal(spawner.workloadBuilderCount([{}],shieldRoom),2);
+  assert.equal(spawner.nextPlan(shieldRoom,{},sources,true,1).body.length,11);
+  assert.equal(spawner.nextPlan({...shieldRoom,energyAvailable:400},{},sources,true,1).role,'builder');
   const builderPlan = spawner.nextPlan(room, {}, sources, true, 3);
   assert.equal(builderPlan.role, 'builder');
   assert.match(builderPlan.reason, /Construction workload/);
@@ -209,7 +209,7 @@ test('pre-container setup keeps one harvester per source and prioritises four bu
   const spawner = loadSpawner();
   const room = { memory: { economicPolicy: { state: 'surplus' } }, energyAvailable: 800, energyCapacityAvailable: 800, controller: { ticksToDowngrade: 9000 } };
   const sites = [{ progressTotal: 20000, progress: 0 }];
-  assert.equal(spawner.workloadBuilderCount(sites, room), 3);
+  assert.equal(spawner.workloadBuilderCount(sites, room), 6);
   assert.equal(spawner.workloadBuilderCount([], room), 0);
   assert.equal(spawner.workloadBuilderCount([{ progressTotal: 20000, progress: 19000 }], room), 2);
   room.energyAvailable = 300;
@@ -309,8 +309,9 @@ test('permanent repairer spawns without repair demand and respects replacement r
  const bot=loadSpawner(creeps);
  room.testReserve=550;bot.run(room);assert.equal(attempts.length,0);
  room.testReserve=0;bot.run(room);assert.deepEqual(attempts,[['work,carry,move,work,carry,move','repairer']]);
- creeps.repairer=creep('repairer',['work']);bot.run(room);assert.equal(attempts.length,1);
- delete creeps.miner;bot.run(room);assert.equal(attempts[1][1],'miner');
+ creeps.repairer=creep('repairer',['work']);bot.run(room);assert.equal(attempts.length,2);
+ creeps.repairer2=creep('repairer',['work']);bot.run(room);assert.equal(attempts.length,2);
+ delete creeps.miner;bot.run(room);assert.equal(attempts[2][1],'miner');
 });
 
 
