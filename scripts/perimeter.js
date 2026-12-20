@@ -81,17 +81,27 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
       choices.push({i,score:route-(road?6:0)});
     }
     choices.sort((a,b)=>a.score-b.score||a.i-b.i);
-    const first=choices[0],second=choices.find(c=>distance(c.i,first.i)>=6);
-    if(!second) continue;
-    const gates=[first.i,second.i];
+    const directions=[i=>Math.floor(i/50)===0,i=>i%50===49,i=>Math.floor(i/50)===49,i=>i%50===0];
+    const selected=new Map();
+    for(const [direction,onSide] of directions.entries()) {
+      const side=flood(exits.filter(onSide),i=>walk(i)&&outside.has(i));
+      const ranked=choices.filter(c=>near[c.i].some(j=>side.has(j))).map(c=>({
+        ...c, cost:Math.min(...near[c.i].filter(j=>side.has(j)).map(j=>side.get(j)))+
+          Math.min(...near[c.i].filter(j=>inside.has(j)).map(j=>inside.get(j)))+
+          (near[c.i].some(j=>roads.has(j))?-6:0)
+      })).sort((a,b)=>a.cost-b.cost||a.i-b.i);
+      if(ranked.length) selected.set(direction,ranked[0]);
+    }
+    if(!selected.size) continue;
+    const gates=[...new Set([...selected.values()].map(c=>c.i))];
     const retained=ring.filter(i=>built.has(i));
     const walls=ring.filter(i=>!built.has(i)&&!gates.includes(i));
     const buffer=[...inside.keys()].filter(i=>!important.has(i)).length;
-    const score=walls.length+retained.length+first.score+second.score;
+    const score=walls.length+retained.length+[...selected.values()].reduce((sum,c)=>sum+c.cost,0);
     candidates.push({radius,gates,walls,retained,buffer,score});
   }
   candidates.sort((a,b)=>a.score-b.score||b.buffer-a.buffer);
-  if(!candidates.length) return blocked('no connected enclosure with two separated gates');
+  if(!candidates.length) return blocked('no connected enclosure with useful exit access');
   const {radius,gates,walls,retained,buffer}=candidates[0];
   const stages=[
     gates.map(i=>({...pos(i),type:'rampart',public:false})),
