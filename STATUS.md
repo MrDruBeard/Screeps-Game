@@ -1,7 +1,7 @@
 # Current checkpoint
 
-Next: review PR #228, validate final head, merge and verify upload plus advancing telemetry. Then measure maintenance, refill and recovery efficiency; continue approved access roads, private gates and walls.
+Next: validate repair coordination PR, merge and verify deployment. Then correct repairer telemetry classification, measure energy flow and review builder mobility.
 
-2026-12-20 UTC | Verified baseline 53c5d5a826f2839e7d11d05f4e3334f59caf6d9b (#227). #228 repairer, dynamic reserve, weighted energy forecast and temporary recovery worker passed CI 50589276606 at e0540d5. Final documentation validation pending. #227 hybrid maintenance deployed. Forecasts are estimates; flow/waste accounting remains outstanding. Prior verified archive e3bcfbc, tick 84978635: no consecutive failures, private shields, first access road complete, outer access open. Recheck shield decay, connectivity and shared 10k floor.
+2026-12-20 UTC | Verified baseline cdd9305a71b4e7f651e560658b86593ecabe66ed (#228). CI 50589998978, upload 50589998993 and dashboard 50589998991 passed. Archive 94cae87 at tick 84980331: two repairers, 204/385 work observations, duplicate container target, 96 roads, 5100 dropped energy, zero consecutive failures. Outer access open, shared floor 10101. Repair coordination branch b562801 adds tick-local claims and regression test; validation pending. Flow accounting and mobility review remain outstanding.
 
 Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized. Safe Mode simulation only; no remote operations, claims, unrelated destruction or spending. Preserve Memory and combat reserves. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue. See docs/DECISIONS.md for approvals.
