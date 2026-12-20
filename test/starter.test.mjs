@@ -13,7 +13,7 @@ test('MCP handshake, list, five reads and bounded projection',async()=>{
   count++;
   assert.equal(path,'https://raw.githubusercontent.com/MrDruBeard/Screeps-Game/telemetry-data/latest-digest.json');
   assert.deepEqual(init.headers,{Accept:'application/json','User-Agent':'SquishyAJ-Screeps-Bridge'});
-  assert.equal(init.redirect,'error');
+  assert.equal(init.redirect,'manual');
   return Response.json({...data,capturedAt:new Date(Date.now()-3600000).toISOString(),privateField:'never-forward'});
  });
  assert.equal((await (await rpc(app,'initialize',{protocolVersion:'2025-06-18'})).json()).result.protocolVersion,'2025-06-18');
@@ -47,4 +47,11 @@ test('upstream errors, oversized data and invalid digests never return healthy s
   assert.equal((await (await rpc(app,'tools/call',{name:'screeps_health'})).json()).result.isError,true);
   assert.equal((await app.fetch(new Request(new URL('/',url)))).status,503);
  }
+});
+
+test('never follow GitHub redirects',async()=>{
+ const app=createWorker(async()=>new Response(null,{status:302,headers:{Location:'https://example.invalid'}}));
+ const r=await app.fetch(new Request(new URL('/',url)));
+ assert.equal(r.status,503);
+ assert.equal((await r.json()).stage,'github-302');
 });
