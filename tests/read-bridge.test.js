@@ -59,3 +59,29 @@ test('MCP adapter denies by default and audits before read',async()=>{
   assert.equal(JSON.parse((await call(health,'telemetry:read')).content[0].text).tick,22);
   assert.deepEqual(events,[false,true,'read']);
 });
+
+test('MCP audits authorization errors without reading',async()=>{
+  for (const authorize of [
+    ()=>{throw Error('secret detail');},
+    async()=>{throw Error('secret detail');}
+  ]) {
+    const events=[];
+    const call=mcpTool(()=>{events.push('read');},authorize,async e=>events.push(e));
+    await assert.rejects(call({kind:'health'},{}),{message:'forbidden'});
+    assert.deepEqual(events,[{tool:'telemetry_read',allowed:false,kind:'health'}]);
+  }
+});
+
+test('MCP fails closed when audit fails',async()=>{
+  for (const audit of [
+    ()=>{throw Error('private sink detail');},
+    async()=>{throw Error('private sink detail');}
+  ]) {
+    for (const allowed of [true,false]) {
+      let read=false;
+      const call=mcpTool(()=>{read=true;},()=>allowed,audit);
+      await assert.rejects(call({kind:'health'},{}),{message:'audit unavailable'});
+      assert.equal(read,false);
+    }
+  }
+});

@@ -88,3 +88,48 @@ Only dispatch manually. No secrets go to the download step. The optional
 baseline is a prior telemetry-data commit. The private log contains the
 compact report. Confirm source=collector and advancing ticks before claiming
 a live read. Never publish the log or use a public repository for this job.
+
+
+## Bounded digest response seam
+
+`scripts/bounded-digest.js` exports `boundedDigest(readResponse)`, which returns an
+async function accepting an optional AbortSignal and resolving to a UTF-8 string.
+The injected source receives that signal and must return a Response-like object.
+The reader opens no connection and is not wired into the Worker or collector.
+
+It requires status 200, no reported redirect and a byte stream. It rejects invalid
+Content-Length, more than 65,536 streamed bytes and malformed UTF-8, and attempts
+cancellation on failure or abort. The streamed limit applies even without a length.
+Tests use synthetic responses only: `node --test tests/bounded-digest.test.js`.
+
+This is not a source trust or transport policy. Before live use, the host must
+select an approved source, reject redirects before following them, enforce a
+transport/acquisition timeout and honor rate limits. Production also still needs
+verified identity, private audit, shared quotas and scoped approval. No cloud
+activation, credential or live read is implied by this offline seam.
+
+
+### Local MCP failure handling
+The injected authorizer's rejection is treated as a denial and an audit is attempted before any read. Audit failure blocks the read and returns a generic error; neither provider's error details are returned. This is a local handler safeguard, not production identity verification, durable audit storage, timeout enforcement, or an MCP transport.
+
+## Private edge candidate (PR #185)
+
+The entry point is worker/edge.mjs. Never deploy the local replay harness.
+The account has an owner-only Access application for screeps-bridge.squishyaj.workers.dev.
+Saving a policy does not establish an active seat or a working login. Confirm both
+free plans, owner access, review and release gates first. Keep previews disabled.
+
+Use worker/wrangler.example.json as a template outside version control.
+Bind AUDIT to a dedicated D1 database initialized with worker/audit.sql.
+Set ISSUER to the HTTPS Access team origin without a trailing slash, AUDIENCE
+to the application AUD tag and OWNER_EMAIL to the exact allowed email using
+private Worker bindings. No credentials or identifiers belong in source.
+LIMITER throttles the room per location, not globally. The private audit is
+a bounded sample of up to 1,024 decisions with random replacement, not a
+complete history. Rate-limited attempts exit before the decision log.
+Do not enable the workers.dev route before confirming the Access policy.
+
+The edge accepts GET /, /report and /v1/report/W19N23. Check denial without a
+session, sign in as the owner, compare the tick with a fresh telemetry-data
+digest and confirm a new tick after the cache window. Inspect audit decisions.
+On failure disable the route and retain Access protection. No game commands.

@@ -52,6 +52,7 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
     structures.map(s=>[id(s),s.type]).sort(),sites.map(s=>[id(s),s.type]).sort(),id(controller),
     sources.map(id).sort(),minerals.map(id).sort(),reserve.map(id).sort()])).digest('hex');
   const blocked=reason=>({fingerprint,status:'blocked',reason,batch:[]});
+  if(creeps.some(c=>natural(id(c)))) return blocked('worker on wall terrain');
   if([...important].some(i=>edge(i)<3)) return blocked('insufficient border clearance');
   if(reserve.some(s=>!walk(id(s)))) return blocked('unusable reserve');
   const candidates=[];

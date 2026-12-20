@@ -27,3 +27,6 @@ each gate for all sampled creeps in offline reachability checks. Latest layout
 84972643 gave 85 new wall positions, 366 reachable spare tiles, radius five,
 private gates (7,23) and (13,25). No batch requested. One earlier layout
 gave 80 walls. This is snapshot geometry, not measured construction benefit.
+
+
+A reported worker on natural wall terrain blocks the proposal and suppresses the batch, even with surplus. Swamp is walkable. This input consistency check does not verify ownership, buildability or safety for activation.

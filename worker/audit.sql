@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS decisions (
+  slot INTEGER PRIMARY KEY CHECK (slot BETWEEN 0 AND 1023),
+  stamp INTEGER NOT NULL,
+  allowed INTEGER NOT NULL CHECK (allowed IN (0,1))
+);
