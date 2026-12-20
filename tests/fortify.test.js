@@ -1,5 +1,7 @@
 const test=require('node:test'), assert=require('node:assert/strict');
-const {preview:p}=require('../src/traffic'), {run,jobs}=require('../src/fortify');
+const {preview:p}=require('../src/traffic'), {run:fortify,jobs}=require('../src/fortify');
+const policy=require('../src/defensivePolicy');
+const run=(room,plan)=>fortify(room,plan,policy);
 const {report}=require('../scripts/fortification-report');
 const terrainMap=require('node:fs').readFileSync(__dirname+'/w19n23-terrain.txt','utf8').replace(/\s/g,'');
 Object.assign(global,{Game:{time:5,shard:{name:'shard3'}},FIND_STRUCTURES:'structures',
@@ -19,7 +21,7 @@ test('all 62 intents retain friendly access and require repairs before advancing
   assert.equal(plan.length,62);
   for(const {i,type} of plan){
     assert.deepEqual(run(r,p),[i,type]);
-    const s={pos:{x:i%50,y:Math.floor(i/50)},structureType:type,my:true,hits:1,hitsMax:300000};
+    const s={id:type+i,pos:{x:i%50,y:Math.floor(i/50)},structureType:type,my:true,hits:1,hitsMax:300000};
     r.structures.push(s);
     if(type!=='road'){
       assert.equal(run(r,p),undefined);
@@ -28,10 +30,14 @@ test('all 62 intents retain friendly access and require repairs before advancing
     s.hits=10000;
   }
   run(r,p);
+  assert.equal(r.fortRepair.structureType,'constructedWall'); // last emergency retains its stop band
+  r.fortRepair.hits=20000;
+  run(r,p);
   assert.equal(r.fortRepair.structureType,'rampart');
   r.hostile=[{pos:{x:1,y:6}}];
   run(r,p);
-  assert.equal(r.fortRepair.structureType,'constructedWall');
+  assert.equal(r.fortRepair.structureType,'rampart');
+  assert.equal(r.fortCanSpend(1),false); // suspend reinforcement during combat
   r.hostile=[];
   r.structures.at(-1).hits=9000;
   run(r,p);
@@ -80,4 +86,29 @@ test('queued fortification sites are skipped without blocking further placement'
  const r=fixture(), plan=jobs(p); const first=plan[0];
  r.sites=[{pos:{x:first.i%50,y:Math.floor(first.i/50)},structureType:first.type}];
  assert.deepEqual(run(r,p),[plan[1].i,plan[1].type]);
+});
+
+test('internal transfers, missing segments and economic risk cannot fund reinforcement',()=>{
+ Object.assign(global,{FIND_DROPPED_RESOURCES:'drops',WORK:'work',REPAIR_POWER:100});
+ const r=fixture();
+ for(const {i,type} of jobs(p))r.structures.push({id:type+i,pos:{x:i%50,y:Math.floor(i/50)},structureType:type,my:true,hits:50000,hitsMax:300000});
+ r.memory.economicPolicy={state:'surplus',lastEvaluationTick:Game.time,forecast:{rate:3,accessible:2000}};
+ r.workers=[{pos:{x:12,y:12},store:{energy:0}}];
+ r.drops=[{resourceType:'energy',amount:200}];
+ const step=()=>{Game.time++;run(r,p);return r.memory.defensiveBudget.balance;};
+ const before=Game.time;
+ try {
+  assert.equal(step(),0);
+  r.drops[0].amount-=50;r.workers[0].store.energy+=50;
+  assert.equal(step(),0);
+  r.drops[0].amount+=150;
+  assert.equal(step(),15);
+  const id=r.fortRepair.id;
+  r.structures.pop();
+  assert.equal(step(),0);
+  assert.equal(r.fortRepair.id,id);
+  assert.equal(r.fortCanSpend(1),false);
+  r.memory.economicPolicy.forecast.reserve=550;
+  assert.equal(step(),0);
+ } finally {Game.time=before;}
 });

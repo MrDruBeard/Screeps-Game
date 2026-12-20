@@ -40,7 +40,7 @@ function accessible(room,p,structures) {
     p.core.concat(p.walls).every(j=>queue.some(i=>range(i,j)<=3));
 }
 
-function run(room,p) {
+function run(room,p,policy=require('defensivePolicy')) {
   if (!room.controller.my || room.name!=='W19N23' || !Game.shard || Game.shard.name!=='shard3') return;
   const structures = room.find(FIND_STRUCTURES);
   const map = new Map(structures.map(s=>[s.structureType+index(s),s]));
@@ -66,23 +66,23 @@ function run(room,p) {
   const floor = rich || threat ? 10000 : 3000;
   const target = s=>Math.min(s.hitsMax, floor);
   const weak = defenses.filter(s=>s.hits<target(s)).sort((a,b)=>a.hits-b.hits);
-  // No extra reinforcement until every approved segment has reached the floor.
-  // Favor threatened tiles and walls beyond effective central tower coverage.
-  let extra = null;
-  if (!weak.length && !missing.length && (rich || threat)) {
-    let best = 0;
-    for (const s of defenses) {
-      const i=index(s);
-      const nearby = hostiles.some(c=>range(index(c),i)<=4);
-      const exposed = range(i,p.core[1])>=20;
-      const critical = s.structureType==='rampart';
-      if (!nearby && !exposed && !critical) continue;
-      const goal = Math.min(s.hitsMax,room.controller.level*(nearby ? 20000 : critical ? 10000 : 6000));
-      const score = (goal-s.hits)/goal + (nearby ? 1 : 0);
-      if (s.hits<goal && score>best) { best=score; extra=s; }
-    }
-  }
-  room.fortRepair = weak[0] || extra || null;
+  room.fortBands = policy.repairBands(room.controller.level, rich?'surplus':'constrained', threat);
+  const state = rich ? 'surplus' : 'constrained';
+  const objective = policy.selectObjective(defenses,room.memory.defensiveObjective,room.controller.level,state,threat,!missing.length);
+  room.memory.defensiveObjective = objective;
+  room.fortDefenses = defenses;
+  room.fortRepair = objective ? defenses.find(s=>s.id===objective.id) || null : null;
+  const economic = room.memory.economicPolicy;
+  const f = economic?.forecast;
+  const enabled = rich && !threat && !missing.length && f && !economic.candidate &&
+    Game.time-economic.lastEvaluationTick<=10 && !f.emergency && !f.reserve && !f.refillOverdue &&
+    !f.deliveryRisk && !f.miningRisk && f.rate>0 && f.accessible>=Math.max(1000,room.energyCapacityAvailable);
+  const stock = enabled ? policy.stock(room,structures) : null;
+  room.memory.defensiveBudget = policy.accrue(room.memory.defensiveBudget,Game.time,stock,enabled);
+  room.fortCost = creep=>policy.repairCost(creep,room.fortRepair);
+  room.repairClaims = new Map();
+  room.fortCanSpend = cost=>policy.canSpend(room,cost);
+  room.fortSpend = cost=>policy.spend(room,cost);
   if (threat || !rich || !missing.length || Game.time%5 || room.controller.level<3 ||
       sites.length>=45 || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
   const tower=map.get('tower'+p.core[1]), spawn=map.get('spawn'+p.core[0]);

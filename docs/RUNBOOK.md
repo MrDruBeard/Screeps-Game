@@ -14,3 +14,9 @@
 1. Run `npm install` and `npm run validate` (Node 20). Open a PR. Check required workflows in batches; use native wait if available, otherwise back off 30/60/120 seconds (cap 120). Do independent work between checks. Inspect failed job logs, fix on the branch and repeat on the new head. Merge only the validated SHA with required approvals and merge authorization.
 2. Apply the same batched backoff to main validation and triggered deployments; record pending runs if session ends. Inspect job steps. Check [Pages](../.github/workflows/dashboard-pages.yml) and [bot upload](../.github/workflows/deploy.yml) independently. Verify the [published site](https://mrdrubeard.github.io/Screeps-Game/) for Pages changes. For bot changes verify shard3 upload, 10 game ticks and an encrypted snapshot with advancing frame ticks. Repair failures safely via a new PR.
 3. Follow the single checkpoint procedure in [AGENTS](../AGENTS.md). Documentation-only changes must not touch src/*.js or manually dispatch upload.
+
+## W19N23 defensive diagnostics
+
+Use `visuals.status()`, `visuals.full()`, `visuals.standard()`, `visuals.simple()`, `visuals.off()`, `visuals.opacity(0.7)` or `visuals.overlay('defense', 0.5)` in the native console. Settings persist until changed or restored with `visuals.reset()`. Low CPU headroom can suppress drawing. Command Centre settings remain deferred.
+
+The HP bar shows progress to the active goal or normal band. The balance credits 10% of positive consecutive eligible room stock changes up to a provisional 100 energy. It counts local owned stores, containers, carried and dropped energy. This proxy can include imports and salvage. Missing perimeter jobs, threats or failed economic gates clear credit and pause discretionary work. Emergencies bypass credit while tower combat and healing retain priority. Spent counts accepted defensive repair intents this tick, including emergencies, without confirming the resulting HP.

@@ -5,9 +5,9 @@ Authoritative detailed historical choices: [colony growth](COLONY_GROWTH.md), [h
 - 2026-12-19: balanced cost mode; gameplay development resumed by explicit owner request; live uploads remain subject to scoped approval; deployed bot and scheduled backups continue. Use only Screeps-Game for active work; leave legacy Storyboard intact. Routine reversible work unattended within scope; batch multiple-choice questions.
 - #147: validated release approved; first tower W19N23 enabled, other rooms opt-in. Expedition activation requires explicit named mission approval; settlement exact room and tile, spare GCL, >=1000 home capacity and 35% reserve. Public dashboard read-only; no automatic trading. Full controls and exact round answers in colony growth.
 - Self-sufficiency before specialization; broad coverage before optimization. Advisory learning, owner-only controls, sustainable expansion. No new approval inferred.
-- 2026-12-19 | Owner selected [selective delegation](AI_EFFICIENCY.md#selective-delegation), optional local comparisons and grouped multiple-choice questions for uncertain trade-offs. Explicit approval required above medium reasoning.
+- 2026-12-19 | Owner selected [selective delegation](AI_EFFICIENCY.md#selective-delegation), optional local comparisons and grouped multiple-choice questions for uncertain trade-offs.
 - 2026-12-19 | Owner selected clean startup, reviewed handoffs, component freshness, fresh-chat simulations and a reusable [starter prompt](START_CHAT.md). No change to gameplay authorization.
-- 2026-12-19 | Option B supersedes the Instant-only preference. Always use 6.3 Low for orchestration and heavy tasks. Prefer 6.2 Astra Low for routine delegated work. No standing Sol authorization. Cost differences remain unverified.
+- 2026-12-20 | Owner instruction supersedes all prior model and effort preferences. Use GPT-6.3 Low only for all development, orchestration, delegation and review. Never switch models or escalate reasoning unless the owner explicitly changes this standing instruction.
 
 ## Owner planning selections — 2026-12-19
 - 2026-12-19 | Home defenses | B | Plan a complete terrain-aware wall perimeter with private rampart gates; accept increased construction and repair costs | Explicit owner response to Codex questionnaire, relayed in ChatGPT | Supersedes the recommended limited-defense option for this planning scope.
@@ -139,3 +139,13 @@ Owner approved persistent builder assignments with 25-tick review, invalid-targe
 
 ### Adaptive defensive HP — 2026-12-20
 Owner approved C/C/C/C/C/C: adaptive RCL/economy/threat targets; shared perimeter minimum before prioritized reinforcement; RCL3 normal target 100,000 HP; dynamic surplus allocation protecting essential operations; coordinated tower/repairer maintenance; persistent objectives with periodic review. Stage implementation separately after repairer persistence, validate and measure live telemetry before tuning. Normal target is not an emergency floor.
+
+Owner requested continuous defensive reinforcement using approximately 10% of available surplus energy. Replace artificial surplus HP ceilings with structure capacity limits and a shared energy budget after essential reserves; retain normal and emergency objectives. Account for tower and creep repair expenditure together before live activation.
+
+Owner approved uncapped surplus HP and requested maintenance ranges to avoid decay-driven travel churn. Initial implementation: emergency start at minimum, stop at twice minimum; routine start at 80% of normal, stop at normal; surplus batches max(25000,25% of normal), bounded by structure HP capacity and shared surplus budget. Persist active objectives; allow urgent overrides and reassess with telemetry.
+
+Owner approved defensive visualization C/C/B/B: color-coded HP ranges with numerical HP and progress; highlight active repair objectives with assigned workers and objective HP; display shared surplus budget and expenditure; individually configurable overlays. Integrate with actual policy state and measured expenditure, not fabricated values. Keep CPU bounded and preserve existing visual settings.
+
+Owner approved map readability C/C/B: adaptive corner markers and outlines, global and individual overlay opacity controls, and minimal/standard/detailed modes. Standard is the default. Prefer unobstructed tile centers, offset labels and thin edge progress bars; retain CPU safeguards.
+
+Owner superseded standard-mode default: show all overlays by default with unobtrusive styling and CPU safeguards. Provide persistent native console controls (full, simple, standard, off, opacity, reset); defer Command Centre visualization controls.

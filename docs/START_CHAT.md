@@ -1,8 +1,8 @@
 # Start a Screeps chat
 
-Select 6.3 Low for the orchestrator. Copy the paragraph below into a new chat with repository access. Add your assignment or paste a reviewed handoff underneath. No previous chat is required.
+Use GPT-6.3 Low only for all development, orchestration, delegation and review. Never switch models or escalate reasoning unless the owner explicitly changes this standing instruction. Copy the paragraph below into a new chat with repository access. Add your assignment or paste a reviewed handoff underneath. No previous chat is required.
 
-> Work only in MrDruBeard/Screeps-Game. Read AGENTS.md and STATUS.md on current main first. Follow the recorded delegation policy, decisions and approval limits. Run `node scripts/ai-checkpoint.js --resume` from the repository root. Reconcile missing or stale evidence before edits. Use only relevant context. Continue approved work within scope. Routine roadmap-aligned gameplay and uploads have standing authorization; ask only for material decisions outside scope. For uncertain trade-offs, offer multiple choices with a recommendation and safe default. Report verified checkpoints.
+> Use GPT-6.3 Low only for all development, orchestration, delegation and review. Never switch models or escalate reasoning unless the owner explicitly changes this standing instruction. Work only in MrDruBeard/Screeps-Game. Read AGENTS.md and STATUS.md on current main first. Follow the recorded delegation policy, decisions and approval limits. Run `node scripts/ai-checkpoint.js --resume` from the repository root. Reconcile missing or stale evidence before edits. Use only relevant context. Continue approved work within scope. Routine roadmap-aligned gameplay and uploads have standing authorization; ask only for material decisions outside scope. For uncertain trade-offs, offer multiple choices with a recommendation and safe default. Report verified checkpoints.
 
 ## When starting from a clean checkout
 

@@ -335,6 +335,8 @@ Historical evidence: [archive](archive/2026-12-19-north-star.md). Current work: 
 - 2026-12-20: owner notes new road demand is unlikely before outpost mining or defense overhaul. Two distinct surplus candidate samples (84974361, 84975061) had zero approved and emerging candidates. Defer threshold tuning; prioritize approved perimeter planning and advisory outpost readiness. Resume road comparisons when new demand is observed. No activation approval inferred.
 
 ### Repair coverage and economic intelligence — 2026-12-20
-- [x] Implement permanent repairer, replacement reserve, weighted energy and temporary recovery (#228 draft; CI 50589276606).
-- [ ] Verify merge, deployment and telemetry.
+- [x] Implement permanent repairer, replacement reserve, weighted energy and temporary recovery (#228).
+- [x] Verify #228 deployment and telemetry (archive 94cae87, tick 84980331).
+- [x] Coordinate persistent repair jobs and implement shared defensive HP policy and map overlays (#229–233).
+- [ ] Verify #233 runtime, then measure objective retention, repair costs and builder mobility.
 - [ ] Measure income, expenditure, delivery efficiency, waste and productive investment.
