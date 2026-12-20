@@ -308,7 +308,7 @@ Make population decisions understandable and measure whether they improve the ro
 
 ## Implementation sequence
 
-Gameplay development resumed on 2026-12-19. Review current evidence, then prioritize scoped B/C/A increments (defensive perimeter, wider roads, advisory scouting). Preserve all live activation and deployment gates. Start with a trustworthy baseline. The initial sequence is P01 telemetry audit → P02 per-source flow → P03 idle diagnosis → P05 workforce forecasting → P07 reservation simulation. Check package dependencies and the rolling checkpoint before starting. Test recommendations against outcomes before requesting approval for any live change.
+Gameplay development resumed on 2026-12-19. Review current evidence, then prioritize scoped B/C/A increments (defensive perimeter, wider roads, advisory scouting). Preserve all live activation and deployment gates. Start with a trustworthy baseline. The initial sequence is P01 telemetry audit → P02 per-source flow → P03 idle diagnosis → P05 workforce forecasting → P07 reservation simulation. Check package dependencies and the rolling checkpoint before starting. Test recommendations against outcomes; routine validated roadmap-aligned changes are already authorized, strategic changes require approval.
 
 
 ## Miscellaneous / Dashboard
@@ -357,9 +357,9 @@ First ten ticks after upload (bce2613, 84982046–84982055). The builder remaine
 ### W19N23 infrastructure
 - [x] 2026-12-20 · Midnight replaces the standalone interfaces locally. Pages retains the recording and roadmap for readers. Keep private monitoring data off Pages.
 - [x] Verify private segment 91 against live room ticks.
-- [ ] Validate private worker observations and one-hour local forecasts. Keep gameplay tuning on hold until verified.
+- [ ] Validate private worker observations and one-hour local forecasts when Midnight resumes. This is not a blanket hold on approved gameplay implementation; retain relevant simulation and release validation.
 - [ ] Preserve Midnight backlog: compact/standard/expanded local views, manual startup, optional tray and sign-in launch, quiet hours, warnings, safe low-allowance milestones; keep account and simulation data private and public recording/roadmap available. Verify implementation status locally.
-- [ ] After validation, implement owner 1C/2B/3C/4B/5B/6B in staged isolated trials: parallel repair targets, shared adaptive 10–40% surplus budget, continuous HP milestones bounded by hitsMax, minimum two repairers with measured expansion and earlier replacement, adaptive ordinary maintenance. Compare actual HP growth, energy, construction throughput and reserve safety before activation.
+- [ ] Implement owner 1C/2B/3C/4B/5B/6B in staged isolated trials: parallel repair targets, shared adaptive 10–40% surplus budget, continuous HP milestones bounded by hitsMax, minimum two repairers with measured expansion and earlier replacement, adaptive ordinary maintenance. Compare actual HP growth, energy, construction throughput and reserve safety before activation.
 - [x] 2026-12-20 · Local only. Verified an isolated Steam runner on a partial RCL3 replica through 1,500 turnover ticks. Local test reports remain separate from the two published tabs.
 - [ ] Check whether a synthetic 1,500 HP wall is included in the regenerated defense plan before interpreting the breach test.
 - [ ] Compare shadow income and spending across replacement cycles. Add individual deadlines, wear and reserve forecasts before activating adaptive allocations. Verify parallel band repairs, fallback work and AI Insights against measured outcomes.
