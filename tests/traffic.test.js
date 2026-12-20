@@ -739,3 +739,20 @@ test('one extra adjacent road requires two protected surplus samples and fresh m
  assert.equal(room.sites.length,1);
  assert.equal(traffic.roadPolicy(room).expand,undefined);
 });
+
+test('next-level footprints exclude adaptive roads and only the next tier gets a native preview',()=>{
+ const room=makeRoom('W19N23');
+ room.controller.level=3;
+ const game={time:500,shard:{name:'shard3'},rooms:{W19N23:room},creeps:{}};
+ const marks=[];
+ class Visual {rect(x,y,w,h,o){marks.push([x+0.4,y+0.4,o.opacity]);}circle(){}text(){}}
+ const traffic=loadTraffic(game,{RoomVisual:Visual});
+ room.structures.push({structureType:'road',pos:{x:10,y:10}});
+ seedTraffic(room,{'11:10':50},100);
+ assert.equal(traffic.getRoadCandidates(room).length,1);
+ room.memory.planner={core:[{level:4,x:11,y:10,type:'storage'},{level:3,x:12,y:10,type:'tower'}]};
+ assert.equal(traffic.getRoadCandidates(room).length,0);
+ traffic.drawPlans(room);
+ assert.ok(marks.some(([x,y,a])=>x===11&&y===10&&a<0.11));
+ assert.ok(!marks.some(([x,y])=>x===12&&y===10));
+});

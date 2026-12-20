@@ -225,6 +225,11 @@ function buildSummary(memory, capturedAt, compressed) {
       .sort((a, b) => b.hits - a.hits).slice(0, 100);
     return {
       room: name,
+      infrastructure: name==='W19N23' && roomMemory.planner?.infrastructureTick &&
+        Array.isArray(roomMemory.planner.core) ? {
+          tick:roomMemory.planner.infrastructureTick,level:roomMemory.planner.rcl,
+          footprints:roomMemory.planner.core.slice(0,50).map(({x,y,type,level})=>({x,y,type,level})),
+        } : null,
       defense: budget ? {
         tick: budget.tick, enabled: !!budget.enabled, balance: budget.balance,
         tier: objective?.tier || null, goal: objective?.goal ?? null,

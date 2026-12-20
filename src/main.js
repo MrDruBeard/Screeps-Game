@@ -62,12 +62,14 @@ module.exports.loop = function () {
         }
         hazards[roomName] = defense.run(room);
         phase = 'room planning (' + roomName + ')';
+        // Reserve footprints before road scoring. A failed optional plan must not stop spawning.
+        try { planner.run(room, { skipFallbackRoads: true }); }
+        catch (error) { if (Game.time % 100 === 0) console.log('Planning deferred: '+error.message); }
         // Confidence snapshots feed the guarded road approval rule before the builder runs.
         traffic.recordCandidateSnapshot(room);
         // Only repeated, high-scoring traffic candidates may create road sites; legacy bulk
         // spawn-to-source road placement stays disabled so it cannot bypass the pending cap.
         traffic.planAdaptiveRoads(room);
-        planner.run(room, { skipFallbackRoads: true });
         traffic.reportCandidates(room);
         traffic.sampleRoadOutcomes(room);
         // A missing visual API must never interrupt spawning or creep actions.

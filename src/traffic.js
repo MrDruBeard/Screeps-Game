@@ -215,6 +215,9 @@ function getSummary(room) {
 
 function getProtectedWorkTiles(room) {
   const workTiles = {};
+  if(room.name==='W19N23' && Game.shard?.name==='shard3') {
+    for(const p of room.memory.planner?.core||[])workTiles[p.x+':'+p.y]=true;
+  }
   const mark = pos => { if (pos) workTiles[pos.x + ':' + pos.y] = true; };
   room.find(FIND_SOURCES).forEach(source => {
     mark(source.pos);
@@ -748,7 +751,7 @@ function drawPlans(room, settings={mode:'full',opacity:0.45,overlays:{}}) {
   if(expired())return;
   const v = new RoomVisual(room.name);
   const colors = { road:'#bc91ff', constructedWall:'#ff985b', rampart:'#50e2ff',
-    tower:'#ff74c9', extension:'#fcdc64', container:'#6aea99', spawn:'#78aaff' };
+    storage:'#ff985b', link:'#65eaff', terminal:'#af90fa', tower:'#ff74c9', extension:'#fcdc64', container:'#6aea99', spawn:'#78aaff' };
   const existing = new Map(room.find(FIND_STRUCTURES).map(s=>[s.structureType+(s.pos.y*50+s.pos.x),s]));
   const mark = (i,type) => {
     if(expired())return;
@@ -758,6 +761,12 @@ function drawPlans(room, settings={mode:'full',opacity:0.45,overlays:{}}) {
     if (type==='road') v.circle(x,y,{radius:0.12,fill:color,opacity:alpha*0.22});
     else v.rect(x-0.4,y-0.4,0.8,0.8,{fill:'transparent',stroke:color,strokeWidth:0.05,opacity:alpha*(s?0.57:0.22)});
   };
+  const core=room.memory?.planner?.core;
+  if(Array.isArray(core)) for(const q of core.slice(0,30)) {
+    if(expired())return;
+    if(q.level && q.level!==room.controller.level+1)continue;
+    mark(q.y*50+q.x,q.type);
+  }
   if (room.name==='W19N23' && Game.shard && Game.shard.name==='shard3') {
     preview.walls.forEach(i=>mark(i,'constructedWall'));
     preview.roads.forEach(i=>mark(i,'road'));
@@ -771,8 +780,7 @@ function drawPlans(room, settings={mode:'full',opacity:0.45,overlays:{}}) {
   if (Array.isArray(decisions)) decisions.slice(0,20).forEach(q=>{
     if (q.state==='approved') mark(q.y*50+q.x,'road');
   });
-  const core=mem.planner && mem.planner.core;
-  if (Array.isArray(core)) core.slice(0,30).forEach(q=>mark(q.y*50+q.x,q.type));
+
   room.find(FIND_CONSTRUCTION_SITES).slice(0,100).forEach(site=>{
     if(expired())return;
     const p=site.pos;

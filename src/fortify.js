@@ -7,7 +7,7 @@ function jobs(p) {
 }
 
 // Check the fully closed friendly graph, including diagonal movement, before each placement.
-function accessible(room,p,structures) {
+function accessible(room,p,structures,checkService=false) {
   const terrain = room.getTerrain(), blocked = new Uint8Array(2500);
   let signature = 0;
   for (let i=0;i<2500;i++) {
@@ -34,6 +34,13 @@ function accessible(room,p,structures) {
     }
   }
   queue.shift();
+  if(checkService) {
+    for(const s of structures) {
+      if(!['spawn','storage','tower','link','extension','terminal','container'].includes(s.structureType))continue;
+      const i=index(s);
+      if(![-51,-50,-49,-1,1,49,50,51].some(d=>seen[i+d]))return false;
+    }
+  }
   return p.roads.concat(p.gates).every(i=>seen[i]) &&
     [0,49].every(x=>queue.some(i=>i%50===x)) &&
     sources.concat(room.controller,room.find(FIND_MY_CREEPS)).every(s=>queue.some(i=>range(i,index(s))<=1)) &&
@@ -56,6 +63,14 @@ function run(room,p,policy=require('defensivePolicy')) {
       }
       defenses.push(s);
     }
+  }
+  // Include private shields over owned infrastructure in the same repair ledger.
+  const protectedTiles=new Set(structures.filter(s=>s.my&&
+    ['tower','spawn','storage','extension','terminal','link'].includes(s.structureType)).map(index));
+  for(const s of structures) {
+    if(s.structureType!=='rampart'||!s.my||!protectedTiles.has(index(s))||defenses.includes(s))continue;
+    if(s.isPublic)s.setPublic(false);
+    defenses.push(s);
   }
   const sites=room.find(FIND_CONSTRUCTION_SITES);
   room.fortSite=sites.some(s=>plan.some(j=>j.i===index(s) && j.type===s.structureType));
