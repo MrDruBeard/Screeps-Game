@@ -69,3 +69,5 @@ Owner approved combining planned routes with observed traffic, adapting construc
 Owner granted standing authorization to create and merge PRs as needed, subject to existing validation and scoped gameplay activation/upload safeguards. No repeat approval for routine validated merges within authorized scope.
 
 - 2026-12-20 | Strategic road prioritization | B | Offline simulation of reduced thresholds for planned routes during surplus only; preserve live approval gates | Explicit owner selection | No live activation or upload authorized.
+
+- 2026-12-20 | Perimeter and expansion | B/B/B | Gates first, progressive completion; adaptive durability by economy and threat; parallel advisory outpost preparation | Explicit owner approval | Development and offline validation only; live activation/upload separately gated.
