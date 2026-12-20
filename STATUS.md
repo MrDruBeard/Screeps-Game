@@ -1,10 +1,17 @@
 # Current checkpoint
-Next: review the local Worker results and keep hosting off. Node 20 passed 288 tests including Worker regressions. Before any cloud trial, agree on authenticated access, private auditing, digest delivery and deployment scope. No production identity or live API connection has been tested.
 
-2026-12-19 UTC · feature/cloudflare-local-digest · evidence baseline main f1e9c2dc7549e53318258a30a4b56bd717752d88 (#178). #177 merged d9f5f25, main 50549603276 passed. #178 main 50549696752 passed. Combined Node 20 suite 284 passed. No bot or Pages trigger for either feature. #179 Pages 50549091782 published the roadmap. #160 superseded.
+Next: hold the private workflow template until activation approval. Then verify a private read against the next shard3 backup once a dedicated
+read-only credential is available. Never connect raw Memory to the public Worker.
+Reconcile overlapping records on #184, #185 and #186 before merging those PRs.
 
-Owner approved automatic merges of validated, approved features subject to required reviews and checks. Never merge across an unauthorized upload boundary. Cloudflare option A is local only. See docs/READ_BRIDGE.md and docs/DECISIONS.md.
+2026-12-20 00:20 UTC · feature/private-telemetry-insights · main dc49d683e939c3ea2035f97c10f81700cc745023.
+Node 24 targeted tests 5/5 (mock live transport). Real digest replay ac0c8955
+to 67be3b09, Dec 19 22:37–23:59 UTC, 84973195 to 84974438. W19N23 surplus
+800/800, 67 roads, one tower and zero errors at both endpoints. See docs/READ_BRIDGE.md.
+No credentialed probe or gameplay upload. Check CI and Pages on the PR.
 
-Archive ac0c8955358c11cb29540bf874a4c15655808d1e, shard3 22:37 UTC, heartbeat 84973195, zero consecutive failures and telemetry errors. Local Miniflare replay passed 30/30 room reads. No hosted CPU or latency claim. Offline perimeter proposals remain inactive.
+Public starter #186 at 8eaed9c passed CI 50557504311. Its deployed /check
+returned 5/5 at tick 84974438. Native tool discovery still unavailable.
+Private #185 remains separate. Gameplay changes and uploads deferred.
 
 Screeps-Game is the sole active repository. Gameplay development resumed by explicit owner request. Live activation and uploads remain approval-gated. The deployed bot and scheduled backups should continue.

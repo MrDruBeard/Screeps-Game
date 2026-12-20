@@ -1,0 +1,48 @@
+name: Private Screeps report
+on:
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Optional earlier telemetry-data commit (40 hex digits)
+        required: false
+        type: string
+permissions: {}
+concurrency:
+  group: private-screeps-read
+  cancel-in-progress: false
+jobs:
+  report:
+    if: github.event.repository.visibility == 'private' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: screeps-read
+    steps:
+      - name: Load pinned reader and public backup
+        shell: bash
+        env:
+          BASE: ${{ inputs.baseline }}
+        run: |
+          set -euo pipefail
+          root=https://raw.githubusercontent.com/MrDruBeard/Screeps-Game
+          revision=52d2a6bed504858d9c050110e93144c3c63ab6c3
+          get() {
+            status=$(curl --write-out "%{http_code}" --fail --silent --show-error --max-time 15 --max-filesize 65536 "$root/$1" -o "$2")
+            [[ "$status" == 200 ]] || exit 1
+          }
+          for file in private-insights bridge-core telemetry-digest; do
+            get "$revision/scripts/$file.js" "$file.js"
+          done
+          get telemetry-data/latest-digest.json latest.json
+          if [[ -n "$BASE" ]]; then
+            [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            get "$BASE/latest-digest.json" earlier.json
+          fi
+      - name: Run one private report
+        shell: bash
+        env:
+          SCREEPS_READ_TOKEN: ${{ secrets.SCREEPS_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          args=(live W19N23 latest.json)
+          if [[ -f earlier.json ]]; then args+=(earlier.json); fi
+          node private-insights.js "${args[@]}"

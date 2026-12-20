@@ -52,3 +52,39 @@ bound to each request, audit logging, quotas and an approved digest source.
 Archive ac0c8955358c11cb29540bf874a4c15655808d1e, Windows Node 20, local
 Miniflare 30/30 room reads, p50 2.91 ms and p95 4.08 ms. Local elapsed time
 includes the emulator, not a measurement of Workers CPU or network latency.
+
+## Private snapshot reports (Node 20)
+
+Run from the repository root with two pinned GitHub digest files (newest first):
+
+    node scripts/private-insights.js archive W19N23 latest-digest.json earlier.digest.json
+
+Omit the earlier file for a single report. Replace archive with live only in a
+trusted private process with SCREEPS_READ_TOKEN set by a secret provider to a
+dedicated Memory-read-only token. Never pass it on the command line. The live
+mode uses a fixed shard3 GET, rejects redirects and caps both response and
+inflated Memory at 4 MiB. Raw Memory stays in process. The digest file is the
+fallback. A missing token stops live mode. No public Worker or bot changes.
+
+Reuse privateReader in one process for the 120-second cache and 429 cooldown.
+The CLI is a single manual check. Do not schedule or parallelize invocations.
+Independent processes do not share quotas. A hosted service would still need
+identity checks, private audit and a shared quota before activation.
+
+Capture age measures retrieval time. Check heartbeat progression and sample
+lag separately. Stale archives are historical evidence only. Deltas compare
+two complete snapshots in order, not interval totals or causal effects.
+Error counts cover up to 12 recent telemetry entries. Tower and road counts
+reflect sampled layouts. To assess a deployment, pin captures on both sides
+of the verified upload and check other changes before attributing effects.
+
+### Pending private workflow
+
+docs/private-screeps.yml.example is inactive. After separate activation approval,
+review the pinned source revision and copy the template into .github/workflows/
+in a private repository. Restrict the screeps-read environment to the default
+branch, configure its dedicated SCREEPS_READ_TOKEN and restrict log access.
+Only dispatch manually. No secrets go to the download step. The optional
+baseline is a prior telemetry-data commit. The private log contains the
+compact report. Confirm source=collector and advancing ticks before claiming
+a live read. Never publish the log or use a public repository for this job.

@@ -42,3 +42,5 @@ Feasibility review (2026-12-19): [OpenAI custom MCP requirements](https://help.o
 ## Standing authority for approved features — 2026-12-19
 - Owner instruction | Implement already approved features and merge the validated head without repeat owner confirmation once required checks and reviews pass. Includes #177 and #178. Supersedes the documentation-only limitation for approved features. Maintain feature branches, PRs, post-merge verification and scoped approvals. If a merge would trigger an unauthorized gameplay upload, hold it until that upload is authorized. No new paid service, credentials, live commands, remote missions or deployment rights.
 - Owner option A | Build and test a local Cloudflare Worker against the compact GitHub digest. Keep deployment, credentials, paid services and live access off.
+
+- 2026-12-20 UTC | Owner approved bridge phases 2–4 and Pages publication of this PR's records only. Prepare a private-repository manual Actions template with dedicated read-only secret. Activation pending. No credentials, public live reads, commands or bot upload.
