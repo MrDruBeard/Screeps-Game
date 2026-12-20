@@ -76,3 +76,6 @@ Owner granted standing authorization to create and merge PRs as needed, subject 
 
 ## Standing gameplay authorization — 2026-12-20 UTC
 Owner explicitly permits live gameplay changes and requests removal of the per-change approval rule. Routine roadmap-aligned implementation, validated merges and live uploads are authorized on an ongoing basis. Preserve regression tests, Memory, deployment verification and telemetry checks. Major strategic decisions, unrelated irreversible actions and external spending remain separately scoped. This supersedes earlier routine live activation restrictions.
+
+## Perimeter access and exit routes — 2026-12-20 UTC
+Owner B/B/B/B/B: one gate per useful exit direction; connect colony, gates and exits by planned roads; balance travel, terrain and expansion; access routes and gates before walls; neighboring-room planning only. Supersedes two-gate policy. Hold construction and legacy-wall removal until revised final-layout accessibility tests and dashboard review. No remote activation.
