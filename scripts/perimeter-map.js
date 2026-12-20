@@ -27,6 +27,6 @@ function report(layout,room){
  for(const i of roads){proposed[i]='R';if(difference[i]!=='-')difference[i]='R';}
  const retained=new Set(result.retained.map(index));
  for(const p of result.proposal.stages.flat()){const i=index(p);proposed[i]=symbols[p.type];if(!retained.has(i))difference[i]=p.type==='rampart'?'G':'+';}
- return {status:'advisory',tick:layout.tick,current:lines(current),proposed:lines(proposed),difference:lines(difference),retained:result.retained.length,removals:result.removalCandidates.length,newWalls:result.proposal.stages[1].filter(p=>!retained.has(index(p))).length,gates:result.proposal.stages[0].length,accessRoads:roads.size,accessRoutes:result.proposal.accessRoutes.map(r=>({...r,neighbor:neighbor(room,r.direction)})),activationHold:true};
+ return {status:'advisory',tick:layout.tick,current:lines(current),proposed:lines(proposed),difference:lines(difference),retained:result.retained.length,removals:result.removalCandidates.length,newWalls:result.proposal.stages[1].filter(p=>!retained.has(index(p))).length,gates:result.proposal.stages[0].length,exitDepth:result.proposal.depth,accessRoads:roads.size,accessRoutes:result.proposal.accessRoutes.map(r=>({...r,neighbor:neighbor(room,r.direction)})),activationHold:true};
 }
 module.exports={report};
