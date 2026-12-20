@@ -48,3 +48,15 @@ test('unfinished discretionary objective survives economic suspension',()=>{
  for(const cost of [0,-1,NaN,Infinity])assert.equal(canSpend(room,cost),false);
  assert.equal(canSpend(room,10),true);
 });
+
+test('emergency preemption preserves unfinished reinforcement',()=>{
+ const {selectObjective}=require('../src/defensivePolicy');
+ const structures=[{id:'a',hits:90000,hitsMax:1000000},{id:'b',hits:5000,hitsMax:1000000}];
+ const previous={id:'a',tier:'routine',goal:100000};
+ const emergency=selectObjective(structures,previous,3,'surplus',false);
+ assert.equal(emergency.id,'b');
+ assert.equal(emergency.goal,20000);
+ assert.deepEqual(emergency.suspended,previous);
+ structures[1].hits=20000;
+ assert.deepEqual(selectObjective(structures,emergency,3,'constrained',false),previous);
+});
