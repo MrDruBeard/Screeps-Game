@@ -84,7 +84,7 @@ function run(room,p) {
   }
   room.fortRepair = weak[0] || extra || null;
   if (threat || !rich || !missing.length || Game.time%5 || room.controller.level<3 ||
-      sites.length>=50 || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
+      sites.length>=45 || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
   const tower=map.get('tower'+p.core[1]), spawn=map.get('spawn'+p.core[0]);
   if (!spawn || !spawn.my || !tower || !tower.my || !tower.isActive() ||
       tower.store[RESOURCE_ENERGY]<tower.store.getCapacity(RESOURCE_ENERGY)*0.8) return;
