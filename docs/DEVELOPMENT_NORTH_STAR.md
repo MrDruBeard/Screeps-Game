@@ -348,3 +348,6 @@ First ten ticks after upload (bce2613, 84982046–84982055). The builder remaine
 - [ ] Measure income, expenditure, delivery efficiency, waste and productive investment.
 
 2026-12-20 08:35 UTC | Archive f38f510. Across ticks 84982046–84982203 the builder was idle in 158/158 frames. One repairer recorded 17 defensive actions on one target, with 48 energy of cargo decrease over 16 observable following frames. This excludes tower spending. Minimum HP remained 10,101 with 42 segments ready. Latest economy sample had full source containers and 7,114 dropped energy. The rolling hauler report classified 203/606 observations as no delivery target. Check delivery demand and idle reasons before changing roles.
+
+- [x] Deploy surplus-only road extension, unclaimed builder assistance and defense intent totals (#237).
+- [ ] Compare overnight samples for actual use and energy costs. In archive 2568b07 the first 15 frames after upload showed one repairer making three defensive repairs on a single target. Its cargo fell by nine energy. The shared counters increased from six to nine discretionary energy between e0982ca and 2568b07, with no emergency spending. Builder idle 15/15. Last recorded traffic review had no candidate. Require a fresh review before evaluating road expansion.
