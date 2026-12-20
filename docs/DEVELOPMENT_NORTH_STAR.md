@@ -45,6 +45,7 @@ Start with [AGENTS.md](../AGENTS.md) and the [current checkpoint](../STATUS.md).
 - [x] Enforce construction-site headroom, a hard maximum of 8 pending road sites globally, the room-level cap, and a maximum of 3 new road sites per 500 ticks.
 - [x] Keep construction decisions observable through candidate explanations, decision overlays, and bounded road outcome telemetry.
 - [x] Record bounded road-review and construction-decision events, including leading options, rejected/deferred reasons, selected sites, and construction-capacity limits.
+- [x] Implement W19N23 surplus road care and adjacent builder supply. Verify the upload and resulting behavior separately in STATUS.
 - [ ] Develop owner choice C: wider early planned road network, accounting for maintenance and economic capacity; preserve current live policy until approved activation.
 - [ ] Review completed-road and post-build traffic outcomes over time; direct travel-time and delivery-impact evidence is still needed.
 
