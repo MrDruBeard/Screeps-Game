@@ -61,3 +61,7 @@ Prioritize Cloudflare connectivity and Command Centre visualization before resum
 ## 2026-12-20 UTC · game session 1E / 2C / 3B+D / 4C
 
 Owner resumed game development for 30 minutes. Work in order on hauling, wider roads, defense validation and expansion readiness. Favor construction when safe and adapt to room conditions. Validated reversible gameplay improvements within this scope may deploy automatically in this session. No expeditions, claims, spending, private access or integration work. No standing extension beyond this session.
+
+## 2026-12-20 UTC · wider road planning B / B / C
+
+Owner approved combining planned routes with observed traffic, adapting construction budgets to economic surplus, and validating through offline simulation followed by live preview. Develop the candidate policy without changing current construction limits or activating new road placement. Preserve existing maintenance, capacity and safety gates. Live upload and activation remain separately approval-gated.
