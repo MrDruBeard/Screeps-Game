@@ -1,0 +1,50 @@
+// Render recorded intents only; never select targets or calculate paths.
+const colors = { miner:'#fcdc64', harvester:'#fcdc64', hauler:'#6aea99',
+  builder:'#ff985b', upgrader:'#50e2ff', defender:'#ff405e', expedition:'#bc91ff' };
+const symbols = { build:'B', repair:'R', harvest:'H', transfer:'T', withdraw:'W',
+  pickup:'P', upgrade:'U', upgradeController:'U', travel:'>', blocked:'!', idle:'-' };
+function valid(x,y) { return Number.isInteger(x) && Number.isInteger(y) && x>=0 && x<50 && y>=0 && y<50; }
+function draw(game, Visual) {
+  if (!Visual || !game.cpu || typeof game.cpu.getUsed !== 'function') return null;
+  const cpu=game.cpu, start=cpu.getUsed();
+  const budget=Math.min(0.5, Math.max(0,(cpu.limit || 0)*0.8-start));
+  if (budget<=0 || cpu.bucket<1000) return 0;
+  const detailed=cpu.bucket>=5000;
+  const visuals=new Map(), labels=new Set();
+  let count=0;
+  for (const name in game.creeps) {
+    if (count>=100 || cpu.getUsed()-start>=budget) break;
+    const c=game.creeps[name], p=c.pos, m=c.memory || {};
+    if (!p || !valid(p.x,p.y) || !c.room || !c.room.controller || !c.room.controller.my) continue;
+    if (!visuals.has(c.room.name)) visuals.set(c.room.name,new Visual(c.room.name));
+    const v=visuals.get(c.room.name), color=colors[m.role] || '#aaaaaa';
+    const a=m.__dashboardAction;
+    const fresh=a && a.tick===game.time;
+    v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.08});
+    if (fresh) {
+      const symbol=symbols[a.action] || '?';
+      v.text(symbol,p.x,p.y+0.18,{font:0.4,color});
+      // Only resolve a target in the same room; unknown coordinates are not guessed.
+      const target=a.targetId && typeof game.getObjectById==='function' && game.getObjectById(a.targetId);
+      const q=target && target.pos;
+      if (q && q.roomName===p.roomName && valid(q.x,q.y)) {
+        const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
+        if (d>0.5) {
+          const ux=dx/d,uy=dy/d,ex=q.x-ux*0.25,ey=q.y-uy*0.25;
+          v.line(p.x,p.y,ex,ey,{color,opacity:0.55,lineStyle:'dashed'});
+          v.line(ex,ey,ex-ux*0.3-uy*0.15,ey-uy*0.3+ux*0.15,{color});
+          v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color});
+        }
+        v.circle(q.x,q.y,{radius:0.3,fill:'transparent',stroke:color});
+      }
+      const key=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/2);
+      if (detailed && !labels.has(key)) {
+        labels.add(key);
+        v.text([a.action,a.detail || a.targetType].filter(Boolean).join(': ').slice(0,40),p.x,p.y-0.65,{font:0.4,color,backgroundColor:'#101827'});
+      }
+    }
+    count++;
+  }
+  return cpu.getUsed()-start;
+}
+module.exports={draw};
