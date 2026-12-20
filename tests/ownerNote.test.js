@@ -1,14 +1,18 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const html = require('node:fs').readFileSync(__dirname+'/../dashboard/public/index.html','utf8');
-const note = vm.runInNewContext(html.slice(html.indexOf('async function ownerNote'),html.indexOf("if($('ownerNote'))ownerNote(fetch)"))+'\nownerNote',{AbortSignal});
-const gist = {owner:{id:370049829},public:true,id:'abcdef123456',files:{'squishyaj-command-centre.txt':{content:'Hello'}}};
-const request = (...responses)=>async()=>({ok:true,json:async()=>responses.shift()});
-test('public note requires matching owner on both GitHub responses',async()=>{
-  const other={...gist,owner:{id:1,login:'MrDruBeard'}};
-  assert.equal(await note(request([other,{...gist,public:false}])),'No public note yet.');
-  await assert.rejects(note(request([gist],other)),/Unverified/);
-  assert.equal(await note(request([gist],gist)),'Hello');
-  assert.ok(html.includes("$('ownerNote').textContent=note"));
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const read=file=>fs.readFileSync(__dirname+'/../'+file,'utf8');
+test('public dashboard excludes retired notes, raw viewer and prototype data',()=>{
+ const html=read('dashboard/public/index.html');
+ assert.doesNotMatch(html,/ownerNote|archivedNote|gist\.github|\/gists|roadText|reviewRef|includePrototype|ringTiles/);
+ assert.match(html,/fetch\('\.\/north-star\.md'/);
+ assert.match(html,/id="searchRoad"/);
+});
+test('Pages publishes only runtime assets and retains local tools',()=>{
+ const workflow=read('.github/workflows/dashboard-pages.yml');
+ assert.doesNotMatch(workflow,/efficiency\.html|efficiency-benchmark\.json|north-star\.js|ai-efficiency-report/);
+ assert.match(workflow,/path: \$\{\{ runner.temp \}\}\/site/);
+ for(const file of ['north-star.md','perimeter.json','THREE-LICENSE.txt','colony.json.gz'])assert.ok(workflow.includes(file));
+ for(const file of ['dashboard/public/north-star.js','scripts/ai-task-benchmark.js','scripts/ai-efficiency-report.js'])assert.ok(read(file).length);
+ assert.doesNotMatch(read('scripts/backup-telemetry.js'),/ringTiles/);
 });

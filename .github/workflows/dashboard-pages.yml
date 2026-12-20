@@ -6,7 +6,6 @@ on:
     paths:
       - 'dashboard/public/**'
       - 'dashboard/bundle.cjs'
-      - 'scripts/ai-*.js'
       - 'package.json'
       - 'package-lock.json'
       - 'AGENTS.md'
@@ -62,15 +61,16 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Publish the canonical North Star alongside the dashboard
         run: cp docs/DEVELOPMENT_NORTH_STAR.md dashboard/public/north-star.md
-      - name: Generate read-only AI efficiency report
+      - name: Stage only Command Centre runtime assets
         run: |
-          npm install --ignore-scripts --no-audit --no-fund
-          node scripts/ai-efficiency-report.js dashboard/public/efficiency.html
-          node scripts/ai-task-benchmark.js > dashboard/public/efficiency-benchmark.json
+          mkdir -p "$RUNNER_TEMP/site"
+          cd dashboard/public
+          cp index.html favicon.svg analytics.js perimeter-view.js north-star.md \
+            colony.json.gz perimeter.json three.module.min.js THREE-LICENSE.txt .nojekyll "$RUNNER_TEMP/site/"
       - name: Upload dashboard
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dashboard/public
+          path: ${{ runner.temp }}/site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

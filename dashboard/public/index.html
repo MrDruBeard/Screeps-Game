@@ -50,7 +50,6 @@ footer{flex-direction:column;align-items:stretch;gap:5px;padding:9px 17px}footer
 .task b{color:var(--green);white-space:nowrap;font-size:12px;min-width:64px}.task small{display:block;letter-spacing:1px;font-size:9px;margin-bottom:3px}
 .task.planned b{color:#ffc575}.task.working b{color:#9acaff}
 #sourceNote{font-size:13px;color:#b9cdd3;margin:10px 0 18px}
-#roadText{white-space:pre-wrap;font:14px/1.6 'Segoe UI';color:#c6d8dc;overflow-wrap:anywhere}
 @media(max-width:1170px){header #date{display:none}#tabs{margin-left:6px}}
 @media(max-width:870px){header{height:auto;min-height:70px;padding:8px 12px;flex-wrap:wrap}#tabs{order:9;width:100%;margin:0}#tabs button{flex:1}.cards{grid-template-columns:1fr}.page{padding-top:17px}.panel{padding:14px}}
 @media(max-width:470px){.brand svg{width:36px}.brand h1{font-size:19px}.brand small{font-size:8px}header{gap:4px;padding:6px}.page button,.page select{padding:7px}#tabs button{font-size:12px;padding:9px 4px}.roadgroup summary span{float:none;display:block}.skipToggle{font-size:11px}footer{padding:6px}.page .row{gap:5px}}
@@ -1471,9 +1470,7 @@ $('intel').innerHTML=`<div class="briefHead"><div><small class="mint">SquishyAJ 
 <details class="fold" id="operations"><summary>Economy, workers and logistics</summary><div class="row readingControls"><label>Economy readings <select id="windowSize"><option value="0">All ${history.length}</option><option value="50">Last 50</option><option value="20">Last 20</option></select></label></div><div id="analysisBody"></div></details>
 <details class="fold"><summary>Diagnostics, decisions and regional activity</summary><div id="diagnosticPanels"></div><div id="empireReview" class="cards"></div></details>
 <details class="fold" id="goals"><summary>Roadmap and project priorities</summary><div id="north"></div></details>
-<template id="archivedNote"><section class="panel"><h3>Commander’s note</h3><p id="ownerNote" style="white-space:pre-wrap;overflow-wrap:anywhere">Checking for a public note…</p>
-<details><summary>Publish a note · owner only</summary><p>Sign in as MrDruBeard and publish a public gist named <code>squishyaj-command-centre.txt</code>. The latest matching note appears here after reload. Notes are public and cannot issue game orders.</p><a href="https://gist.github.com/" target="_blank" rel="noopener noreferrer">Open GitHub Gist</a></details></section>
-</template>`;
+`;
 function renderBrief(){
  const fort=room.fortification,ledger=room.defense,beat=data.runtimeHeartbeat;
  const towers=(room.layout?.structures||[]).filter(s=>s.type==='tower');
@@ -1533,23 +1530,6 @@ function renderBrief(){
 renderBrief();
 $('perimeter').ontoggle=()=>{if($('perimeter').open&&!$('perimeterViews').childElementCount)window.loadPerimeter()};
 $('goals').ontoggle=()=>{if($('goals').open&&firstRoad){firstRoad=false;syncRoad()}};
-async function ownerNote(request) {
- const key='squishyaj-command-centre.txt';
- const trusted=g=>g?.owner?.id===370049829 && g.public===true && Object.hasOwn(g.files||{},key);
- const get=async path=>{
-  const response=await request('https://api.github.com/'+path,{credentials:'omit',signal:AbortSignal.timeout(8000)});
-  if(!response.ok)throw Error('GitHub unavailable');
-  return response.json();
- };
- const list=await get('users/MrDruBeard/gists?per_page=100');
- const latest=list.filter(trusted).sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at))[0];
- if(!latest)return 'No public note yet.';
- if(!/^[a-f0-9]{10,64}$/i.test(latest.id))throw Error('Invalid gist');
- const gist=await get('gists/'+latest.id);
- if(!trusted(gist)||gist.id!==latest.id)throw Error('Unverified note');
- return gist.files[key].content.slice(0,2000);
-}
-if($('ownerNote'))ownerNote(fetch).then(note=>{$('ownerNote').textContent=note}).catch(()=>{$('ownerNote').textContent='Public note unavailable.'});
 for (const colony of data.rooms) {
  const card=document.createElement('section');
  card.className='panel';
@@ -1560,7 +1540,6 @@ for (const colony of data.rooms) {
  const lines=colony===room?[]:['Spawn energy '+fmt(colony.spawnEnergyAvailable)+' / '+fmt(colony.spawnEnergyCapacity)];
  if(region){
   lines.push(fmt(region.observed)+' explored · '+fmt(region.risky)+' last seen unsafe · '+fmt(region.frontier)+' possible expansion fronts');
-  // Perimeter readiness comes from the approved footprint in the defense summary.
   if(Number.isFinite(region.energyChange))lines.push('Energy price vs prior week · '+fmt(region.energyChange)+'% · '+
     (region.energyChange>=15?'Review sale':region.energyChange<=-15?'Review purchase':'Hold'));
  }
@@ -1666,12 +1645,11 @@ function insights(){
 $('windowSize').onchange=insights;insights();
 
 
-const offlineRoad='';
-const baseURL='https://github.com/MrDruBeard/Screeps-Game/blob/',roadPath='/docs/DEVELOPMENT_NORTH_STAR.md',reviewRef='docs/squishyaj-command-centre';
+const baseURL='https://github.com/MrDruBeard/Screeps-Game/blob/',roadPath='/docs/DEVELOPMENT_NORTH_STAR.md';
 $('north').innerHTML=`<div class="row"><div><small class="mint">SquishyAJ · Project roadmap</small><h2>North Star</h2></div><div class="actions"><a id="sourceLink" target="_blank" rel="noopener">Open on GitHub ↗</a><button id="reloadRoad">Refresh</button></div></div>
 <div id="sourceNote" role="status"></div>
 <div class="actions"><button data-filter="all" class="on">All</button><button data-filter="done">Completed</button><button data-filter="working">In progress</button><button data-filter="planned">Planned</button><input id="searchRoad" type="search" placeholder="Find a goal or change" aria-label="Search roadmap"></div>
-<div id="roadGroups"></div><details hidden class="roadgroup"><summary>Full source including notes and implementation sequence</summary><pre id="roadText"></pre></details>`;
+<div id="roadGroups"></div>`;
 const states=['done','working','planned'],labels={done:'Completed',working:'In progress',planned:'Planned'};
 let tasks=[],filter='all';
 const clean=s=>s.replace(/\*\*|`/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1');
@@ -1683,7 +1661,7 @@ function digest(markdown,status,ref){
  const m=line.match(/^\s*[-*]\s+\[([^\]])\]\s+(.+)/);
  if(m)tasks.push({group,section,state:/x/i.test(m[1])?'done':m[1]===' '?'planned':'working',body:clean(m[2])})
  }
- $('roadText').textContent=markdown;$('sourceNote').textContent=status;
+ $('sourceNote').textContent=status;
  $('sourceLink').href=baseURL+ref+roadPath;
  document.querySelectorAll('[data-filter]').forEach(b=>{const v=b.dataset.filter;b.textContent=(labels[v]||'All')+' · '+tasks.filter(t=>v==='all'||t.state===v).length});
  drawRoad()
@@ -1720,17 +1698,7 @@ async function syncRoad(){
  const response=await fetch('./north-star.md',{cache:'no-store'}).catch(()=>null);
  const main=response?.ok?await response.text():await get('main'),now=new Date().toLocaleTimeString();
  if(!main.trim())throw Error('Empty roadmap');
- // Retain the prototype reader until the owner reviews the dashboard inventory.
- const includePrototype=false;
- if(!includePrototype)digest(main,'Published roadmap · Checked '+now,'main');
- else{
- digest(main,'GitHub · main · Checked '+now+' · Checking local prototype notes…','main');
- try{
- const doc=await get(reviewRef),notes=doc.match(/### SquishyAJ command centre[\s\S]*?(?=\n### |\n## |$)/)?.[0];
- if(!notes)throw Error();
- digest(main.replace('### Dashboard and 3D map changelog',notes+'\n\n### Dashboard and 3D map changelog'),'GitHub · main plus pending SquishyAJ notes · Checked '+now,'main')
- }catch{digest(main,'GitHub · main · Checked '+now+' · Prototype notes unavailable','main')}
- }
+ digest(main,'Published roadmap · Checked '+now,'main');
  }catch{$('sourceNote').textContent=tasks.length?'Refresh unavailable. Showing previous copy.':'Roadmap unavailable. Try Refresh.'}
  finally{btn.textContent='Refresh';btn.disabled=false}
 }

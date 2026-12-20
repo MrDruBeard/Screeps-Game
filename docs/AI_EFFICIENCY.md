@@ -33,9 +33,7 @@ Prefer matching source and test tree fingerprints plus the index generator blob 
 ## Exact function retrieval
 Use `node scripts/ai-function-extract.js src/file.js functionName` for parser-backed complete named declarations and variable-bound functions. Multiple matches require disambiguation; noncomputed named object methods and function properties are supported; the index and locate command use the same parser. Use `node scripts/ai-task-benchmark.js` for equivalent function retrieval payload comparisons; this is not end-to-end agent timing or billing.
 
-The Command Centre header links to a generated read-only efficiency report. Pages builds generate it from trusted main; it contains only aggregate local index measurements and structural audit results, no secrets or billing estimates.
-
-Pages also publishes `efficiency-benchmark.json` with equivalent named-function retrieval measurements. The report includes these measurements; elapsed time is local extraction only, not end-to-end agent time.
+The efficiency report and task benchmark are local development tools. Run `node scripts/ai-task-benchmark.js` for retrieval measurements. Pages excludes both reports. Extraction timing does not measure model usage or billing.
 
 ### Local scenarios, 2026-12-19
 Run `node scripts/ai-scenario-benchmark.js` from the root after installing dependencies. One Node 20 sample compares whole files with selective results. Each pair checks equivalent answers and runs the same targeted suite once per side. Calls count local tool requests including a four-byte test result. Timings include parsing and tests and vary with cache and load.

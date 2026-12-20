@@ -242,7 +242,6 @@ function buildSummary(memory, capturedAt, compressed) {
         observed: Object.keys(roomMemory.neighbors || {}).length,
         risky: Object.values(roomMemory.neighbors || {}).filter(r => r && r.dangerous).length,
         frontier: Object.values(roomMemory.neighbors || {}).filter(r => r && r.frontier).length,
-        ringTiles: roomMemory.fortificationPreview?.perimeter?.ring?.length ?? null,
         energyChange: Number.isFinite(memory.empire?.energy?.change) ? memory.empire.energy.change : null,
       },
       layout: roomMemory.layout && typeof roomMemory.layout === 'object' ? {
