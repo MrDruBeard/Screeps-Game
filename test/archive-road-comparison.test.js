@@ -13,3 +13,11 @@ test('archive comparison preserves approval gate and measures road wear',()=>{
   assert.deepEqual(result.maintenance,{observedRoads:2,belowOrAt20Percent:1,missingHits:4400});
   assert.throws(()=>analyze(summary,'missing',[],1),/Missing room/);
 });
+
+test('automatic routes report coverage without approving new tiles',()=>{
+ const summary={rooms:[{room:'W19N23',traffic:{decisionTiles:[]},layout:{terrainMap:'0'.repeat(2500),structures:[{type:'spawn',x:10,y:10}],sources:[{x:15,y:10}],controller:{x:10,y:15}}}]};
+ const result=analyze(summary,'W19N23',null,6);
+ assert.ok(result.routeCoverage.missingRoadTiles>0);
+ assert.equal(result.routeCoverage.unreachable.length,0);
+ assert.deepEqual(result.hybrid,[]);
+});
