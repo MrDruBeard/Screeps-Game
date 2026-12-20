@@ -1,7 +1,7 @@
 const utils = require('utils');
 const UPGRADE_BASE_SHARE = 0.10;
-const UPGRADE_SURPLUS_SHARE = 0.20;
-const UPGRADE_SATURATED_SHARE = 0.40;
+const UPGRADE_SURPLUS_SHARE = 0.10;
+const UPGRADE_SATURATED_SHARE = 0.10;
 const UPGRADE_EMERGENCY_SHARE = 0.05;
 const SPAWN_RESERVE_RATIO = 0.35;
 const SURPLUS_CONTAINER_RATIO = 0.65;
@@ -71,7 +71,10 @@ function calculateBudget(room) {
 
   let share = UPGRADE_BASE_SHARE;
   let reason = 'balanced';
-  if (reserveRatio < SPAWN_RESERVE_RATIO) {
+  if (room.controller && room.controller.ticksToDowngrade < 3000) {
+    share = 0.40;
+    reason = 'controller-downgrade-protection';
+  } else if (reserveRatio < SPAWN_RESERVE_RATIO) {
     share = UPGRADE_EMERGENCY_SHARE;
     reason = 'spawn-reserve-constrained';
   } else if (surplus && saturated) {
