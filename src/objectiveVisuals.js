@@ -36,6 +36,16 @@ function draw(game, Visual) {
           v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color});
         }
         v.circle(q.x,q.y,{radius:0.3,fill:'transparent',stroke:color});
+        // Highlight selected construction objectives, not hypothetical priorities.
+        if (detailed && (a.action==='build' || (a.action==='travel' && a.detail==='build')) &&
+            Number.isFinite(target.progressTotal) && target.progressTotal>0) {
+          const key='site:'+a.targetId;
+          if (!labels.has(key)) {
+            labels.add(key);
+            const progress=Math.max(0,Math.min(100,Math.floor(100*target.progress/target.progressTotal)));
+            if (Number.isFinite(progress)) v.text('BUILD '+progress+'%',q.x,q.y-0.55,{font:0.4,color:'#ff985b',backgroundColor:'#101827'});
+          }
+        }
       }
       // Native moveTo cache is optional and undocumented; fail closed on unknown formats.
       const move=m._move;
