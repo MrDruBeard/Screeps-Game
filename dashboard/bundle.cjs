@@ -23,4 +23,14 @@ if(anchors.length===1)anchors.unshift([anchors[0][0]-1,anchors[0][1]-4000]);
 const cutoff=anchors.at(-1)[1]-9*3600000;
 while(anchors.length>2&&anchors[1][1]<cutoff)anchors.shift();
 const recordings={anchors,layouts:[...layouts.values()].sort((a,b)=>a.tick-b.tick),frames:[...seen.values()].filter(f=>f.tick>=anchors[0][0]-300).sort((a,b)=>a.tick-b.tick)};
+// Publish advisory geometry separately for the planning tab; never issue game intents.
+const {report}=require('../scripts/perimeter-map');
+let perimeter;
+try {
+ const layout=snapshot.rooms.find(r=>r.room==='W19N23').layout;
+ perimeter={...report(layout),capturedAt:snapshot.capturedAt,room:'W19N23'};
+} catch {
+ perimeter={status:'blocked',reason:'Archive geometry unavailable or invalid',capturedAt:snapshot.capturedAt};
+}
+fs.writeFileSync(path.join(path.dirname(dst),'perimeter.json'),JSON.stringify(perimeter));
 fs.writeFileSync(dst,z.gzipSync(JSON.stringify({snapshot,recordings})));
