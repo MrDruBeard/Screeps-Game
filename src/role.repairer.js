@@ -31,9 +31,14 @@ function chooseTarget(targets, creep) {
 function run(creep) {
  if(creep.spawning)return;
  const room=creep.room;
- const targets=candidates(room).filter(s=>s.id!==room.towerRampartRepair);
+ const managed=Array.isArray(room.fortDefenses);
+ const defensive=s=>s.structureType==='rampart'||s.structureType==='constructedWall';
+ const cost=Math.min(creep.getActiveBodyparts(WORK),creep.store[RESOURCE_ENERGY]||0);
+ const allowed=s=>!managed||!defensive(s)||(room.fortRepair?.id===s.id&&room.fortCanSpend(Math.max(1,cost)));
+ const targets=candidates(room).filter(s=>s.id!==room.towerRampartRepair&&allowed(s));
+ if(managed&&room.fortRepair&&allowed(room.fortRepair)&&room.fortRepair.id!==room.towerRampartRepair&&!targets.some(s=>s.id===room.fortRepair.id))targets.push(room.fortRepair);
  const current=creep.memory.repairTarget && Game.getObjectById(creep.memory.repairTarget);
- if(current && current.pos.roomName===room.name && current.id!==room.towerRampartRepair &&
+ if(current && allowed(current) && current.pos.roomName===room.name && current.id!==room.towerRampartRepair &&
     current.hits<Math.min(current.hitsMax,current.structureType==='rampart'?50000:current.structureType==='constructedWall'?10000:current.hitsMax*0.8) &&
     !targets.some(s=>s.id===current.id)) targets.push(current);
  const target=chooseTarget(targets,creep);
@@ -41,6 +46,7 @@ function run(creep) {
  creep.memory.repairTarget=target.id;
  if(!utils.updateWorking(creep)){if(!collection.collect(creep))utils.getEnergy(creep);return;}
  const result=creep.repair(target);
+ if(result===OK&&managed&&defensive(target))room.fortSpend(cost);
  activity.recordResult(creep,'repair',target,result,'creep_to_target');
  if(result===ERR_NOT_IN_RANGE){activity.travel(creep,target,'repair');creep.moveTo(target,{range:3});}
 }
