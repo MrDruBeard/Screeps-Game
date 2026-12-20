@@ -40,7 +40,7 @@ module.exports.loop = function () {
     phase = 'migrations';
     // Runs on the first tick after a code/global reset; migrations are version-gated.
     migrations.run();
-    global.visuals = require('visualSettings').install(Memory);
+    if (typeof global !== 'undefined') global.visuals = require('visualSettings').install(Memory);
 
     phase = 'creep memory cleanup';
     for (const name in Memory.creeps) {
