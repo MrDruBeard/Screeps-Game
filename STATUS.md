@@ -1,6 +1,6 @@
 # Current checkpoint
 
-Next: Finish documentation-only planning and GPT-6.3 handoff; defer gameplay implementation until owner resumes it. Then begin phase 1 shared demand and assignment interfaces per [approved architecture](docs/WORKFORCE_ARCHITECTURE.md). Midnight deferred; preserve isolated simulation and release validation.
+Next: Validate and merge documentation handoff; await owner direction to resume gameplay with GPT-6.3. First assignment: phase 1 in [implementation plan](docs/IMPLEMENTATION_PLAN.md). Midnight deferred; preserve isolated simulation and release validation.
 
 2026-12-20 · Main 87e8e484baf343f5d5b945d41f80dcb4064df6e2 (#256): PR validation 50686371017, main validation 50686761869 and Pages 50686761864 passed. All 20 final choices C recorded. First policy C live uploader verification pending.
 
