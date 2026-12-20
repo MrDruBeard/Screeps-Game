@@ -127,3 +127,5 @@ Owner C/C/C/C/B/C: weight accessible energy by delivery time, distance and decay
 Owner approved B/B/B and builder expansion C: prioritize construction surplus, maximize builder construction capacity, maintain two permanent repairers, adapt builder staffing up to six initially and raise only with measured evidence. Routine controller investment targets 10% of sustainable income; preserve essential replacement, delivery, tower reserves and downgrade protection. Existing approved infrastructure scope unchanged. Implementation and validation pending.
 
 Owner additionally approved up to 20 simultaneous construction sites, retaining approved footprint, connectivity, reserve and placement safeguards. Stage placement at existing cadence.
+
+Owner approved continued road expansion and recommended useful colony structures within unlocked RCL limits, shared 20-site queue, economic reserves and connectivity safeguards. Prioritize measured traffic, essential energy infrastructure and approved perimeter; no unrelated destruction or expansion of remote scope.
