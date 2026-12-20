@@ -125,3 +125,5 @@ Owner C/C/C/C/B/C: weight accessible energy by delivery time, distance and decay
 
 ### 2026-12-20 — Construction-first economy
 Owner approved B/B/B and builder expansion C: prioritize construction surplus, maximize builder construction capacity, maintain two permanent repairers, adapt builder staffing up to six initially and raise only with measured evidence. Routine controller investment targets 10% of sustainable income; preserve essential replacement, delivery, tower reserves and downgrade protection. Existing approved infrastructure scope unchanged. Implementation and validation pending.
+
+Owner additionally approved up to 20 simultaneous construction sites, retaining approved footprint, connectivity, reserve and placement safeguards. Stage placement at existing cadence.
