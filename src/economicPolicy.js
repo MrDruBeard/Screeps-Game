@@ -5,7 +5,7 @@ const EMERGENCY = 'emergency recovery';
 const SETUP = 'setup/transition';
 
 function classify(stats, forecast) {
-  if (forecast && forecast.emergency) return {state: EMERGENCY, reasons: ['Essential delivery is unavailable and immediate recovery cannot be funded, or no spawn exists']};
+  if (forecast && forecast.emergency) return {state: EMERGENCY, reasons: ['Essential delivery is unavailable or no spawn exists']};
   if (!stats || !stats.sourceCount) return { state: SETUP, reasons: ['No usable economic sample or room sources yet'] };
   if (!stats.sourceContainerCapacity) return { state: SETUP, reasons: ['Source-container infrastructure is not established'] };
   if (forecast) {
@@ -53,8 +53,8 @@ function run(room, economy) {
   const memory = room.memory.economicPolicy || (room.memory.economicPolicy = {});
   const economyMemory = room.memory.economy;
   const sampleTick = economyMemory && economyMemory.lastSampleTick;
-  if (sampleTick === undefined || memory.lastEvaluationTick === sampleTick ||
-      Game.time - sampleTick > EVALUATION_INTERVAL) return;
+  if (sampleTick === undefined || (memory.lastEvaluationTick !== undefined &&
+      Game.time - memory.lastEvaluationTick < EVALUATION_INTERVAL)) return;
   const forecast = require('economicForecast').assess(room);
   const result = classify(economy.getSummary(room), forecast);
   memory.forecast = forecast;
@@ -62,9 +62,9 @@ function run(room, economy) {
   const next = transition(previous, result, memory.candidate);
   memory.state = next.state;
   memory.candidate = next.candidate;
-  memory.lastEvaluationTick = sampleTick;
+  memory.lastEvaluationTick = Game.time;
   memory.reasons = result.reasons;
-  memory.lastChangedTick = next.changed ? sampleTick : memory.lastChangedTick;
+  memory.lastChangedTick = next.changed ? Game.time : memory.lastChangedTick;
   memory.version = 1;
   if (next.changed) diagnostics.record(room, 'policy', 'Economic state changed to ' + next.state + ': ' + result.reasons.join('; '));
 }
