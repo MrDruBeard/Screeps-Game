@@ -71,3 +71,5 @@ Owner granted standing authorization to create and merge PRs as needed, subject 
 - 2026-12-20 | Strategic road prioritization | B | Offline simulation of reduced thresholds for planned routes during surplus only; preserve live approval gates | Explicit owner selection | No live activation or upload authorized.
 
 - 2026-12-20 | Perimeter and expansion | B/B/B | Gates first, progressive completion; adaptive durability by economy and threat; parallel advisory outpost preparation | Explicit owner approval | Development and offline validation only; live activation/upload separately gated.
+
+- 2026-12-20 | W19N23 legacy walls | Owner permits removal of previous owner's constructed walls to accommodate replacement perimeter | Preserve useful barriers and worker access; review staged transition | Scoped removal permission, not blanket authorization for unrelated destruction or uploads.
