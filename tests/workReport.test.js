@@ -33,7 +33,7 @@ test('hauler intent trace stays empty without targets and preserves one transfer
     const utils = {updateWorking:()=>working,controllerContainer:()=>null,sourceContainers:()=>[]};
     const activity = {record:(_c,_a,_t,_d,reason)=>notes.push(reason),recordResult:()=>{}};
     const mod = {exports:{}};
-    vm.runInNewContext(script,{module:mod,require:n=>n==='utils'?utils:activity,
+    vm.runInNewContext(script,{module:mod,require:n=>n==='utils'?utils:n==='energyCollection'?{collect:c=>{if (!found) return false; c.pickup({}); return true;}}:activity,
       RESOURCE_ENERGY:'energy',FIND_MY_STRUCTURES:1,FIND_DROPPED_RESOURCES:2,
       Game:{creeps:{}},_:{countBy:()=>({}),filter:()=>[]},ERR_NOT_IN_RANGE:-9});
     mod.exports.run({memory:{},room:{},store:{getCapacity:()=>50},
