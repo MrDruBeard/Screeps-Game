@@ -14,6 +14,37 @@ function prioritySites(sites) {
   return roads.length ? roads : sites;
 }
 
+// Tick-local assignments avoid persistent reservations and allow large projects to share workers.
+let assignmentTick = -1;
+const assignments = new Map();
+function chooseSite(creep, sites) {
+  if (assignmentTick !== Game.time) { assignments.clear(); assignmentTick = Game.time; }
+  const preferred = prioritySites(sites);
+  const blocked = creep.memory.buildBlockedUntil > Game.time ? creep.memory.buildBlocked : null;
+  const previous = preferred.find(s => s.id === creep.memory.buildTarget && s.id !== blocked);
+  if (previous && Game.time - (creep.memory.buildReview || 0) < 25) {
+    assignments.set(previous.id, (assignments.get(previous.id) || 0)+1);
+    return previous;
+  }
+  const ranked = preferred.filter(s => s.id !== blocked).map(site => {
+    const remaining = Math.max(0, (site.progressTotal || 0) - (site.progress || 0));
+    const capacity = Math.max(1, Math.min(3, Math.ceil(remaining / 1000)));
+    const assigned = assignments.get(site.id) || 0;
+    const distance = creep.pos.getRangeTo(site);
+    return {site, score: distance + assigned * 8 + (assigned >= capacity ? 100 : 0)};
+  }).sort((a,b) => a.score-b.score || String(a.site.id).localeCompare(String(b.site.id)));
+  const target = creep.pos.findClosestByPath(ranked.slice(0,1).map(r=>r.site), {range:3}) || creep.pos.findClosestByPath(ranked.map(r=>r.site), {range:3}) || creep.pos.findClosestByPath(sites.filter(s=>s.id!==blocked), {range:3});
+  if (target) {
+    assignments.set(target.id, (assignments.get(target.id) || 0)+1);
+    creep.memory.buildTarget = target.id;
+    creep.memory.buildReview = Game.time;
+  } else {
+    delete creep.memory.buildTarget;
+    delete creep.memory.buildReview;
+  }
+  return target;
+}
+
 function maintain(creep, target, working) {
   if (target !== creep.room.fortRepair) creep.memory.repairContainer = target.id;
   if (!working) {
@@ -38,10 +69,12 @@ function maintain(creep, target, working) {
 
 module.exports = {
   prioritySites,
+  chooseSite,
   run(creep, constructionOnly = false) {
     if (creep.spawning) return;
     const working = utils.updateWorking(creep);
     const sites = creep.room.find(FIND_CONSTRUCTION_SITES);
+    if (!sites.some(s=>s.id===creep.memory.buildTarget)) { delete creep.memory.buildTarget; delete creep.memory.buildReview; }
     if (constructionOnly && !sites.length) return;
     const buildingContainer = sites.some(s => s.structureType === STRUCTURE_CONTAINER);
     const target = !buildingContainer && creep.memory &&
@@ -63,14 +96,19 @@ module.exports = {
     if (!buildingContainer && !target && creep.memory) delete creep.memory.repairContainer;
     if (working) {
       // Source containers unlock stationary mining and efficient hauling; finish them first.
-      const preferred = prioritySites(sites);
-      const shield = preferred.find(s => s.structureType === 'rampart' || s.structureType === 'constructedWall');
-      const site = shield || creep.pos.findClosestByPath(preferred) ||
-        creep.pos.findClosestByPath(sites);
+      const site = chooseSite(creep, sites);
       if (site) {
         const result = creep.build(site);
         activity.recordResult(creep, 'build', site, result, 'creep_to_target');
-        if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, site, 'build'); creep.moveTo(site, { range: 3 }); }
+        if (result === ERR_NOT_IN_RANGE) {
+          activity.travel(creep, site, 'build');
+          const move = creep.moveTo(site, { range: 3 });
+          if (move === -2) {
+            creep.memory.buildBlocked = site.id;
+            creep.memory.buildBlockedUntil = Game.time + 25;
+            delete creep.memory.buildTarget;
+          }
+        }
       } else {
         utils.upgrade(creep); // nothing to build, so help upgrade
       }
