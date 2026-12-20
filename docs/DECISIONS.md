@@ -98,3 +98,7 @@ See [mechanics and W19N23 evidence](PERIMETER.md).
 
 Retain #208 access requirements. No release of construction, legacy removal
 or remote holds. Report simulation results before any commitment.
+
+
+## Four road conflicts — 2026-12-20 UTC
+Owner explicitly requests live removal only of the four old constructed walls in shard3 W19N23 at (44,20), (6,27), (5,28), (45,21). Supersedes removal hold only for those four. No other removals, perimeter construction, automated safe mode or remote activation. Review #215 replay. Both exit sides already reach core and minimum terrain steps from each side to spawn and tower did not change in staged removal checks at 84978043.

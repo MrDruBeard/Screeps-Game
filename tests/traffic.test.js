@@ -695,7 +695,7 @@ test('live plans distinguish paved gates, conflicts, core and sites without memo
     text(t){marks.push(t);}
   }
   const traffic=loadTraffic({shard:{name:'shard3'}},{RoomVisual:Visual});
-  const room={name:'W19N23',controller:{my:true},memory:Object.freeze({}),
+  const room={name:'W19N23',controller:{my:true},memory:Object.freeze({}),lookForAt:()=>[{structureType:'constructedWall'}],
     find:()=>[{pos:{x:3,y:4},structureType:'extension'}]};
   traffic.drawPlans(room);
   const has=(x,y,c)=>marks.some(m=>m[0]===x&&m[1]===y&&m[2]===c);

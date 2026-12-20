@@ -54,6 +54,7 @@ module.exports.loop = function () {
       if (room.controller && room.controller.my) {
         phase = 'room defense (' + roomName + ')';
         hazards[roomName] = defense.run(room);
+        clearReviewedRoads(room);
         phase = 'room planning (' + roomName + ')';
         // Confidence snapshots feed the guarded road approval rule before the builder runs.
         traffic.recordCandidateSnapshot(room);
@@ -127,3 +128,20 @@ module.exports.loop = function () {
     }
   }
 };
+
+// One-shot #216 follow-up. Match the archived count and four targets before any intent.
+function clearReviewedRoads(room) {
+  if (!Game.shard || Game.shard.name !== 'shard3' || room.name !== 'W19N23' ||
+      !room.controller || !room.controller.my || room.memory.roadClear84978043 ||
+      !(Game.time >= 84978079 && Game.time < 84979079)) return;
+  const targets = [[44,20,16803421],[6,27,8459691],[5,28,7900101],[45,21,5550051]];
+  const walls = room.find(FIND_STRUCTURES).filter(s => s.structureType === STRUCTURE_WALL);
+  const matches = targets.map(([x,y,hits]) => walls.find(s =>
+    s.pos.x === x && s.pos.y === y && s.hits === hits && !s.owner && !s.ticksToLive));
+  if (walls.length !== 145 || matches.some(s => !s) || room.find(FIND_HOSTILE_CREEPS).length ||
+      room.find(FIND_HOSTILE_POWER_CREEPS).length || room.find(FIND_NUKES).length) return;
+  room.memory.roadClear84978043 = Game.time;
+  for (const wall of matches) {
+    if (wall.destroy() !== OK) break;
+  }
+}
