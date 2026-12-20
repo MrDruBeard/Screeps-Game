@@ -73,3 +73,6 @@ Owner granted standing authorization to create and merge PRs as needed, subject 
 - 2026-12-20 | Perimeter and expansion | B/B/B | Gates first, progressive completion; adaptive durability by economy and threat; parallel advisory outpost preparation | Explicit owner approval | Development and offline validation only; live activation/upload separately gated.
 
 - 2026-12-20 | W19N23 legacy walls | Owner permits removal of previous owner's constructed walls to accommodate replacement perimeter | Preserve useful barriers and worker access; review staged transition | Scoped removal permission, not blanket authorization for unrelated destruction or uploads.
+
+## Standing gameplay authorization — 2026-12-20 UTC
+Owner explicitly permits live gameplay changes and requests removal of the per-change approval rule. Routine roadmap-aligned implementation, validated merges and live uploads are authorized on an ongoing basis. Preserve regression tests, Memory, deployment verification and telemetry checks. Major strategic decisions, unrelated irreversible actions and external spending remain separately scoped. This supersedes earlier routine live activation restrictions.
