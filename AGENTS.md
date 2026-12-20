@@ -7,7 +7,7 @@ Use only Screeps-Game (MrDruBeard/Screeps-Game). Read STATUS.md and [resume](doc
 Follow the [instruction hierarchy](docs/INSTRUCTION_HIERARCHY.md): latest owner direction, AGENTS, STATUS checkpoint, active decisions and architecture, roadmap, historical evidence. STATUS cannot override active approvals. Avoid legacy Storyboard.
 
 ## Work
-- Use the installed Mermaid Diagrams skill for substantial diagram creation or edits; see [skill access and diagram rules](docs/INSTRUCTION_HIERARCHY.md). Keep portable source in GitHub; no plugin dependency for routine work.
+- Assume Mermaid skill access; do not request or repeatedly report rendering access. Use the installed Mermaid Diagrams skill for substantial diagram creation or edits; see [skill access and diagram rules](docs/INSTRUCTION_HIERARCHY.md). Keep portable source in GitHub; no plugin dependency for routine work.
 - Follow [overlapping development](docs/DEVELOPMENT_WORKFLOW.md): work on independent tasks during CI/upload, batch related edits into atomic commits when supported, check at natural task boundaries, never merge unvalidated revisions or overlapping stale branches.
 - Follow the canonical [workforce architecture](docs/WORKFORCE_ARCHITECTURE.md) for gameplay changes. Centralize demand and assignments; avoid disconnected role policies. During active development accept temporary workforce imbalance and avoid elaborate one-time migrations. Midnight is deferred; retain essential recovery and validation safeguards.
 - Measure first. Preserve Memory, CPU headroom, spawning and combat reserves. Never expose credentials or raw Memory. Keep live operation and backups running even during a development pause. A pause blocks gameplay edits and uploads.
