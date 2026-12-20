@@ -42,6 +42,7 @@ module.exports = {
     if (creep.spawning) return;
     const working = utils.updateWorking(creep);
     const sites = creep.room.find(FIND_CONSTRUCTION_SITES);
+    if (constructionOnly && !sites.length) return;
     const buildingContainer = sites.some(s => s.structureType === STRUCTURE_CONTAINER);
     const target = !buildingContainer && creep.memory &&
       utils.maintenanceTarget(creep.room, creep.memory.repairContainer);
@@ -53,7 +54,6 @@ module.exports = {
       return;
     }
     const towerAssigned = repair && creep.room.towerRampartRepair === repair.id;
-    const nearby = repair && working && creep.pos.getRangeTo && creep.pos.getRangeTo(repair) <= 3;
     if (!constructionOnly && repair && fragile && !towerAssigned) {
       maintain(creep, repair, working);
       return;
