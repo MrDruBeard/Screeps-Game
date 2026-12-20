@@ -26,6 +26,50 @@ function flood(starts,allowed) {
   }
   return costs;
 }
+// Weighted routes use existing roads, avoid costly swamps, and keep deterministic ties.
+function routes(starts,allowed,weight) {
+  const costs=new Map(),prev=new Map(),queue=[],pending=new Set();
+  for(const i of starts) if(allowed(i)){costs.set(i,0);queue.push(i);pending.add(i);}
+  for(let k=0;k<queue.length;k++){
+    const i=queue[k];pending.delete(i);
+    for(const j of near[i]) if(allowed(j)){
+      const cost=costs.get(i)+weight(j);
+      if(cost<(costs.get(j)??Infinity)){
+        costs.set(j,cost);prev.set(j,i);
+        if(!pending.has(j)){queue.push(j);pending.add(j);}
+      }
+    }
+  }
+  return {costs,prev};
+}
+function trace(i,prev){
+  const path=[i];
+  while(prev.has(i)){i=prev.get(i);path.push(i);}
+  return path;
+}
+const directions=[
+  ['north',i=>Math.floor(i/50)===0],['east',i=>i%50===49],
+  ['south',i=>Math.floor(i/50)===49],['west',i=>i%50===0]
+];
+// Four sides maximum: retain the least-cost distinct assignment for each mask.
+function assign(ranked){
+  let states=new Map([[0,{cost:0,selected:[]}]]);
+  const byGate=new Map();
+  ranked.forEach((list,d)=>list.forEach(c=>{
+    if(!byGate.has(c.i))byGate.set(c.i,[]);
+    byGate.get(c.i).push({...c,d});
+  }));
+  for(const candidates of byGate.values()){
+    const next=new Map(states);
+    for(const [mask,state] of states) for(const c of candidates){
+      const bit=1<<c.d;if(mask&bit)continue;
+      const m=mask|bit,cost=state.cost+c.cost;
+      if(cost<(next.get(m)?.cost??Infinity))next.set(m,{cost,selected:[...state.selected,c]});
+    }
+    states=next;
+  }
+  return states.get((1<<ranked.length)-1);
+}
 function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
   const {terrainMap,structures,controller,sources,creeps,sites,minerals=[]}=layout;
   if(typeof terrainMap!=='string'|| !/^[012]{2500}$/.test(terrainMap) ||
@@ -48,6 +92,12 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
   const walk=i=>!natural(i)&&!built.has(i)&&!solid.has(i);
   const start=near[id(spawn)].filter(walk);
   const exits=tiles.filter(i=>!edge(i)&&!natural(i));
+  const reserved=new Set(reserve.map(id));
+  const routeWalk=i=>walk(i)&&!reserved.has(i);
+  const weight=i=>roads.has(i)?1:terrainMap[i]==='2'?10:2;
+  const baseline=flood(start,routeWalk);
+  const useful=directions.map(([direction,onSide])=>({direction,exits:exits.filter(i=>onSide(i)&&
+    directions.filter(([,side])=>side(i)).length===1&&baseline.has(i))})).filter(d=>d.exits.length);
   const fingerprint=createHash('sha256').update(JSON.stringify([terrainMap,
     structures.map(s=>[id(s),s.type]).sort(),sites.map(s=>[id(s),s.type]).sort(),id(controller),
     sources.map(id).sort(),minerals.map(id).sort(),reserve.map(id).sort()])).digest('hex');
@@ -55,6 +105,7 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
   if(creeps.some(c=>natural(id(c)))) return blocked('worker on wall terrain');
   if([...important].some(i=>edge(i)<3)) return blocked('insufficient border clearance');
   if(reserve.some(s=>!walk(id(s)))) return blocked('unusable reserve');
+  if(!useful.length) return blocked('no reachable exit direction');
   const candidates=[];
   // Buffer infrastructure and travel lanes. Flood from all exits, including diagonals.
   // Existing walls never substitute for terrain in the hostile flood.
@@ -70,36 +121,45 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
     const barrier=new Set(ring);
     const inside=flood(start,i=>walk(i)&&!barrier.has(i)&&!outside.has(i));
     if([...important].some(i=>walk(i)?!inside.has(i):!near[i].some(j=>inside.has(j)))) continue;
-    const external=flood(exits,i=>walk(i)&&outside.has(i));
-    const choices=[];
-    for(const i of ring) {
-      if(!walk(i)) continue;
-      const a=near[i].filter(j=>inside.has(j)), b=near[i].filter(j=>external.has(j));
-      if(!a.length||!b.length) continue;
-      const route=Math.min(...a.map(j=>inside.get(j)))+Math.min(...b.map(j=>external.get(j)));
-      const road=near[i].some(j=>roads.has(j)||near[j].some(k=>roads.has(k)));
-      choices.push({i,score:route-(road?6:0)});
-    }
-    choices.sort((a,b)=>a.score-b.score||a.i-b.i);
-    const first=choices[0],second=choices.find(c=>distance(c.i,first.i)>=6);
-    if(!second) continue;
-    const gates=[first.i,second.i];
+    const innerRoutes=routes(start,i=>inside.has(i)&&routeWalk(i),weight);
+    const ranked=useful.map(({direction,exits})=>{
+      const outerRoutes=routes(exits,i=>outside.has(i)&&routeWalk(i),weight);
+      const choices=[];
+      for(const i of ring){
+        if(!routeWalk(i))continue;
+        const a=near[i].filter(j=>innerRoutes.costs.has(j)).sort((a,b)=>innerRoutes.costs.get(a)-innerRoutes.costs.get(b)||a-b)[0];
+        const b=near[i].filter(j=>outerRoutes.costs.has(j)).sort((a,b)=>outerRoutes.costs.get(a)-outerRoutes.costs.get(b)||a-b)[0];
+        if(a===undefined||b===undefined)continue;
+        const path=[...trace(a,innerRoutes.prev).reverse(),i,...trace(b,outerRoutes.prev)];
+        choices.push({i,direction,path,cost:innerRoutes.costs.get(a)+outerRoutes.costs.get(b)+weight(i)});
+      }
+      return choices;
+    });
+    const assignment=assign(ranked);
+    if(!assignment)continue;
+    const selected=assignment.selected.sort((a,b)=>a.d-b.d);
+    const gates=selected.map(c=>c.i);
     const retained=ring.filter(i=>built.has(i));
     const walls=ring.filter(i=>!built.has(i)&&!gates.includes(i));
     const buffer=[...inside.keys()].filter(i=>!important.has(i)).length;
-    const score=walls.length+retained.length+first.score+second.score;
-    candidates.push({radius,gates,walls,retained,buffer,score});
+    const score=walls.length+retained.length+assignment.cost;
+    candidates.push({radius,gates,walls,retained,buffer,score,selected});
   }
   candidates.sort((a,b)=>a.score-b.score||b.buffer-a.buffer);
-  if(!candidates.length) return blocked('no connected enclosure with two separated gates');
-  const {radius,gates,walls,retained,buffer}=candidates[0];
+  if(!candidates.length) return blocked('no connected enclosure with useful exit access');
+  const {radius,gates,walls,retained,buffer,selected}=candidates[0];
   const stages=[
     gates.map(i=>({...pos(i),type:'rampart',public:false})),
     walls.map(i=>({...pos(i),type:'constructedWall'}))
   ];
+  const accessRoutes=selected.map(c=>({direction:c.direction,gate:pos(c.i),path:c.path.map(pos)}));
+  const accessRoads=[...new Set(selected.flatMap(c=>c.path))].filter(i=>edge(i)>0&&!roads.has(i))
+    .map(i=>({...pos(i),type:'road',terrain:terrainMap[i]==='2'?'swamp':'plain'}));
+  const constructionOrder=[accessRoads,...stages];
   const budget=Number.isSafeInteger(surplusWindows)&&surplusWindows>=2 &&
     Number.isSafeInteger(spareSites)&&spareSites>0 ? Math.min(3,spareSites):0;
   return {status:'proposal',fingerprint,radius,buffer,stages,retained:retained.map(pos),
-    batch:retained.length?[]:stages.flat().slice(0,budget)};
+    accessRoutes,accessRoads,constructionOrder,activationHold:true,
+    batch:retained.length?[]:constructionOrder.flat().slice(0,budget)};
 }
 module.exports={plan};

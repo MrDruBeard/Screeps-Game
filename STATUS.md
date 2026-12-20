@@ -1,9 +1,9 @@
 # Current checkpoint
 
-Next: implement approved Perimeter Planning dashboard and verified transition report; then adaptive durability and outpost readiness.
+Next: verify directional perimeter PR validation and Pages deployment, then owner dashboard review before any activation; adaptive durability and advisory outpost readiness may proceed offline.
 
-2026-12-20 UTC | evidence baseline 224214cb6da2e682c0c567745d546dfa7ff19cb5.
-#194–198 merged; #197 main and Pages passed; #198 main passed.
-Owner B: offline surplus strategic scores 220/180/150, hypothetical budget six. Archive 00:42 UTC tick 84975080: 35/39 route tiles built, four missing, zero approved candidates; benefit unverified. #190 deployment passed, zero telemetry errors or consecutive failures.
-Private hourly watch configured; delivery unverified. Direct access and perimeter inactive. See docs/READ_BRIDGE.md and docs/DEVELOPMENT_NORTH_STAR.md.
-Screeps-Game is the sole active repository. Gameplay development resumed by explicit owner request. Routine roadmap-aligned live activation and uploads are authorized. The deployed bot and scheduled backups should continue. Standing validated PR/merge permission. #201–202 merged; #201 main and Pages passed; #202 PR passed, post-merge verification pending. Owner permits legacy wall replacement; 145 walls in 00:42 archive. #203 policy reconciliation pending.
+2026-12-20 UTC | main evidence baseline b0eba89f4222f06620eda2664b9be70975ed5d0b (#208).
+Latest archive 02:46:16 UTC (telemetry-data c462ef3ae91be920e5a95bc8b2d160cfadc4197a), shard3 W19N23: layout/economy tick 84976943, heartbeat 84976960 complete; zero consecutive failures and telemetry errors; 800/800 spawn energy, surplus, 68 roads and one tower.
+Directional branch implements #208 access policy, distinct gates, planned roads, dashboard comparison and offline regression tests. Archive proposal: east/west, two private gates, 20 road tiles, 85 new walls, 145 hypothetical removals, zero retained. 15 targeted tests passed locally; independent archive check: all nine workers enclosed with gates shut and reachable exits via each private gate individually. PR #209 full CI and Pages verification pending.
+Construction, legacy-wall removal and remote activation remain held; no src changes or bot upload. Owner B/B/B/B/B recorded in docs/DECISIONS.md.
+Screeps-Game is sole active repository. Gameplay development resumed by explicit owner request. Routine roadmap-aligned live activation and uploads are authorized, subject to specific holds above. Live operation and scheduled backups should continue. Standing validated merge authorization covers the advisory implementation, not activation. Private hourly watch delivery remains unverified.

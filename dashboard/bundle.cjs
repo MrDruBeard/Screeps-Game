@@ -28,7 +28,7 @@ const {report}=require('../scripts/perimeter-map');
 let perimeter;
 try {
  const layout=snapshot.rooms.find(r=>r.room==='W19N23').layout;
- perimeter={...report(layout),capturedAt:snapshot.capturedAt,room:'W19N23'};
+ perimeter={...report(layout,'W19N23'),capturedAt:snapshot.capturedAt,room:'W19N23'};
 } catch {
  perimeter={status:'blocked',reason:'Archive geometry unavailable or invalid',capturedAt:snapshot.capturedAt};
 }

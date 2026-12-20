@@ -254,7 +254,8 @@ Make population decisions understandable and measure whether they improve the ro
 - [x] Configure hourly private watches for confirmed telemetry problems. Delivery and available fields need operational verification.
 - [x] Add allowlisted diagnostics and offline perimeter previews without game writes.
 - [ ] Verify a private shard3 Memory read with a dedicated read-only credential and compare with the next backup. Keep the public Worker isolated.
-- [ ] Develop owner choice B: complete terrain-aware wall perimeter with private rampart gates; account for construction and repair costs and preserve access.
+- [x] Implement offline directional perimeter access and planned road preview per #208; distinct gates for useful directions, routes and gates before walls.
+- [ ] Review published directional layout and staged feasibility; hold construction, legacy-wall removal and remote activation pending required approvals.
 - Coordinate roads, containers, work positions, and future structure space.
 - Revisit layouts as the room develops, without destructive or wasteful replanning.
 
