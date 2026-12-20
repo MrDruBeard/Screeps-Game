@@ -33,3 +33,37 @@ denied. Archive tower stock is unknown. The helper assumes other eligibility
 checks upstream. Only a confirmed breach plus essential threat flags a
 simulated safe mode response. No activation availability is inferred.
 See [defense mechanics and holds](PERIMETER.md).
+
+
+## Staged replay and live overlay (#215)
+
+Use replay(layout, inputs) from scripts/defense-replay.js with the same
+inputs as compare above. At tick 84977543 the defender began at (26,18).
+The test removes only the four legacy road conflicts (44,20), (6,27),
+(5,28), (45,21) in archive order, assumes roads, adds two private gates
+and tests all 38 wall additions individually. In all 46 states nine workers
+and both route endpoints stayed connected. The other 141 walls stayed put.
+Minimum defender steps east/west fell from 22/26 to 21/24. These are
+eight-way movement lower bounds without fatigue, dynamic traffic, combat
+or spawn delays. At 300 sustained damage per tick and 10k hits, the slower
+route leaves only 10 ticks of theoretical margin before a 34-tick breach.
+
+The hostile terrain flood reaches the core in 45 states including the
+original layout. Only the final wall closes it. Do not infer safe demolition.
+Verify alternate approaches, repair access, hostile ranged reach, ownership
+and actual worker throughput before activation. An interim core shield
+should be evaluated first. Preserve the hold.
+
+Illustrative cumulative costs at a 10k floor are 202 for two core ramparts,
+6,000 for roads, 202 for gates and 3,838 for walls. Total 10,242 excludes
+travel, ongoing decay, removal and labor delays. Tick 84977543 had 10,616
+dropped energy and 550/800 spawn reserves. Drops are perishable and not
+dedicated surplus. Affordability remains unproven.
+
+The shard3 W19N23 RoomVisual uses replay.preview pinned to that tick.
+Regenerate after plan changes. Orange outlines are walls, cyan outlines
+private ramparts, purple dots roads and red rings legacy road conflicts.
+Live core plans and sampled approved roads supplement the preview. White
+plus signs indicate construction sites. Traffic collection continues.
+
+Replay at post-upload layout 84978043 reproduced both gate distances, four conflicts and final closure with seven workers connected.
