@@ -27,14 +27,7 @@ flowchart TD
 ## Feedback and validation
 Measure actual energy delivered, work completed, HP growth, idle/travel time, replacement cost, productive output per energy and spawn tick, CPU and reserve health. Separate estimates, accepted intents and observed outcomes. Use bounded state and telemetry. Validate regressions, deployment and live outcomes per RUNBOOK.
 
-## Implementation order
-1. Shared demand and assignment interfaces.
-2. Job-specific body generation and throughput scoring.
-3. Parallel defensive repairs and shared adaptive investment.
-4. Workload-based staffing and replacement.
-5. Hybrid logistics and flexible worker execution.
-6. Measure and refine.
-
+## Implementation constraints
 During active development accept temporary workforce imbalance and replacement costs; avoid elaborate one-time migration systems. Preserve Memory, essential recovery capability and combat reserves. Defer extensive offline stability tuning and Midnight work. Existing validation gates remain in force. See [decisions](DECISIONS.md) and [checkpoint](../STATUS.md).
 
 
@@ -133,16 +126,6 @@ flowchart TD
 Persistent room intelligence includes freshness and confidence. Rank remote opportunities by net lifetime profit; infrastructure by ROI. Suspend and reassess unprofitable operations. Remote development permitted; staged live readiness and scoped authorization required.
 
 ## Approved dependency-based roadmap
-This supersedes the earlier implementation order above.
-1. Empire intelligence, autonomous room management and shared demand/assignment interfaces.
-2. Dynamic specialized body generation.
-3. Four-subtype logistics architecture.
-4. Worker consolidation and dedicated maintenance; retain approved shared repair investment.
-5. Intelligent reassignment.
-6. Predictive staffing and replacement.
-7. Adaptive scouting and persistent room intelligence.
-8. Remote mining profitability analysis.
-9. Controlled remote mining trials.
-10. Sustainable multi-room expansion.
+The single active delivery sequence is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Earlier six-step sequence is superseded; preserved in main revision e009c43.
 
 Continuous experimental optimization across all phases; adaptive objectives across multiple generations. Proposed safeguards: bounded experiments, baseline comparisons, rollback and protected essential operations. See DECISIONS.md for all twenty approved choices.

@@ -4,6 +4,9 @@ Copy the paragraph below into a new chat with repository access. Add your assign
 
 > Resume MrDruBeard/Screeps-Game using the owner-authorized model (normally GPT-6.3 Low). Read current main AGENTS.md and STATUS.md via GitHub, verify the checkpoint and continue approved work.
 
+## Progressive retrieval
+Start with AGENTS, STATUS and the active assignment (target 1,000–2,000 tokens). Next retrieve relevant decision and architecture sections, source and tests (suggested 2,000–6,000 additional tokens). Retrieve archives, telemetry and logs only for evidence needed by the assignment. These are targets, not hard limits. Do not reread settled decisions unnecessarily.
+
 ## When starting from a clean checkout
 
 The GitHub connector works independently of local Git credentials. For main, query commit workflow runs with explicit push, workflow_run and schedule events. The default pull_request filter can return an empty list on successful main commits. Check the newest Pages publication against any cancellation. For documentation-only changes, verify the last bot deployment separately. Use one current checkpoint and treat local handoffs as historical. Follow [overlapping development](DEVELOPMENT_WORKFLOW.md); no mandatory tick or backup wait.
