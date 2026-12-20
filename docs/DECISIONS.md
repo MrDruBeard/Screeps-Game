@@ -109,3 +109,7 @@ Owner explicitly lifted the perimeter hold. Build private spawn and tower shield
 
 ## Native live map visuals — 2026-12-20
 Owner selected C/C/C excluding heatmaps/B/B: objective arrows, destination highlights and existing paths; role-colored outlines and activity symbols; construction priorities, planned infrastructure, perimeter, reserved positions and logistics bottlenecks; action and recorded reason; adaptive CPU and clutter limits. Preserve existing overlays and gameplay. Traffic heatmap remains hidden. First increment covers current-tick intent rendering; cached paths and additional planning annotations remain follow-up work. Live CPU overhead must be measured before claiming performance validation.
+
+
+## Energy collection efficiency — 2026-12-20
+Owner approved C/B/B: compare obtainable energy per estimated travel tick, account for competing collection reservations, apply to builders, upgraders and haulers. Preserve hauler source-container restrictions and delivery priorities. Travel claims renew with progress and expire after five ticks without progress; no persistent Memory added. Range is an estimate; verify actual collection and CPU after deployment.
