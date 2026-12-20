@@ -109,15 +109,27 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
   const candidates=[];
   // Buffer infrastructure and travel lanes. Flood from all exits, including diagonals.
   // Existing walls never substitute for terrain in the hostile flood.
-  let core=new Set(important);
+  let growth=new Set(important);
+  const contours=[];
   for(let radius=1;radius<=5;radius++) {
-    const next=new Set(core);
-    for(const i of core) for(const j of near[i]) next.add(j);
-    core=next;
-    if(radius<2 || [...core].some(i=>edge(i)<2)) continue;
+    const next=new Set(growth);
+    for(const i of growth) for(const j of near[i]) next.add(j);
+    growth=next;
+    if(radius<2 || [...growth].some(i=>edge(i)<2)) continue;
+    contours.push({core:growth,radius});
+  }
+  // Interior beyond each exit band is protected. Natural walls close empty sides.
+  const fromExit=flood(exits,i=>!natural(i));
+  for(let depth=2;depth<=5;depth++){
+    for(const metric of [edge,i=>fromExit.get(i)??Infinity]){
+      const core=new Set(tiles.filter(i=>metric(i)>=depth));
+      if([...important].every(i=>metric(i)>depth))contours.push({core,radius:null,depth});
+    }
+  }
+  for(const {core,radius,depth} of contours){
     const outside=flood(exits,i=>!natural(i)&&!core.has(i));
     const ring=[...core].filter(i=>!natural(i)&&near[i].some(j=>outside.has(j))).sort((a,b)=>a-b);
-    if (ring.some(i=>solid.has(i)||proposedWalls.has(i))) continue;
+    if (ring.some(i=>!edge(i)||fromExit.get(i)<2||solid.has(i)||proposedWalls.has(i))) continue;
     const barrier=new Set(ring);
     const inside=flood(start,i=>walk(i)&&!barrier.has(i)&&!outside.has(i));
     if([...important].some(i=>walk(i)?!inside.has(i):!near[i].some(j=>inside.has(j)))) continue;
@@ -154,11 +166,11 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
     const walls=ring.filter(i=>!built.has(i)&&!gates.includes(i));
     const buffer=[...inside.keys()].filter(i=>!important.has(i)).length;
     const score=walls.length+retained.length+assignment.cost;
-    candidates.push({radius,gates,walls,retained,buffer,score,selected});
+    candidates.push({depth,radius,gates,walls,retained,buffer,score,selected});
   }
   candidates.sort((a,b)=>a.score-b.score||b.buffer-a.buffer);
   if(!candidates.length) return blocked('no connected enclosure with useful exit access');
-  const {radius,gates,walls,retained,buffer,selected}=candidates[0];
+  const {depth,radius,gates,walls,retained,buffer,selected}=candidates[0];
   const stages=[
     gates.map(i=>({...pos(i),type:'rampart',public:false})),
     walls.map(i=>({...pos(i),type:'constructedWall'}))
@@ -179,7 +191,7 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
   const constructionOrder=[accessRoads,...stages];
   const budget=Number.isSafeInteger(surplusWindows)&&surplusWindows>=2 &&
     Number.isSafeInteger(spareSites)&&spareSites>0 ? Math.min(3,spareSites):0;
-  return {status:'proposal',fingerprint,radius,buffer,stages,retained:retained.map(pos),
+  return {status:'proposal',fingerprint,radius,depth,buffer,stages,retained:retained.map(pos),
     accessRoutes,accessRoads,constructionOrder,activationHold:true,
     batch:retained.length?[]:constructionOrder.flat().slice(0,budget)};
 }

@@ -157,3 +157,21 @@ test('natural walls beside the contour leave straight paved gate approaches',()=
     assert.ok(reachesEdge(l,p,[gate]));
   }
 });
+
+test('exit bands close diagonal access without building along sealed sides',()=>{
+  const l=layout();
+  l.terrainMap=Array.from({length:2500},(_,i)=>{
+    const x=i%50,y=Math.floor(i/50);
+    return y===0||y===49||((x===0||x===49)&&(y<22||y>27))?'1':'0';
+  }).join('');
+  const p=plan(l);
+  assert.ok(p.depth>=2);
+  assert.equal(reachesEdge(l,p),false);
+  assert.deepEqual(p.accessRoutes.map(r=>r.direction),['east','west']);
+  for(const g of p.stages[0])assert.ok(reachesEdge(l,p,[g]));
+  for(const q of p.stages.flat()){
+    assert.ok(q.y>15&&q.y<34);
+    assert.ok(q.x>0&&q.x<49);
+    if(q.x===1||q.x===48)assert.ok(q.y<21||q.y>28);
+  }
+});
