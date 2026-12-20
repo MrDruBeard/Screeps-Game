@@ -42,4 +42,6 @@ if(perimeter.current && home.layout.structures.some(s=>s.type==='spawn'&&s.x===2
   perimeter.planTick=live ? home.infrastructure.tick : null;
 }
 fs.writeFileSync(path.join(path.dirname(dst),'perimeter.json'),JSON.stringify(perimeter));
+// Earlier archives can still contain the retired regional perimeter estimate.
+for(const room of snapshot.rooms)if(room.regional)delete room.regional.ringTiles;
 fs.writeFileSync(dst,z.gzipSync(JSON.stringify({snapshot,recordings})));

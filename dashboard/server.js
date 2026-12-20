@@ -43,6 +43,9 @@ const server = http.createServer(async (req, res) => {
   }
   const requested = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const filePath = path.resolve(ROOT, requested);
+  if (['efficiency.html','efficiency-benchmark.json','north-star.js'].includes(path.basename(filePath))) {
+    res.writeHead(404); res.end('Not found'); return;
+  }
   if (!filePath.startsWith(ROOT + path.sep)) {
     res.writeHead(403); res.end('Forbidden'); return;
   }
