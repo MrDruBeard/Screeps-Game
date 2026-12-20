@@ -91,6 +91,14 @@ module.exports.loop = function () {
       try { require('empire').run(); }
       catch (error) { Memory.empire = { tick:Game.time, unavailable:true }; }
     }
+    // Optional visual diagnostics must never interrupt gameplay or telemetry.
+    if (typeof RoomVisual !== 'undefined') {
+      try {
+        const cost = require('objectiveVisuals').draw(Game, RoomVisual);
+        if (Game.time % 100 === 0 && Number.isFinite(cost)) console.log('Objective overlay CPU: '+cost.toFixed(3));
+      }
+      catch (error) { if (Game.time % 500 === 0) console.log('Objective overlay unavailable'); }
+    }
     phase = 'telemetry capture';
     reporterAttempted = true;
     reporter.run();
