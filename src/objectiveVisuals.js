@@ -74,6 +74,33 @@ function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
     }
     count++;
   }
+  // Draw actual defensive objectives within the same CPU budget.
+  if (overlay('defense',1)>0) for (const room of Object.values(game.rooms || {})) {
+    if (cpu.getUsed()-start>=budget) break;
+    if (!room.controller?.my || !Array.isArray(room.fortDefenses)) continue;
+    const v=visuals.get(room.name)||new Visual(room.name);
+    const objective=room.memory?.defensiveObjective;
+    const ledger=room.memory?.defensiveBudget;
+    for (const s of room.fortDefenses.slice(0,100)) {
+      if (cpu.getUsed()-start>=budget) break;
+      const p=s.pos;
+      if (!p || !valid(p.x,p.y)) continue;
+      const active=objective?.id===s.id;
+      if (settings.mode==='simple'&&!active) continue;
+      const bands=require('defensivePolicy').repairBands(room.controller.level,'constrained',false,s.hitsMax);
+      const goal=active?objective.goal:bands.routine.stop;
+      const color=s.hits<bands.emergency.start?'#ff405e':s.hits<bands.routine.start?'#fcdc64':'#6aea99';
+      const ratio=Math.max(0,Math.min(1,s.hits/Math.max(1,goal)));
+      const opacity=overlay('defense',1);
+      v.line(p.x-0.42,p.y+0.42,p.x-0.42+0.84*ratio,p.y+0.42,{color,width:0.08,opacity});
+      if (active) {
+        v.rect(p.x-0.46,p.y-0.46,0.92,0.92,{fill:'transparent',stroke:color,opacity});
+        if (settings.mode!=='simple') v.text(objective.tier+' '+Math.floor(s.hits/1000)+'k/'+Math.ceil(goal/1000)+'k',p.x,p.y-0.55,{font:0.35,color,opacity});
+      } else if (detailed) v.text(Math.floor(s.hits/1000)+'k',p.x,p.y-0.32,{font:0.3,color,opacity});
+    }
+    if (detailed && ledger && cpu.getUsed()-start<budget)
+      v.text('Defense E: '+Math.floor(ledger.balance||0)+' | spent: '+(ledger.spent||0),25,1,{font:0.5,color:'#fcdc64',opacity:overlay('defense',1)});
+  }
   // Reuse sampled logistics and actual assignments, not a second planning pass.
   if (detailed) for (const [roomName,v] of visuals) {
     if (cpu.getUsed()-start>=budget) break;
