@@ -33,7 +33,7 @@ test('main loop runs migrations before other systems and invokes guarded road co
     reporter: { run: () => calls.push(['reporter']) },
     traffic: {
       run() {},
-      drawHeatmap: room => calls.push(['heatmap', room.name]),
+      drawPlans: room => calls.push(['plans', room.name]),
       planAdaptiveRoads: room => calls.push(['adaptive-roads', room.name]),
       recordCandidateSnapshot: room => calls.push(['candidate-snapshot', room.name]),
       reportCandidates: room => calls.push(['report-candidates', room.name]),
@@ -51,9 +51,9 @@ test('main loop runs migrations before other systems and invokes guarded road co
   loadMain(stubs, game, memory).loop();
   assert.deepEqual(Object.keys(memory.creeps), ['alive']);
   assert.deepEqual(calls, [
-    ['migrations'], ['heatmap', 'W1N1'], ['candidate-snapshot', 'W1N1'],
+    ['migrations'], ['candidate-snapshot', 'W1N1'],
     ['adaptive-roads', 'W1N1'], ['planner', 'W1N1', true], ['report-candidates', 'W1N1'],
-    ['road-outcome-sample', 'W1N1'],
+    ['road-outcome-sample', 'W1N1'], ['plans', 'W1N1'],
     ['economy', 'W1N1'], ['economic-policy', 'W1N1'], ['spawner', 'W1N1'],
     ['harvester', 'alive'], ['reporter'],
   ]);
@@ -66,7 +66,7 @@ test('main loop keeps legacy bulk road placement disabled when traffic candidate
     memoryManager: { run: () => calls.push(['memory-manager']) },
     planner: { run: (room, options) => calls.push(['planner', options.skipFallbackRoads]) },
     spawner: { run() {} }, economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
-    traffic: { run() {}, planAdaptiveRoads() {}, recordCandidateSnapshot() {}, reportCandidates() {}, sampleRoadOutcomes() {}, drawHeatmap() {} },
+    traffic: { run() {}, planAdaptiveRoads() {}, recordCandidateSnapshot() {}, reportCandidates() {}, sampleRoadOutcomes() {}, drawPlans() {} },
     'role.harvester': { run() {} }, 'role.upgrader': { run() {} }, 'role.builder': { run() {} },
     'role.miner': { run() {} }, 'role.hauler': { run() {} }, 'role.defender': { run() {} },
   };
@@ -78,7 +78,7 @@ test('main loop registers the defender role', () => {
   const stubs = {
     migrations: { run() {} }, planner: { run() {} }, spawner: { run() {} },
     economy: { run() {} }, economicPolicy: { run() {} }, reporter: { run() {} },
-    traffic: { run() {}, planAdaptiveRoads() {}, recordCandidateSnapshot() {}, sampleRoadOutcomes() {}, reportCandidates() {}, drawHeatmap() {} },
+    traffic: { run() {}, planAdaptiveRoads() {}, recordCandidateSnapshot() {}, sampleRoadOutcomes() {}, reportCandidates() {}, drawPlans() {} },
     'role.harvester': { run() {} }, 'role.upgrader': { run() {} }, 'role.builder': { run() {} },
     'role.miner': { run() {} }, 'role.hauler': { run() {} },
     'role.defender': { run: creep => { creep.defenderRan = true; } },
