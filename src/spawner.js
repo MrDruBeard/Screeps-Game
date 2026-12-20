@@ -298,6 +298,12 @@ module.exports = {
     }
     const plan = nextPlan(room, spawn, sources, containered, siteCount);
     if (plan) {
+      if (containered && ['builder','upgrader'].includes(plan.role) &&
+          room.controller && room.controller.ticksToDowngrade >= 3000 &&
+          bodyCost(plan.body) > room.energyAvailable - forecast.assess(room).reserve) {
+        recordSpawnDecision(room, 'replacement-reserve', 'Optional spawn deferred to protect essential workforce replacement energy.');
+        return;
+      }
       trySpawn(room, spawn, plan);
       return;
     }
