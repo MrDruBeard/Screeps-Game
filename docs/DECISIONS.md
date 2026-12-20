@@ -65,3 +65,5 @@ Owner resumed game development for 30 minutes. Work in order on hauling, wider r
 ## 2026-12-20 UTC · wider road planning B / B / C
 
 Owner approved combining planned routes with observed traffic, adapting construction budgets to economic surplus, and validating through offline simulation followed by live preview. Develop the candidate policy without changing current construction limits or activating new road placement. Preserve existing maintenance, capacity and safety gates. Live upload and activation remain separately approval-gated.
+
+Owner granted standing authorization to create and merge PRs as needed, subject to existing validation and scoped gameplay activation/upload safeguards. No repeat approval for routine validated merges within authorized scope.
