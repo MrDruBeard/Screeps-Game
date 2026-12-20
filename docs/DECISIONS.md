@@ -159,3 +159,7 @@ Owner superseded standard-mode default: show all overlays by default with unobtr
 2026-12-20 | Overnight C/B/C | Owner prioritizes defense and extra roads with surplus, idle builders assisting maintenance and upgrading, and balanced economic operation with monitoring. Preserve essential and combat reserves. No remote activation. Keep the existing 10% shared defense allocation and upgrade limits pending measurement.
 
 2026-12-20 | W19N23 infrastructure 1A/2A/3A/4C/5C/6B/7A | Owner selected distributed towers, compact checkerboard extensions, a central storage and link hub, parallel storage-first RCL4 construction, next-level-only planning, critical private shields before surplus expansion and subtle next-level native previews. Show longer-term estimates on the Command Centre without reserving those future tiles.
+
+
+## 2026-12-20 — Owner worker and durability decisions
+Owner 1C/2B/3C/4B/5B/6B: continuous adaptive defensive HP growth with milestones bounded by actual hitsMax; separate repairer targets sharing a room budget; adaptive 10–40% surplus investment; minimum two repairers with measured demand-based expansion; replacement priority after essential economic roles; adaptive ordinary structure maintenance based on wear and importance. Preserve emergency priority, economic and combat reserves, and construction focus. Owner permits GPT-6.2 for this session. Preserve Midnight and complete private worker/forecast validation before gameplay changes; isolated simulation and normal deployment gates remain required.
