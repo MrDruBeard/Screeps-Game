@@ -338,5 +338,11 @@ Historical evidence: [archive](archive/2026-12-19-north-star.md). Current work: 
 - [x] Implement permanent repairer, replacement reserve, weighted energy and temporary recovery (#228).
 - [x] Verify #228 deployment and telemetry (archive 94cae87, tick 84980331).
 - [x] Coordinate persistent repair jobs and implement shared defensive HP policy and map overlays (#229–233).
-- [ ] Verify #233 runtime, then measure objective retention, repair costs and builder mobility.
+- [x] Verify #233 runtime and encrypted archive (deployment 50601567698, bce2613).
+- [ ] Compare sustained objective retention, repair costs and builder mobility across scheduled samples.
+
+W19N23 baseline (0db9d7a, ticks 84981686–84981986). The builder stayed idle in all 301 frames. One repairer recorded 11 defensive repair actions on 11 distinct targets. Its cargo fell by 33 energy across those next-frame comparisons. This estimate excludes towers and cannot confirm repair outcomes. The second repairer had no defensive repair actions.
+
+First ten ticks after upload (bce2613, 84982046–84982055). The builder remained idle. Neither repairer switched directly between nonempty targets or recorded a defensive repair. All 42 defensive segments were ready, minimum 10,101 HP. Compare longer windows before drawing conclusions. The archive lacks the shared ledger and suspended objective, so frame data alone cannot verify their persistence.
+
 - [ ] Measure income, expenditure, delivery efficiency, waste and productive investment.

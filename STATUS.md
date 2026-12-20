@@ -1,7 +1,9 @@
 # Current checkpoint
 
-Next: validate the new head of [#233](https://github.com/MrDruBeard/Screeps-Game/pull/233) on feature/adaptive-defense-hp, merge only that validated SHA, then verify main, upload, advancing runtime and encrypted backup. Measure repair costs, objective retention and builder mobility before tuning.
+Next: compare scheduled samples with the #233 roadmap baseline for repair costs, objective retention and builder mobility before tuning.
 
-2026-12-20 UTC | Verified baseline cdd9305a71b4e7f651e560658b86593ecabe66ed (#228). Main 8219f63 (#232). Prior head 1b0e7e7 failed CI 50600487167. Local corrective revision passed npm run validate (393 tests, Node 24). No #233 deployment verified yet. Pre-deploy shard3 heartbeat 07:33:14 UTC tick 84981271 complete, zero consecutive failures and telemetry errors. Last recorded encrypted archive baseline 94cae87. No pending gameplay approvals for this scope.
+2026-12-20 08:25:36 UTC | Verified baseline a669481234170230ef320e2dab223a34b3abed61 (main, #233). feature/adaptive-defense-hp 1419c22 passed 393 tests locally and GitHub validation 50601486542. Main validation 50601567704 and Pages 50601567673 passed. Published Command Centre responded. Deployment 50601567698 advanced shard3 from 84982045 to 84982055. Encrypted snapshot bce2613, heartbeat complete and W19N23 frame current, zero consecutive failures, telemetry errors or runtime warnings. Active branch and modules matched.
+
+Docs docs/defense-live-checkpoint-233. No pending gameplay approvals or runtime blockers. Live appearance unconfirmed.
 
 Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized. Safe Mode simulation only; no remote operations, claims, unrelated destruction or spending. Preserve Memory and combat reserves. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue. See docs/DECISIONS.md for approvals.
