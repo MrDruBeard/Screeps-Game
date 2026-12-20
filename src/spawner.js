@@ -132,7 +132,10 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
     .reduce((sum, h) => sum + h.body.filter(p => p.type === CARRY).length, 0);
   if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(available), memory: {},
     reason: 'Active hauler CARRY capacity ' + haveCarry + ' is below distance-based need ' + needCarry };
-  if (creepsOf(room, 'repairer').filter(alive).length >= 2 && creepsOf(room, 'builder').filter(alive).length < (typeof room.find === 'function' ? workloadBuilderCount(room.find(FIND_CONSTRUCTION_SITES), room) : builderCount(siteCount))) {
+  const builderBaseline = builderCount(siteCount);
+  const repairCoverage = creepsOf(room, 'repairer').filter(alive).length >= 2;
+  const builderTarget = repairCoverage && typeof room.find === 'function' ? workloadBuilderCount(room.find(FIND_CONSTRUCTION_SITES), room) : builderBaseline;
+  if (creepsOf(room, 'builder').filter(alive).length < builderTarget) {
     const budget = available;
     return { role: 'builder', body: bodyBuilder(budget), memory: {},
       reason: 'Construction workload has ' + siteCount + ' site(s); builder coverage is below target' };
