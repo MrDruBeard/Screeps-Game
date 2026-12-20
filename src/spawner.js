@@ -79,7 +79,6 @@ function builderCount(siteCount, sourceInfrastructureIncomplete) {
   return siteCount >= 5 ? 3 : 2;
 }
 function workloadBuilderCount(sites, room) {
-  if (room.fortSite && sites.length === 1) return 1;
   const baseline = builderCount(sites.length, false);
   if (!baseline || !room.memory.economicPolicy ||
       room.memory.economicPolicy.state !== 'surplus' ||
@@ -87,7 +86,7 @@ function workloadBuilderCount(sites, room) {
       !room.controller || room.controller.ticksToDowngrade < 3000) return baseline;
   const remaining = sites.reduce((sum, site) => sum +
     Math.max(0, (site.progressTotal || 0) - (site.progress || 0)), 0);
-  return Math.max(baseline, Math.min(3, Math.ceil(remaining / 5000)));
+  return Math.max(baseline, Math.min(6, Math.ceil(remaining / 1000)));
 }
 function upgraderCount(sourceCount) { return Math.max(1, Math.min(2, sourceCount)); }
 
@@ -133,10 +132,8 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
     .reduce((sum, h) => sum + h.body.filter(p => p.type === CARRY).length, 0);
   if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(available), memory: {},
     reason: 'Active hauler CARRY capacity ' + haveCarry + ' is below distance-based need ' + needCarry };
-  if (creepsOf(room, 'builder').filter(alive).length < (typeof room.find === 'function' ? workloadBuilderCount(room.find(FIND_CONSTRUCTION_SITES), room) : builderCount(siteCount))) {
-    const budget = room.fortSite && siteCount === 1 ?
-      Math.min(400, available - Math.ceil(room.energyCapacityAvailable * 0.35)) : available;
-    if (room.fortSite && budget < UNIT_COST) return null;
+  if (creepsOf(room, 'repairer').filter(alive).length >= 2 && creepsOf(room, 'builder').filter(alive).length < (typeof room.find === 'function' ? workloadBuilderCount(room.find(FIND_CONSTRUCTION_SITES), room) : builderCount(siteCount))) {
+    const budget = available;
     return { role: 'builder', body: bodyBuilder(budget), memory: {},
       reason: 'Construction workload has ' + siteCount + ' site(s); builder coverage is below target' };
   }
@@ -316,10 +313,10 @@ module.exports = {
         reason: 'Essential role targets are met; maintain one low-cost ranged reserve defender' });
     } else if (containered && room.energyAvailable >= UNIT_COST &&
         room.controller && room.controller.ticksToDowngrade >= 3000 &&
-        creepsOf(room, 'repairer').filter(alive).length < (repairer.candidates(room).length >= 8 ? 2 : 1)) {
+        creepsOf(room, 'repairer').filter(alive).length < 2) {
       const budget=Math.min(600,availableRepairBudget(room));
       if(budget>=UNIT_COST) trySpawn(room,spawn,{role:'repairer',body:bodyGeneralist(budget),memory:{},
-        reason:'Maintain dedicated repair coverage with additional staffing for maintenance backlog'});
+        reason:'Maintain two permanent repairers'});
     } else {
       const mission = expedition && containered && expedition.plan(room);
       if (mission) {
