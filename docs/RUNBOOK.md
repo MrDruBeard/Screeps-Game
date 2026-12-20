@@ -11,6 +11,8 @@
 
 ## Validate, merge and hand off
 
+On the owner's lab computer run the local environment check and a relevant isolated Steam scenario for gameplay changes before deployment. Use the project-local screeps-lab guide. Compare the same fixture and duration on both revisions. Check gameplay outcomes separately from runtime success. Reconstructed Memory, timing and adjacent terrain limit fidelity. Never use production credentials, the installed save or the live server for a simulation. Documentation-only changes need no game simulation.
+
 1. Run `npm install` and `npm run validate` (Node 20). Open a PR. Check required workflows in batches; use native wait if available, otherwise back off 30/60/120 seconds (cap 120). Do independent work between checks. Inspect failed job logs, fix on the branch and repeat on the new head. Merge only the validated SHA with required approvals and merge authorization.
 2. Apply the same batched backoff to main validation and triggered deployments; record pending runs if session ends. Inspect job steps. Check [Pages](../.github/workflows/dashboard-pages.yml) and [bot upload](../.github/workflows/deploy.yml) independently. Verify the [published site](https://mrdrubeard.github.io/Screeps-Game/) for Pages changes. For bot changes verify shard3 upload, 10 game ticks and an encrypted snapshot with advancing frame ticks. Repair failures safely via a new PR.
 3. Follow the single checkpoint procedure in [AGENTS](../AGENTS.md). Documentation-only changes must not touch src/*.js or manually dispatch upload.

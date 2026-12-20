@@ -57,7 +57,7 @@ On #167, neither utils nor role.builder selected container-maintenance. Declarin
 
 ## Selective delegation
 
-Use GPT-6.3 Low only for all development, orchestration, delegation and review. Never switch models or escalate reasoning unless the owner explicitly changes this standing instruction. Use direct tools for simple checks.
+Work directly unless the owner explicitly requests delegation. Follow the model and effort requirements in AGENTS.md. The guidance below applies only to authorized delegation.
 
 Give one worker the revision, scope, files it owns, constraints and acceptance checks. Request a short result with evidence and limitations. Review the diff and verify consequential claims. Avoid repeating discovery. Report meaningful checkpoints. Ask the owner about uncertain trade-offs using grouped multiple-choice options with a recommendation and safe default. Keep mandatory approvals and full validation.
 
