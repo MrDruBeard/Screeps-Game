@@ -1,7 +1,7 @@
 # Current checkpoint
 
-Next: complete PR #233 defensive objective integration, shared surplus budget, HP overlays and regression tests; validate exact head, merge and verify live telemetry.
+Next: validate the new head of [#233](https://github.com/MrDruBeard/Screeps-Game/pull/233) on feature/adaptive-defense-hp, merge only that validated SHA, then verify main, upload, advancing runtime and encrypted backup. Measure repair costs, objective retention and builder mobility before tuning.
 
-2026-12-20 UTC | Verified baseline cdd9305a71b4e7f651e560658b86593ecabe66ed (#228). Main at 8219f6320c239d68cbc16d445476305c0123ce3b (#232). Draft PR #233 feature/adaptive-defense-hp: c0c6946 validation 50597941384 passed 385/386 tests; main-loop fixture omitted visualSettings. Fixture corrected; new CI pending. Native console preferences default full; Command Centre controls deferred. Defensive gameplay integration and shared budget remain incomplete. No deployment of #233. Prior verified archive 94cae87 tick 84980331, zero consecutive failures. No pending owner approvals for scoped feature.
+2026-12-20 UTC | Main 8219f63 (#232). Prior head 1b0e7e7 failed CI 50600487167. Local corrective revision passed npm run validate (393 tests, Node 24). No #233 deployment verified yet. Pre-deploy shard3 heartbeat 07:33:14 UTC tick 84981271 complete, zero consecutive failures and telemetry errors. Last recorded encrypted archive baseline 94cae87. No pending gameplay approvals for this scope.
 
-Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized. Safe Mode simulation only; no remote operations, claims, unrelated destruction or spending. Preserve Memory and combat reserves. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue. See docs/DECISIONS.md for approvals.
+Routine development and validated uploads authorized. Preserve Memory, economy and combat reserves. Safe Mode simulation only. No remote activation, claims, unrelated destruction or spending. Follow AGENTS.md and docs/DECISIONS.md.

@@ -7,6 +7,7 @@ function valid(x,y) { return Number.isInteger(x) && Number.isInteger(y) && x>=0 
 function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
   if(settings.mode==='off')return 0;
   const alpha=settings.opacity;
+  if(!alpha)return 0;
   const overlay=(name,base)=>settings.overlays[name]===false?0:alpha*base*(typeof settings.overlays[name]==='number'?settings.overlays[name]:1);
   if (!Visual || !game.cpu || typeof game.cpu.getUsed !== 'function') return null;
   const cpu=game.cpu, start=cpu.getUsed();
@@ -23,22 +24,22 @@ function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
     const v=visuals.get(c.room.name), color=colors[m.role] || '#aaaaaa';
     const a=m.__dashboardAction;
     const fresh=a && a.tick===game.time;
-    v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.05,opacity:overlay('workers',1)});
+    if(overlay('workers',1))v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.05,opacity:overlay('workers',1)});
     if (fresh && settings.mode!=='simple' && overlay('objectives',1)>0) {
       const symbol=symbols[a.action] || '?';
-      v.text(symbol,p.x,p.y+0.18,{font:0.4,color});
+      v.text(symbol,p.x+0.32,p.y-0.23,{font:0.32,color,opacity:overlay('objectives',1)});
       // Only resolve a target in the same room; unknown coordinates are not guessed.
       const target=a.targetId && typeof game.getObjectById==='function' && game.getObjectById(a.targetId);
       const q=target && target.pos;
       if (q && q.roomName===p.roomName && valid(q.x,q.y)) {
         const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
-        if (d>0.5) {
+        if (d>0.5 && overlay('arrows',1)) {
           const ux=dx/d,uy=dy/d,ex=q.x-ux*0.25,ey=q.y-uy*0.25;
           v.line(p.x,p.y,ex,ey,{color,opacity:overlay('arrows',0.36),lineStyle:'dashed'});
           v.line(ex,ey,ex-ux*0.3-uy*0.15,ey-uy*0.3+ux*0.15,{color,opacity:overlay('arrows',0.36)});
           v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color,opacity:overlay('arrows',0.36)});
         }
-        v.circle(q.x,q.y,{radius:0.3,fill:'transparent',stroke:color});
+        v.circle(q.x,q.y,{radius:0.3,fill:'transparent',stroke:color,opacity:overlay('objectives',1)});
         // Highlight selected construction objectives, not hypothetical priorities.
         if (detailed && (a.action==='build' || (a.action==='travel' && a.detail==='build')) &&
             Number.isFinite(target.progressTotal) && target.progressTotal>0) {
@@ -46,13 +47,13 @@ function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
           if (!labels.has(key)) {
             labels.add(key);
             const progress=Math.max(0,Math.min(100,Math.floor(100*target.progress/target.progressTotal)));
-            if (Number.isFinite(progress)) v.text('BUILD '+progress+'%',q.x,q.y-0.55,{font:0.4,color:'#ff985b',backgroundColor:'#101827'});
+            if (Number.isFinite(progress)) v.text('BUILD '+progress+'%',q.x,q.y-0.55,{font:0.4,color:'#ff985b',backgroundColor:'#101827',opacity:overlay('objectives',1)});
           }
         }
       }
       // Native moveTo cache is optional and undocumented; fail closed on unknown formats.
       const move=m._move;
-      if (detailed && a.action==='travel' && q && q.roomName===p.roomName &&
+      if (detailed && overlay('paths',1) && a.action==='travel' && q && q.roomName===p.roomName &&
           move && move.room===p.roomName && move.dest && move.dest.room===p.roomName &&
           move.dest.x===q.x && move.dest.y===q.y && typeof move.path==='string' &&
           /^[0-9]{4}[1-8]{1,50}$/.test(move.path) &&
@@ -69,7 +70,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
       const key=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/2);
       if (detailed && !labels.has(key)) {
         labels.add(key);
-        v.text([a.action,a.detail || a.targetType].filter(Boolean).join(': ').slice(0,40),p.x,p.y-0.65,{font:0.4,color,backgroundColor:'#101827'});
+        v.text([a.action,a.detail || a.targetType].filter(Boolean).join(': ').slice(0,40),p.x,p.y-0.65,{font:0.4,color,backgroundColor:'#101827',opacity:overlay('objectives',1)});
       }
     }
     count++;
@@ -87,22 +88,28 @@ function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
       if (!p || !valid(p.x,p.y)) continue;
       const active=objective?.id===s.id;
       if (settings.mode==='simple'&&!active) continue;
-      const bands=require('defensivePolicy').repairBands(room.controller.level,'constrained',false,s.hitsMax);
-      const goal=active?objective.goal:bands.routine.stop;
-      const color=s.hits<bands.emergency.start?'#ff405e':s.hits<bands.routine.start?'#fcdc64':'#6aea99';
+      const bands=room.fortBands;
+      if(!bands)continue;
+      const goal=Math.min(s.hitsMax,active?objective.goal:bands.routine.stop);
+      const color=s.hits<Math.min(s.hitsMax,bands.emergency.start)?'#ff405e':s.hits<Math.min(s.hitsMax,bands.routine.start)?'#fcdc64':'#6aea99';
       const ratio=Math.max(0,Math.min(1,s.hits/Math.max(1,goal)));
       const opacity=overlay('defense',1);
       v.line(p.x-0.42,p.y+0.42,p.x-0.42+0.84*ratio,p.y+0.42,{color,width:0.08,opacity});
       if (active) {
         v.rect(p.x-0.46,p.y-0.46,0.92,0.92,{fill:'transparent',stroke:color,opacity});
-        if (settings.mode!=='simple') v.text(objective.tier+' '+Math.floor(s.hits/1000)+'k/'+Math.ceil(goal/1000)+'k',p.x,p.y-0.55,{font:0.35,color,opacity});
-      } else if (detailed) v.text(Math.floor(s.hits/1000)+'k',p.x,p.y-0.32,{font:0.3,color,opacity});
+        const worker=room.repairClaims?.get(s.id);
+        const label=room.towerRampartRepair===s.id ? 'tower' : worker;
+        const paused=objective.tier!=='emergency' && !ledger?.enabled;
+        if (settings.mode!=='simple' && cpu.getUsed()-start<budget)
+          v.text(objective.tier+' '+s.hits+'/'+goal+(paused?' paused':label?' '+label:''),
+            Math.max(4,Math.min(45,p.x)),p.y<2?p.y+0.9:p.y-0.55,{font:0.35,color,opacity});
+      } else if (detailed) v.text(String(s.hits),p.x,p.y-0.32,{font:0.3,color,opacity});
     }
     if (detailed && ledger && cpu.getUsed()-start<budget)
-      v.text('Defense E: '+Math.floor(ledger.balance||0)+' | spent: '+(ledger.spent||0),25,1,{font:0.5,color:'#fcdc64',opacity:overlay('defense',1)});
+      v.text('Defense E: '+Math.floor(ledger.balance||0)+' | spent: '+(ledger.spent||0),25,2,{font:0.5,color:'#fcdc64',opacity:overlay('defense',1)});
   }
   // Reuse sampled logistics and actual assignments, not a second planning pass.
-  if (detailed) for (const [roomName,v] of visuals) {
+  if (detailed && overlay('logistics',1)) for (const [roomName,v] of visuals) {
     if (cpu.getUsed()-start>=budget) break;
     const room=game.rooms && game.rooms[roomName];
     const samples=room && room.memory && room.memory.economy && room.memory.economy.samples;
@@ -112,7 +119,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
     for (const pile of (logistics.droppedPiles || []).slice(0,6)) {
       if (cpu.getUsed()-start>=budget) break;
       if (valid(pile.x,pile.y) && pile.amount>=100) {
-        v.text('E '+pile.amount,pile.x,pile.y+0.6,{font:0.4,color:'#fcdc64'});
+        v.text('E '+pile.amount,pile.x,pile.y+0.6,{font:0.4,color:'#fcdc64',opacity:overlay('logistics',1)});
       }
     }
     for (const stock of (sample.sourceStocks || []).slice(0,3)) {
@@ -122,9 +129,9 @@ function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
         const target=game.getObjectById(item.id);
         const q=target && target.pos;
         if (!q || q.roomName!==roomName || !valid(q.x,q.y)) continue;
-        v.rect(q.x-0.32,q.y-0.32,0.64,0.64,{fill:'transparent',stroke:'#fcdc64',opacity:0.7});
+        v.rect(q.x-0.32,q.y-0.32,0.64,0.64,{fill:'transparent',stroke:'#fcdc64',opacity:overlay('logistics',0.7)});
         if (item.capacity>0 && item.energy>=item.capacity*0.9)
-          v.text('FULL',q.x,q.y+0.7,{font:0.4,color:'#ff985b'});
+          v.text('FULL',q.x,q.y+0.7,{font:0.4,color:'#ff985b',opacity:overlay('logistics',1)});
       }
     }
   }

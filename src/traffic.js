@@ -722,12 +722,17 @@ const preview = {"tick":84978194,"walls":[301,302,352,402,452,502,552,602,652,70
 function drawPlans(room, settings={mode:'full',opacity:0.7,overlays:{}}) {
   if(settings.mode==='off'||settings.mode==='simple'||settings.overlays.plans===false)return;
   const alpha=settings.opacity*(typeof settings.overlays.plans==='number'?settings.overlays.plans:1);
-  if (!ownedRoom(room) || typeof RoomVisual === 'undefined') return;
+  if (!alpha || !ownedRoom(room) || typeof RoomVisual === 'undefined') return;
+  const cpu=Game.cpu;
+  const start=cpu?.getUsed?.()||0;
+  const expired=()=>cpu && (cpu.bucket<1000 || cpu.getUsed()>=Math.min(start+0.25,cpu.limit*0.8));
+  if(expired())return;
   const v = new RoomVisual(room.name);
   const colors = { road:'#bc91ff', constructedWall:'#ff985b', rampart:'#50e2ff',
     tower:'#ff74c9', extension:'#fcdc64', container:'#6aea99', spawn:'#78aaff' };
   const existing = new Map(room.find(FIND_STRUCTURES).map(s=>[s.structureType+(s.pos.y*50+s.pos.x),s]));
   const mark = (i,type) => {
+    if(expired())return;
     const s=existing.get(type+i);
     const damaged=s && s.hits < (type==='road' ? s.hitsMax*0.5 : Math.min(10000,s.hitsMax));
     const x=i%50, y=Math.floor(i/50), color=s && s.hitsMax ? (damaged?'#ff405e':'#56ed96') : colors[type] || '#ffffff';
@@ -738,7 +743,8 @@ function drawPlans(room, settings={mode:'full',opacity:0.7,overlays:{}}) {
     preview.walls.forEach(i=>mark(i,'constructedWall'));
     preview.roads.forEach(i=>mark(i,'road'));
     preview.gates.concat(preview.core).forEach(i=>mark(i,'rampart'));
-    preview.roads.filter(i=>room.lookForAt(LOOK_STRUCTURES,i%50,Math.floor(i/50)).some(s=>s.structureType==='constructedWall')).forEach(i=>v.circle(i%50,Math.floor(i/50),{radius:0.38,fill:'transparent',stroke:'#ff405e',strokeWidth:0.05,opacity:alpha}));
+    preview.roads.filter(i=>!expired()&&existing.has('constructedWall'+i)).forEach(i=>v.circle(i%50,Math.floor(i/50),{radius:0.38,fill:'transparent',stroke:'#ff405e',strokeWidth:0.05,opacity:alpha}));
+    if(expired())return;
     v.text('Plan '+preview.tick+' | + site | green built | red worn',25,1.3,{font:0.45,backgroundColor:'#101827',opacity:alpha});
   }
   const mem=room.memory || {};
@@ -749,6 +755,7 @@ function drawPlans(room, settings={mode:'full',opacity:0.7,overlays:{}}) {
   const core=mem.planner && mem.planner.core;
   if (Array.isArray(core)) core.slice(0,30).forEach(q=>mark(q.y*50+q.x,q.type));
   room.find(FIND_CONSTRUCTION_SITES).slice(0,100).forEach(site=>{
+    if(expired())return;
     const p=site.pos;
     mark(p.y*50+p.x,site.structureType);
     v.text('+',p.x,p.y+0.16,{font:0.35,color:'#ffffff',opacity:alpha});

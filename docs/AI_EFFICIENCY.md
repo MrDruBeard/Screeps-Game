@@ -59,7 +59,7 @@ On #167, neither utils nor role.builder selected container-maintenance. Declarin
 
 ## Selective delegation
 
-Always use 6.3 Low for orchestration and heavy tasks. Prefer 6.2 Astra Low (`gpt-6.2-astra`, low reasoning) for routine independent work and reviews when delegation is permitted and useful. Use direct tools for simple checks. If Astra is unavailable, keep the work with the orchestrator. Ask before switching to another model or higher effort. The user controls the parent model. Never assume a model switch, Plus Instant access or free usage.
+Use GPT-6.3 Low only for all development, orchestration, delegation and review. Never switch models or escalate reasoning unless the owner explicitly changes this standing instruction. Use direct tools for simple checks.
 
 Give one worker the revision, scope, files it owns, constraints and acceptance checks. Request a short result with evidence and limitations. Review the diff and verify consequential claims. Avoid repeating discovery. Report meaningful checkpoints. Ask the owner about uncertain trade-offs using grouped multiple-choice options with a recommendation and safe default. Keep mandatory approvals and full validation.
 

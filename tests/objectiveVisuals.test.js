@@ -57,12 +57,14 @@ test('defensive overlay shows active objective and ledger, respects opacity and 
  const f=fixture();
  const room=f.creep.room;
  room.controller.level=3;
+ room.fortBands=require('../src/defensivePolicy').repairBands(3,'surplus');
+ room.repairClaims=new Map([['wall','worker1']]);
  room.fortDefenses=[{id:'wall',hits:65000,hitsMax:1000000,pos:{x:20,y:20}}];
- room.memory={defensiveObjective:{id:'wall',tier:'routine',goal:100000},defensiveBudget:{balance:20,spent:10}};
+ room.memory={defensiveObjective:{id:'wall',tier:'routine',goal:100000},defensiveBudget:{enabled:true,balance:20,spent:10}};
  f.game.rooms={W1N1:room};
  const before=JSON.stringify(room.memory);
  draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:0.5}});
- assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='routine 65k/100k'&&c[4].opacity===0.25));
+ assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='routine 65000/100000 worker1'&&c[4].opacity===0.25));
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='Defense E: 20 | spent: 10'));
  assert.equal(JSON.stringify(room.memory),before);
  f.calls.length=0;

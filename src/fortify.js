@@ -40,7 +40,7 @@ function accessible(room,p,structures) {
     p.core.concat(p.walls).every(j=>queue.some(i=>range(i,j)<=3));
 }
 
-function run(room,p) {
+function run(room,p,policy=require('defensivePolicy')) {
   if (!room.controller.my || room.name!=='W19N23' || !Game.shard || Game.shard.name!=='shard3') return;
   const structures = room.find(FIND_STRUCTURES);
   const map = new Map(structures.map(s=>[s.structureType+index(s),s]));
@@ -66,14 +66,21 @@ function run(room,p) {
   const floor = rich || threat ? 10000 : 3000;
   const target = s=>Math.min(s.hitsMax, floor);
   const weak = defenses.filter(s=>s.hits<target(s)).sort((a,b)=>a.hits-b.hits);
-  const policy = require('defensivePolicy');
+  room.fortBands = policy.repairBands(room.controller.level, rich?'surplus':'constrained', threat);
   const state = rich ? 'surplus' : 'constrained';
   const objective = policy.selectObjective(defenses,room.memory.defensiveObjective,room.controller.level,state,threat,!missing.length);
   room.memory.defensiveObjective = objective;
   room.fortDefenses = defenses;
   room.fortRepair = objective ? defenses.find(s=>s.id===objective.id) || null : null;
-  const stock = room.memory.economicPolicy?.forecast?.accessible;
-  room.memory.defensiveBudget = policy.accrue(room.memory.defensiveBudget,Game.time,stock,rich&&!threat);
+  const economic = room.memory.economicPolicy;
+  const f = economic?.forecast;
+  const enabled = rich && !threat && !missing.length && f && !economic.candidate &&
+    Game.time-economic.lastEvaluationTick<=10 && !f.emergency && !f.reserve && !f.refillOverdue &&
+    !f.deliveryRisk && !f.miningRisk && f.rate>0 && f.accessible>=Math.max(1000,room.energyCapacityAvailable);
+  const stock = enabled ? policy.stock(room,structures) : null;
+  room.memory.defensiveBudget = policy.accrue(room.memory.defensiveBudget,Game.time,stock,enabled);
+  room.fortCost = creep=>policy.repairCost(creep,room.fortRepair);
+  room.repairClaims = new Map();
   room.fortCanSpend = cost=>policy.canSpend(room,cost);
   room.fortSpend = cost=>policy.spend(room,cost);
   if (threat || !rich || !missing.length || Game.time%5 || room.controller.level<3 ||

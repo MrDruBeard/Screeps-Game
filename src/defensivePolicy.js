@@ -20,17 +20,19 @@ function repairBands(level,state,threat=false,hitsMax=Infinity){
 function selectObjective(structures, previous, level, state, threat, complete=true){
  const eligible=structures.filter(s=>s.hits>0&&s.hits<s.hitsMax);
  const band=s=>repairBands(level,state,threat,s.hitsMax);
- const weakest=eligible.slice().sort((a,b)=>a.hits-b.hits||String(a.id).localeCompare(String(b.id)));
+ const weakest=eligible.slice().sort((a,b)=>a.hits-b.hits);
  const emergency=weakest.find(s=>s.hits<band(s).emergency.start);
  const current=previous&&eligible.find(s=>s.id===previous.id&&s.hits<previous.goal);
- if(emergency && (!current||previous.tier!=='emergency')) {
+ if(emergency && (!current || previous.tier!=='emergency' ||
+    current.hits>=band(current).emergency.start || (emergency.hits<1000 && current.hits>=1000))) {
   const suspended=current&&previous.tier!=='emergency'?previous:previous?.suspended;
   return {id:emergency.id,tier:'emergency',goal:band(emergency).emergency.stop,...(suspended?{suspended}: {})};
  }
- if(current)return previous;
+ if(current && !(previous.tier==='surplus' && weakest.some(s=>s.hits<band(s).routine.start)))return previous;
  const suspended=previous?.suspended;
  if(suspended&&eligible.some(s=>s.id===suspended.id&&s.hits<suspended.goal))return suspended;
  if(!complete||state!=='surplus'||threat)return null;
+ // Stable footprint order prefers core ramparts for equally weak segments.
  const routine=weakest.find(s=>s.hits<band(s).routine.start);
  if(routine)return {id:routine.id,tier:'routine',goal:band(routine).routine.stop};
  const s=weakest[0];
@@ -51,6 +53,19 @@ function canSpend(room,cost){
 }
 function spend(room,cost){
  const o=room.memory.defensiveObjective,b=room.memory.defensiveBudget;
- if(o&&o.tier!=='emergency'&&b){b.balance=Math.max(0,b.balance-cost);b.spent+=cost;}
+ if(!o || !b)return;
+ if(o.tier!=='emergency')b.balance=Math.max(0,b.balance-cost);
+ b.spent+=cost;
 }
-module.exports={accrue,canSpend,spend,objectives,surplusBudget,repairBands,selectObjective,SURPLUS_SHARE};
+// Count each local unit once regardless of haul distance or internal transfers.
+function stock(room,structures){
+ const sum=items=>items.reduce((n,item)=>n+(item.store?.[RESOURCE_ENERGY]||0),0);
+ return sum(structures.filter(s=>s.my||s.structureType==='container'))+
+   sum(room.find(FIND_MY_CREEPS))+
+   room.find(FIND_DROPPED_RESOURCES).reduce((n,d)=>n+(d.resourceType===RESOURCE_ENERGY?d.amount:0),0);
+}
+function repairCost(creep,target){
+ return Math.min(creep.getActiveBodyparts(WORK),creep.store[RESOURCE_ENERGY]||0,
+   Math.ceil((target.hitsMax-target.hits)/REPAIR_POWER));
+}
+module.exports={stock,repairCost,accrue,canSpend,spend,objectives,surplusBudget,repairBands,selectObjective,SURPLUS_SHARE};

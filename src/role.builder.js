@@ -46,6 +46,7 @@ function chooseSite(creep, sites) {
 }
 
 function maintain(creep, target, working) {
+  creep.room.repairClaims?.set(target.id,creep.name);
   if (target !== creep.room.fortRepair) creep.memory.repairContainer = target.id;
   if (!working) {
     if (collection.collect(creep)) return;
@@ -60,10 +61,10 @@ function maintain(creep, target, working) {
     return;
   }
   const defensive = target === creep.room.fortRepair && typeof creep.room.fortCanSpend === 'function';
-  const cost = defensive ? Math.min(creep.getActiveBodyparts(WORK), creep.store[RESOURCE_ENERGY] || 0) : 0;
+  const cost = defensive ? creep.room.fortCost(creep) : 0;
   if (defensive && (!cost || !creep.room.fortCanSpend(cost))) return;
   const result = creep.repair(target);
-  if (result === OK && defensive) creep.room.fortSpend(cost);
+  if (defensive && result === OK) creep.room.fortSpend(cost);
   activity.recordResult(creep, 'repair', target, result, 'creep_to_target');
   if (result === ERR_NOT_IN_RANGE) {
     activity.travel(creep, target, 'repair');
@@ -88,14 +89,14 @@ module.exports = {
     const repair = creep.room.fortRepair;
     const managed = typeof creep.room.fortCanSpend === 'function';
     const fragile = repair && (managed ? creep.room.memory.defensiveObjective?.tier === 'emergency' : repair.hits < 7500);
-    const affordable = !managed || (repair && creep.room.fortCanSpend(Math.max(1, Math.min(creep.getActiveBodyparts(WORK), creep.store[RESOURCE_ENERGY] || 0))));
-    if (!constructionOnly && target && (urgent || (!covered && !sites.length && !fragile))) {
+    const affordable = !managed || (repair && creep.room.fortCanSpend(Math.max(1, creep.room.fortCost(creep))));
+    if (!constructionOnly && target && !creep.room.repairClaims?.has(target.id) && (urgent || (!covered && !sites.length && !fragile))) {
       maintain(creep, target, working);
       return;
     }
     const towerAssigned = repair && creep.room.towerRampartRepair === repair.id;
     const nearby = repair && working && creep.pos.getRangeTo && creep.pos.getRangeTo(repair) <= 3;
-    if (!constructionOnly && repair && affordable && (covered ? fragile && !towerAssigned : (repair.structureType !== 'rampart' ? !sites.length || fragile : !towerAssigned && (fragile || nearby)))) {
+    if (!constructionOnly && repair && affordable && !towerAssigned && !creep.room.repairClaims?.has(repair.id) && (covered ? fragile && !towerAssigned : (repair.structureType !== 'rampart' ? !sites.length || fragile : !towerAssigned && (fragile || nearby)))) {
       maintain(creep, repair, working);
       return;
     }

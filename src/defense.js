@@ -66,19 +66,24 @@ function run(room) {
         wornRoad(room, repairer, structures);
       if (target) {
         repaired = repairer.repair(target) === OK;
+        if (repaired) room.repairClaims?.set(target.id,repairer.id);
         if (repaired && managed && target === objective) {
           room.fortSpend(TOWER_ENERGY_COST);
           room.towerRampartRepair = target.id;
         }
       }
     }
-    if (!managed && !repaired && !threats.length && !patient && room.name === 'W19N23' &&
+    if ((!managed || (affordable && objective.structureType==='rampart')) && !repaired && !threats.length && !patient && room.name === 'W19N23' &&
         room.memory && room.memory.economicPolicy && room.memory.economicPolicy.state === 'surplus' &&
         room.energyAvailable === room.energyCapacityAvailable) {
       const tower = towers.find(t => t.store[RESOURCE_ENERGY] - TOWER_ENERGY_COST >= t.store.getCapacity(RESOURCE_ENERGY)*0.5);
       if (tower) {
-        const target = rampartTarget(room.find(FIND_STRUCTURES));
-        if (target && tower.repair(target) === OK) room.towerRampartRepair = target.id;
+        const target = managed ? objective : rampartTarget(room.find(FIND_STRUCTURES));
+        if (target && tower.repair(target) === OK) {
+          room.towerRampartRepair = target.id;
+          room.repairClaims?.set(target.id,tower.id);
+          if (managed) room.fortSpend(TOWER_ENERGY_COST);
+        }
       }
     }
     for (const tower of towers) {
