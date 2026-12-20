@@ -355,3 +355,5 @@ First ten ticks after upload (bce2613, 84982046–84982055). The builder remaine
 ### W19N23 infrastructure
 - [x] Implement distributed tower placement, next-tier road reservations, storage-first parallel construction, private shields and tiered map previews.
 - [ ] Verify the first RCL4 storage and extension sites after controller unlock. Check actual refill travel, access and shield costs before tuning.
+- [x] Verify #239 live RCL3 reservations at tick 84982647 (archive 0e1d445). All eleven footprints match the tested RCL4 plan. Later levels remain advisory.
+- [ ] Confirm private extension shield construction and emergency maintenance across later surplus reviews. No active site appeared in the initial ten-tick check.
