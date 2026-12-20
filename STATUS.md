@@ -4,7 +4,7 @@ Next: verify the first private alert check against available backup history.
 Keep direct live access inactive pending separate approval. Native ChatGPT
 tool discovery unavailable. Retain GitHub fallback. No commands that write.
 
-2026-12-20 00:30 UTC · feature/read-only-operations · baseline main cdc329d.
+2026-12-20 00:30 UTC · feature/read-only-operations · evidence baseline main cdc329d7b810de0c6c5138936083bb99b97c95be.
 #188 merged. Main validation 50559445007 and Pages 50559444921 passed.
 #160 and #184 superseded. #181–183, #185 and #186 consolidated and closed.
 All 14 code/test/config files matched. No new Worker deployment or bot upload.
