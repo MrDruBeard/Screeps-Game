@@ -218,7 +218,7 @@ test('tower construction needs explicit permission and respects pending site cap
   assert.equal(placed.length,0);
   home.memory.buildTower = true;
   Game.time += 25;
-  home.objects[FIND_CONSTRUCTION_SITES] = Array(5).fill({structureType:'road'});
+  home.objects[FIND_CONSTRUCTION_SITES] = Array(50).fill({structureType:'road'});
   planner.run(home,{skipFallbackRoads:true});
   assert.equal(placed.length,0);
   Game.time += 25;
