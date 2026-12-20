@@ -113,3 +113,6 @@ Owner selected C/C/C excluding heatmaps/B/B: objective arrows, destination highl
 
 ## Energy collection efficiency — 2026-12-20
 Owner approved C/B/B: compare obtainable energy per estimated travel tick, account for competing collection reservations, apply to builders, upgraders and haulers. Preserve hauler source-container restrictions and delivery priorities. Travel claims renew with progress and expire after five ticks without progress; no persistent Memory added. Range is an estimate; verify actual collection and CPU after deployment.
+
+## 2026-12-20 — Hybrid maintenance and repairer
+Owner C/A/C/C: hybrid rampart maintenance, 50% tower reserve for ramparts, 20k start/50k target, opportunistic and emergency builders. Other repair reserves unchanged. Owner C/B/B/C/B: adaptive repairer spawning, construction fallback, adaptive WORK/CARRY/MOVE, urgency/decay/economic priority, efficiency-based tower coordination. Implement repairer separately after hybrid validation and deployment.
