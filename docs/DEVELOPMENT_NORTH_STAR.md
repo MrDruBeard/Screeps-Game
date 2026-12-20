@@ -346,3 +346,5 @@ W19N23 baseline (0db9d7a, ticks 84981686–84981986). The builder stayed idle in
 First ten ticks after upload (bce2613, 84982046–84982055). The builder remained idle. Neither repairer switched directly between nonempty targets or recorded a defensive repair. All 42 defensive segments were ready, minimum 10,101 HP. Compare longer windows before drawing conclusions. The archive lacks the shared ledger and suspended objective, so frame data alone cannot verify their persistence.
 
 - [ ] Measure income, expenditure, delivery efficiency, waste and productive investment.
+
+2026-12-20 08:35 UTC | Archive f38f510. Across ticks 84982046–84982203 the builder was idle in 158/158 frames. One repairer recorded 17 defensive actions on one target, with 48 energy of cargo decrease over 16 observable following frames. This excludes tower spending. Minimum HP remained 10,101 with 42 segments ready. Latest economy sample had full source containers and 7,114 dropped energy. The rolling hauler report classified 203/606 observations as no delivery target. Check delivery demand and idle reasons before changing roles.
