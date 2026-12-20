@@ -4,9 +4,15 @@ const CONFIRMATIONS_TO_SWITCH = 2;
 const EMERGENCY = 'emergency recovery';
 const SETUP = 'setup/transition';
 
-function classify(stats) {
+function classify(stats, forecast) {
+  if (forecast && forecast.emergency) return {state: EMERGENCY, reasons: ['Essential delivery is unavailable or no spawn exists']};
   if (!stats || !stats.sourceCount) return { state: SETUP, reasons: ['No usable economic sample or room sources yet'] };
   if (!stats.sourceContainerCapacity) return { state: SETUP, reasons: ['Source-container infrastructure is not established'] };
+  if (forecast) {
+    if (forecast.deliveryRisk || forecast.miningRisk || forecast.refillOverdue) return {state:'constrained', reasons:[forecast.deliveryRisk?'Delivery replacement risk':forecast.miningRisk?'Mining replacement risk':'Refill slower than expected']};
+    if (forecast.accessible >= Math.max(1000,stats.spawnEnergyCapacity || 0) && forecast.rate > 0) return {state:'surplus', reasons:['Healthy workforce, measured refill capacity and accessible energy']};
+    return {state:'balanced growth', reasons:['Essential workforce is covered; temporary spawn expenditure is not a shortage']};
+  }
   const reasons = [];
   const spawnCapacity = Math.max(1, stats.spawnEnergyCapacity || 0);
   const spawnRatio = (stats.spawnEnergyAvailable || 0) / spawnCapacity;
@@ -47,23 +53,25 @@ function run(room, economy) {
   const memory = room.memory.economicPolicy || (room.memory.economicPolicy = {});
   const economyMemory = room.memory.economy;
   const sampleTick = economyMemory && economyMemory.lastSampleTick;
-  if (sampleTick === undefined || memory.lastEvaluationTick === sampleTick ||
-      Game.time - sampleTick > EVALUATION_INTERVAL) return;
-  const result = classify(economy.getSummary(room));
+  if (sampleTick === undefined || (memory.lastEvaluationTick !== undefined &&
+      Game.time - memory.lastEvaluationTick < EVALUATION_INTERVAL)) return;
+  const forecast = require('economicForecast').assess(room);
+  const result = classify(economy.getSummary(room), forecast);
+  memory.forecast = forecast;
   const previous = memory.state;
   const next = transition(previous, result, memory.candidate);
   memory.state = next.state;
   memory.candidate = next.candidate;
-  memory.lastEvaluationTick = sampleTick;
+  memory.lastEvaluationTick = Game.time;
   memory.reasons = result.reasons;
-  memory.lastChangedTick = next.changed ? sampleTick : memory.lastChangedTick;
+  memory.lastChangedTick = next.changed ? Game.time : memory.lastChangedTick;
   memory.version = 1;
   if (next.changed) diagnostics.record(room, 'policy', 'Economic state changed to ' + next.state + ': ' + result.reasons.join('; '));
 }
 function getSummary(room) {
   const memory = room.memory.economicPolicy;
   if (!memory || !memory.state) return null;
-  return { state: memory.state, reasons: memory.reasons || [],
+  return { state: memory.state, reasons: memory.reasons || [], forecast: memory.forecast || null,
     candidate: memory.candidate ? memory.candidate.state : null, lastChangedTick: memory.lastChangedTick };
 }
 module.exports = { run, classify, transition, getSummary, constants: { EVALUATION_INTERVAL, CONFIRMATIONS_TO_SWITCH } };

@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 function loadMain(stubs, game, memory) {
-  stubs = { defense: { run() { return []; }, retreat() { return false; } }, expedition: {}, ...stubs };
+  stubs = { defense: { run() { return []; }, retreat() { return false; } }, expedition: {}, 'role.repairer': { run() {} }, ...stubs };
   const filename = path.join(__dirname, '..', 'src', 'main.js');
   const source = fs.readFileSync(filename, 'utf8');
   const module = { exports: {} };

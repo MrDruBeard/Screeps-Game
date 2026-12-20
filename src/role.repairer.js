@@ -1,0 +1,34 @@
+const utils=require('utils');
+const collection=require('energyCollection');
+const activity=require('activity');
+const builder=require('role.builder');
+function candidates(room) {
+ return room.find(FIND_STRUCTURES).filter(s=>s.hits>0 && s.hitsMax>0 &&
+   ((s.structureType==='rampart' && s.my && s.hits<Math.min(20000,s.hitsMax)) ||
+    (s.structureType==='road' && s.hits<s.hitsMax*0.3) ||
+    (s.structureType==='container' && s.hits<s.hitsMax*0.35) ||
+    (s.structureType==='constructedWall' && room.fortRepair && room.fortRepair.id===s.id)));
+}
+function score(s,range) {
+ const ratio=s.hits/s.hitsMax;
+ const urgent=s.structureType==='rampart'?s.hits<7500:s.structureType==='container'?ratio<=0.1:ratio<=0.1;
+ return (urgent?100:0)+(s.structureType==='container'?30:s.structureType==='rampart'?20:10)-range;
+}
+function run(creep) {
+ if(creep.spawning)return;
+ const room=creep.room;
+ const targets=candidates(room).filter(s=>s.id!==room.towerRampartRepair);
+ const current=creep.memory.repairTarget && Game.getObjectById(creep.memory.repairTarget);
+ if(current && current.pos.roomName===room.name && current.id!==room.towerRampartRepair &&
+    current.hits<Math.min(current.hitsMax,current.structureType==='rampart'?50000:current.structureType==='constructedWall'?10000:current.hitsMax*0.8) &&
+    !targets.some(s=>s.id===current.id)) targets.push(current);
+ targets.sort((a,b)=>score(b,creep.pos.getRangeTo(b))-score(a,creep.pos.getRangeTo(a)));
+ const target=targets[0];
+ if(!target){delete creep.memory.repairTarget;return builder.run(creep,true);}
+ creep.memory.repairTarget=target.id;
+ if(!utils.updateWorking(creep)){if(!collection.collect(creep))utils.getEnergy(creep);return;}
+ const result=creep.repair(target);
+ activity.recordResult(creep,'repair',target,result,'creep_to_target');
+ if(result===ERR_NOT_IN_RANGE){activity.travel(creep,target,'repair');creep.moveTo(target,{range:3});}
+}
+module.exports={run,candidates,score};

@@ -1,5 +1,7 @@
 const utils = require('utils');
 const diagnostics = require('diagnostics');
+const repairer = require('role.repairer');
+const forecast = require('economicForecast');
 
 const UNIT_COST = 200; // WORK + CARRY + MOVE
 
@@ -160,6 +162,7 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   }
   return null;
 }
+function availableRepairBudget(room) { return room.energyAvailable-forecast.assess(room).reserve; }
 function bodyDefender(energy) {
   // Ranged units can engage without standing directly beside the hostile.
   const pairs = Math.min(4, Math.floor((energy - BODYPART_COST[TOUGH]) / 200));
@@ -295,6 +298,12 @@ module.exports = {
     }
     const plan = nextPlan(room, spawn, sources, containered, siteCount);
     if (plan) {
+      if (containered && ['builder','upgrader'].includes(plan.role) &&
+          room.controller && room.controller.ticksToDowngrade >= 3000 &&
+          bodyCost(plan.body) > room.energyAvailable - forecast.assess(room).reserve) {
+        recordSpawnDecision(room, 'replacement-reserve', 'Optional spawn deferred to protect essential workforce replacement energy.');
+        return;
+      }
       trySpawn(room, spawn, plan);
       return;
     }
@@ -305,15 +314,12 @@ module.exports = {
       const body = bodyDefender(room.energyAvailable);
       trySpawn(room, spawn, { role: 'defender', body, memory: {},
         reason: 'Essential role targets are met; maintain one low-cost ranged reserve defender' });
-    } else if (containered && !siteCount && room.energyAvailable === room.energyCapacityAvailable &&
-        room.energyAvailable - UNIT_COST >= room.energyCapacityAvailable * 0.35 &&
+    } else if (containered && room.energyAvailable >= UNIT_COST &&
         room.controller && room.controller.ticksToDowngrade >= 3000 &&
-        !creepsOf(room, 'builder').length &&
-        !creepsOf(room, 'miner').some(c => !c.spawning && c.ticksToLive <= 100) &&
-        (room.fortRepair || utils.maintenanceTarget(room))) {
-      // One small builder after the regular queue. Avoid a second dedicated role.
-      trySpawn(room, spawn, { role: 'builder', body: [WORK, CARRY, MOVE], memory: {},
-        reason: room.fortRepair ? 'Maintain approved defenses' : 'A source or controller container is at or below 20% health' });
+        creepsOf(room, 'repairer').filter(alive).length < (repairer.candidates(room).length >= 8 ? 2 : 1)) {
+      const budget=Math.min(600,availableRepairBudget(room));
+      if(budget>=UNIT_COST) trySpawn(room,spawn,{role:'repairer',body:bodyGeneralist(budget),memory:{},
+        reason:'Maintain dedicated repair coverage with additional staffing for maintenance backlog'});
     } else {
       const mission = expedition && containered && expedition.plan(room);
       if (mission) {

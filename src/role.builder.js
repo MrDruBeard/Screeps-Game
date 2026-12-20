@@ -38,24 +38,25 @@ function maintain(creep, target, working) {
 
 module.exports = {
   prioritySites,
-  run(creep) {
+  run(creep, constructionOnly = false) {
     if (creep.spawning) return;
     const working = utils.updateWorking(creep);
     const sites = creep.room.find(FIND_CONSTRUCTION_SITES);
+    if (constructionOnly && !sites.length) return;
     const buildingContainer = sites.some(s => s.structureType === STRUCTURE_CONTAINER);
     const target = !buildingContainer && creep.memory &&
       utils.maintenanceTarget(creep.room, creep.memory.repairContainer);
+    const covered = typeof Game !== 'undefined' && Object.values(Game.creeps || {}).some(c => c.memory && c.memory.role === 'repairer' && c.memory.home === creep.room.name && !c.spawning && c.ticksToLive > 0);
     const urgent = target && target.hits / target.hitsMax <= 0.10;
     const repair = creep.room.fortRepair;
     const fragile = repair && repair.hits < 7500;
-    if (target && (urgent || (!sites.length && !fragile))) {
+    if (!constructionOnly && target && (urgent || (!covered && !sites.length && !fragile))) {
       maintain(creep, target, working);
       return;
     }
     const towerAssigned = repair && creep.room.towerRampartRepair === repair.id;
     const nearby = repair && working && creep.pos.getRangeTo && creep.pos.getRangeTo(repair) <= 3;
-    if (repair && (repair.structureType !== 'rampart' ? !sites.length || fragile :
-        (!towerAssigned && (fragile || nearby)))) {
+    if (!constructionOnly && repair && (covered ? fragile && !towerAssigned : (repair.structureType !== 'rampart' ? !sites.length || fragile : !towerAssigned && (fragile || nearby)))) {
       maintain(creep, repair, working);
       return;
     }
