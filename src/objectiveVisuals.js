@@ -61,6 +61,33 @@ function draw(game, Visual) {
     }
     count++;
   }
+  // Reuse sampled logistics and actual assignments, not a second planning pass.
+  if (detailed) for (const [roomName,v] of visuals) {
+    if (cpu.getUsed()-start>=budget) break;
+    const room=game.rooms && game.rooms[roomName];
+    const samples=room && room.memory && room.memory.economy && room.memory.economy.samples;
+    const sample=Array.isArray(samples) && samples[samples.length-1];
+    if (!sample || game.time-sample.tick>100) continue;
+    const logistics=sample.logistics || {};
+    for (const pile of (logistics.droppedPiles || []).slice(0,6)) {
+      if (cpu.getUsed()-start>=budget) break;
+      if (valid(pile.x,pile.y) && pile.amount>=100) {
+        v.text('E '+pile.amount,pile.x,pile.y+0.6,{font:0.4,color:'#fcdc64'});
+      }
+    }
+    for (const stock of (sample.sourceStocks || []).slice(0,3)) {
+      if (cpu.getUsed()-start>=budget) break;
+      for (const item of (stock.containers || []).slice(0,3)) {
+        if (cpu.getUsed()-start>=budget) break;
+        const target=game.getObjectById(item.id);
+        const q=target && target.pos;
+        if (!q || q.roomName!==roomName || !valid(q.x,q.y)) continue;
+        v.rect(q.x-0.32,q.y-0.32,0.64,0.64,{fill:'transparent',stroke:'#fcdc64',opacity:0.7});
+        if (item.capacity>0 && item.energy>=item.capacity*0.9)
+          v.text('FULL',q.x,q.y+0.7,{font:0.4,color:'#ff985b'});
+      }
+    }
+  }
   return cpu.getUsed()-start;
 }
 module.exports={draw};
