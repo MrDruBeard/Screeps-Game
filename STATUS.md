@@ -13,4 +13,5 @@ No credentialed probe or gameplay upload. Check CI and Pages on the PR.
 Public starter #186 at 8eaed9c passed CI 50557504311. Its deployed /check
 returned 5/5 at tick 84974438. Native tool discovery still unavailable.
 Private #185 remains separate. Gameplay changes and uploads deferred.
-Keep the deployed bot and scheduled backups running. Screeps-Game is authoritative.
+
+Screeps-Game is the sole active repository. Gameplay development resumed by explicit owner request. Live activation and uploads remain approval-gated. The deployed bot and scheduled backups should continue.
