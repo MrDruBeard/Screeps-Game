@@ -14,6 +14,17 @@ function score(s,range) {
  const urgent=s.structureType==='rampart'?s.hits<7500:s.structureType==='container'?ratio<=0.1:ratio<=0.1;
  return (urgent?100:0)+(s.structureType==='container'?30:s.structureType==='rampart'?20:10)-range;
 }
+// Tick-local claims prevent duplicate repair assignments without persistent Memory.
+let claimTick=-1;
+const claims=new Set();
+function chooseTarget(targets, creep) {
+ if(claimTick!==Game.time){claims.clear();claimTick=Game.time;}
+ const available=targets.filter(s=>!claims.has(s.id));
+ available.sort((a,b)=>score(b,creep.pos.getRangeTo(b))-score(a,creep.pos.getRangeTo(a)));
+ const target=available[0];
+ if(target)claims.add(target.id);
+ return target;
+}
 function run(creep) {
  if(creep.spawning)return;
  const room=creep.room;
@@ -22,8 +33,7 @@ function run(creep) {
  if(current && current.pos.roomName===room.name && current.id!==room.towerRampartRepair &&
     current.hits<Math.min(current.hitsMax,current.structureType==='rampart'?50000:current.structureType==='constructedWall'?10000:current.hitsMax*0.8) &&
     !targets.some(s=>s.id===current.id)) targets.push(current);
- targets.sort((a,b)=>score(b,creep.pos.getRangeTo(b))-score(a,creep.pos.getRangeTo(a)));
- const target=targets[0];
+ const target=chooseTarget(targets,creep);
  if(!target){delete creep.memory.repairTarget;return builder.run(creep,true);}
  creep.memory.repairTarget=target.id;
  if(!utils.updateWorking(creep)){if(!collection.collect(creep))utils.getEnergy(creep);return;}
@@ -31,4 +41,4 @@ function run(creep) {
  activity.recordResult(creep,'repair',target,result,'creep_to_target');
  if(result===ERR_NOT_IN_RANGE){activity.travel(creep,target,'repair');creep.moveTo(target,{range:3});}
 }
-module.exports={run,candidates,score};
+module.exports={run,candidates,score,chooseTarget};
