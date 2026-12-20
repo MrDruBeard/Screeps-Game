@@ -12,7 +12,11 @@ test('Command Centre opens directly on one island canvas and no legacy model loa
  assert.doesNotMatch(html,/GLTFLoader|world3d-legend|iso-scene-card|\.glb\b|<svg[^>]+room-map/);
  for(const word of ['Welcome to SquishyAJ','Command Centre','id="latest"','id="roadCount"','Colony insights','North Star','./north-star.md'])assert.ok(html.includes(word),word);
  assert.doesNotMatch(html,/setVisitor|modeSwitch|class="visitor"|id="tourBar"/);
- assert.equal((html.match(/role="tab"/g)||[]).length,3)
+ assert.equal((html.match(/role="tab"/g)||[]).length,4);
+ assert.match(html,/aria-controls="perimeter">Perimeter Planning/);
+ assert.match(html,/id="perimeter" role="tabpanel" hidden/);
+ assert.match(script,/if\(id===\x27perimeter\x27\)window\.loadPerimeter\(\)/);
+ assert.match(script,/%tabs\.length/);
 });
 test('the two exclusive map overlays are instanced below moving workers',()=>{
  assert.match(script,/m.visible=i===mode-1/);
