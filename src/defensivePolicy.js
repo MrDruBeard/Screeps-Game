@@ -24,7 +24,7 @@ function selectObjective(structures, previous, level, state, threat, complete=tr
  const emergency=weakest.find(s=>s.hits<band(s).emergency.start);
  const current=previous&&eligible.find(s=>s.id===previous.id&&s.hits<previous.goal);
  if(emergency && (!current||previous.tier!=='emergency'))return {id:emergency.id,tier:'emergency',goal:band(emergency).emergency.stop};
- if(current && (previous.tier==='emergency'||(state==='surplus'&&!threat&&complete)))return previous;
+ if(current)return previous;
  if(!complete||state!=='surplus'||threat)return null;
  const routine=weakest.find(s=>s.hits<band(s).routine.start);
  if(routine)return {id:routine.id,tier:'routine',goal:band(routine).routine.stop};
@@ -42,7 +42,7 @@ function accrue(previous,tick,stock,enabled){
 }
 function canSpend(room,cost){
  const o=room.memory.defensiveObjective,b=room.memory.defensiveBudget;
- return !!o&&(o.tier==='emergency'||(b&&b.enabled&&b.balance>=cost));
+ return Number.isFinite(cost)&&cost>0&&!!o&&(o.tier==='emergency'||(b&&b.enabled&&b.balance>=cost));
 }
 function spend(room,cost){
  const o=room.memory.defensiveObjective,b=room.memory.defensiveBudget;
