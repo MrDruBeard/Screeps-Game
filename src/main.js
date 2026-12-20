@@ -50,6 +50,7 @@ module.exports.loop = function () {
     traffic.run();
 
     const hazards = {};
+    const recoveryWorkers = new Set();
     for (const roomName in Game.rooms) {
       const room = Game.rooms[roomName];
       if (room.controller && room.controller.my) {
@@ -77,6 +78,10 @@ module.exports.loop = function () {
         economy.run(room);
         economicPolicy.run(room, economy);
         spawner.run(room, expedition);
+        if (room.energyAvailable < 200 && room.controller.ticksToDowngrade >= 3000 && !hazards[roomName]?.length) {
+          const worker = require('economicRecovery').select(room, Game.creeps);
+          if (worker) recoveryWorkers.add(worker.name);
+        }
       }
     }
 
@@ -84,6 +89,7 @@ module.exports.loop = function () {
     for (const name in Game.creeps) {
       const creep = Game.creeps[name];
       if (creep.room && defense.retreat(creep, hazards[creep.room.name])) continue;
+      if (recoveryWorkers.has(name)) { require('economicRecovery').run(creep); continue; }
       const role = roles[creep.memory.role];
       if (role) role.run(creep);
     }
