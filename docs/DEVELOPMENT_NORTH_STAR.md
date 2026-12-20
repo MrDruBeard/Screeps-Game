@@ -63,7 +63,7 @@ Start with [AGENTS.md](../AGENTS.md) and the [current checkpoint](../STATUS.md).
 
 ## Milestone 2 — Demand-driven economy and spawning
 
-Canonical target: [Workforce architecture](WORKFORCE_ARCHITECTURE.md). Owner approved centralized hybrid workforce and coordinated rework. Track implementation against its six stages; Midnight is deferred. Temporary workforce imbalance is acceptable during active development; retain essential recovery and validation gates.
+Canonical target: [Workforce architecture](WORKFORCE_ARCHITECTURE.md). Owner approved centralized hybrid workforce and coordinated rework. Track implementation against its approved ten-phase dependency roadmap; Midnight is deferred. Temporary workforce imbalance is acceptable during active development; retain essential recovery and validation gates.
 
 **Goal:** Produce the creeps the room needs, in the roles and quantities it needs, at the time they are useful. Move from mostly fixed role targets toward a measured, predictive system that supports balanced growth with a modest bias toward room progression.
 
@@ -258,7 +258,7 @@ Make population decisions understandable and measure whether they improve the ro
 - [ ] Verify a private shard3 Memory read with a dedicated read-only credential and compare with the next backup. Keep the public Worker isolated.
 - [x] Implement offline directional perimeter access and planned road preview per #208; distinct gates for useful directions, routes and gates before walls.
 - [x] Activate staged W19N23 construction and verify both private core shields, repair and first access road in telemetry (#220–223).
-- [ ] Verify live shield upkeep, road continuity, both private gates and 38 walls at the shared durability floor. Remote activation remains held.
+- [ ] Verify live shield upkeep, road continuity, both private gates and 38 walls at the shared durability floor. Remote development is permitted; staged live readiness and scoped authorization remain required.
 - Coordinate roads, containers, work positions, and future structure space.
 - Revisit layouts as the room develops, without destructive or wasteful replanning.
 
@@ -270,7 +270,7 @@ Make population decisions understandable and measure whether they improve the ro
 
 **Goal:** Expand only when the home room can support it, then operate remote rooms safely and efficiently.
 
-- [ ] Develop owner choice A: adjacent-room scouting and outpost recommendations only; defer new remote operations and mission activation.
+- [ ] Develop adaptive scouting, persistent room intelligence and net-profit-ranked remote mining trials under the approved architecture; stage live activation.
 - Evaluate candidate rooms for sources, distance, route safety, and hostile activity.
 - Require a stable home-room economy before expansion.
 - Establish remote mining, hauling, and reservation operations as appropriate.
@@ -308,7 +308,7 @@ Make population decisions understandable and measure whether they improve the ro
 
 ## Implementation sequence
 
-Gameplay development resumed on 2026-12-19. Review current evidence, then prioritize scoped B/C/A increments (defensive perimeter, wider roads, advisory scouting). Preserve all live activation and deployment gates. Start with a trustworthy baseline. The initial sequence is P01 telemetry audit → P02 per-source flow → P03 idle diagnosis → P05 workforce forecasting → P07 reservation simulation. Check package dependencies and the rolling checkpoint before starting. Test recommendations against outcomes; routine validated roadmap-aligned changes are already authorized, strategic changes require approval.
+Gameplay development resumed on 2026-12-19. The owner-approved [ten-phase workforce and empire roadmap](WORKFORCE_ARCHITECTURE.md) now governs implementation order. Begin with shared demand and assignment interfaces; retain historical milestone evidence below. Continuous bounded experimentation, staged readiness, regression tests and rollback safeguards apply.
 
 
 ## Miscellaneous / Dashboard
