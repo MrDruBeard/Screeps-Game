@@ -31,10 +31,11 @@ function assess(room) {
  const deliveryRisk=!haulers.some(c=>c.ticksToLive>horizon)&&!pending('hauler')&&!pending('harvester');
  const miningRisk=sources.some(s=>!miners.some(c=>c.ticksToLive>horizon+range(c,s)&&(c.memory.role==='harvester'||c.memory.sourceId===s.id))&&!creeps.some(c=>c.spawning&&c.memory.role==='miner'&&c.memory.sourceId===s.id)&&!pending('harvester'));
  const reserve=deliveryRisk||miningRisk?Math.min(room.energyCapacityAvailable,550):0;
- const emergency=!spawns.length||(!haulers.length&&!pending('hauler')&&!pending('harvester')&&room.energyAvailable<200);
+ const emergency=!spawns.length||(!haulers.length&&!pending('hauler')&&!pending('harvester'));
+ const bootstrapAffordable=room.energyAvailable>=200;
  const last=(room.memory.spawnRefills||[]).slice(-1)[0];
- return {accessible,cargo,rate,queue:Number.isFinite(queue)?queue:null,horizon:Number.isFinite(horizon)?horizon:null,deliveryRisk,miningRisk,reserve,emergency,
- refillOverdue:!!(last&&last.status==='tracking'&&rate&&Game.time-last.tick>Math.max(20,2*last.cost/rate)),
+ return {accessible,cargo,rate,queue:Number.isFinite(queue)?queue:null,horizon:Number.isFinite(horizon)?horizon:null,deliveryRisk,miningRisk,reserve,emergency,bootstrapAffordable,
+ refillOverdue:!!(last&&last.status==='tracking'&&rate&&Game.time-last.tick>Math.max(20,2*Math.max(0,last.capacity-last.before+last.cost)/rate)),
  miningWorkers:miners.length,deliveryWorkers:haulers.length};
 }
 module.exports={assess,refillRate};
