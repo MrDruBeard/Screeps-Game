@@ -24,7 +24,9 @@ const MAX_CREEP_FRAMES = 301;
 function captureRoomLayout(room) {
   const memory = room.memory;
   let layout = memory.layout;
-  if (!layout || Game.time - (layout.tick || 0) >= LAYOUT_INTERVAL) {
+  // Refresh the archived geometry once after the completed legacy cleanup.
+  const completedCleanup = room.name === 'W19N23' && memory.legacyCursor84978043 === 145;
+  if (completedCleanup || !layout || Game.time - (layout.tick || 0) >= LAYOUT_INTERVAL) {
     const position = object => ({ x: object.pos.x, y: object.pos.y });
     const structures = room.find(FIND_STRUCTURES).map(object => ({
       x: object.pos.x, y: object.pos.y, type: object.structureType,
@@ -48,6 +50,7 @@ function captureRoomLayout(room) {
       terrainMap: layout && layout.terrainMap,
       creepFrames: layout && Array.isArray(layout.creepFrames) ? layout.creepFrames : [],
     };
+    if (completedCleanup) delete memory.legacyCursor84978043;
   }
 
   // Terrain is static for a room; capture the complete 50 × 50 grid once.
