@@ -200,3 +200,6 @@ Final questionnaire: all 20 C, management architecture approved:
 19. Dependency-based progression.
 20. Adaptive short-, medium- and long-term objectives.
 See [canonical workforce architecture](WORKFORCE_ARCHITECTURE.md). Implementation safeguards proposed by assistant: bounded experiments, baseline comparisons and rollback; no numerical tuning thresholds approved yet. Earlier questionnaire whose options were not displayed is not reconstructed.
+
+## 2026-12-20 — Handoff audit decisions
+Owner approved 1C/2C/3C/4C/5C/6A: separate canonical documentation responsibilities and archive history; reversible engineering experiments within safeguards; tests, measurable acceptance and appropriate runtime evidence; automated structural checks plus periodic semantic audits; progressive task-specific retrieval; leave Phase 1 implementation discovery to GPT-6.3. No gameplay policy change.
