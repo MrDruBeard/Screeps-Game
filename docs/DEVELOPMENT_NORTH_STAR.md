@@ -247,6 +247,9 @@ Make population decisions understandable and measure whether they improve the ro
 - [x] Replay the offline perimeter planner and check gate reachability on W19N23 layouts (#178).
 - [x] Test a local Cloudflare Worker with a pinned compact GitHub digest and mock access checks.
 - [x] Verify read-only GitHub digest reports and ordered comparisons against two archive captures (see docs/READ_BRIDGE.md).
+- [ ] Verify a native ChatGPT screeps_health call when a supported connection is available. Direct MCP transport checks are separate.
+- [x] Configure hourly private watches for confirmed telemetry problems. Delivery and available fields need operational verification.
+- [x] Add allowlisted diagnostics and offline perimeter previews without game writes.
 - [ ] Verify a private shard3 Memory read with a dedicated read-only credential and compare with the next backup. Keep the public Worker isolated.
 - [ ] Develop owner choice B: complete terrain-aware wall perimeter with private rampart gates; account for construction and repair costs and preserve access.
 - Coordinate roads, containers, work positions, and future structure space.
