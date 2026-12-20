@@ -2,6 +2,17 @@
 // before adding another consumer. Never publish or replace an unknown record.
 const id=91;
 let requested=-1,lastEvent='';
+// Ephemeral only. Never serialize creep Memory, names or arbitrary strings.
+function observation(creep,tick){
+ const a=creep.memory.__dashboardAction;
+ const fresh=a?.tick===tick;
+ const label=value=>typeof value==='string'&&/^[a-zA-Z0-9:_-]{1,32}$/.test(value)?value:null;
+ const coord=v=>Number.isInteger(v)&&v>=0&&v<50?v:null;
+ return [label(creep.id),label(creep.memory.role),creep.pos?.x,creep.pos?.y,
+  fresh?label(a.action):null,fresh?label(a.detail):null,
+  fresh?coord(a.targetX):null,fresh?coord(a.targetY):null,
+  creep.ticksToLive,creep.store?.energy,!!creep.memory.working];
+}
 function publish(room,raw,tick,heartbeat,bucket){
  if(!room?.controller?.my||!raw?.segments||typeof raw.setActiveSegments!=='function')return;
  if(Object.keys(raw.segments).some(k=>Number(k)!==id))return;
@@ -29,7 +40,11 @@ function publish(room,raw,tick,heartbeat,bucket){
   capped:b.cappedCredit,cleared:b.clearedCredit,tower:c.tower||0,worker:c.worker||0,
   upgrade:c.upgrade||0,workers:c.workers,waits:c.waits||0,built:c.built||0,repairs:c.repairs||0,
   gaps:c.gaps||0,deficit:c.deficit,sites:c.sites,upgradeTick:u.tick};
- raw.segments[id]=JSON.stringify(record);lastEvent=event;
+ if(room.monitorRows?.length)record.rows=room.monitorRows;
+ const encoded=JSON.stringify(record);
+ if(encoded.length<=4096)raw.segments[id]=encoded;
+ else{delete record.rows;raw.segments[id]=JSON.stringify(record);}
+ lastEvent=event;
 }
 function run(){
  if(typeof RawMemory==='undefined'||Game.shard?.name!=='shard3')return;
@@ -45,6 +60,9 @@ function run(){
  for(const name in Game.creeps){
   const creep=Game.creeps[name];if(creep.room!==room||creep.spawning)continue;
   c.workers++;
+  if(c.workers<=24&&Game.cpu.bucket>=4000){
+   (room.monitorRows||(room.monitorRows=[])).push(observation(creep,Game.time));
+  }
   if(creep.memory.role==='miner')miners++;
   if(creep.memory.role==='hauler')haulers++;
   const a=creep.memory.__dashboardAction;
@@ -58,4 +76,4 @@ function run(){
  c.sites=room.find(FIND_CONSTRUCTION_SITES).length;
  publish(room,RawMemory,Game.time,Memory.runtimeHeartbeat,Game.cpu.bucket);
 }
-module.exports={run,publish};
+module.exports={run,publish,observation};
