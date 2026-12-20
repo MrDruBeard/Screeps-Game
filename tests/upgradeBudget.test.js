@@ -97,7 +97,7 @@ test('adaptive upgrade budget changes are recorded with the evidence behind the 
   budget.run(makeCreep(room, 1, 1));
   assert.equal(diagnosticEvents.length, 1);
   assert.equal(diagnosticEvents[0].type, 'upgrade-budget');
-  assert.match(diagnosticEvents[0].summary, /20%/);
+  assert.match(diagnosticEvents[0].summary, /10%/);
   assert.match(diagnosticEvents[0].summary, /source-container fill 75%/);
 
   game.time++;
@@ -140,18 +140,18 @@ test('one source receives a one-energy-per-tick baseline upgrade budget', () => 
   assert.equal(budget.getSummary(room).budget, 1);
 });
 
-test('surplus with available delivery capacity raises the budget to twenty percent', () => {
+test('surplus with available delivery capacity retains the ten percent budget', () => {
   const room = makeRoom(2, {
     sourceContainers: [{ store: makeStore(3000, 4000) }],
     structures: [{ structureType: 'spawn', store: makeStore(100, 300) }],
   });
   const summary = budget.getSummary(room);
-  assert.equal(summary.share, 0.2);
-  assert.equal(summary.budget, 4);
+  assert.equal(summary.share, 0.1);
+  assert.equal(summary.budget, 2);
   assert.equal(summary.reason, 'surplus-with-delivery-capacity');
 });
 
-test('surplus plus saturated delivery destinations raises the budget to forty percent', () => {
+test('surplus plus saturated delivery destinations retains the ten percent budget', () => {
   const room = makeRoom(2, {
     sourceContainers: [{ store: makeStore(4000, 4000) }],
     dropped: [{ resourceType: 'energy', amount: 1200 }],
@@ -162,8 +162,8 @@ test('surplus plus saturated delivery destinations raises the budget to forty pe
     controllerContainer: { store: makeStore(2000, 2000) },
   });
   const summary = budget.getSummary(room);
-  assert.equal(summary.share, 0.4);
-  assert.equal(summary.budget, 8);
+  assert.equal(summary.share, 0.1);
+  assert.equal(summary.budget, 2);
   assert.equal(summary.reason, 'surplus-and-delivery-saturated');
   assert.equal(summary.deliveryFreeCapacity, 0);
   assert.equal(summary.deliveryCapacity, 2550);
@@ -200,13 +200,13 @@ test('the room-wide budget is selected once per tick and exposes its evidence', 
   const creep = makeCreep(room, 2, 2);
   assert.equal(budget.run(creep), true);
   const summary = budget.getSummary(room);
-  assert.equal(summary.share, 0.4);
+  assert.equal(summary.share, 0.1);
   assert.equal(summary.reason, 'surplus-and-delivery-saturated');
   assert.equal(summary.sourceContainerRatio, 1);
   assert.equal(summary.spent, 2);
 });
 
- test('active construction reserves half of saturated upgrade allowance unless downgrade is near', () => {
+ test('construction policy retains ten percent unless downgrade is near', () => {
   const room = makeRoom(2, {
     sourceContainers: [{ store: makeStore(4000, 4000) }],
     structures: [{ structureType: 'spawn', store: makeStore(300, 300) }],
@@ -214,7 +214,7 @@ test('the room-wide budget is selected once per tick and exposes its evidence', 
   const find = room.find.bind(room);
   room.find = type => type === 'sites' ? [{ progress: 0, progressTotal: 5000 }] : find(type);
   room.controller.ticksToDowngrade = 9000;
-  assert.equal(budget.calculateBudget(room).budget, 4);
+  assert.equal(budget.calculateBudget(room).budget, 2);
   room.controller.ticksToDowngrade = 2000;
   assert.equal(budget.calculateBudget(room).budget, 8);
   room.controller.ticksToDowngrade = 9000;

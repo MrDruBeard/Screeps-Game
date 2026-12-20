@@ -37,8 +37,8 @@ test('all 62 intents retain friendly access and require repairs before advancing
   run(r,p);
   assert.equal(r.fortRepair,r.structures.at(-1));
 });
-test('no placement under threat, wrong room, depleted reserves, pending work or changed terrain',()=>{
-  for(const change of [{hostile:[{}]},{name:'W1N1'},{energyAvailable:100},{sites:[{pos:{x:25,y:17},structureType:"rampart"}]},
+test('no placement under threat, wrong room, depleted reserves, reserved queue capacity or changed terrain',()=>{
+  for(const change of [{hostile:[{}]},{name:'W1N1'},{energyAvailable:100},{sites:Array.from({length:45},()=>({pos:{x:25,y:17},structureType:'rampart'}))},
     {getTerrain:()=>({get:()=>0})},{memory:{}}]){
     assert.equal(run(Object.assign(fixture(),change),p),undefined);
   }
@@ -74,4 +74,10 @@ test('archived closure needs private gates and detects diagonal gaps and tunnels
   const summary=require('../scripts/backup-telemetry').buildSummary(
     {rooms:{W19N23:{layout,economy:{samples:[{tick:1}]}}}},new Date().toISOString(),Buffer.from('test'));
   assert.equal(summary.rooms[0].fortification.outerAccess,'closed');
+});
+
+test('queued fortification sites are skipped without blocking further placement',()=>{
+ const r=fixture(), plan=jobs(p); const first=plan[0];
+ r.sites=[{pos:{x:first.i%50,y:Math.floor(first.i/50)},structureType:first.type}];
+ assert.deepEqual(run(r,p),[plan[1].i,plan[1].type]);
 });

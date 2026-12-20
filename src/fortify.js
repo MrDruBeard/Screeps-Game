@@ -58,7 +58,7 @@ function run(room,p) {
     }
   }
   const sites=room.find(FIND_CONSTRUCTION_SITES);
-  room.fortSite=sites.length===1 && plan.some(j=>j.i===index(sites[0]) && j.type===sites[0].structureType);
+  room.fortSite=sites.some(s=>plan.some(j=>j.i===index(s) && j.type===s.structureType));
   const rich = room.memory.economicPolicy && room.memory.economicPolicy.state==='surplus' &&
     room.energyAvailable>=room.energyCapacityAvailable*0.8 && room.controller.ticksToDowngrade>=3000;
   const hostiles = room.find(FIND_HOSTILE_CREEPS);
@@ -84,11 +84,14 @@ function run(room,p) {
   }
   room.fortRepair = weak[0] || extra || null;
   if (threat || !rich || !missing.length || Game.time%5 || room.controller.level<3 ||
-      sites.length || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
+      sites.length>=45 || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
   const tower=map.get('tower'+p.core[1]), spawn=map.get('spawn'+p.core[0]);
   if (!spawn || !spawn.my || !tower || !tower.my || !tower.isActive() ||
       tower.store[RESOURCE_ENERGY]<tower.store.getCapacity(RESOURCE_ENERGY)*0.8) return;
-  const job=missing[0], x=job.i%50, y=Math.floor(job.i/50);
+  const pending=missing.filter(j=>!sites.some(s=>index(s)===j.i && s.structureType===j.type));
+  const job=pending[0];
+  if(!job)return;
+  const x=job.i%50, y=Math.floor(job.i/50);
   if (job.group==='walls' && (structures.some(s=>index(s)===job.i) ||
       room.find(FIND_MY_CREEPS).some(c=>index(c)===job.i))) return;
   if (!accessible(room,p,structures)) return;

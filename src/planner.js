@@ -1,4 +1,4 @@
-const MAX_PENDING_SITES = 5;
+const MAX_PENDING_SITES = 50;
 const MAX_PENDING_ROAD_SITES = 8;
 const RUN_INTERVAL = 25;
 const ROAD_RECHECK = 1500;
@@ -60,9 +60,10 @@ function isBuildable(room, terrain, keepClear, x, y) {
   return true;
 }
 
-function planSourceContainers(room, spawn) {
+function planSourceContainers(room, spawn, slots = 50) {
   let placed = 0;
   for (const source of room.find(FIND_SOURCES)) {
+    if (placed >= slots) break;
     if (hasContainerNear(source.pos, 1)) continue;
     const pos = routeEnd(spawn, source, 1);
     if (pos && room.createConstructionSite(pos, STRUCTURE_CONTAINER) === OK) placed++;
@@ -151,7 +152,7 @@ function planRoads(room, spawn) {
   for (const target of targets) {
     const result = PathFinder.search(spawn.pos, target, PATH_OPTS);
     for (const pos of result.path) {
-      if (pending >= MAX_PENDING_ROAD_SITES) { capped = true; break; }
+      if (pending >= MAX_PENDING_ROAD_SITES || room.find(FIND_CONSTRUCTION_SITES).length + placed >= MAX_PENDING_SITES) { capped = true; break; }
       if (pos.lookFor(LOOK_STRUCTURES).length || pos.lookFor(LOOK_CONSTRUCTION_SITES).length) continue;
       if (room.createConstructionSite(pos, STRUCTURE_ROAD) === OK) { placed++; pending++; }
     }
@@ -182,7 +183,7 @@ module.exports = {
     const slots = MAX_PENDING_SITES - sites.length;
 
     if (rcl >= CONTAINER_MIN_RCL && slots > 0) {
-      if (planSourceContainers(room, spawn) > 0) return;
+      if (planSourceContainers(room, spawn, slots) > 0) return;
     }
 
     mem.core = corePlan(room, spawn, sites);
