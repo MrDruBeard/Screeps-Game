@@ -116,3 +116,9 @@ Owner approved C/B/B: compare obtainable energy per estimated travel tick, accou
 
 ## 2026-12-20 — Hybrid maintenance and repairer
 Owner C/A/C/C: hybrid rampart maintenance, 50% tower reserve for ramparts, 20k start/50k target, opportunistic and emergency builders. Other repair reserves unchanged. Owner C/B/B/C/B: adaptive repairer spawning, construction fallback, adaptive WORK/CARRY/MOVE, urgency/decay/economic priority, efficiency-based tower coordination. Implement repairer separately after hybrid validation and deployment.
+
+## 2026-12-20 — Economic intelligence and permanent repair coverage
+Owner supersedes demand-only repairer policy: maintain at least one repairer per established colony, with additional staffing based on workload. Builders prioritize construction; emergency maintenance remains a fallback.
+Owner C/C/B: dynamic replacement-risk reserves, economic health based on income/refill/stocks/workforce, aggressive productive investment with essential coverage protected.
+Owner C/C/C/C/B/C: weight accessible energy by delivery time, distance and decay (including hauler cargo); detect inability to sustain or restore essential operations; forecast replacements using lifespan, spawn duration, travel and delivery; compare refill progress after spending against expected recovery; redirect only necessary resources in emergencies; measure income, spending, delivery efficiency, waste and productive investment.
+Implementation pending validation. Avoid interpreting normal spawning expenditure as emergency. Preserve existing unrelated approvals and deployment gates.
