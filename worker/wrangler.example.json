@@ -1,0 +1,24 @@
+{
+  "name": "screeps-bridge",
+  "main": "edge.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "ratelimits": [
+    {
+      "name": "LIMITER",
+      "namespace_id": "19023",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "AUDIT",
+      "database_name": "screeps-bridge-audit",
+      "database_id": "REPLACE_AFTER_FREE_PLAN_CHECK"
+    }
+  ]
+}

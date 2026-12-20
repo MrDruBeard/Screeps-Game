@@ -44,3 +44,16 @@ Feasibility review (2026-12-19): [OpenAI custom MCP requirements](https://help.o
 - Owner option A | Build and test a local Cloudflare Worker against the compact GitHub digest. Keep deployment, credentials, paid services and live access off.
 
 - 2026-12-20 UTC | Owner approved bridge phases 2–4 and Pages publication of this PR's records only. Prepare a private-repository manual Actions template with dedicated read-only secret. Activation pending. No credentials, public live reads, commands or bot upload.
+
+
+2026-12-19 · Owner selected squishyaj for the Cloudflare Workers subdomain. Registration only. No Worker deployed.
+
+## 2026-12-19 owner selection B / A / B+D / A
+
+Prioritize Cloudflare connectivity and Command Centre visualization before resuming gameplay changes. Diagnose and recommend fixes for approval only. Free services only, no payment details or purchases. Keep production access and audit gates in place.
+
+
+
+2026-12-20 UTC · Owner confirmed both free plans and authorized replacing the starter demo tools with read-only projections of the already-public GitHub digest only. No credentials, raw Memory, commands, paid services or changes to the separate owner-only app. Gameplay changes remain on hold.
+
+2026-12-20 UTC · Owner approved consolidation, validated merges and Pages records for cleanup and phases 1, 5, 6. Private ChatGPT alerts for confirmed problems only. Diagnostics and offline previews only. No game writes, private workflow activation or Worker deployment.

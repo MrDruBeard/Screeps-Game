@@ -84,8 +84,17 @@ function bridge({backup,primary,clock=Date.now}) {
 // Host supplies verified identity, per-call scope and private audit sink. No listener.
 function mcpTool(query,authorize,audit) {
   return async (input,context) => {
-    const allowed = await authorize(context,'telemetry:read') === true;
-    await audit({tool:'telemetry_read',allowed,kind:kinds.includes(input?.kind)?input.kind:'invalid'});
+    let allowed = false;
+    try {
+      allowed = await authorize(context,'telemetry:read') === true;
+    } catch (_) {
+      // An authorizer failure cannot grant access.
+    }
+    try {
+      await audit({tool:'telemetry_read',allowed,kind:kinds.includes(input?.kind)?input.kind:'invalid'});
+    } catch (_) {
+      throw Error('audit unavailable');
+    }
     if (!allowed) throw Error('forbidden');
     return {content:[{type:'text',text:JSON.stringify(await query(input))}]};
   };
