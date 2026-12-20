@@ -9,11 +9,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
-# Serialize deployment snapshots with the scheduled backup workflow.
+# Serialize uploads independently of scheduled backups.
 concurrency:
-  group: screeps-telemetry-backup
+  group: screeps-code-deploy
   cancel-in-progress: false
 
 jobs:
@@ -34,39 +34,3 @@ jobs:
           SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
           SCREEPS_SHARD: shard3
 
-      - name: Wait for 10 Screeps game ticks
-        run: node scripts/wait-for-game-ticks.js
-        env:
-          SCREEPS_SHARD: shard3
-          SCREEPS_START_TICK: ${{ steps.deploy.outputs.start_tick }}
-          SCREEPS_TICKS_TO_WAIT: 10
-
-      - name: Fetch and encrypt post-deployment Screeps Memory
-        run: node scripts/backup-telemetry.js
-        env:
-          SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
-          SCREEPS_SHARD: shard3
-          TELEMETRY_ENCRYPTION_KEY: ${{ secrets.TELEMETRY_ENCRYPTION_KEY }}
-          TELEMETRY_OUTPUT_DIR: ${{ runner.temp }}/telemetry-export
-
-      - name: Check out telemetry archive branch
-        uses: actions/checkout@v4
-        with:
-          ref: telemetry-data
-          path: archive
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Commit post-deployment snapshot
-        working-directory: archive
-        run: |
-          mkdir -p backups
-          cp -R "${{ runner.temp }}/telemetry-export/." backups/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add backups
-          if git diff --cached --quiet; then
-            echo "No telemetry changes to commit."
-          else
-            git commit -m "Post-deployment Screeps Memory snapshot"
-            git push origin HEAD:telemetry-data
-          fi
