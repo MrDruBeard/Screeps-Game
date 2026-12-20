@@ -93,7 +93,10 @@ module.exports.loop = function () {
     }
     // Optional visual diagnostics must never interrupt gameplay or telemetry.
     if (typeof RoomVisual !== 'undefined') {
-      try { require('objectiveVisuals').draw(Game, RoomVisual); }
+      try {
+        const cost = require('objectiveVisuals').draw(Game, RoomVisual);
+        if (Game.time % 100 === 0 && Number.isFinite(cost)) console.log('Objective overlay CPU: '+cost.toFixed(3));
+      }
       catch (error) { if (Game.time % 500 === 0) console.log('Objective overlay unavailable'); }
     }
     phase = 'telemetry capture';
