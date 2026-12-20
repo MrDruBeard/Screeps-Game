@@ -353,6 +353,8 @@ First ten ticks after upload (bce2613, 84982046–84982055). The builder remaine
 - [ ] Compare overnight samples for actual use and energy costs. In archive 2568b07 the first 15 frames after upload showed one repairer making three defensive repairs on a single target. Its cargo fell by nine energy. The shared counters increased from six to nine discretionary energy between e0982ca and 2568b07, with no emergency spending. Builder idle 15/15. Last recorded traffic review had no candidate. Require a fresh review before evaluating road expansion.
 
 ### W19N23 infrastructure
+- [x] 2026-12-20 · Local only. Verified an isolated Steam runner on a partial RCL3 replica through 1,500 turnover ticks. Local test reports remain separate from the two published tabs.
+- [ ] Check whether a synthetic 1,500 HP wall is included in the regenerated defense plan before interpreting the breach test.
 - [ ] Compare shadow income and spending across replacement cycles. Add individual deadlines, wear and reserve forecasts before activating adaptive allocations. Verify parallel band repairs, fallback work and AI Insights against measured outcomes.
 - [x] Implement distributed tower placement, next-tier road reservations, storage-first parallel construction, private shields and tiered map previews.
 - [ ] Verify the first RCL4 storage and extension sites after controller unlock. Check actual refill travel, access and shield costs before tuning.
