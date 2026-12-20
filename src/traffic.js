@@ -731,7 +731,7 @@ function drawPlans(room) {
     preview.walls.forEach(i=>mark(i,'constructedWall'));
     preview.roads.forEach(i=>mark(i,'road'));
     preview.gates.concat(preview.core).forEach(i=>mark(i,'rampart'));
-    preview.conflicts.forEach(i=>v.circle(i%50,Math.floor(i/50),{radius:0.38,fill:'transparent',stroke:'#ff405e',strokeWidth:0.08}));
+    preview.conflicts.filter(i=>room.lookForAt(LOOK_STRUCTURES,i%50,Math.floor(i/50)).some(s=>s.structureType==='constructedWall')).forEach(i=>v.circle(i%50,Math.floor(i/50),{radius:0.38,fill:'transparent',stroke:'#ff405e',strokeWidth:0.08}));
     v.text('Plan '+preview.tick+' | HOLD | red ring = wall conflict',25,1.3,{font:0.65,backgroundColor:'#101827'});
   }
   const mem=room.memory || {};

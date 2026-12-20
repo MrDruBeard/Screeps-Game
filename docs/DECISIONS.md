@@ -98,3 +98,8 @@ See [mechanics and W19N23 evidence](PERIMETER.md).
 
 Retain #208 access requirements. No release of construction, legacy removal
 or remote holds. Report simulation results before any commitment.
+
+
+## Legacy cleanup — 2026-12-20 UTC
+
+Owner expanded four road conflicts to all 145 legacy walls in shard3 W19N23. Supersedes removal hold solely for these archived structures. Archive tiles and hits agree at 84977543 and 84978043. Both sides already reach the core. Removing all walls leaves minimum terrain steps to spawn/tower unchanged (west 25/24, east 24/25). No authority to remove future structures. Construction, automatic safe mode and remote holds remain.
