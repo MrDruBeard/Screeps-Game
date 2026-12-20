@@ -133,3 +133,29 @@ The edge accepts GET /, /report and /v1/report/W19N23. Check denial without a
 session, sign in as the owner, compare the tick with a fresh telemetry-data
 digest and confirm a new tick after the cache window. Inspect audit decisions.
 On failure disable the route and retain Access protection. No game commands.
+
+## Read-only operations (Node 20)
+
+    node scripts/bridge-ops.js mcp-check
+    node scripts/bridge-ops.js health current.summary.json
+    node scripts/bridge-ops.js compare current.summary.json earlier.summary.json
+    node scripts/bridge-ops.js perimeter-preview current.summary.json
+
+Use telemetry-data backups/*.summary.json, newest first. Local reports are
+historical, even when the backup is recent. Compare requires two distinct
+advancing samples. Pressure findings describe the two endpoints only.
+Preview returns gates and a wall count or a reason for blocking. No batch
+is submitted. No console, arbitrary URL, token or arbitrary tool argument.
+
+The MCP check initializes https://chatgpt-starter-mcp.squishyaj.workers.dev/mcp,
+verifies exactly five read-only tools and calls screeps_health. It needs
+outbound HTTPS. A native client still has to discover that tool and invoke
+it independently. Retain the GitHub fallback. No change to deployed tools.
+
+Private ChatGPT watch: hourly, new or worsening problems only. Confirm backup
+gaps over 60 minutes, frozen heartbeat against advancing world time, repeated
+failures or emergency recovery, sustained CPU over limit with falling bucket,
+or unchanged controller progress below RCL8 over 3 hours and 4 samples.
+Explicit hostile damage evidence is required. Current public digest has no
+combat events. No inference from tower count. The watch is separate from
+this CLI and requires accessible backups. No alert delivery test yet.
