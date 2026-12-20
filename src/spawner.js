@@ -315,10 +315,10 @@ module.exports = {
         room.controller && room.controller.ticksToDowngrade >= 3000 &&
         !creepsOf(room, 'builder').length &&
         !creepsOf(room, 'miner').some(c => !c.spawning && c.ticksToLive <= 100) &&
-        utils.maintenanceTarget(room)) {
+        (room.fortRepair || utils.maintenanceTarget(room))) {
       // One small builder after the regular queue. Avoid a second dedicated role.
       trySpawn(room, spawn, { role: 'builder', body: [WORK, CARRY, MOVE], memory: {},
-        reason: 'A source or controller container is at or below 20% health' });
+        reason: room.fortRepair ? 'Maintain approved defenses' : 'A source or controller container is at or below 20% health' });
     } else {
       const mission = expedition && containered && expedition.plan(room);
       if (mission) {

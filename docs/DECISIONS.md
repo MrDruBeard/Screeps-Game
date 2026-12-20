@@ -103,3 +103,6 @@ or remote holds. Report simulation results before any commitment.
 ## Legacy cleanup — 2026-12-20 UTC
 
 Owner expanded four road conflicts to all 145 legacy walls in shard3 W19N23. Supersedes removal hold solely for these archived structures. Archive tiles and hits agree at 84977543 and 84978043. Both sides already reach the core. Removing all walls leaves minimum terrain steps to spawn/tower unchanged (west 25/24, east 24/25). No authority to remove future structures. Construction, automatic safe mode and remote holds remain.
+
+## W19N23 activation · 2026-12-20 UTC
+Owner explicitly lifted the perimeter hold. Build private spawn and tower shields, 20 approved road tiles, two private gates and 38 walls using surplus. Stabilize all before extra reinforcement. Preserve tower combat reserves, unrelated approvals and Memory. No live safe mode, remote mining, claims, unrelated destruction or spending.

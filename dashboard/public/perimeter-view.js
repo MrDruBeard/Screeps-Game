@@ -5,11 +5,11 @@ window.loadPerimeter=async function(){
  const response=await fetch('./perimeter.json',{cache:'no-store'});
  if(!response.ok)throw Error('Report unavailable');
  const r=await response.json();
- status.textContent='Advisory only · '+(r.room||'W19N23')+' · '+(r.capturedAt||'Unknown capture')+' · layout tick '+(r.tick??'unknown')+(r.status==='blocked'?' · '+r.reason:'');
+ status.textContent='Defense · '+(r.room||'W19N23')+' · '+(r.capturedAt||'Unknown capture')+' · layout tick '+(r.tick??'unknown')+(r.status==='blocked'?' · '+r.reason:'');
  root.replaceChildren();
  const cards=document.createElement('div');cards.className='cards';root.append(cards);
- const colors={'#':'#303640','.':'#a5a18b','~':'#536b48','W':'#bd7750',':':'#d7d4c5','S':'#4b9aff','E':'#70a9db','T':'#ac80df','C':'#e0bd62','M':'#f7d447','U':'#48c9b0','G':'#54d9ff','+':'#77df94','-':'#f36b6b','=':'#e5c35a','R':'#ad91ff'};
- for(const [key,title] of [['current','Current'],['proposed','Proposed'],['difference','Comparison']]){
+ const colors={'#':'#303640','.':'#a5a18b','~':'#536b48','W':'#bd7750',':':'#d7d4c5','S':'#4b9aff','E':'#70a9db','T':'#ac80df','C':'#e0bd62','M':'#f7d447','U':'#48c9b0','G':'#54d9ff','+':'#77df94','-':'#f36b6b','=':'#478782','!':'#e5c35a','R':'#ad91ff'};
+ for(const [key,title] of [['current','Current'],['proposed','Approved'],['difference','Work remaining']]){
  if(typeof r[key]!=='string')continue;
  const lines=r[key].split('\n');if(lines.length!==50||lines.some(l=>l.length!==50))throw Error('Invalid map dimensions');
  const panel=document.createElement('div');panel.className='panel';cards.append(panel);
@@ -26,7 +26,11 @@ window.loadPerimeter=async function(){
  }
  const d=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='ASCII layout';pre.textContent=r[key];d.append(summary,pre);panel.append(d);
  }
- const legend=document.createElement('p');legend.textContent='Orange: existing wall · Green: new wall · Red: removal · Gold: retained · Purple: planned access road · Cyan with purple stripe: paved gate · Dark gray: terrain wall';root.append(legend);
- if(r.status==='advisory'){const p=document.createElement('p');p.textContent=(r.exitDepth?'Exit perimeter · '+r.exitDepth+' tiles from edge or exits. ':'')+'Construction preview: '+r.retained+' retained, '+r.removals+' removal candidates, '+r.newWalls+' new walls, '+r.gates+' gates, '+(r.accessRoads??0)+' planned road tiles. Access roads → private gates → walls. Construction and legacy-wall removal remain on hold.';root.append(p);const routes=document.createElement('p');routes.textContent='Useful exit directions: '+(r.accessRoutes||[]).map(a=>a.direction+' gate ('+a.gate.x+', '+a.gate.y+')'+(a.neighbor?' → '+a.neighbor:'')+' ('+a.path.length+' tiles)').join(' · ')+' · Neighboring rooms: planning only.';root.append(routes)}
+ const legend=document.createElement('p');legend.textContent='Orange walls · Cyan shields and gates · Purple access roads · Dark green built · Light green pending · Yellow construction · Red below 10k HP or half road health';root.append(legend);
+ if(r.progress){
+   const p=document.createElement('p'),a=r.progress;
+   p.textContent='Core shields '+a.core+'/2 · Access roads '+a.roads+'/20 · Gates '+a.gates+'/2 · Walls '+a.walls+'/38 · Outer coverage '+(a.walls+a.gates)+'/40 · '+a.sites+' sites · Weakest built defense '+(a.minimum??'—')+' HP · '+a.ready+'/42 at 10k HP · ≈ '+a.cost.toLocaleString()+' energy remaining to 10k (excluding decay and travel).';
+   root.insertBefore(p,cards);
+ }
  }catch(e){root.replaceChildren();status.textContent='Perimeter report unavailable: '+e.message}
 };

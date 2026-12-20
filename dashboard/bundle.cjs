@@ -24,7 +24,7 @@ const cutoff=anchors.at(-1)[1]-9*3600000;
 while(anchors.length>2&&anchors[1][1]<cutoff)anchors.shift();
 const recordings={anchors,layouts:[...layouts.values()].sort((a,b)=>a.tick-b.tick),frames:[...seen.values()].filter(f=>f.tick>=anchors[0][0]-300).sort((a,b)=>a.tick-b.tick)};
 // Publish advisory geometry separately for the planning tab; never issue game intents.
-const {report}=require('../scripts/perimeter-map');
+const {report}=require('../scripts/fortification-report');
 let perimeter;
 try {
  const layout=snapshot.rooms.find(r=>r.room==='W19N23').layout;

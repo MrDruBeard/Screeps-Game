@@ -53,6 +53,10 @@ module.exports.loop = function () {
       const room = Game.rooms[roomName];
       if (room.controller && room.controller.my) {
         phase = 'room defense (' + roomName + ')';
+        if (Game.shard && Game.shard.name === 'shard3' && roomName === 'W19N23') {
+          try { require('fortify').run(room, traffic.preview); }
+          catch (err) { if (Game.time % 100 === 0) console.log('Fortification deferred: ' + err.message); }
+        }
         hazards[roomName] = defense.run(room);
         phase = 'room planning (' + roomName + ')';
         // Confidence snapshots feed the guarded road approval rule before the builder runs.

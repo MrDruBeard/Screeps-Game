@@ -45,6 +45,7 @@ function run(room) {
       const target = structures.filter(s =>
         (s.structureType === STRUCTURE_CONTAINER || (s.my && s.structureType === STRUCTURE_SPAWN)) &&
         s.hits < s.hitsMax * 0.2).sort((a,b) => a.hits / a.hitsMax - b.hits / b.hitsMax)[0] ||
+        (room.fortRepair && room.fortRepair.hits < 3000 && room.fortRepair) ||
         wornRoad(room, repairer, structures);
       if (target) repairer.repair(target);
     }

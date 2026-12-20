@@ -7,6 +7,8 @@ function prioritySites(sites) {
   const capacity = sites.filter(site => site.structureType === 'tower' || site.structureType === 'spawn' ||
     site.structureType === 'extension' || site.structureType === 'storage');
   if (capacity.length) return capacity;
+  const defenses = sites.filter(s => s.structureType === 'rampart' || s.structureType === 'constructedWall');
+  if (defenses.length) return defenses;
   const roads = sites.filter(site => site.structureType === 'road');
   return roads.length ? roads : sites;
 }
@@ -46,16 +48,22 @@ module.exports = {
       maintain(creep, target, working);
       return;
     }
+    const repair = creep.room.fortRepair;
+    if (repair && (!sites.length || repair.hits < 7500)) {
+      maintain(creep, repair, working);
+      return;
+    }
     if (!buildingContainer && !target && creep.memory) delete creep.memory.repairContainer;
     if (working) {
       // Source containers unlock stationary mining and efficient hauling; finish them first.
       const preferred = prioritySites(sites);
-      const site = creep.pos.findClosestByPath(preferred) ||
+      const shield = preferred.find(s => s.structureType === 'rampart' || s.structureType === 'constructedWall');
+      const site = shield || creep.pos.findClosestByPath(preferred) ||
         creep.pos.findClosestByPath(sites);
       if (site) {
         const result = creep.build(site);
         activity.recordResult(creep, 'build', site, result, 'creep_to_target');
-        if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, site, 'build'); creep.moveTo(site); }
+        if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, site, 'build'); creep.moveTo(site, { range: 3 }); }
       } else {
         utils.upgrade(creep); // nothing to build, so help upgrade
       }

@@ -1,0 +1,51 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+const {preview:p}=require('../src/traffic'), {run,jobs}=require('../src/fortify');
+const {report}=require('../scripts/fortification-report');
+const terrainMap=require('node:fs').readFileSync(__dirname+'/w19n23-terrain.txt','utf8').replace(/\s/g,'');
+Object.assign(global,{Game:{time:5,shard:{name:'shard3'}},FIND_STRUCTURES:'structures',
+  FIND_HOSTILE_CREEPS:'hostile',FIND_SOURCES:'sources',FIND_MINERALS:'minerals',
+  FIND_MY_CREEPS:'workers',FIND_CONSTRUCTION_SITES:'sites',RESOURCE_ENERGY:'energy'});
+function fixture(){
+  const room={name:'W19N23',energyAvailable:800,energyCapacityAvailable:800,
+    memory:{economicPolicy:{state:'surplus'}},controller:{my:true,level:3,ticksToDowngrade:9000,pos:{x:28,y:24}},
+    structures:[{my:true,structureType:'spawn',pos:{x:25,y:17}},
+      {my:true,structureType:'tower',pos:{x:24,y:14},isActive:()=>true,store:{energy:900,getCapacity:()=>1000}}],
+    find(k){return this[k]||[];},getTerrain:()=>({get:(x,y)=>+terrainMap[y*50+x]}),
+    createConstructionSite(x,y,type){return [y*50+x,type];}};
+  return room;
+}
+test('all 62 intents retain friendly access and require repairs before advancing',()=>{
+  const r=fixture(), plan=jobs(p);
+  assert.equal(plan.length,62);
+  for(const {i,type} of plan){
+    assert.deepEqual(run(r,p),[i,type]);
+    const s={pos:{x:i%50,y:Math.floor(i/50)},structureType:type,my:true,hits:1,hitsMax:300000};
+    r.structures.push(s);
+    if(type!=='road'){
+      assert.equal(run(r,p),undefined);
+      assert.equal(r.fortRepair,s);
+    }
+    s.hits=10000;
+  }
+  run(r,p);
+  assert.equal(r.fortRepair.structureType,'rampart');
+  r.structures.at(-1).hits=9000;
+  run(r,p);
+  assert.equal(r.fortRepair,r.structures.at(-1));
+});
+test('no placement under threat, wrong room, depleted reserves, pending work or changed terrain',()=>{
+  for(const change of [{hostile:[{}]},{name:'W1N1'},{energyAvailable:100},{sites:[{}]},
+    {getTerrain:()=>({get:()=>0})},{memory:{}}]){
+    assert.equal(run(Object.assign(fixture(),change),p),undefined);
+  }
+  const r=fixture();r.structures[1].store.energy=799;
+  assert.equal(run(r,p),undefined);
+});
+test('snapshot costs count gate paving separately and discount partial work',()=>{
+  const l={terrainMap,structures:[],sites:[],sources:[],controller:{x:28,y:24}};
+  assert.equal(report(l).progress.cost,10242);
+  l.structures.push({x:47,y:22,type:'rampart',hits:10000});
+  l.sites.push({x:47,y:22,type:'road',progress:50,progressTotal:300});
+  const a=report(l).progress;
+  assert.equal(a.cost,10091);assert.equal(a.ready,1);assert.equal(a.sites,1);
+});
