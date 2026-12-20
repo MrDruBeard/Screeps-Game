@@ -35,3 +35,16 @@ test('shared credits accrue only once from new surplus and reset in shortage',()
  room.memory.defensiveObjective.tier='emergency';
  assert.equal(canSpend(room,100),true);
 });
+
+test('unfinished discretionary objective survives economic suspension',()=>{
+ const {selectObjective,canSpend}=require('../src/defensivePolicy');
+ const structures=[{id:'a',hits:50000,hitsMax:1000000}];
+ const previous={id:'a',tier:'routine',goal:100000};
+ assert.deepEqual(selectObjective(structures,previous,3,'constrained',false),previous);
+ assert.deepEqual(selectObjective(structures,previous,3,'surplus',false),previous);
+ const room={memory:{defensiveObjective:previous,defensiveBudget:{enabled:false,balance:0}}};
+ assert.equal(canSpend(room,1),false);
+ room.memory.defensiveBudget={enabled:true,balance:10};
+ for(const cost of [0,-1,NaN,Infinity])assert.equal(canSpend(room,cost),false);
+ assert.equal(canSpend(room,10),true);
+});
