@@ -23,8 +23,13 @@ function selectObjective(structures, previous, level, state, threat, complete=tr
  const weakest=eligible.slice().sort((a,b)=>a.hits-b.hits||String(a.id).localeCompare(String(b.id)));
  const emergency=weakest.find(s=>s.hits<band(s).emergency.start);
  const current=previous&&eligible.find(s=>s.id===previous.id&&s.hits<previous.goal);
- if(emergency && (!current||previous.tier!=='emergency'))return {id:emergency.id,tier:'emergency',goal:band(emergency).emergency.stop};
+ if(emergency && (!current||previous.tier!=='emergency')) {
+  const suspended=current&&previous.tier!=='emergency'?previous:previous?.suspended;
+  return {id:emergency.id,tier:'emergency',goal:band(emergency).emergency.stop,...(suspended?{suspended}: {})};
+ }
  if(current)return previous;
+ const suspended=previous?.suspended;
+ if(suspended&&eligible.some(s=>s.id===suspended.id&&s.hits<suspended.goal))return suspended;
  if(!complete||state!=='surplus'||threat)return null;
  const routine=weakest.find(s=>s.hits<band(s).routine.start);
  if(routine)return {id:routine.id,tier:'routine',goal:band(routine).routine.stop};
