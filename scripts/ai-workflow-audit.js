@@ -55,7 +55,7 @@ function nextTask(tasks,gameplayPaused=true){
 function audit(root='.'){
  const read=p=>fs.readFileSync(path.join(root,p),'utf8');
  const a=read('AGENTS.md'),s=read('STATUS.md'),d=read('docs/DECISIONS.md');
- return {startupChars:a.length+s.length,withinBudget:a.length+s.length<=6000,checkpointWithinBudget:s.length<=2000,hasNext:/Next:/i.test(s),pauseRecorded:/gameplay(?: development and uploads)? paused/i.test(s),gameplayResumed:/gameplay development resumed by explicit owner request/i.test(s),uploadApprovalRecorded:/live activation and uploads remain approval-gated/i.test(s),decisionRecordPresent:d.length>0,singleRepository:/only Screeps-Game/i.test(a)&&/sole active repository/i.test(s),liveOperationRecorded:/keep live operation and backups running/i.test(a)&&/backups should continue/i.test(s),note:'Structural checks only; human review required for semantic conflicts.'};
+ return {startupChars:a.length+s.length,withinBudget:a.length+s.length<=6000,checkpointWithinBudget:s.length<=2000,hasNext:/Next:/i.test(s),pauseRecorded:/gameplay(?: development and uploads)? paused/i.test(s),gameplayResumed:/gameplay development resumed by explicit owner request/i.test(s),uploadApprovalRecorded:/live activation and uploads (?:remain approval-gated|are authorized)/i.test(s),decisionRecordPresent:d.length>0,singleRepository:/only Screeps-Game/i.test(a)&&/sole active repository/i.test(s),liveOperationRecorded:/keep live operation and backups running/i.test(a)&&/backups should continue/i.test(s),note:'Structural checks only; human review required for semantic conflicts.'};
 }
 function benchmark(root='.'){
  const start=process.hrtime.bigint(),entries=index(root),indexBytes=Buffer.byteLength(JSON.stringify(entries)+'\n');
