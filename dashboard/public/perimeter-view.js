@@ -16,9 +16,17 @@ window.loadPerimeter=async function(){
  const h=document.createElement('h3');h.textContent=title;panel.append(h);
  const canvas=document.createElement('canvas');canvas.width=500;canvas.height=500;canvas.setAttribute('aria-label',title+' colony map');panel.append(canvas);
  const ctx=canvas.getContext('2d');lines.forEach((line,y)=>Array.from(line).forEach((c,x)=>{ctx.fillStyle=colors[c]||'#777';ctx.fillRect(x*10,y*10,10,10)}));
+ if(key!=='current')for(const route of r.accessRoutes||[]){
+   const {x,y}=route.gate;
+   const k=route.path.findIndex(p=>p.x===x&&p.y===y);
+   if(k<1||k+1>=route.path.length)continue;
+   const a=route.path[k-1],b=route.path[k+1];
+   ctx.strokeStyle=colors.R;ctx.lineWidth=4;ctx.beginPath();
+   ctx.moveTo(a.x*10+5,a.y*10+5);ctx.lineTo(b.x*10+5,b.y*10+5);ctx.stroke();
+ }
  const d=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='ASCII layout';pre.textContent=r[key];d.append(summary,pre);panel.append(d);
  }
- const legend=document.createElement('p');legend.textContent='Orange: existing wall · Green: new wall · Red: removal · Gold: retained · Purple: planned access road · Cyan: gate · Dark gray: terrain wall';root.append(legend);
- if(r.status==='advisory'){const p=document.createElement('p');p.textContent='Construction preview: '+r.retained+' retained, '+r.removals+' removal candidates, '+r.newWalls+' new walls, '+r.gates+' gates, '+(r.accessRoads??0)+' planned road tiles. Access roads → private gates → walls. Construction and legacy-wall removal remain on hold.';root.append(p);const routes=document.createElement('p');routes.textContent='Useful exit directions: '+(r.accessRoutes||[]).map(a=>a.direction+(a.neighbor?' → '+a.neighbor:'')+' ('+a.path.length+' tiles)').join(' · ')+' · Neighboring rooms: planning only.';root.append(routes)}
+ const legend=document.createElement('p');legend.textContent='Orange: existing wall · Green: new wall · Red: removal · Gold: retained · Purple: planned access road · Cyan with purple stripe: paved gate · Dark gray: terrain wall';root.append(legend);
+ if(r.status==='advisory'){const p=document.createElement('p');p.textContent='Construction preview: '+r.retained+' retained, '+r.removals+' removal candidates, '+r.newWalls+' new walls, '+r.gates+' gates, '+(r.accessRoads??0)+' planned road tiles. Access roads → private gates → walls. Construction and legacy-wall removal remain on hold.';root.append(p);const routes=document.createElement('p');routes.textContent='Useful exit directions: '+(r.accessRoutes||[]).map(a=>a.direction+' gate ('+a.gate.x+', '+a.gate.y+')'+(a.neighbor?' → '+a.neighbor:'')+' ('+a.path.length+' tiles)').join(' · ')+' · Neighboring rooms: planning only.';root.append(routes)}
  }catch(e){root.replaceChildren();status.textContent='Perimeter report unavailable: '+e.message}
 };

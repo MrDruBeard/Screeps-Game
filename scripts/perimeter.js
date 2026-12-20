@@ -123,15 +123,26 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
     if([...important].some(i=>walk(i)?!inside.has(i):!near[i].some(j=>inside.has(j)))) continue;
     const innerRoutes=routes(start,i=>inside.has(i)&&routeWalk(i),weight);
     const ranked=useful.map(({direction,exits})=>{
-      const outerRoutes=routes(exits,i=>outside.has(i)&&routeWalk(i),weight);
+      const targets=new Set(exits);
+      const outerRoutes=routes(exits,i=>outside.has(i)&&routeWalk(i)&&(edge(i)>0||targets.has(i)),weight);
       const choices=[];
       for(const i of ring){
         if(!routeWalk(i))continue;
-        const a=near[i].filter(j=>innerRoutes.costs.has(j)).sort((a,b)=>innerRoutes.costs.get(a)-innerRoutes.costs.get(b)||a-b)[0];
-        const b=near[i].filter(j=>outerRoutes.costs.has(j)).sort((a,b)=>outerRoutes.costs.get(a)-outerRoutes.costs.get(b)||a-b)[0];
-        if(a===undefined||b===undefined)continue;
+        // Require a straight, roadable crossing. A diagonal is legal in Screeps.
+        let best;
+        for(const a of near[i]){
+          const b=2*i-a;
+          if(!innerRoutes.costs.has(a)||!near[i].includes(b)||!outerRoutes.costs.has(b))continue;
+          const diagonal=[49,51].includes(Math.abs(a-i));
+          const clearance=near[i].filter(j=>!routeWalk(j)).length;
+          const cost=innerRoutes.costs.get(a)+outerRoutes.costs.get(b)+weight(i)
+            +(diagonal?4:0)+clearance*4;
+          if(!best||cost<best.cost)best={a,b,cost};
+        }
+        if(!best)continue;
+        const {a,b,cost}=best;
         const path=[...trace(a,innerRoutes.prev).reverse(),i,...trace(b,outerRoutes.prev)];
-        choices.push({i,direction,path,cost:innerRoutes.costs.get(a)+outerRoutes.costs.get(b)+weight(i)});
+        choices.push({i,direction,path,cost});
       }
       return choices;
     });
@@ -155,6 +166,16 @@ function plan(layout,{reserve=[],surplusWindows=0,spareSites=0}={}) {
   const accessRoutes=selected.map(c=>({direction:c.direction,gate:pos(c.i),path:c.path.map(pos)}));
   const accessRoads=[...new Set(selected.flatMap(c=>c.path))].filter(i=>edge(i)>0&&!roads.has(i))
     .map(i=>({...pos(i),type:'road',terrain:terrainMap[i]==='2'?'swamp':'plain'}));
+  // Check the final road network independently of candidate scoring.
+  const paved=new Set([...roads,...accessRoads.map(id)]);
+  const closed=new Set([...walls,...retained]);
+  for(const {path,i} of selected){
+    const k=path.indexOf(i);
+    if(k<1||k>=path.length-1||path[k-1]+path[k+1]!==2*i||
+      path.some((j,n)=>!routeWalk(j)||closed.has(j)||(n>0&&!near[path[n-1]].includes(j))||
+        (n<path.length-1&&(!edge(j)||!paved.has(j)))))
+      return blocked('incomplete gate road');
+  }
   const constructionOrder=[accessRoads,...stages];
   const budget=Number.isSafeInteger(surplusWindows)&&surplusWindows>=2 &&
     Number.isSafeInteger(spareSites)&&spareSites>0 ? Math.min(3,spareSites):0;
