@@ -52,19 +52,27 @@ function run(room) {
     // One maintenance shot per room. Leave at least 80% in the tower.
     const repairer = !threats.length && !patient && room.energyAvailable === room.energyCapacityAvailable &&
       towers.find(t => t.store[RESOURCE_ENERGY] - TOWER_ENERGY_COST >= t.store.getCapacity(RESOURCE_ENERGY) * 0.8);
+    const managed = typeof room.fortCanSpend === 'function';
+    const objective = room.fortRepair;
+    const affordable = managed && objective && room.fortCanSpend(TOWER_ENERGY_COST);
     let repaired = false;
     if (repairer) {
       const structures = room.find(FIND_STRUCTURES);
-      const fragile = room.fortRepair && room.fortRepair.structureType === 'rampart' &&
-        room.fortRepair.hits < 1000;
+      const fragile = managed ? affordable && room.memory.defensiveObjective?.tier === 'emergency' : room.fortRepair && room.fortRepair.structureType === 'rampart' && room.fortRepair.hits < 1000;
       const target = (fragile && room.fortRepair) || structures.filter(s =>
         (s.structureType === STRUCTURE_CONTAINER || (s.my && s.structureType === STRUCTURE_SPAWN)) &&
         s.hits < s.hitsMax * 0.2).sort((a,b) => a.hits / a.hitsMax - b.hits / b.hitsMax)[0] ||
-        (room.fortRepair && room.fortRepair.hits < 3000 && room.fortRepair) ||
+        (managed ? affordable && objective : room.fortRepair && room.fortRepair.hits < 3000 && room.fortRepair) ||
         wornRoad(room, repairer, structures);
-      if (target) repaired = repairer.repair(target) === OK;
+      if (target) {
+        repaired = repairer.repair(target) === OK;
+        if (repaired && managed && target === objective) {
+          room.fortSpend(TOWER_ENERGY_COST);
+          room.towerRampartRepair = target.id;
+        }
+      }
     }
-    if (!repaired && !threats.length && !patient && room.name === 'W19N23' &&
+    if (!managed && !repaired && !threats.length && !patient && room.name === 'W19N23' &&
         room.memory && room.memory.economicPolicy && room.memory.economicPolicy.state === 'surplus' &&
         room.energyAvailable === room.energyCapacityAvailable) {
       const tower = towers.find(t => t.store[RESOURCE_ENERGY] - TOWER_ENERGY_COST >= t.store.getCapacity(RESOURCE_ENERGY)*0.5);
