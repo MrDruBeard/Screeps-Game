@@ -10,3 +10,15 @@ test('blocked geometry still produces current map without invented proposal',()=
  assert.equal(r.current.split('\n')[10][10],'W');
  assert.equal(r.proposed,undefined);
 });
+
+test('open terrain yields a proposal with consistent map counts',()=>{
+ const layout={tick:2,terrainMap:'0'.repeat(2500),structures:[{type:'spawn',x:25,y:25},{type:'constructedWall',x:5,y:5}],sources:[{x:20,y:25}],controller:{x:30,y:25},creeps:[],sites:[]};
+ const r=report(layout);
+ assert.equal(r.status,'advisory');
+ assert.equal(r.gates,2);
+ assert.equal(r.removals,1);
+ assert.equal(r.difference.split('\n')[5][5],'-');
+ assert.equal(r.proposed.split('\n')[5][5],'.');
+ assert.equal((r.difference.match(/\+/g)||[]).length,r.newWalls);
+ assert.equal((r.proposed.match(/G/g)||[]).length,2);
+});
