@@ -21,7 +21,10 @@ function chooseTarget(targets, creep) {
  if(claimTick!==Game.time){claims.clear();claimTick=Game.time;}
  const available=targets.filter(s=>!claims.has(s.id));
  available.sort((a,b)=>score(b,creep.pos.getRangeTo(b))-score(a,creep.pos.getRangeTo(a)));
- const target=available[0];
+ const current=available.find(s=>s.id===creep.memory.repairTarget);
+ const best=available[0];
+ // Retain ongoing repairs unless a substantially more urgent target appears.
+ const target=current && (!best || score(best,0)-score(current,0)<70) ? current : best;
  if(target)claims.add(target.id);
  return target;
 }
