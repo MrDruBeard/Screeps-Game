@@ -14,6 +14,24 @@ function prioritySites(sites) {
   return roads.length ? roads : sites;
 }
 
+// Tick-local assignments avoid persistent reservations and allow large projects to share workers.
+let assignmentTick = -1;
+const assignments = new Map();
+function chooseSite(creep, sites) {
+  if (assignmentTick !== Game.time) { assignments.clear(); assignmentTick = Game.time; }
+  const preferred = prioritySites(sites);
+  const ranked = preferred.map(site => {
+    const remaining = Math.max(0, (site.progressTotal || 0) - (site.progress || 0));
+    const capacity = Math.max(1, Math.min(3, Math.ceil(remaining / 1000)));
+    const assigned = assignments.get(site.id) || 0;
+    const distance = creep.pos.getRangeTo(site);
+    return {site, score: distance + assigned * 8 + (assigned >= capacity ? 100 : 0)};
+  }).sort((a,b) => a.score-b.score || String(a.site.id).localeCompare(String(b.site.id)));
+  const target = ranked[0]?.site;
+  if (target) assignments.set(target.id, (assignments.get(target.id) || 0)+1);
+  return target;
+}
+
 function maintain(creep, target, working) {
   if (target !== creep.room.fortRepair) creep.memory.repairContainer = target.id;
   if (!working) {
@@ -38,6 +56,7 @@ function maintain(creep, target, working) {
 
 module.exports = {
   prioritySites,
+  chooseSite,
   run(creep, constructionOnly = false) {
     if (creep.spawning) return;
     const working = utils.updateWorking(creep);
@@ -63,10 +82,7 @@ module.exports = {
     if (!buildingContainer && !target && creep.memory) delete creep.memory.repairContainer;
     if (working) {
       // Source containers unlock stationary mining and efficient hauling; finish them first.
-      const preferred = prioritySites(sites);
-      const shield = preferred.find(s => s.structureType === 'rampart' || s.structureType === 'constructedWall');
-      const site = shield || creep.pos.findClosestByPath(preferred) ||
-        creep.pos.findClosestByPath(sites);
+      const site = chooseSite(creep, sites);
       if (site) {
         const result = creep.build(site);
         activity.recordResult(creep, 'build', site, result, 'creep_to_target');
