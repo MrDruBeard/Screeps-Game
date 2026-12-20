@@ -52,7 +52,10 @@ module.exports = {
       maintain(creep, target, working);
       return;
     }
-    if (repair && (!sites.length || fragile)) {
+    const towerAssigned = repair && creep.room.towerRampartRepair === repair.id;
+    const nearby = repair && working && creep.pos.getRangeTo && creep.pos.getRangeTo(repair) <= 3;
+    if (repair && (repair.structureType !== 'rampart' ? !sites.length || fragile :
+        (!towerAssigned && (fragile || nearby)))) {
       maintain(creep, repair, working);
       return;
     }

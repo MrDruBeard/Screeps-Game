@@ -27,6 +27,18 @@ function wornRoad(room, tower, structures) {
   return best;
 }
 
+// Runtime-only hysteresis, bounded by existing owned ramparts.
+const rampartBatches = new Set();
+function rampartTarget(structures) {
+  const owned = structures.filter(s => s.structureType === 'rampart' && s.my && s.hits > 0);
+  const ids = new Set(owned.map(s=>s.id));
+  for (const id of rampartBatches) if (!ids.has(id)) rampartBatches.delete(id);
+  for (const s of owned) {
+    if (s.hits < Math.min(20000,s.hitsMax)) rampartBatches.add(s.id);
+    if (s.hits >= Math.min(50000,s.hitsMax)) rampartBatches.delete(s.id);
+  }
+  return owned.filter(s => rampartBatches.has(s.id)).sort((a,b)=>a.hits-b.hits)[0];
+}
 function run(room) {
   const threats = room.find(FIND_HOSTILE_CREEPS)
     .sort((a,b) => priority(b) - priority(a) || a.hits - b.hits);
@@ -40,6 +52,7 @@ function run(room) {
     // One maintenance shot per room. Leave at least 80% in the tower.
     const repairer = !threats.length && !patient && room.energyAvailable === room.energyCapacityAvailable &&
       towers.find(t => t.store[RESOURCE_ENERGY] - TOWER_ENERGY_COST >= t.store.getCapacity(RESOURCE_ENERGY) * 0.8);
+    let repaired = false;
     if (repairer) {
       const structures = room.find(FIND_STRUCTURES);
       const fragile = room.fortRepair && room.fortRepair.structureType === 'rampart' &&
@@ -49,7 +62,16 @@ function run(room) {
         s.hits < s.hitsMax * 0.2).sort((a,b) => a.hits / a.hitsMax - b.hits / b.hitsMax)[0] ||
         (room.fortRepair && room.fortRepair.hits < 3000 && room.fortRepair) ||
         wornRoad(room, repairer, structures);
-      if (target) repairer.repair(target);
+      if (target) repaired = repairer.repair(target) === OK;
+    }
+    if (!repaired && !threats.length && !patient && room.name === 'W19N23' &&
+        room.memory && room.memory.economicPolicy && room.memory.economicPolicy.state === 'surplus' &&
+        room.energyAvailable === room.energyCapacityAvailable) {
+      const tower = towers.find(t => t.store[RESOURCE_ENERGY] - TOWER_ENERGY_COST >= t.store.getCapacity(RESOURCE_ENERGY)*0.5);
+      if (tower) {
+        const target = rampartTarget(room.find(FIND_STRUCTURES));
+        if (target && tower.repair(target) === OK) room.towerRampartRepair = target.id;
+      }
     }
     for (const tower of towers) {
       if (threats.length) tower.attack(threats[0]);
@@ -68,4 +90,4 @@ function retreat(creep, hazards) {
   return true;
 }
 
-module.exports = { run, retreat };
+module.exports = { run, retreat, rampartTarget };
