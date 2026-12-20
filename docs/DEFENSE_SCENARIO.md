@@ -35,7 +35,7 @@ simulated safe mode response. No activation availability is inferred.
 See [defense mechanics and holds](PERIMETER.md).
 
 
-## Staged replay and live overlay (#215)
+## Historical staged replay and live overlay (#215)
 
 Use replay(layout, inputs) from scripts/defense-replay.js with the same
 inputs as compare above. At tick 84977543 the defender began at (26,18).
@@ -66,4 +66,6 @@ private ramparts, purple dots roads and red rings legacy road conflicts.
 Live core plans and sampled approved roads supplement the preview. White
 plus signs indicate construction sites. Traffic collection continues.
 
-Replay at post-upload layout 84978043 reproduced both gate distances, four conflicts and final closure with seven workers connected.
+## Completed cleanup (#217–218)
+
+Owner subsequently authorized removal of all 145 legacy walls. The earlier four-conflict replay is historical. Layout 84978194 confirms zero legacy walls. Replaying this cleared room kept all seven workers connected and both exits reachable by friendly units. The existing room is open. Only the simulated final barrier closed hostile access. Construction remains held.
