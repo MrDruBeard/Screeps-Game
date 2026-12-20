@@ -2,6 +2,7 @@
 
 // Compare two public backup summaries. Frame and economy clocks advance independently.
 const { readFileSync } = require('node:fs');
+const { simulate } = require('./strategic-road-simulation');
 const { surplusWindow } = require('./surplus-window');
 const { infrastructureReview } = require('./infrastructure-review');
 
@@ -13,11 +14,20 @@ function snapshot(summary, name) {
   return { room, frame, sample: room.latestSampleTick };
 }
 
+// Decision tiles describe the snapshot, not every historical review event.
+function strategicComparison(previous, current, budget) {
+  const tick = current.traffic?.candidateSampleTick;
+  const prior = previous.traffic?.candidateSampleTick;
+  if (!Number.isSafeInteger(tick) || !Number.isSafeInteger(prior) || tick <= prior ||
+      !Array.isArray(current.traffic?.decisionTiles) || !current.layout?.terrainMap) return null;
+  return { candidateSampleTick: tick, scenarios: simulate(current, budget) };
+}
+
 function endpoints(first, last) {
   return [first, last].map(value => Number.isFinite(value) ? value : null);
 }
 
-function compareRoads(before, after, name) {
+function compareRoads(before, after, name, budget = 6) {
   if (!before.shard || before.shard !== after.shard) throw new Error('Expected the same shard');
   const a = snapshot(before, name);
   const b = snapshot(after, name);
@@ -48,6 +58,7 @@ function compareRoads(before, after, name) {
   return {
     shard: before.shard, room: name,
     surplus: surplusWindow(previous, current),
+    strategic: strategicComparison(previous, current, budget),
     infrastructure: infrastructureReview(previous, current, a.frame, b.frame),
     frames: [a.frame, b.frame], economyTicks: [a.sample, b.sample],
     newEconomySamples: Array.isArray(current.economyHistory) ? samples.size : null,
