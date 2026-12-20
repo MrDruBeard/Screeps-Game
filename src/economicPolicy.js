@@ -4,9 +4,15 @@ const CONFIRMATIONS_TO_SWITCH = 2;
 const EMERGENCY = 'emergency recovery';
 const SETUP = 'setup/transition';
 
-function classify(stats) {
+function classify(stats, forecast) {
+  if (forecast && forecast.emergency) return {state: EMERGENCY, reasons: ['Essential delivery is unavailable and immediate recovery cannot be funded, or no spawn exists']};
   if (!stats || !stats.sourceCount) return { state: SETUP, reasons: ['No usable economic sample or room sources yet'] };
   if (!stats.sourceContainerCapacity) return { state: SETUP, reasons: ['Source-container infrastructure is not established'] };
+  if (forecast) {
+    if (forecast.deliveryRisk || forecast.miningRisk || forecast.refillOverdue) return {state:'constrained', reasons:[forecast.deliveryRisk?'Delivery replacement risk':forecast.miningRisk?'Mining replacement risk':'Refill slower than expected']};
+    if (forecast.accessible >= Math.max(1000,stats.spawnEnergyCapacity || 0) && forecast.rate > 0) return {state:'surplus', reasons:['Healthy workforce, measured refill capacity and accessible energy']};
+    return {state:'balanced growth', reasons:['Essential workforce is covered; temporary spawn expenditure is not a shortage']};
+  }
   const reasons = [];
   const spawnCapacity = Math.max(1, stats.spawnEnergyCapacity || 0);
   const spawnRatio = (stats.spawnEnergyAvailable || 0) / spawnCapacity;
@@ -49,7 +55,9 @@ function run(room, economy) {
   const sampleTick = economyMemory && economyMemory.lastSampleTick;
   if (sampleTick === undefined || memory.lastEvaluationTick === sampleTick ||
       Game.time - sampleTick > EVALUATION_INTERVAL) return;
-  const result = classify(economy.getSummary(room));
+  const forecast = require('economicForecast').assess(room);
+  const result = classify(economy.getSummary(room), forecast);
+  memory.forecast = forecast;
   const previous = memory.state;
   const next = transition(previous, result, memory.candidate);
   memory.state = next.state;
@@ -63,7 +71,7 @@ function run(room, economy) {
 function getSummary(room) {
   const memory = room.memory.economicPolicy;
   if (!memory || !memory.state) return null;
-  return { state: memory.state, reasons: memory.reasons || [],
+  return { state: memory.state, reasons: memory.reasons || [], forecast: memory.forecast || null,
     candidate: memory.candidate ? memory.candidate.state : null, lastChangedTick: memory.lastChangedTick };
 }
 module.exports = { run, classify, transition, getSummary, constants: { EVALUATION_INTERVAL, CONFIRMATIONS_TO_SWITCH } };
