@@ -1,6 +1,7 @@
 const utils = require('utils');
 const diagnostics = require('diagnostics');
 const repairer = require('role.repairer');
+const forecast = require('economicForecast');
 
 const UNIT_COST = 200; // WORK + CARRY + MOVE
 
@@ -161,7 +162,7 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   }
   return null;
 }
-function availableRepairBudget(room) { return room.energyAvailable-Math.ceil(room.energyCapacityAvailable*0.35); }
+function availableRepairBudget(room) { return room.energyAvailable-forecast.assess(room).reserve; }
 function bodyDefender(energy) {
   // Ranged units can engage without standing directly beside the hostile.
   const pairs = Math.min(4, Math.floor((energy - BODYPART_COST[TOUGH]) / 200));
@@ -307,9 +308,8 @@ module.exports = {
       const body = bodyDefender(room.energyAvailable);
       trySpawn(room, spawn, { role: 'defender', body, memory: {},
         reason: 'Essential role targets are met; maintain one low-cost ranged reserve defender' });
-    } else if (containered && room.name === 'W19N23' && room.energyAvailable === room.energyCapacityAvailable &&
+    } else if (containered && room.name === 'W19N23' && room.energyAvailable >= UNIT_COST &&
         room.controller && room.controller.ticksToDowngrade >= 3000 &&
-        !creepsOf(room, 'miner').some(c => !c.spawning && c.ticksToLive <= 100) &&
         creepsOf(room, 'repairer').filter(alive).length < (repairer.candidates(room).length >= 8 ? 2 : 1)) {
       const budget=Math.min(600,availableRepairBudget(room));
       if(budget>=UNIT_COST) trySpawn(room,spawn,{role:'repairer',body:bodyGeneralist(budget),memory:{},
