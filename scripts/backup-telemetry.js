@@ -458,6 +458,8 @@ function buildSummary(memory, capturedAt, compressed) {
     }
     try { room.economicReview = require('./economic-review').economicReview(room); }
     catch (_) { room.economicReview = null; }
+    try { room.investmentShadow = require('./investment-shadow').review(room); }
+    catch (_) { room.investmentShadow = null; }
   }
   return {
     schemaVersion: 2,
