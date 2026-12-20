@@ -51,22 +51,19 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /backups/*.summary.json
-      - name: Package SquishyAJ replay and Three.js
+      - name: Package public colony recording
         run: |
           node dashboard/bundle.cjs recordings/backups dashboard/public/colony.json.gz
-          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/atlas" three@0.164.1
-          cp "$RUNNER_TEMP/atlas/node_modules/three/build/three.module.min.js" dashboard/public/
-          cp "$RUNNER_TEMP/atlas/node_modules/three/LICENSE" dashboard/public/THREE-LICENSE.txt
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Publish the canonical North Star alongside the dashboard
         run: cp docs/DEVELOPMENT_NORTH_STAR.md dashboard/public/north-star.md
-      - name: Stage only Command Centre runtime assets
+      - name: Stage public recording and roadmap only
         run: |
           mkdir -p "$RUNNER_TEMP/site"
           cd dashboard/public
-          cp index.html favicon.svg analytics.js perimeter-view.js north-star.md \
-            colony.json.gz perimeter.json three.module.min.js THREE-LICENSE.txt .nojekyll "$RUNNER_TEMP/site/"
+          cp feed.html "$RUNNER_TEMP/site/index.html"
+          cp favicon.svg north-star.md colony.json.gz perimeter.json .nojekyll "$RUNNER_TEMP/site/"
       - name: Upload dashboard
         uses: actions/upload-pages-artifact@v3
         with:

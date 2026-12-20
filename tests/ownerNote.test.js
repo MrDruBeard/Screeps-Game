@@ -12,7 +12,12 @@ test('Pages publishes only runtime assets and retains local tools',()=>{
  const workflow=read('.github/workflows/dashboard-pages.yml');
  assert.doesNotMatch(workflow,/efficiency\.html|efficiency-benchmark\.json|north-star\.js|ai-efficiency-report/);
  assert.match(workflow,/path: \$\{\{ runner.temp \}\}\/site/);
- for(const file of ['north-star.md','perimeter.json','THREE-LICENSE.txt','colony.json.gz'])assert.ok(workflow.includes(file));
+ for(const file of ['north-star.md','perimeter.json','colony.json.gz'])assert.ok(workflow.includes(file));
+ assert.ok(workflow.includes('cp feed.html "$RUNNER_TEMP/site/index.html"'));
+ assert.doesNotMatch(workflow,/three\.module|analytics\.js|perimeter-view\.js|cp index\.html/);
+ const feed=read('dashboard/public/feed.html');
+ assert.match(feed,/href="\.\/colony\.json\.gz"/);
+ assert.doesNotMatch(feed,/<script|localhost|rateLimits|account\/|usage\.json/i);
  for(const file of ['dashboard/public/north-star.js','scripts/ai-task-benchmark.js','scripts/ai-efficiency-report.js'])assert.ok(read(file).length);
  assert.doesNotMatch(read('scripts/backup-telemetry.js'),/ringTiles/);
 });
