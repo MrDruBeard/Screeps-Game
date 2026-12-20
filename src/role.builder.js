@@ -14,7 +14,7 @@ function prioritySites(sites) {
 }
 
 function maintain(creep, target, working) {
-  creep.memory.repairContainer = target.id;
+  if (target !== creep.room.fortRepair) creep.memory.repairContainer = target.id;
   if (!working) {
     // A miner can occupy the target. Withdraw at range one, never displace it.
     if (!target.store || !target.store[RESOURCE_ENERGY]) return utils.getEnergy(creep);
@@ -44,12 +44,13 @@ module.exports = {
     const target = !buildingContainer && creep.memory &&
       utils.maintenanceTarget(creep.room, creep.memory.repairContainer);
     const urgent = target && target.hits / target.hitsMax <= 0.10;
-    if (target && (!sites.length || urgent)) {
+    const repair = creep.room.fortRepair;
+    const fragile = repair && repair.hits < 7500;
+    if (target && (urgent || (!sites.length && !fragile))) {
       maintain(creep, target, working);
       return;
     }
-    const repair = creep.room.fortRepair;
-    if (repair && (!sites.length || repair.hits < 7500)) {
+    if (repair && (!sites.length || fragile)) {
       maintain(creep, repair, working);
       return;
     }

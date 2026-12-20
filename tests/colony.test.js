@@ -243,6 +243,11 @@ test('one peacetime repair protects tower reserves and full spawn pool', () => {
   home.energyAvailable++;
   defense.run(home);
   assert.deepEqual(calls,[container]);
+  home.fortRepair={structureType:'rampart',hits:1};
+  defense.run(home);
+  tower.store.energy=809;
+  defense.run(home);
+  assert.deepEqual(calls,[container,home.fortRepair]);
 });
 
 test('a scout follows a two-exit route in both directions and never grants mining rights', () => {

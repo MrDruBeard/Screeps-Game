@@ -80,3 +80,21 @@ test('construction stays first except for critical decay, and new containers ret
   run();
   assert.deepEqual(calls, ['build','repair','build']);
 });
+
+test('a fresh shield interrupts routine repairs without losing the container job', () => {
+  const {run,room,creep,targets}=setup();
+  creep.memory.repairContainer='0';
+  targets[0].hits=50660;
+  targets[1].hits=90000;
+  room.fortRepair={id:'shield',hits:1};
+  const ids=[];
+  creep.repair=s=>ids.push(s.id);
+  run();
+  assert.equal(creep.memory.repairContainer,'0');
+  room.fortRepair.hits=8000;
+  run();
+  room.fortRepair.hits=1;
+  targets[0].hits=24000;
+  run();
+  assert.deepEqual(ids,['shield','0','0']);
+});

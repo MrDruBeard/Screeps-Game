@@ -61,13 +61,27 @@ function run(room,p) {
   room.fortSite=sites.length===1 && plan.some(j=>j.i===index(sites[0]) && j.type===sites[0].structureType);
   const rich = room.memory.economicPolicy && room.memory.economicPolicy.state==='surplus' &&
     room.energyAvailable>=room.energyCapacityAvailable*0.8 && room.controller.ticksToDowngrade>=3000;
-  const threat = room.find(FIND_HOSTILE_CREEPS).length>0;
+  const hostiles = room.find(FIND_HOSTILE_CREEPS);
+  const threat = hostiles.length>0;
   const floor = rich || threat ? 10000 : 3000;
   const target = s=>Math.min(s.hitsMax, floor);
   const weak = defenses.filter(s=>s.hits<target(s)).sort((a,b)=>a.hits-b.hits);
-  // First stabilize every segment. Only then reinforce gates and critical assets.
-  const extra = !missing.length && (rich || threat) && defenses.filter(s=>s.structureType==='rampart' &&
-    s.hits<Math.min(s.hitsMax,room.controller.level*(threat?20000:10000))).sort((a,b)=>a.hits-b.hits)[0];
+  // No extra reinforcement until every approved segment has reached the floor.
+  // Favor threatened tiles and walls beyond effective central tower coverage.
+  let extra = null;
+  if (!weak.length && !missing.length && (rich || threat)) {
+    let best = 0;
+    for (const s of defenses) {
+      const i=index(s);
+      const nearby = hostiles.some(c=>range(index(c),i)<=4);
+      const exposed = range(i,p.core[1])>=20;
+      const critical = s.structureType==='rampart';
+      if (!nearby && !exposed && !critical) continue;
+      const goal = Math.min(s.hitsMax,room.controller.level*(nearby ? 20000 : critical ? 10000 : 6000));
+      const score = (goal-s.hits)/goal + (nearby ? 1 : 0);
+      if (s.hits<goal && score>best) { best=score; extra=s; }
+    }
+  }
   room.fortRepair = weak[0] || extra || null;
   if (threat || !rich || !missing.length || Game.time%5 || room.controller.level<3 ||
       sites.length || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
