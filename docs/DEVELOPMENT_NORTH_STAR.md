@@ -63,6 +63,8 @@ Start with [AGENTS.md](../AGENTS.md) and the [current checkpoint](../STATUS.md).
 
 ## Milestone 2 — Demand-driven economy and spawning
 
+Canonical target: [Workforce architecture](WORKFORCE_ARCHITECTURE.md). Owner approved centralized hybrid workforce and coordinated rework. Track implementation against its six stages; Midnight is deferred. Temporary workforce imbalance is acceptable during active development; retain essential recovery and validation gates.
+
 **Goal:** Produce the creeps the room needs, in the roles and quantities it needs, at the time they are useful. Move from mostly fixed role targets toward a measured, predictive system that supports balanced growth with a modest bias toward room progression.
 
 **Operating policy:** In normal conditions, maintain a sustainable mining and delivery economy while investing available surplus in construction and controller progression. When the economy is under pressure, reduce nonessential growth roles rather than allowing the room to stall. During a genuine recovery emergency, temporarily prioritize restoring reliable energy production and delivery.
