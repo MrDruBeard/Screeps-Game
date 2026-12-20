@@ -20,6 +20,11 @@ const assignments = new Map();
 function chooseSite(creep, sites) {
   if (assignmentTick !== Game.time) { assignments.clear(); assignmentTick = Game.time; }
   const preferred = prioritySites(sites);
+  const previous = preferred.find(s => s.id === creep.memory.buildTarget);
+  if (previous && Game.time - (creep.memory.buildReview || 0) < 25) {
+    assignments.set(previous.id, (assignments.get(previous.id) || 0)+1);
+    return previous;
+  }
   const ranked = preferred.map(site => {
     const remaining = Math.max(0, (site.progressTotal || 0) - (site.progress || 0));
     const capacity = Math.max(1, Math.min(3, Math.ceil(remaining / 1000)));
@@ -28,7 +33,14 @@ function chooseSite(creep, sites) {
     return {site, score: distance + assigned * 8 + (assigned >= capacity ? 100 : 0)};
   }).sort((a,b) => a.score-b.score || String(a.site.id).localeCompare(String(b.site.id)));
   const target = ranked[0]?.site;
-  if (target) assignments.set(target.id, (assignments.get(target.id) || 0)+1);
+  if (target) {
+    assignments.set(target.id, (assignments.get(target.id) || 0)+1);
+    creep.memory.buildTarget = target.id;
+    creep.memory.buildReview = Game.time;
+  } else {
+    delete creep.memory.buildTarget;
+    delete creep.memory.buildReview;
+  }
   return target;
 }
 
