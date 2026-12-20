@@ -37,6 +37,22 @@ function draw(game, Visual) {
         }
         v.circle(q.x,q.y,{radius:0.3,fill:'transparent',stroke:color});
       }
+      // Native moveTo cache is optional and undocumented; fail closed on unknown formats.
+      const move=m._move;
+      if (detailed && a.action==='travel' && q && q.roomName===p.roomName &&
+          move && move.room===p.roomName && move.dest && move.dest.room===p.roomName &&
+          move.dest.x===q.x && move.dest.y===q.y && typeof move.path==='string' &&
+          /^[0-9]{4}[1-8]{1,50}$/.test(move.path) &&
+          typeof Room!=='undefined' && typeof Room.deserializePath==='function') {
+        try {
+          const steps=Room.deserializePath(move.path);
+          const index=steps.findIndex(step=>step.x===p.x && step.y===p.y);
+          if (index>=0) {
+            const points=steps.slice(index,index+16).filter(step=>valid(step.x,step.y));
+            if (points.length>1) v.poly(points.map(step=>[step.x,step.y]),{stroke:color,opacity:0.4,lineStyle:'dotted'});
+          }
+        } catch (_) { /* Ignore incompatible cache formats. */ }
+      }
       const key=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/2);
       if (detailed && !labels.has(key)) {
         labels.add(key);
