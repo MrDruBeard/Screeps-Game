@@ -153,7 +153,11 @@ function run(creep) {
   if (energyCost <= 0) return false;
 
   const state = stateFor(room);
-  if (state.spent + energyCost > state.budget) return false;
+  if (state.spent + energyCost > state.budget) {
+    if (creep.memory?.role === 'builder' || creep.memory?.role === 'repairer')
+      activity.record(creep, 'idle', null, null, 'upgrade-budget');
+    return false;
+  }
 
   const result = creep.upgradeController(controller);
   activity.recordResult(creep, 'upgrade', controller, result, 'creep_to_target');

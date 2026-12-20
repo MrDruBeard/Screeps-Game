@@ -147,7 +147,17 @@ function workReport(frames) {
         else reason = c.x === after.x && c.y === after.y ? 'travelStationary' : 'travelMoved';
       } else if (c.action === 'blocked') reason = 'blockedIntent';
       else if (['harvest','withdraw','transfer','pickup','upgrade','build','repair'].includes(c.action)) reason = 'workIntent';
-      else if (c.action === 'idle' && c.role === 'hauler') {
+      else if (c.action === 'idle' && (role === 'repairer' || role === 'builder')) {
+        switch (c.detail) {
+          case 'tower-assigned': reason = 'towerAssigned'; break;
+          case 'repair-claimed': reason = 'repairClaimed'; break;
+          case 'repair-budget': reason = 'repairBudget'; break;
+          case 'no-repair': reason = 'noAvailableRepair'; break;
+          case 'upgrade-budget': reason = 'upgradeBudget'; break;
+        }
+        if (reason !== 'unknown' && c.cargoEnergy > 0)
+          row.loadedWaits = (row.loadedWaits || 0) + 1;
+      } else if (c.action === 'idle' && c.role === 'hauler') {
         if (c.detail === 'no-delivery') reason = 'noDeliveryTarget';
         else if (c.detail === 'no-pickup') reason = 'noPickupTarget';
         else if (c.cargoEnergy > 0) reason = 'loadedIdle';

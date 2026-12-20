@@ -36,8 +36,9 @@ test('tower, builder and repairer share charges and claims only for accepted int
   memory:{defensiveObjective:{id:'wall',tier:'routine'},defensiveBudget:ledger},
   find:key=>({structures:[wall],towers:[tower]})[key]||[],
   fortCost:c=>Math.min(c.store.energy,c.getActiveBodyparts()),fortCanSpend:n=>policy.canSpend(room,n),fortSpend:n=>policy.spend(room,n)};
+ const waits=[];
  const modules={utils:{updateWorking:()=>true,maintenanceTarget:()=>null,upgrade:()=>{}},
-   activity:{recordResult:()=>{},travel:()=>{}}};
+   activity:{recordResult:()=>{},travel:()=>{},record:(c,a,t,d,reason)=>waits.push(reason)}};
  const Game={time:10,creeps:{},getObjectById:()=>wall};
  const load=name=>{
   const context={module:{exports:{}},require:k=>modules[k],Game,OK:0,ERR_NOT_IN_RANGE:-9,
@@ -62,6 +63,7 @@ test('tower, builder and repairer share charges and claims only for accepted int
  assert.deepEqual([calls,ledger.balance,ledger.spent],[3,0,14]);
  next();builder.run(creep('b'));repairer.run(creep('r'));assert.equal(calls,3);
  assert.equal(ledger.discretionaryTotal,14);
+ assert.deepEqual(waits,['tower-assigned','repair-claimed','repair-budget']);
  let upgrades=0;
  modules.utils.upgrade=()=>upgrades++;
  next();builder.run(creep('b'));assert.equal(upgrades,1);

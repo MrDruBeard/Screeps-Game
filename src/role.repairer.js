@@ -44,7 +44,15 @@ function run(creep) {
  const available=targets.filter(s=>!room.repairClaims?.has(s.id));
  const emergency=managed&&room.memory.defensiveObjective?.tier==='emergency'&&available.includes(room.fortRepair);
  const target=chooseTarget(emergency?[room.fortRepair]:available,creep);
- if(!target){delete creep.memory.repairTarget;return builder.run(creep,true);}
+ if(!target){
+   delete creep.memory.repairTarget;
+   const objective=room.fortRepair;
+   const wait=!objective?'no-repair':
+     objective.id===room.towerRampartRepair?'tower-assigned':
+     room.repairClaims?.has(objective.id)?'repair-claimed':
+     !allowed(objective)?'repair-budget':'no-repair';
+   return builder.run(creep,true,wait);
+ }
  room.repairClaims?.set(target.id,creep.name);
  creep.memory.repairTarget=target.id;
  if(!utils.updateWorking(creep)){if(!collection.collect(creep))utils.getEnergy(creep);return;}
