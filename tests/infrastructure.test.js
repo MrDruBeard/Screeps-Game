@@ -1,0 +1,110 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const infra=require('../src/infrastructure'),fort=require('../src/fortify'),{preview}=require('../src/traffic');
+const terrainMap=require('node:fs').readFileSync(__dirname+'/w19n23-terrain.txt','utf8').replace(/\s/g,'');
+const pos=i=>({x:i%50,y:Math.floor(i/50)});
+const base=require('./w19n23-core.json');
+const objects=Object.entries(base).flatMap(([type,tiles])=>tiles.map(i=>({type,...pos(i)})));
+const layout={terrainMap,structures:objects,controller:pos(1276),sources:[pos(892),pos(911)],minerals:[pos(171)]};
+const limits={tower:[0,0,0,1,1,2,2,3,6],extension:[0,0,5,10,20,30,40,50,60],
+ storage:[0,0,0,0,1,1,1,1,1],link:[0,0,0,0,0,2,3,4,6],terminal:[0,0,0,0,0,0,1,1,1]};
+Object.assign(global,{FIND_STRUCTURES:'structures',FIND_SOURCES:'sources',FIND_MINERALS:'minerals',
+ FIND_MY_CREEPS:'workers',FIND_CONSTRUCTION_SITES:'sites',FIND_HOSTILE_CREEPS:'hostiles',
+ CONTROLLER_STRUCTURES:limits,Game:{time:100,shard:{name:'shard3'}},OK:0,RESOURCE_ENERGY:'energy'});
+const structure=p=>({structureType:p.type,pos:{x:p.x,y:p.y},my:true});
+function fixture(level=3){
+ const r={name:'W19N23',structures:objects.map(structure),sites:[],workers:[],
+  energyAvailable:800,energyCapacityAvailable:800,controller:{level,my:true,pos:layout.controller},
+  sources:layout.sources.map(pos=>({pos})),minerals:layout.minerals.map(pos=>({pos})),
+  memory:{planner:{},defensiveBudget:{enabled:true,tick:100}},
+  find(k){return this[k]||[];},getTerrain:()=>({get:(x,y)=>+terrainMap[y*50+x]}),
+  createConstructionSite(x,y,type){this.sites.push(structure({x,y,type}));return 0;}};
+ for(const i of preview.core.concat(preview.gates))r.structures.push(structure({type:'rampart',...pos(i)}));
+ return r;
+}
+const run=r=>infra.run(r,r.sites,fort,preview);
+test('next tier reserves storage and ten extensions without placing locked structures',()=>{
+ const r=fixture();r.memory.defensiveBudget.enabled=false;run(r);
+ assert.equal(r.sites.length,0);
+ const plan=r.memory.planner.core;
+ assert.equal(plan.length,11);
+ assert.deepEqual(plan[0],{level:4,type:'storage',x:28,y:18});
+ assert.ok(plan.slice(1).every(p=>p.level===4&&p.type==='extension'&&(p.x+p.y)%2===0));
+ assert.deepEqual(plan,infra.advisory(layout,3).filter(p=>p.stage==='next').map(({stage,...p})=>p));
+});
+test('all projected stages preserve access and respect capacity',()=>{
+ const all=infra.advisory(layout,3);
+ assert.deepEqual(all.filter(p=>p.type==='tower').slice(0,2).map(p=>[p.level,p.x,p.y]),[[5,7,25],[7,42,21]]);
+ assert.equal(new Set(all.map(p=>p.x+50*p.y)).size,all.length);
+ for(let level=4;level<=8;level++){
+  const r=fixture(level),proposed=all.filter(p=>p.level<=level).map(structure);
+  const structures=r.structures.concat(proposed);
+  assert.ok(fort.accessible(r,preview,structures,true),'access at '+level);
+  for(const [type,cap] of Object.entries(limits)){
+   const n=structures.filter(s=>s.structureType===type).length;
+   assert.ok(n<=cap[level],type);
+   if(['tower','extension'].includes(type))assert.equal(n,cap[level]);
+  }
+ }
+});
+test('storage starts with extensions, counts sites and pauses on emergency or stale surplus',()=>{
+ const r=fixture(4);run(r);
+ assert.deepEqual(r.sites.map(s=>s.structureType),['storage','extension','extension']);
+ run(r);assert.equal(r.sites.filter(s=>s.structureType==='storage').length,1);
+ r.memory.defensiveObjective={tier:'emergency'};run(r);assert.equal(r.sites.length,6);
+ delete r.memory.defensiveObjective;r.memory.defensiveBudget.tick--;run(r);assert.equal(r.sites.length,6);
+});
+test('additional tower and private protection follow the unlock and shield critical buildings first',()=>{
+ const r=fixture(5);r.structures.push(...infra.advisory(layout,3).filter(p=>p.level===4).map(structure));
+ run(r);assert.deepEqual(r.sites,[structure({type:'rampart',x:28,y:18})]);
+ r.structures.push(r.sites.pop());run(r);
+ assert.deepEqual(r.sites[0],structure({type:'tower',x:7,y:25}));
+ assert.equal(r.sites.filter(s=>s.structureType==='link').length,2);
+});
+test('shield expansion uses a single site and respects room cap, protected lanes and CPU',()=>{
+ const r=fixture();Game.cpu={bucket:100,limit:20,getUsed:()=>0};run(r);delete Game.cpu;
+ assert.equal(r.sites.length,0);run(r);run(r);assert.equal(r.sites.length,1);
+ assert.equal(r.sites[0].structureType,'rampart');
+ const full=fixture(4);full.sites=Array(50).fill(structure({x:5,y:5,type:'road'}));run(full);
+ assert.equal(full.sites.length,50);
+ const hot=fixture(4);hot.memory.traffic={tiles:{'28:18':{hits:20}}};run(hot);
+ assert.ok(!hot.memory.planner.core.some(p=>p.x===28&&p.y===18));
+});
+
+test('home planner refreshes stale preview before road scoring and retains existing Memory',()=>{
+ const r=fixture();
+ const spawn=r.structures.find(s=>s.structureType==='spawn');
+ r.spawns=[spawn];
+ r.memory.planner={rcl:3,lastRun:99,legacy:true,core:[{type:'link',x:29,y:17}]};
+ for(const point of [...r.sources,r.controller])point.pos.findInRange=()=>[{}];
+ const context={module:{exports:{}},Game,FIND_MY_SPAWNS:'spawns',FIND_MY_STRUCTURES:'structures',
+   FIND_CONSTRUCTION_SITES:'sites',FIND_SOURCES:'sources',FIND_STRUCTURES:'structures',
+   require:n=>({infrastructure:infra,traffic:{preview},fortify:fort})[n]};
+ require('node:vm').runInNewContext(require('node:fs').readFileSync(__dirname+'/../src/planner.js','utf8'),context);
+ context.module.exports.run(r,{skipFallbackRoads:true});
+ assert.equal(r.memory.planner.core.length,11);
+ assert.equal(r.memory.planner.legacy,true);
+ assert.equal(r.memory.planner.infrastructureTick,100);
+ assert.ok(r.memory.planner.core.every(p=>p.level===4));
+});
+
+test('Command Centre shows next level first and later levels only when selected',async()=>{
+ const elements=[],labels=[];
+ const ctx={fillRect(){},fillText(s){labels.push(s);}};
+ const doc={createElement(tag){
+  const el={tag,style:{},children:[],append(...xs){this.children.push(...xs);if(tag==='select')this.value??=xs[0].value;},
+   setAttribute(){},addEventListener(event,fn){this[event]=fn;},replaceChildren(){this.children=[];},
+   getContext:()=>ctx,prepend(){}};
+  elements.push(el);return el;
+ },getElementById(){return this.createElement('div');}};
+ const report={level:3,current:Array(50).fill('.'.repeat(50)).join('\n'),infrastructure:infra.advisory(layout,3)};
+ const win={};
+ require('node:vm').runInNewContext(require('node:fs').readFileSync(__dirname+'/../dashboard/public/perimeter-view.js','utf8'),
+  {window:win,document:doc,fetch:async()=>({ok:true,json:async()=>report})});
+ await win.loadPerimeter();
+ assert.equal(labels.length,11,elements[0].textContent);
+ assert.equal(labels.filter(x=>x==='E').length,10);
+ const select=elements.find(e=>e.tag==='select');
+ labels.length=0;select.value=8;select.change();
+ assert.equal(labels.filter(x=>x==='T').length,5);
+ assert.equal(labels.filter(x=>x==='E').length,50);
+});

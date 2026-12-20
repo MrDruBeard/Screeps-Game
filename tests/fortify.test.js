@@ -112,3 +112,13 @@ test('internal transfers, missing segments and economic risk cannot fund reinfor
   assert.equal(step(),0);
  } finally {Game.time=before;}
 });
+
+test('an extension shield is private and shares emergency repair policy',()=>{
+ const r=fixture();
+ const shield={id:'shield',my:true,isPublic:true,setPublic(v){this.isPublic=v;},pos:{x:23,y:17},structureType:'rampart',hits:1,hitsMax:300000};
+ r.structures.push({pos:shield.pos,my:true,structureType:'extension'},shield);
+ run(r,p);
+ assert.equal(shield.isPublic,false);
+ assert.equal(r.fortRepair,shield);
+ assert.equal(r.memory.defensiveObjective.tier,'emergency');
+});

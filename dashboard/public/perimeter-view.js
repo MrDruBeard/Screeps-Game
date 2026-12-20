@@ -32,5 +32,50 @@ window.loadPerimeter=async function(){
    p.textContent='Outer walking routes '+a.outerAccess+' · Confirmed private '+a.privateShields+'/2 shields and '+a.privateGates+'/2 gates · Core shields '+a.core+'/2 · Access roads '+a.roads+'/20 · Gates '+a.gates+'/2 · Walls '+a.walls+'/38 · Outer coverage '+(a.walls+a.gates)+'/40 · '+a.sites+' sites · Weakest built defense '+(a.minimum??'—')+' HP · '+a.ready+'/42 at 10k HP · ≈ '+a.cost.toLocaleString()+' energy remaining to 10k (excluding decay and travel).';
    root.insertBefore(p,cards);
  }
+ if(Array.isArray(r.infrastructure)&&r.infrastructure.length) {
+   const section=document.createElement('section');
+   section.className='panel';
+   root.prepend(section);
+   const heading=document.createElement('h3');
+   heading.textContent='Infrastructure · RCL '+r.level+(r.planTick?' · plan tick '+r.planTick:' · estimated layout');
+   const note=document.createElement('p');
+   note.textContent='Only the next level reserves future tiles. Later locations are estimates. Actual placement follows traffic, access and reserve checks.';
+   const select=document.createElement('select');
+   select.setAttribute('aria-label','Infrastructure preview through controller level');
+   for(let n=Math.min(8,r.level+1);n<=8;n++) {
+     const o=document.createElement('option');
+     o.value=n;o.textContent='Through RCL '+n+(n===r.level+1?' · next level':' · projection');
+     select.append(o);
+   }
+   const map=document.createElement('canvas');
+   map.width=800;map.height=800;map.style.maxWidth='680px';
+   map.setAttribute('aria-label','Projected buildings on the current room map');
+   const labels={extension:'E',tower:'T',storage:'B',link:'L',terminal:'M'};
+   const palette={extension:'#ffe680',tower:'#ff8bd5',storage:'#ffac6e',link:'#7ce7ff',terminal:'#b6a3ff'};
+   const summary=document.createElement('div');
+   function render() {
+     const ctx=map.getContext('2d');
+     r.current.split('\n').forEach((row,y)=>Array.from(row).forEach((tile,x)=>{
+       ctx.fillStyle=colors[tile]||'#777';ctx.fillRect(x*16,y*16,16,16);
+     }));
+     const chosen=r.infrastructure.filter(p=>p.level<=Number(select.value));
+     ctx.font='bold 12px monospace';ctx.textAlign='center';
+     for(const p of chosen) {
+       ctx.fillStyle=palette[p.type];ctx.fillRect(p.x*16,p.y*16,16,16);
+       ctx.fillStyle='#0c1622';ctx.fillText(labels[p.type],p.x*16+8,p.y*16+12);
+     }
+     summary.replaceChildren();
+     for(const [type,label] of Object.entries(labels)) {
+       const jobs=chosen.filter(p=>p.type===type);
+       if(!jobs.length)continue;
+       const line=document.createElement('p');
+       line.textContent=label+' · '+type+' × '+jobs.length+'   '+jobs.map(p=>'('+p.x+', '+p.y+')').join(' ');
+       summary.append(line);
+     }
+   }
+   select.addEventListener('change',render);
+   section.append(heading,note,select,document.createElement('br'),map,summary);
+   render();
+ }
  }catch(e){root.replaceChildren();status.textContent='Perimeter report unavailable: '+e.message}
 };

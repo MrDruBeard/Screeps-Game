@@ -26,3 +26,11 @@ Default opacity is 45% unless overridden. Walls and ramparts show only a bar, th
 On shard3 W19N23, one extra adjacent road may enter an empty queue after two surplus reviews 100–199 ticks apart with new movement. Trial thresholds are six weighted hits, 0.08% share and score 160. Require full spawn energy, forecast accessible energy at least 2,000, current enabled defensive budget and no emergency objective. Ordinary approved roads retain priority. Compare road completions and subsequent use before tuning.
 
 With no construction, loaded builders can claim an affordable unassigned defensive target, then fall back to budgeted upgrading when no repair is available. Compare successive archive summary rooms[].defense discretionaryTotal and emergencyTotal values for accepted energy intents. Missing or decreasing totals indicate an unavailable baseline. These totals exclude construction and do not confirm actual HP gains.
+
+## W19N23 infrastructure
+
+On shard3 the home planner counts structures and sites and refreshes on level changes or every 25 ticks. Memory.rooms.W19N23.planner.core contains unlocked backlog and the next controller level only. Adaptive roads skip these tiles. Position preferences are storage (28,18), hub link (29,17), terminal (29,18), west tower (7,25), east tower (42,21), then overlapping coverage. Blocked anchors can shift locally. No demolition. The plan covers building placement only. Link energy routing and terminal trading are separate work.
+
+Require enabled surplus, full spawn energy, defense and CPU headroom. Stage up to three placements per review within the room cap, with service and gate access checked for new obstacles. Shields expand one site at a time over owned infrastructure, critical first. New shields join the shared emergency and repair policy. Storage gets the first available builder after containers. A second builder can take an extension.
+
+Native plans show next-level outlines. Use visuals.overlay('plans', false) to hide them. Command Centre → Perimeter shows the archived plan tick or an estimate and a level selector. RCL projections are illustrative beyond the next unlock. Compare the latest archive infrastructure.footprints and active sites when geometry changes.

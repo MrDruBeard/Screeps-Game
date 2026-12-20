@@ -32,5 +32,14 @@ try {
 } catch {
  perimeter={status:'blocked',reason:'Archive geometry unavailable or invalid',capturedAt:snapshot.capturedAt};
 }
+const home=snapshot.rooms.find(r=>r.room==='W19N23');
+if(perimeter.current && home.layout.structures.some(s=>s.type==='spawn'&&s.x===25&&s.y===17)) {
+  perimeter.level=home.controller.level;
+  const live=home.infrastructure?.level===perimeter.level ? home.infrastructure.footprints : null;
+  const projected={...home.layout,sites:[...(home.layout.sites||[]),...(live||[])]};
+  const forecast=require('../src/infrastructure').advisory(projected,perimeter.level,home.traffic.tiles);
+  perimeter.infrastructure=live ? live.concat(forecast.filter(p=>p.stage==='outlook')) : forecast;
+  perimeter.planTick=live ? home.infrastructure.tick : null;
+}
 fs.writeFileSync(path.join(path.dirname(dst),'perimeter.json'),JSON.stringify(perimeter));
 fs.writeFileSync(dst,z.gzipSync(JSON.stringify({snapshot,recordings})));

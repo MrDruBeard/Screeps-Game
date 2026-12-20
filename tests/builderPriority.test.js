@@ -38,3 +38,11 @@ test('builder retains valid assignment across ticks and switches for higher prio
  context.Game.time=203;
  assert.equal(builder.chooseSite(creep,[b]),b);
 });
+
+test('first builder takes storage and second can build a nearby extension',()=>{
+ context.Game.time=901;
+ const storage={...site('storage'),progressTotal:30000},ext=site('extension');
+ const worker=()=>({memory:{},pos:{getRangeTo:s=>s===ext?1:6,findClosestByPath:sites=>sites[0]}});
+ assert.equal(builder.chooseSite(worker(),[ext,storage]),storage);
+ assert.equal(builder.chooseSite(worker(),[ext,storage]),ext);
+});

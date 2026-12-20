@@ -172,7 +172,10 @@ module.exports = {
     const mem = room.memory.planner;
     const rcl = room.controller.level;
 
-    if (mem.rcl === rcl && Game.time - (mem.lastRun || 0) < RUN_INTERVAL) return;
+    const home=room.name==='W19N23' && Game.shard?.name==='shard3' && rcl>=3;
+    if ((!home || mem.infrastructureVersion===1) && mem.rcl === rcl &&
+        Game.time - (mem.lastRun || 0) < RUN_INTERVAL) return;
+    if(home)mem.infrastructureVersion=1;
     mem.rcl = rcl;
     mem.lastRun = Game.time;
 
@@ -186,6 +189,13 @@ module.exports = {
       if (planSourceContainers(room, spawn, slots) > 0) return;
     }
 
+    if (home &&
+        spawn.pos.x===25 && spawn.pos.y===17 &&
+        room.find(FIND_MY_STRUCTURES).some(s=>s.structureType==='tower'&&s.pos.x===24&&s.pos.y===14)) {
+      if (slots>0 && planControllerContainer(room,spawn)>0) return;
+      require('infrastructure').run(room,sites,require('fortify'),require('traffic').preview);
+      return;
+    }
     mem.core = corePlan(room, spawn, sites);
     const tower = mem.core.find(p => p.type === STRUCTURE_TOWER);
     if (tower && slots > 0 && CONTROLLER_STRUCTURES[STRUCTURE_TOWER][rcl] &&

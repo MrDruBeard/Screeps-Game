@@ -51,8 +51,8 @@ test('main loop runs migrations before other systems and invokes guarded road co
   loadMain(stubs, game, memory).loop();
   assert.deepEqual(Object.keys(memory.creeps), ['alive']);
   assert.deepEqual(calls, [
-    ['migrations'], ['candidate-snapshot', 'W1N1'],
-    ['adaptive-roads', 'W1N1'], ['planner', 'W1N1', true], ['report-candidates', 'W1N1'],
+    ['migrations'], ['planner', 'W1N1', true], ['candidate-snapshot', 'W1N1'],
+    ['adaptive-roads', 'W1N1'], ['report-candidates', 'W1N1'],
     ['road-outcome-sample', 'W1N1'], ['plans', 'W1N1'],
     ['economy', 'W1N1'], ['economic-policy', 'W1N1'], ['spawner', 'W1N1'],
     ['harvester', 'alive'], ['reporter'],

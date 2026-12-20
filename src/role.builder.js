@@ -21,6 +21,17 @@ function chooseSite(creep, sites) {
   if (assignmentTick !== Game.time) { assignments.clear(); assignmentTick = Game.time; }
   const preferred = prioritySites(sites);
   const blocked = creep.memory.buildBlockedUntil > Game.time ? creep.memory.buildBlocked : null;
+  // Give storage the first builder, then allow parallel extension construction.
+  const storage=preferred.find(s=>s.structureType==='storage' && s.id!==blocked);
+  if(storage && !assignments.has(storage.id)) {
+    const reachable=creep.pos.findClosestByPath([storage],{range:3});
+    if(reachable) {
+      assignments.set(storage.id,1);
+      creep.memory.buildTarget=storage.id;
+      creep.memory.buildReview=Game.time;
+      return storage;
+    }
+  }
   const previous = preferred.find(s => s.id === creep.memory.buildTarget && s.id !== blocked);
   if (previous && Game.time - (creep.memory.buildReview || 0) < 25) {
     assignments.set(previous.id, (assignments.get(previous.id) || 0)+1);
