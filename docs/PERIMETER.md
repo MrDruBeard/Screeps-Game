@@ -1,4 +1,8 @@
-# Offline perimeter review
+# W19N23 perimeter
+
+The owner authorized live construction on shard3 using the cleared-room plan at tick 84978194. The [runtime](../src/fortify.js) reads the same 62 approved jobs as [Pages](../scripts/fortification-report.js). It checks the pinned terrain and friendly eight-direction access before placement. No legacy wall removal remains. [Rollout policy](DEFENSE_SCENARIO.md#live-rollout--2026-12-20-utc) covers reserves and durability.
+
+## Offline perimeter review
 
 Call `require('./scripts/perimeter').plan(room.layout, options)` with a sanitized
 archive layout. No game globals, writes or construction intents. Never pass raw
@@ -23,11 +27,7 @@ never live intents; existing retained walls or transition removals suppress
 the preview batch. Terrain-weighted construction estimates include roads.
 Neighboring room labels are advisory only; no remote activity is enabled.
 
-The dashboard shows current, proposed and comparison maps, roads and useful
-directions. Review ownership, legal placement, site limits, hostile exposure,
-repair reserves and safe staged removal separately. Construction and legacy
-wall removal remain on hold pending final-layout accessibility validation
-and owner dashboard review. Do not activate or upload the bot for this change.
+Pages compares archived structures and sites with the approved footprint. Gate paving and ramparts count separately. Inspect private flags and current hits in the sanitized layout. A built segment can still be fragile. Offline reports retain their own activation hold and never issue construction intents.
 
 ## Defense review for future agents — 2026-12-20 UTC
 
@@ -70,13 +70,12 @@ They do not establish survival time, safe removal order or a global minimum.
   with current terrain, sites and ownership before any construction.
 - [Current defense code](../src/defense.js) prioritizes attacks then healing.
   Quiet maintenance requires full room energy and leaves at least 80%
-  tower energy. It targets damaged containers, owned spawns or eligible
-  roads. Do not assume it maintains perimeter ramparts.
+  tower energy. It can stabilize new ramparts and weak defenses below 3,000 HP. Builders handle sustained repairs.
 - [Safe mode](https://docs.screeps.com/api/#StructureController.activateSafeMode)
   is a limited emergency option shared across a shard. Check availability,
   cooldown and competing rooms. Simulations must never issue live intents.
 
-### Before releasing the hold
+### Checks before expanding scope
 
 Compare the edge plan against alternatives on identical snapshots. Record
 weakest breach time versus response time, repair energy, tower coverage,
@@ -85,5 +84,4 @@ ranged attacks across barriers and a lost gate. Test each intermediate
 legacy-wall change with all other walls still present. Stop on loss of access,
 unverified ownership or a defense gap. Preserve useful walls and plan roads
 and private gates before new walls. See [owner decisions](DECISIONS.md).
-Research and dashboard feedback do not release the construction, removal,
-safe-mode automation or remote activity holds.
+Approval covers only the pinned W19N23 design. Safe Mode stays simulation-only. Remote activity and unrelated destruction remain excluded.

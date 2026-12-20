@@ -52,7 +52,7 @@ The hostile terrain flood reaches the core in 45 states including the
 original layout. Only the final wall closes it. Do not infer safe demolition.
 Verify alternate approaches, repair access, hostile ranged reach, ownership
 and actual worker throughput before activation. An interim core shield
-should be evaluated first. Preserve the hold.
+was evaluated before the owner authorized live construction.
 
 Illustrative cumulative costs at a 10k floor are 202 for two core ramparts,
 6,000 for roads, 202 for gates and 3,838 for walls. Total 10,242 excludes
@@ -60,7 +60,7 @@ travel, ongoing decay, removal and labor delays. Tick 84977543 had 10,616
 dropped energy and 550/800 spawn reserves. Drops are perishable and not
 dedicated surplus. Affordability remains unproven.
 
-The shard3 W19N23 RoomVisual uses replay.preview pinned to that tick.
+The shard3 W19N23 RoomVisual now uses replay.preview pinned to cleared tick 84978194.
 Regenerate after plan changes. Orange outlines are walls, cyan outlines
 private ramparts, purple dots roads and red rings legacy road conflicts.
 Live core plans and sampled approved roads supplement the preview. White
@@ -68,7 +68,7 @@ plus signs indicate construction sites. Traffic collection continues.
 
 ## Completed cleanup (#217–218)
 
-Owner subsequently authorized removal of all 145 legacy walls. The earlier four-conflict replay is historical. Layout 84978194 confirms zero legacy walls. Replaying this cleared room kept all seven workers connected and both exits reachable by friendly units. The existing room is open. Only the simulated final barrier closed hostile access. Construction remains held.
+Owner subsequently authorized removal of all 145 legacy walls. The earlier four-conflict replay is historical. Layout 84978194 confirms zero legacy walls. Replaying this cleared room kept all seven workers connected and both exits reachable by friendly units. The existing room is open. Only the simulated final barrier closed hostile access. The subsequent authorization is recorded below.
 
 ## Live rollout · 2026-12-20 UTC
 Owner approval supersedes earlier construction holds for this footprint only. Pinned layout 84978194 matches the cleared replay. Check full friendly graph before placement. Only build with surplus, 80% spawn and tower reserves, no hostiles and no existing sites. Stabilize to 7,500 HP between placements. Aim for 10k in surplus or danger, maintain 3k during constrained periods. After full coverage reinforce gates and shields to 10k per controller level, walls at least 20 tiles from the tower to 6k per level and segments within four tiles of a hostile to 20k per level, capped by actual maximum hits. Dashboard estimates use a fixed 10k comparison floor. Coverage counts built segments, not proof of closure.
