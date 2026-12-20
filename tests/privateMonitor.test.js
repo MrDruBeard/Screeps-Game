@@ -28,3 +28,13 @@ test('counts role gaps once per tick and splits accepted repair energy',()=>{
   Game.time++;Game.cpu.bucket=50;run();assert.equal(c.tick,12);
  }finally{for(const k of ['Game','Memory','RawMemory','FIND_CONSTRUCTION_SITES'])delete global[k];}
 });
+test('worker rows expose only current observations and bounded fields',()=>{
+ const {observation}=require('../src/privateMonitor');
+ const c={id:'abc123',name:'private',pos:{x:1,y:2},memory:{role:'miner',other:'private',
+  __dashboardAction:{tick:40,action:'travel',detail:'harvest',targetX:0,targetY:49}}};
+ assert.deepEqual(observation(c,40).slice(0,8),['abc123','miner',1,2,'travel','harvest',0,49]);
+ assert.deepEqual(observation(c,41).slice(4,8),[null,null,null,null]);
+ assert.ok(!JSON.stringify(observation(c,40)).includes('private'));
+ c.memory.__dashboardAction.detail='x'.repeat(80);
+ assert.equal(observation(c,40)[5],null);
+});
