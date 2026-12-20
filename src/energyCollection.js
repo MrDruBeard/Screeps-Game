@@ -16,7 +16,7 @@ function choose(candidates, free, reserved, distance) {
   }
   return best;
 }
-function collect(creep) {
+function collect(creep, allowedStores) {
   reset(Game.time);
   const room = creep.room, free = creep.store.getFreeCapacity(RESOURCE_ENERGY);
   if (!free) return false;
@@ -29,7 +29,7 @@ function collect(creep) {
       .map(target => ({target, amount:target.store[RESOURCE_ENERGY], action:'withdraw'}));
     cache.set(room.name, drops.concat(stores));
   }
-  const selected = choose(cache.get(room.name), free, claims, t => creep.pos.getRangeTo(t));
+  const selected = choose(cache.get(room.name).filter(c => c.action === 'pickup' || !allowedStores || allowedStores.has(c.target.id)), free, claims, t => creep.pos.getRangeTo(t));
   if (!selected) return false;
   const {target, action, amount} = selected;
   const result = action === 'pickup' ? creep.pickup(target) : creep.withdraw(target, RESOURCE_ENERGY, amount);
