@@ -1,6 +1,6 @@
 # Current checkpoint
 
-Next: Implement the approved [workforce architecture](docs/WORKFORCE_ARCHITECTURE.md) in tested increments. Midnight deferred. Private worker and forecast evidence remains outstanding; validate gameplay before deployment. Owner accepts temporary workforce imbalance and replacement costs; avoid elaborate one-time migrations. Nine workforce decisions recorded; source implementation pending.
+Next: Implement the approved [workforce architecture](docs/WORKFORCE_ARCHITECTURE.md) in tested increments. Midnight deferred. Private worker and forecast evidence remains outstanding; validate gameplay before deployment. Owner accepts temporary workforce imbalance and replacement costs; avoid elaborate one-time migrations. Nine workforce decisions recorded; source implementation pending. Deployment policy C removes blocking tick and backup waits; require active branch/module readback. Runtime monitoring remains independent; Midnight deferred.
 
 2026-12-20 · Verified 080f19c3836e9088ba0046b0dd4716a8408d72de (#250). 413 tests, validation 50666497218, deployment 50666497213, scheduled backup 50671272894 and Pages 50671308496 passed. Native appearance unconfirmed.
 
