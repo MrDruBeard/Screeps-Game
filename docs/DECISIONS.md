@@ -129,3 +129,5 @@ Owner approved B/B/B and builder expansion C: prioritize construction surplus, m
 Owner additionally approved up to 20 simultaneous construction sites, retaining approved footprint, connectivity, reserve and placement safeguards. Stage placement at existing cadence.
 
 Owner approved continued road expansion and recommended useful colony structures within unlocked RCL limits, shared 20-site queue, economic reserves and connectivity safeguards. Prioritize measured traffic, essential energy infrastructure and approved perimeter; no unrelated destruction or expansion of remote scope.
+
+Owner superseded the 20-site limit with a shared ceiling of 50. Retain staged placement, prioritized completion, adaptive six-builder initial cap and essential reserves. Shared enforcement across planners remains pending.
