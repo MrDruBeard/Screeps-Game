@@ -308,7 +308,7 @@ module.exports = {
       const body = bodyDefender(room.energyAvailable);
       trySpawn(room, spawn, { role: 'defender', body, memory: {},
         reason: 'Essential role targets are met; maintain one low-cost ranged reserve defender' });
-    } else if (containered && room.name === 'W19N23' && room.energyAvailable >= UNIT_COST &&
+    } else if (containered && room.energyAvailable >= UNIT_COST &&
         room.controller && room.controller.ticksToDowngrade >= 3000 &&
         creepsOf(room, 'repairer').filter(alive).length < (repairer.candidates(room).length >= 8 ? 2 : 1)) {
       const budget=Math.min(600,availableRepairBudget(room));
