@@ -149,3 +149,5 @@ Owner approved defensive visualization C/C/B/B: color-coded HP ranges with numer
 Owner approved map readability C/C/B: adaptive corner markers and outlines, global and individual overlay opacity controls, and minimal/standard/detailed modes. Standard is the default. Prefer unobstructed tile centers, offset labels and thin edge progress bars; retain CPU safeguards.
 
 Owner superseded standard-mode default: show all overlays by default with unobtrusive styling and CPU safeguards. Provide persistent native console controls (full, simple, standard, off, opacity, reset); defer Command Centre visualization controls.
+
+2026-12-20 | Owner superseded numeric native wall and rampart labels with bars only and requested lighter overlays. Use 45% default opacity and preserve saved controls.

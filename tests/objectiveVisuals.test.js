@@ -58,18 +58,23 @@ test('defensive overlay shows active objective and ledger, respects opacity and 
  const room=f.creep.room;
  room.controller.level=3;
  room.fortBands=require('../src/defensivePolicy').repairBands(3,'surplus');
- room.repairClaims=new Map([['wall','worker1']]);
- room.fortDefenses=[{id:'wall',hits:65000,hitsMax:1000000,pos:{x:20,y:20}}];
+ f.game.creeps={};
+ room.fortDefenses=[{id:'wall',hits:65000,hitsMax:1000000,pos:{x:20,y:20}},
+  {id:'rampart',hits:30000,hitsMax:1000000,pos:{x:22,y:20}}];
  room.memory={defensiveObjective:{id:'wall',tier:'routine',goal:100000},defensiveBudget:{enabled:true,balance:20,spent:10}};
  f.game.rooms={W1N1:room};
  const before=JSON.stringify(room.memory);
  draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:0.5}});
- assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='routine 65000/100000 worker1'&&c[4].opacity===0.25));
+ const bars=f.calls.filter(c=>c[0]==='line');
+ assert.deepEqual(bars.map(c=>[c[5].width,c[5].opacity]),[[0.12,0.25],[0.08,0.25]]);
+ assert.ok(Math.abs(bars[0][3]-bars[0][1]-0.84*0.65)<1e-8);
+ assert.equal(f.calls.filter(c=>c[0]==='text').length,1);
+ assert.ok(!f.calls.some(c=>c[0]==='rect'));
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='Defense E: 20 | spent: 10'));
  assert.equal(JSON.stringify(room.memory),before);
  f.calls.length=0;
  draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:false}});
- assert.ok(!f.calls.some(c=>c[0]==='text'&&String(c[1]).startsWith('routine')));
+ assert.equal(f.calls.length,0);
  f.calls.length=0;f.game.cpu.bucket=999;
  draw(f.game,f.Visual);assert.equal(f.calls.length,0);
 });

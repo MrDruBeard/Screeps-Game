@@ -4,7 +4,7 @@ const colors = { miner:'#fcdc64', harvester:'#fcdc64', hauler:'#6aea99',
 const symbols = { build:'B', repair:'R', harvest:'H', transfer:'T', withdraw:'W',
   pickup:'P', upgrade:'U', upgradeController:'U', travel:'>', blocked:'!', idle:'-' };
 function valid(x,y) { return Number.isInteger(x) && Number.isInteger(y) && x>=0 && x<50 && y>=0 && y<50; }
-function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
+function draw(game, Visual, settings={mode:'full',opacity:0.45,overlays:{}}) {
   if(settings.mode==='off')return 0;
   const alpha=settings.opacity;
   if(!alpha)return 0;
@@ -94,16 +94,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.7,overlays:{}}) {
       const color=s.hits<Math.min(s.hitsMax,bands.emergency.start)?'#ff405e':s.hits<Math.min(s.hitsMax,bands.routine.start)?'#fcdc64':'#6aea99';
       const ratio=Math.max(0,Math.min(1,s.hits/Math.max(1,goal)));
       const opacity=overlay('defense',1);
-      v.line(p.x-0.42,p.y+0.42,p.x-0.42+0.84*ratio,p.y+0.42,{color,width:0.08,opacity});
-      if (active) {
-        v.rect(p.x-0.46,p.y-0.46,0.92,0.92,{fill:'transparent',stroke:color,opacity});
-        const worker=room.repairClaims?.get(s.id);
-        const label=room.towerRampartRepair===s.id ? 'tower' : worker;
-        const paused=objective.tier!=='emergency' && !ledger?.enabled;
-        if (settings.mode!=='simple' && cpu.getUsed()-start<budget)
-          v.text(objective.tier+' '+s.hits+'/'+goal+(paused?' paused':label?' '+label:''),
-            Math.max(4,Math.min(45,p.x)),p.y<2?p.y+0.9:p.y-0.55,{font:0.35,color,opacity});
-      } else if (detailed) v.text(String(s.hits),p.x,p.y-0.32,{font:0.3,color,opacity});
+      v.line(p.x-0.42,p.y+0.42,p.x-0.42+0.84*ratio,p.y+0.42,{color,width:active?0.12:0.08,opacity});
     }
     if (detailed && ledger && cpu.getUsed()-start<budget)
       v.text('Defense E: '+Math.floor(ledger.balance||0)+' | spent: '+(ledger.spent||0),25,2,{font:0.5,color:'#fcdc64',opacity:overlay('defense',1)});
