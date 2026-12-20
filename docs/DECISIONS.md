@@ -139,3 +139,5 @@ Owner approved persistent builder assignments with 25-tick review, invalid-targe
 
 ### Adaptive defensive HP — 2026-12-20
 Owner approved C/C/C/C/C/C: adaptive RCL/economy/threat targets; shared perimeter minimum before prioritized reinforcement; RCL3 normal target 100,000 HP; dynamic surplus allocation protecting essential operations; coordinated tower/repairer maintenance; persistent objectives with periodic review. Stage implementation separately after repairer persistence, validate and measure live telemetry before tuning. Normal target is not an emergency floor.
+
+Owner requested continuous defensive reinforcement using approximately 10% of available surplus energy. Replace artificial surplus HP ceilings with structure capacity limits and a shared energy budget after essential reserves; retain normal and emergency objectives. Account for tower and creep repair expenditure together before live activation.
