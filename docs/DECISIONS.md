@@ -166,3 +166,6 @@ Owner 1C/2B/3C/4B/5B/6B: continuous adaptive defensive HP growth with milestones
 
 ## 2026-12-20 — Workforce redesign
 Owner 1B/2B/3C/4B/5B/6B/7B/8B/9B: centralized hybrid workforce; job/terrain/distance-optimized bodies; hybrid direct delivery and self-collection; measured workload staffing; two guaranteed maintenance workers with flexible fallback; persistent jobs with priority overrides; continuous useful infrastructure; coordinated tested rework; maximize productive output per energy and spawn tick. Owner approved canonical [architecture](WORKFORCE_ARCHITECTURE.md) and feedback diagram. Midnight deferred to a future agent; temporary workforce imbalance and replacement costs acceptable, avoid one-time migration systems, defer extensive offline stability tuning. Essential recovery, Memory and validation safeguards remain. Implementation pending.
+
+## 2026-12-20 — Deployment policy C
+Owner approved upload-only blocking verification: validated revision, successful upload and exact active World branch/module readback. No mandatory tick wait or post-upload snapshot. Scheduled backups continue independently; Midnight monitors when available. Runtime health remains distinct from upload verification. Preserve serialized uploads and existing PR validation.
