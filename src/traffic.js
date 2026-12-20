@@ -556,7 +556,7 @@ function roadPolicy(room) {
   const surplus = room.memory.economicPolicy && room.memory.economicPolicy.state === 'surplus' &&
     room.energyCapacityAvailable > 0 && room.energyAvailable >= room.energyCapacityAvailable * 0.8 &&
     room.controller.ticksToDowngrade >= 3000;
-  return surplus ? { minShare: SURPLUS_SHARE, minScore: SURPLUS_SCORE, interval: 100, batch: 6, pending: 20, roomLimit: 25, roomReserve: 5 } :
+  return surplus ? { minShare: SURPLUS_SHARE, minScore: SURPLUS_SCORE, interval: 100, batch: 6, pending: 20, roomLimit: 50, roomReserve: 5 } :
     { minShare: MIN_TRAFFIC_SHARE, minScore: MIN_AUTO_ROAD_SCORE, interval: ROAD_PLAN_INTERVAL, batch: MAX_ROADS_PER_INTERVAL, pending: MAX_PENDING_ROAD_SITES,
       roomLimit: ROOM_SITE_LIMIT, roomReserve: ROOM_SITE_RESERVE };
 }
