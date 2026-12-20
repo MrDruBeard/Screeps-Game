@@ -86,12 +86,15 @@ function maintain(creep, target, working) {
 module.exports = {
   prioritySites,
   chooseSite,
-  run(creep, constructionOnly = false) {
+  run(creep, constructionOnly = false, wait = 'no-repair') {
     if (creep.spawning) return;
     const working = utils.updateWorking(creep);
     const sites = creep.room.find(FIND_CONSTRUCTION_SITES);
     if (!sites.some(s=>s.id===creep.memory.buildTarget)) { delete creep.memory.buildTarget; delete creep.memory.buildReview; }
-    if (constructionOnly && !sites.length) return;
+    if (constructionOnly && !sites.length) {
+      activity.record(creep, 'idle', null, null, wait);
+      return;
+    }
     const buildingContainer = sites.some(s => s.structureType === STRUCTURE_CONTAINER);
     const target = !buildingContainer && creep.memory &&
       utils.maintenanceTarget(creep.room, creep.memory.repairContainer);

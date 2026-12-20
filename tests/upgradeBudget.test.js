@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const moduleObject = { exports: {} };
 const game = { time: 100 };
 const diagnosticEvents = [];
+const waits = [];
 const context = {
   module: moduleObject,
   exports: moduleObject.exports,
@@ -24,7 +25,7 @@ const context = {
   OK: 0,
   ERR_NOT_IN_RANGE: -9,
   require(name) {
-    if (name === 'activity') return { recordResult() {}, travel() {} };
+    if (name === 'activity') return { record(c,a,t,d,detail) { waits.push(detail); }, recordResult() {}, travel() {} };
     if (name === 'diagnostics') return { record(room, type, summary) { diagnosticEvents.push({ type, summary }); } };
     if (name === 'utils') {
       return {
@@ -111,7 +112,9 @@ test('all upgraders share one room-wide per-tick energy cap', () => {
   const second = makeCreep(room, 1, 10);
 
   assert.equal(budget.run(first), true);
+  second.memory = {role:'builder'};
   assert.equal(budget.run(second), false);
+  assert.deepEqual(waits,['upgrade-budget']);
   assert.equal(first.calls, 1);
   assert.equal(second.calls, 0);
   assert.equal(room.memory.controllerUpgradeBudget.spent, 2);

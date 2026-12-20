@@ -5,6 +5,17 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 
+test('only explicit worker waits classify idle frames and count loaded waits', () => {
+  const creeps = ['tower-assigned','repair-claimed','repair-budget','no-repair',null,'unexpected']
+    .map((detail,i)=>({role:'repairer',action:'idle',detail,cargoEnergy:i?30:0}));
+  creeps.push({role:'builder',action:'idle',detail:'upgrade-budget',cargoEnergy:1});
+  const [repair,builder] = workReport([{tick:1,creeps}]).roles;
+  assert.deepEqual(repair.reasons,{towerAssigned:1,repairClaimed:1,repairBudget:1,noAvailableRepair:1,unknown:2});
+  assert.equal(repair.loadedWaits,3);
+  assert.deepEqual(builder.reasons,{upgradeBudget:1});
+  assert.equal(builder.loadedWaits,1);
+});
+
 test('work report counts stationary harvest, fatigue and gaps independently', () => {
   const worker = { key:'a', role:'miner', x:1, y:2 };
   const frames = ['harvest','travel','travel','travel','blocked'].map((action,i) =>
