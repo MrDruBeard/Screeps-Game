@@ -16,4 +16,19 @@ function repairBands(level,state,threat=false,hitsMax=Infinity){
  routine:{start:cap(Math.floor(normal*0.8)),stop:cap(normal)},
  surplusBatch:Math.max(25000,Math.floor(normal*0.25))};
 }
-module.exports={objectives,surplusBudget,repairBands,SURPLUS_SHARE};
+// Persist one bounded objective per room; completed or missing targets are discarded.
+function selectObjective(structures, previous, level, state, threat, complete=true){
+ const eligible=structures.filter(s=>s.hits>0&&s.hits<s.hitsMax);
+ const band=s=>repairBands(level,state,threat,s.hitsMax);
+ const weakest=eligible.slice().sort((a,b)=>a.hits-b.hits||String(a.id).localeCompare(String(b.id)));
+ const emergency=weakest.find(s=>s.hits<band(s).emergency.start);
+ const current=previous&&eligible.find(s=>s.id===previous.id&&s.hits<previous.goal);
+ if(emergency && (!current||previous.tier!=='emergency'))return {id:emergency.id,tier:'emergency',goal:band(emergency).emergency.stop};
+ if(current && (previous.tier==='emergency'||(state==='surplus'&&!threat&&complete)))return previous;
+ if(!complete||state!=='surplus'||threat)return null;
+ const routine=weakest.find(s=>s.hits<band(s).routine.start);
+ if(routine)return {id:routine.id,tier:'routine',goal:band(routine).routine.stop};
+ const s=weakest[0];
+ return s?{id:s.id,tier:'surplus',goal:Math.min(s.hitsMax,s.hits+band(s).surplusBatch)}:null;
+}
+module.exports={objectives,surplusBudget,repairBands,selectObjective,SURPLUS_SHARE};
