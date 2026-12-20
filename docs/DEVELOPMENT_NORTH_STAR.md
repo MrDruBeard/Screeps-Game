@@ -329,3 +329,5 @@ Historical evidence: [archive](archive/2026-12-19-north-star.md). Current work: 
 - [ ] Compare distinct archived candidate samples and quantify construction, maintenance and movement trade-offs.
 - [ ] Validate advisory preview before requesting scoped gameplay activation.
 - Evidence: one archived layout at 00:42 UTC had 35 of 39 advisory route tiles already built, four missing, no unreachable targets and zero approved candidates. Experimental score thresholds 220/180/150 are not calibrated. No runtime policy change.
+
+- 2026-12-20: owner notes new road demand is unlikely before outpost mining or defense overhaul. Two distinct surplus candidate samples (84974361, 84975061) had zero approved and emerging candidates. Defer threshold tuning; prioritize approved perimeter planning and advisory outpost readiness. Resume road comparisons when new demand is observed. No activation approval inferred.
