@@ -79,3 +79,22 @@ Owner explicitly permits live gameplay changes and requests removal of the per-c
 
 ## Perimeter access and exit routes — 2026-12-20 UTC
 Owner B/B/B/B/B: one gate per useful exit direction; connect colony, gates and exits by planned roads; balance travel, terrain and expansion; access routes and gates before walls; neighboring-room planning only. Supersedes two-gate policy. Hold construction and legacy-wall removal until revised final-layout accessibility tests and dashboard review. No remote activation.
+
+
+## Defense research follow-up — 2026-12-20 UTC
+
+Owner A/A/A/A via grouped questionnaire. Approved for offline testing only.
+See [mechanics and W19N23 evidence](PERIMETER.md).
+
+1. Keep the 38-wall edge layout as baseline with both paved private gates.
+   Compare adding private ramparts over the spawn and tower.
+2. Use surplus to establish minimum durability across every segment first,
+   then reinforce exposed weak points. Derive targets from threat and economy.
+3. Preserve tower combat reserves. During quiet periods model urgent repairs
+   only above reserve. Compare with current 80% maintenance floor. No new
+   numerical threshold was selected.
+4. Simulate safe mode only when a breach threatens essential structures.
+   No live activation or automatic trigger authorized.
+
+Retain #208 access requirements. No release of construction, legacy removal
+or remote holds. Report simulation results before any commitment.
