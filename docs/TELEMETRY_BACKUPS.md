@@ -4,7 +4,7 @@ This project uses scheduled GitHub Actions rather than an always-on collector.
 
 ## Schedule and collection window
 
-The [scheduled workflow](../.github/workflows/telemetry-backup.yml) requests shard3 Memory every 15 minutes in UTC. Runs can be delayed or missed. Manual dispatch is available. The [deploy workflow](../.github/workflows/deploy.yml) also snapshots after the shard advances at least 10 ticks from the pre-upload reading. Both workflows share a concurrency group.
+The [scheduled workflow](../.github/workflows/telemetry-backup.yml) requests shard3 Memory every 15 minutes in UTC. Runs can be delayed or missed. Manual dispatch is available. The [deploy workflow](../.github/workflows/deploy.yml) verifies uploaded active branch and modules without waiting for ticks or snapshots. Scheduled backups run independently.
 
 In-game economy observations are sampled every 100 ticks and retain the latest 250 samples per owned room. At normal tick speed this represents about 25,000 ticks. Wall time varies with tick speed. The backup therefore preserves a rolling window that overlaps successive snapshots. This is a bounded history, not a guarantee that every tick or every event is recorded.
 
@@ -28,7 +28,7 @@ Public summaries can include room layouts, positions, worker keys, cargo, activi
 
 ## Verify a deployment
 
-1. In [backups](https://github.com/MrDruBeard/Screeps-Game/tree/telemetry-data/backups), match the deploy run ID to both files. Compare the summary with the preceding capture for the same shard and room.
+1. In [backups](https://github.com/MrDruBeard/Screeps-Game/tree/telemetry-data/backups), find the first scheduled capture after deployment and its matching encrypted archive. Compare the summary with the preceding capture for the same shard and room. This is nonblocking runtime monitoring, not an upload gate.
 2. Check `freshness.worldTick`, the room's `frameTick`, signed `frameLagTicks`, `economyTick`, and `runtimeHeartbeat.lastSuccess`. Expect the frame and success ticks to advance across captures. Missing clocks or frames mean unknown. Economy samples can trail frames.
 3. If frames stall, compare compressed digests, heartbeat phase, consecutive failures, last failure and telemetry errors. A successful upload alone cannot confirm the active code branch. Separate recovery windows from normal operation.
 4. Deduplicate frames by shard, room and tick. Overlapping archives and identical payloads cannot establish independent outcomes. Record gaps and sampled CPU, bucket and Memory size.
