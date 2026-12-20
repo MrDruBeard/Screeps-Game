@@ -55,7 +55,6 @@ module.exports.loop = function () {
         phase = 'room defense (' + roomName + ')';
         hazards[roomName] = defense.run(room);
         phase = 'room planning (' + roomName + ')';
-        traffic.drawHeatmap(room);
         // Confidence snapshots feed the guarded road approval rule before the builder runs.
         traffic.recordCandidateSnapshot(room);
         // Only repeated, high-scoring traffic candidates may create road sites; legacy bulk
@@ -64,6 +63,10 @@ module.exports.loop = function () {
         planner.run(room, { skipFallbackRoads: true });
         traffic.reportCandidates(room);
         traffic.sampleRoadOutcomes(room);
+        // A missing visual API must never interrupt spawning or creep actions.
+        try { traffic.drawPlans(room); } catch (error) {
+          if (Game.time % 500 === 0) console.log('Plan overlay unavailable in ' + roomName);
+        }
 
         phase = 'room economy and spawning (' + roomName + ')';
         economy.run(room);

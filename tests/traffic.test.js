@@ -686,3 +686,23 @@ test('surplus observations cannot supply normal confidence or survive a missed r
   traffic.recordCandidateSnapshot(room);
   assert.equal(traffic.getApprovedRoadCandidates(room).length, 1);
 });
+
+test('live plans distinguish paved gates, conflicts, core and sites without memory writes',()=>{
+  const marks=[];
+  class Visual {
+    circle(x,y,o){marks.push([x,y,o.stroke||o.fill]);}
+    rect(x,y,w,h,o){marks.push([x+0.4,y+0.4,o.stroke]);}
+    text(t){marks.push(t);}
+  }
+  const traffic=loadTraffic({shard:{name:'shard3'}},{RoomVisual:Visual});
+  const room={name:'W19N23',controller:{my:true},memory:Object.freeze({}),
+    find:()=>[{pos:{x:3,y:4},structureType:'extension'}]};
+  traffic.drawPlans(room);
+  const has=(x,y,c)=>marks.some(m=>m[0]===x&&m[1]===y&&m[2]===c);
+  assert.ok(has(47,22,'#bc91ff')&&has(47,22,'#50e2ff'));
+  assert.ok(has(25,17,'#50e2ff')&&has(44,20,'#ff405e'));
+  assert.ok(has(3,4,'#fcdc64')&&marks.includes('+'));
+  marks.length=0;
+  traffic.drawPlans({...room,name:'W1N1'});
+  assert.ok(!has(47,22,'#50e2ff'));
+});
