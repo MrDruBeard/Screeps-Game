@@ -4,6 +4,7 @@ const {draw}=require('../src/objectiveVisuals');
 function fixture(bucket=9000) {
   const calls=[];
   class Visual {
+    rect(...a){calls.push(['rect',...a]);}
     circle(...a){calls.push(['circle',...a]);}
     line(...a){calls.push(['line',...a]);}
     text(...a){calls.push(['text',...a]);}
@@ -34,4 +35,20 @@ test('CPU gates suppress or simplify visuals',()=>{
   assert.ok(!f.calls.some(c=>c[0]==='text' && c[1]==='travel: build'));
   f.calls.length=0; f.game.cpu.getUsed=()=>17; draw(f.game,f.Visual);
   assert.equal(f.calls.length,0);
+});
+
+test('selected construction objective shows actual completion',()=>{
+  const f=fixture(); f.target.progress=65; f.target.progressTotal=100;
+  draw(f.game,f.Visual);
+  assert.ok(f.calls.some(c=>c[0]==='text' && c[1]==='BUILD 65%'));
+});
+test('fresh logistics observations render without changing samples',()=>{
+  const f=fixture();
+  const sample={tick:42,logistics:{droppedPiles:[{x:12,y:12,amount:150}]},sourceStocks:[{containers:[{id:'site',energy:95,capacity:100}]}]};
+  f.game.rooms={W1N1:{memory:{economy:{samples:[sample]}}}};
+  const before=JSON.stringify(sample);
+  draw(f.game,f.Visual);
+  assert.ok(f.calls.some(c=>c[0]==='text' && c[1]==='E 150'));
+  assert.ok(f.calls.some(c=>c[0]==='text' && c[1]==='FULL'));
+  assert.equal(JSON.stringify(sample),before);
 });
