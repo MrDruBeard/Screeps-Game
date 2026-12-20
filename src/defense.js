@@ -31,6 +31,8 @@ function wornRoad(room, tower, structures) {
 const rampartBatches = new Set();
 function rampartTarget(structures) {
   const owned = structures.filter(s => s.structureType === 'rampart' && s.my && s.hits > 0);
+  const ids = new Set(owned.map(s=>s.id));
+  for (const id of rampartBatches) if (!ids.has(id)) rampartBatches.delete(id);
   for (const s of owned) {
     if (s.hits < Math.min(20000,s.hitsMax)) rampartBatches.add(s.id);
     if (s.hits >= Math.min(50000,s.hitsMax)) rampartBatches.delete(s.id);
@@ -88,4 +90,4 @@ function retreat(creep, hazards) {
   return true;
 }
 
-module.exports = { run, retreat };
+module.exports = { run, retreat, rampartTarget };
