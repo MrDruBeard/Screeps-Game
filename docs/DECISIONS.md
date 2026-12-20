@@ -169,3 +169,6 @@ Owner 1B/2B/3C/4B/5B/6B/7B/8B/9B: centralized hybrid workforce; job/terrain/dist
 
 ## 2026-12-20 — Deployment policy C
 Owner approved upload-only blocking verification: validated revision, successful upload and exact active World branch/module readback. No mandatory tick wait or post-upload snapshot. Scheduled backups continue independently; Midnight monitors when available. Runtime health remains distinct from upload verification. Preserve serialized uploads and existing PR validation.
+
+## 2026-12-20 — Deployment efficiency
+Owner approved B/B/B/B: reuse exact validated PR evidence where safe, overlap independent work, batch related commits/cache npm/cancel obsolete validation, publish Pages only for public inputs or recordings. Missing exact evidence requires full validation. Do not bypass merge or simulation safeguards. See [workflow](DEVELOPMENT_WORKFLOW.md).
