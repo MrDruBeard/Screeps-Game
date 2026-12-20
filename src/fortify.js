@@ -66,23 +66,16 @@ function run(room,p) {
   const floor = rich || threat ? 10000 : 3000;
   const target = s=>Math.min(s.hitsMax, floor);
   const weak = defenses.filter(s=>s.hits<target(s)).sort((a,b)=>a.hits-b.hits);
-  // No extra reinforcement until every approved segment has reached the floor.
-  // Favor threatened tiles and walls beyond effective central tower coverage.
-  let extra = null;
-  if (!weak.length && !missing.length && (rich || threat)) {
-    let best = 0;
-    for (const s of defenses) {
-      const i=index(s);
-      const nearby = hostiles.some(c=>range(index(c),i)<=4);
-      const exposed = range(i,p.core[1])>=20;
-      const critical = s.structureType==='rampart';
-      if (!nearby && !exposed && !critical) continue;
-      const goal = Math.min(s.hitsMax,room.controller.level*(nearby ? 20000 : critical ? 10000 : 6000));
-      const score = (goal-s.hits)/goal + (nearby ? 1 : 0);
-      if (s.hits<goal && score>best) { best=score; extra=s; }
-    }
-  }
-  room.fortRepair = weak[0] || extra || null;
+  const policy = require('defensivePolicy');
+  const state = rich ? 'surplus' : 'constrained';
+  const objective = policy.selectObjective(defenses,room.memory.defensiveObjective,room.controller.level,state,threat,!missing.length);
+  room.memory.defensiveObjective = objective;
+  room.fortDefenses = defenses;
+  room.fortRepair = objective ? defenses.find(s=>s.id===objective.id) || null : null;
+  const stock = room.memory.economicPolicy?.forecast?.accessible;
+  room.memory.defensiveBudget = policy.accrue(room.memory.defensiveBudget,Game.time,stock,rich&&!threat);
+  room.fortCanSpend = cost=>policy.canSpend(room,cost);
+  room.fortSpend = cost=>policy.spend(room,cost);
   if (threat || !rich || !missing.length || Game.time%5 || room.controller.level<3 ||
       sites.length>=45 || weak.some(s=>s.hits<Math.min(7500,s.hitsMax))) return;
   const tower=map.get('tower'+p.core[1]), spawn=map.get('spawn'+p.core[0]);
