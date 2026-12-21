@@ -16,6 +16,19 @@ function surplus(room, tick) {
 
 // Only used after essential assignments. Send a second worker to a distinct
 // weak segment if the primary is covered. All actors debit one room ledger.
+// Retain a valid weak-segment assignment between bounded reviews. Claims,
+// emergency gates and target eligibility always override persistence.
+function chooseReinforcement(creep, targets, tick) {
+  const previous = targets.find(s => s.id === creep.memory.upkeepTarget);
+  const reviewed = creep.memory.upkeepReview;
+  if (previous && Number.isFinite(reviewed) && tick >= reviewed && tick - reviewed < 25) return previous;
+  const target = targets.sort((a,b) => creep.pos.getRangeTo(a) - creep.pos.getRangeTo(b) ||
+    a.hits - b.hits || a.id.localeCompare(b.id))[0];
+  if (target) creep.memory.upkeepReview = tick;
+  else { delete creep.memory.upkeepReview; delete creep.memory.upkeepTarget; }
+  return target;
+}
+
 function assign(creep) {
   const room = creep.room;
   if (!surplus(room, Game.time) || !room.repairClaims || !Game.cpu ||
@@ -31,9 +44,7 @@ function assign(creep) {
     const floor = room.fortDefenses.reduce((n,s) => s.hits > 0 && s.hits < s.hitsMax ? Math.min(n,s.hits) : n, Infinity);
     const band = room.fortBands.emergency.start / 4;
     const targets = eligible.filter(s => s.hits < floor + band);
-    const target = targets.find(s => s.id === creep.memory.upkeepTarget) ||
-      targets.sort((a,b) => creep.pos.getRangeTo(a) - creep.pos.getRangeTo(b) ||
-        a.hits - b.hits || a.id.localeCompare(b.id))[0];
+    const target = chooseReinforcement(creep, targets, Game.time);
     if (target) {
       room.repairClaims.set(target.id, creep.name);
       creep.memory.upkeepTarget = target.id;
@@ -49,4 +60,4 @@ function assign(creep) {
   return null;
 }
 
-module.exports = { assign, surplus };
+module.exports = { assign, surplus, chooseReinforcement };
