@@ -121,10 +121,17 @@ test('HUD shows live room data, respects visibility and does not mutate memory',
 });
 
 test('crowded workers share target indicator and compact symbols',()=>{
- const f=fixture();f.game.creeps.two={...f.creep,pos:{...f.creep.pos,x:11}};
+ const f=fixture();f.game.creeps.two={...f.creep,pos:{...f.creep.pos,x:14}};
  draw(f.game,f.Visual);
  assert.equal(f.calls.filter(c=>c[0]==='circle'&&c[1]===15&&c[2]===15).length,1);
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='2'));
  const symbols=f.calls.filter(c=>c[0]==='text'&&c[1]==='B');
  assert.deepEqual(symbols.map(c=>c[4].font),[0.4,0.32]);
+});
+
+test('task curves have prominent solid strokes and eight segments',()=>{
+ const f=fixture();draw(f.game,f.Visual);
+ const curve=f.calls.find(c=>c[0]==='poly');
+ assert.equal(curve[1].length,9);assert.equal(curve[2].strokeWidth,0.12);
+ assert.equal(curve[2].lineStyle,'solid');assert.ok(curve[2].opacity>0.9);
 });
