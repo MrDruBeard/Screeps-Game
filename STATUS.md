@@ -1,10 +1,14 @@
 # Current checkpoint
 
 Mode: Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized under the runbook.
-Next: Validate forecast-based upgrade reserves; measure RCL4 storage, extension capacity and worker assignments. Audit remaining fixed gates.
+Next: Validate forecast-based upgrade reserves (#310), measure RCL4 capacity and workforce, audit fixed spending gates.
 
-2026-12-21 UTC: Owner B/B/B approved infrastructure first, measured workforce adaptation and dynamic surplus allocation; recorded in DECISIONS. Backup 50806738034 at 13:04:06: RCL4 2526/405000, heartbeat complete, no runtime warnings, module match, CPU mean 7.82/20, bucket 10000, visual sample 0.754 CPU/24273 bytes. 10 extensions, no storage, 4265 drops, modeled miner/hauler gaps zero. Seven scheduled backups succeeded; cadence slower than intended.
+2026-12-21 UTC: Owner B/B/B: infrastructure first, measured workforce and dynamic spending. Reserve B: forecast essential replacement and recovery needs; no arbitrary full-spawn target. See DECISIONS and AGENTS.
 
-#306 live readback 06:41:24 verified; #308 backup sequencing merged dc711e62969a819da051d87bf5e66c385c3f2653, validation and collector backup passed. Deployment-triggered path pending next release. RCL4 capacity placement experiment on feature/rcl4-economic-priorities: one capacity site per planner run below full energy without a spawn-fill minimum, existing emergency, tower, CPU, access and budget guards retained. Owner reserve choice B: forecast replacement and recovery reserves, not full spawn balances; audit other fixed fill gates. #309 merged c052c155db324dc5f3c2f6adaa4995263227873c; main validation 50821442595 and deployment 50821442634 succeeded. Exact log readback and post-deploy backup pending review. Next branch feature/forecast-upgrade-reserves reuses fresh measured economic forecast for upgrade reserve decisions; conservative fallback retained. CI pending.
+#309 merged c052c155db324dc5f3c2f6adaa4995263227873c. Main validation 50821442595 passed; deployment 50821442634 verified active World modules 14:23:59. Digest 14:24:34: complete heartbeat, zero failures/errors, surplus, capacity 900 (was 800), 121 roads. Post-deploy trigger provenance pending. #308 backup sequencing previously validated.
+
+#310 branch feature/forecast-upgrade-reserves uses fresh measured economic forecast for upgrade reserves, retaining conservative fallback. Initial CI 50821697955 failed startup size checks; shortened checkpoint, revalidation pending. No new workforce or spending shares activated.
+
+Overnight backup 50806738034: RCL4, CPU 7.82/20, bucket 10000, visuals 0.754 CPU/24273 bytes, 4265 drops, zero modeled miner/hauler gaps. Native legibility and matched journeys pending.
 
 Preserve Memory, recovery, reserves and core coverage. Scouting W18N23/W20N23 only; no remote activation or spending. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue.
