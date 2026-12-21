@@ -175,7 +175,7 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   }
   const target = surplusWorkerTarget(room, Game.time);
   if (builders < target && creepsOf(room, 'defender').some(alive) && Game.cpu?.bucket >= 5000 && Game.cpu.getUsed() < Game.cpu.limit * 0.65) {
-    return { role: 'worker', body: bodyGeneralist(Math.min(available,400)), memory: {}, reason: 'Measured surplus supports expanded general workforce' };
+    return { role: 'worker', body: bodyBuilder(available), memory: {}, reason: 'Measured surplus supports expanded general workforce' };
   }
   return null;
 }
