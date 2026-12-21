@@ -709,7 +709,8 @@ test('live plans distinguish paved gates, conflicts, core and sites without memo
 
 test('one extra adjacent road requires two protected surplus samples and fresh movement',()=>{
  const room=makeRoom('W19N23');
- room.memory.economicPolicy={state:'surplus',forecast:{accessible:2200}};
+ room.memory.economicPolicy={state:'surplus',forecast:{accessible:2200,reserve:0}};
+ room.controller.level=3;
  room.energyAvailable=room.energyCapacityAvailable=550;
  room.controller.ticksToDowngrade=9000;
  room.structures.push({structureType:'road',pos:{x:10,y:10}});
@@ -759,3 +760,19 @@ test('next-level footprints exclude adaptive roads and only the next tier gets a
  assert.ok(marks.some(([x,y,a])=>x===11&&y===10&&a<0.11));
  assert.ok(!marks.some(([x,y])=>x===12&&y===10));
 });
+
+ test('adaptive pending road limits preserve recovery and scale with level',()=>{
+ const room=makeRoom('W19N23');
+ const traffic=loadTraffic({time:500,rooms:{W19N23:room},creeps:{}});
+ room.controller.level=3; room.controller.ticksToDowngrade=9000;
+ room.energyAvailable=room.energyCapacityAvailable=800;
+ assert.deepEqual({...traffic.pendingRoadLimits(room)},{essential:4,optional:0});
+ room.memory.economicPolicy={state:'surplus',forecast:{reserve:0}};
+ assert.deepEqual({...traffic.pendingRoadLimits(room)},{essential:12,optional:4});
+ room.controller.level=4;
+ assert.deepEqual({...traffic.pendingRoadLimits(room)},{essential:24,optional:8});
+ room.controller.level=7;
+ assert.deepEqual({...traffic.pendingRoadLimits(room)},{essential:30,optional:10});
+ room.memory.economicPolicy.forecast.deliveryRisk=true;
+ assert.deepEqual({...traffic.pendingRoadLimits(room)},{essential:4,optional:0});
+ });
