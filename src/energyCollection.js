@@ -14,7 +14,7 @@ function reset(now) {
     }
   }
 }
-function choose(candidates, free, reserved, distance) {
+function choose(candidates, free, reserved, distance, preferDrops = false) {
   let best = null, score = 0;
   for (const candidate of candidates) {
     const amount = Math.min(free, Math.max(0, candidate.amount - (reserved.get(candidate.target.id) || 0)));
@@ -23,7 +23,7 @@ function choose(candidates, free, reserved, distance) {
     if (candidate.action === 'pickup' && amount < Math.min(free, candidate.amount)) continue;
     const range = distance(candidate.target);
     if (!Number.isFinite(range) || range < 0) continue;
-    const value = amount / (1 + Math.max(0, range - 1));
+    const value = amount / (1 + Math.max(0, range - 1)) * (preferDrops && candidate.action === 'pickup' ? 2 : 1);
     if (value > score) { score = value; best = { ...candidate, amount, score }; }
   }
   return best;
@@ -47,7 +47,7 @@ function collect(creep, allowedStores) {
     claims.set(previous.id, Math.max(0,(claims.get(previous.id)||0)-previous.amount));
     journeys.delete(creep.name);
   }
-  const selected = choose(cache.get(room.name).filter(c => c.action === 'pickup' || !allowedStores || allowedStores.has(c.target.id)), free, claims, t => creep.pos.getRangeTo(t));
+  const selected = choose(cache.get(room.name).filter(c => c.action === 'pickup' || !allowedStores || allowedStores.has(c.target.id)), free, claims, t => creep.pos.getRangeTo(t), room.name==='W19N23' && room.controller?.level===3 && ['worker','upgrader','builder'].includes(creep.memory.role));
   if (!selected) return false;
   const {target, action, amount} = selected;
   const result = action === 'pickup' ? creep.pickup(target) : creep.withdraw(target, RESOURCE_ENERGY, amount);
