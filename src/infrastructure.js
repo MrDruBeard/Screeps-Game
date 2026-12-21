@@ -194,8 +194,7 @@ function run(room,sites,fortify,preview) {
   // infrastructure-only batch while preserving the existing emergency and tower gates.
   const capacityJobs=plan.filter(p=>p.level<=level && ['storage','extension'].includes(p.type));
   const full=room.energyAvailable>=room.energyCapacityAvailable;
-  const capacityWindow=level===4 && capacityJobs.length>0 && room.energyCapacityAvailable>0 &&
-    room.energyAvailable>=Math.max(550,room.energyCapacityAvailable*0.70);
+  const capacityWindow=level===4 && capacityJobs.length>0;
   const budget=room.memory.defensiveBudget;
   if(!budget?.enabled||budget.tick!==Game.time||room.memory.defensiveObjective?.tier==='emergency'||
      (!full&&!capacityWindow)||sites.length>=50||
@@ -211,8 +210,7 @@ function run(room,sites,fortify,preview) {
   const jobs=full?plan.filter(p=>p.level<=level && !(p.type==='tower' && room.memory.buildTower===false)):capacityJobs;
   const shieldPending=sites.some(s=>s.structureType==='rampart');
   const critical=next && next.structureType!=='extension';
-  if(next && !shieldPending && (critical||(!sites.length&&!jobs.length))) {
-    if(!full)return;
+  if(full && next && !shieldPending && (critical||(!sites.length&&!jobs.length))) {
     room.createConstructionSite(next.pos.x,next.pos.y,'rampart');
     return;
   }
