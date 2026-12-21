@@ -38,6 +38,7 @@ Historical milestone grouping for the dashboard; not implementation order. Detai
 - [x] Report traffic summaries.
 ### 1.2 Traffic heatmap and candidate scoring
 - [x] Draw a RoomVisual heatmap.
+- [x] Show proposed essential routes, approved shortcuts and traffic candidates in the native room view. Keep alternatives optional and distinguish pending sites.
 - [x] Score repeated-traffic candidates using movement share, terrain, structures, work positions, and connectivity.
 - [x] Keep candidate reporting available for diagnosis.
 - [x] Expose tile age/freshness and explicit below-threshold states so the dashboard can show why observed tiles are not road candidates.
