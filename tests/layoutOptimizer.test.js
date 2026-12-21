@@ -11,11 +11,11 @@ test('inaccessible layout is rejected',()=>{
  assert.equal(scoreExtensions([{x:11,y:10}],{x:10,y:10},()=>true,()=>Infinity).feasible,false);
 });
 
-test('candidate generation compares three strategies and respects reserved tiles',()=>{
+test('candidate generation compares four strategies and respects reserved tiles',()=>{
  const {candidates}=require('../src/layoutOptimizer');
  const tiles=[];for(let x=8;x<=14;x++)for(let y=8;y<=14;y++)tiles.push({x,y});
  const result=candidates(tiles,{x:10,y:10},6,p=>p.x!==10,()=>true,distance);
- assert.equal(result.length,3);
+ assert.equal(result.length,4);
  for(const c of result){assert.equal(c.extensions.length,6);assert.ok(c.extensions.every(p=>p.x!==10));assert.equal(new Set(c.extensions.map(p=>p.x+':'+p.y)).size,6);}
 });
 
@@ -35,7 +35,16 @@ test('captured room adapter preserves roads and non-extension footprints',()=>{
  const {compareCapturedRoom}=require('../src/layoutOptimizer');
  const layout={terrainMap:'0'.repeat(2500),structures:[{type:'spawn',x:25,y:25},{type:'road',x:24,y:24},{type:'storage',x:26,y:25}],sites:[],sources:[{x:20,y:20}],controller:{x:30,y:30}};
  const result=compareCapturedRoom(layout,6);
- assert.equal(result.alternatives.length,3);
+ assert.equal(result.alternatives.length,4);
  for(const c of result.alternatives)assert.ok(c.extensions.every(p=>![ '25:25','24:24','26:25','20:20','30:30'].includes(p.x+':'+p.y)));
  assert.equal(compareCapturedRoom({...layout,terrainMap:''}),null);
+});
+
+test('connected strategy keeps every extension reachable',()=>{
+ const {candidates,evaluateLayout}=require('../src/layoutOptimizer');
+ const tiles=[];for(let x=9;x<=15;x++)for(let y=9;y<=15;y++)tiles.push({x,y});
+ const origin={x:10,y:10};
+ const c=candidates(tiles,origin,12,p=>p.x!==10||p.y!==10,()=>true,distance).find(c=>c.strategy==='connected');
+ assert.equal(c.extensions.length,12);
+ assert.equal(evaluateLayout(c.extensions,origin,()=>1).feasible,true);
 });

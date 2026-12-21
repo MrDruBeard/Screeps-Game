@@ -285,3 +285,6 @@ Owner C/D/C/B/C/C/D/A: fully dynamic individual placement; compare clustered, di
 
 ## Automatic base building refinement — 2026-12-21 UTC
 Owner B/B/B/B/B after review of https://wiki.screepspl.us/Automatic_base_building/: dynamic generation with reusable functional patterns; distance transform and flood fill; optimize complete future logistics hub including existing positions; minimum-cut integration after layout optimization; incorporate these before direct live planner replacement. Retain existing feasible layouts as candidates, validate accessibility and lifecycle costs, and preserve essential operations during reconstruction. Remote energy expansion remains the subsequent milestone.
+
+## RCL8-first layout objective — 2026-12-21 UTC
+Owner clarification: optimize the complete RCL8 layout first and progressively construct toward it at lower RCLs. Accept temporary lower-RCL inefficiency and justified reconstruction for better mature-room performance. Equal-capacity current-RCL benchmarks are diagnostic, not a veto on future-optimal layouts. Compare staged access, essential coverage, reconstruction cost and mature operating costs; preserve storage consolidation and recovery. No premature removal without a feasible replacement sequence.
