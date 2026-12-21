@@ -1,7 +1,7 @@
 # Current checkpoint
 
 Mode: Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized under the runbook.
-Next: Accelerate RCL4 permanent storage, verify site and construction progress; consolidate unlocked capacity before RCL5.
+Next: Implement dynamic RCL8 layout optimizer per C/D/C/B/C/C/D/A; compare operating costs, validate direct planner replacement and sequence reconstruction safely. Storage consolidation continues.
 
 2026-12-21 UTC: Owner B/B/B: infrastructure first, measured workforce and dynamic spending. Reserve B: forecast essential replacement and recovery needs; no arbitrary full-spawn target. See DECISIONS and AGENTS.
 
