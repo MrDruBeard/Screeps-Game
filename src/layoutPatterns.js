@@ -31,4 +31,26 @@ function endpointLinks(endpoints,buildable,walkable){
   return {role:endpoint.role,service:endpoint.service,candidates:candidates.map(p=>({...p,type:'link'}))};
  });
 }
-module.exports={hubPatterns,endpointLinks};
+// Two reagent labs and eight reaction labs, each within range two of both inputs.
+function labPatterns(centers,buildable,walkable){
+ const out=[],range=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+ for(const a of centers){
+  if(!buildable(a))continue;
+  for(const b of neighbors(a).filter(buildable)){
+   if(key(b)<=key(a))continue;
+   const pool=[];
+   for(let x=a.x-2;x<=a.x+2;x++)for(let y=a.y-2;y<=a.y+2;y++){
+    const p={x,y};
+    if(x>0&&x<49&&y>0&&y<49&&key(p)!==key(a)&&key(p)!==key(b)&&range(p,b)<=2&&buildable(p))pool.push(p);
+   }
+   if(pool.length<8)continue;
+   // Prefer a compact group with external service access.
+   const outputs=pool.sort((p,q)=>range(p,a)+range(p,b)-range(q,a)-range(q,b)).slice(0,8);
+   const labs=[a,b,...outputs],occupied=new Set(labs.map(key));
+   if(!labs.every(p=>neighbors(p).some(q=>!occupied.has(key(q))&&walkable(q))))continue;
+   out.push({inputs:[a,b],outputs,structures:labs.map(p=>({...p,type:'lab'})),reserved:labs});
+  }
+ }
+ return out;
+}
+module.exports={hubPatterns,endpointLinks,labPatterns};
