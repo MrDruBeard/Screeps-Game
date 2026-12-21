@@ -62,6 +62,12 @@ function delayPenalty(tile,tick) {
   if(!tile||tile.hits<4||!Number.isFinite(tile.lastSeen)||tick-tile.lastSeen>500||tick<tile.lastSeen)return 0;
   return Math.min(8,Math.max(0,Math.ceil((tile.unfatiguedTravelDelayTicks||0)/tile.hits)));
 }
+function estimateDemand(observation,tick) {
+  // Decay .75 per 250 ticks implies roughly 1000 ticks of effective
+  // observation history at steady state. Arrivals are not round trips.
+  if(!observation||!Number.isFinite(observation.arrivals)||observation.arrivals<4||!Number.isFinite(observation.lastSeen)||tick-observation.lastSeen>500||tick<observation.lastSeen)return {trips:100,kind:'assumed'};
+  return {trips:Math.max(1,Math.min(500,Math.round(observation.arrivals/2))),kind:'arrival-proxy'};
+}
 function compareRoutes(room,structures,sites,plan,preview) {
   if(typeof PathFinder==='undefined'||typeof RoomPosition==='undefined')return [];
   const spawn=structures.find(s=>s.structureType==='spawn'&&s.my);
@@ -103,8 +109,9 @@ function compareRoutes(room,structures,sites,plan,preview) {
       },0);
       choices.push({mode,length:result.path.length,travelTicks,currentTicks,delayTicks,missing:missing.map(p=>({x:p.x,y:p.y})),buildCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?1500:300),0),maintenanceCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?5:1),0)});
     }
-    const ranked=rankRoutes(choices);
-    results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices,preferred:ranked[0]?.mode||null});
+    const demand=estimateDemand(room.memory.traffic?.destinations?.[target.pos.x+':'+target.pos.y],Game.time);
+    const ranked=rankRoutes(choices,demand.trips);
+    results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices,demand,preferred:ranked[0]?.mode||null});
   }
   return results;
 }
@@ -155,7 +162,7 @@ function run(room,sites,fortify,preview) {
     if(room.createConstructionSite(p.x,p.y,p.type)===OK)objects.push(p);
   }
 }
-module.exports={project,run,compareRoutes,rankRoutes,movementTicks,delayPenalty};
+module.exports={project,run,compareRoutes,rankRoutes,movementTicks,delayPenalty,estimateDemand};
 
 // Offline only. A projection does not modify reservations in room Memory.
 function advisory(layout, level, traffic=[]) {
