@@ -68,6 +68,17 @@ function estimateDemand(observation,tick) {
   if(!observation||!Number.isFinite(observation.arrivals)||observation.arrivals<4||!Number.isFinite(observation.lastSeen)||tick-observation.lastSeen>500||tick<observation.lastSeen)return {trips:100,kind:'assumed'};
   return {trips:Math.max(1,Math.min(500,Math.round(observation.arrivals/2))),kind:'arrival-proxy'};
 }
+function investmentReview(choices,trips,tickValue=1) {
+  const valid=choices.filter(c=>Number.isFinite(c.currentTicks)&&Number.isFinite(c.travelTicks)&&Number.isFinite(c.buildCost));
+  if(!valid.length)return null;
+  const baseline=Math.min(...valid.map(c=>c.currentTicks+(c.delayTicks||0)));
+  const ranked=rankRoutes(valid,trips,tickValue);
+  const best=ranked[0];
+  const savings=Math.max(0,baseline-best.travelTicks);
+  const cost=best.buildCost+(best.maintenanceCost||0);
+  const net=savings*trips*tickValue-cost;
+  return {baselineTicks:baseline,mode:best.mode,savingsPerTrip:savings,investment:cost,netValue:net,paybackTrips:savings*tickValue>0?Math.ceil(cost/(savings*tickValue)):null,recommendBuild:best.buildCost>0&&net>0};
+}
 function compareRoutes(room,structures,sites,plan,preview) {
   if(typeof PathFinder==='undefined'||typeof RoomPosition==='undefined')return [];
   const spawn=structures.find(s=>s.structureType==='spawn'&&s.my);
@@ -111,7 +122,7 @@ function compareRoutes(room,structures,sites,plan,preview) {
     }
     const demand=estimateDemand(room.memory.traffic?.destinations?.[target.pos.x+':'+target.pos.y],Game.time);
     const ranked=rankRoutes(choices,demand.trips);
-    results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices,demand,preferred:ranked[0]?.mode||null});
+    results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices,demand,investment:investmentReview(choices,demand.trips),preferred:ranked[0]?.mode||null});
   }
   return results;
 }
@@ -162,7 +173,7 @@ function run(room,sites,fortify,preview) {
     if(room.createConstructionSite(p.x,p.y,p.type)===OK)objects.push(p);
   }
 }
-module.exports={project,run,compareRoutes,rankRoutes,movementTicks,delayPenalty,estimateDemand};
+module.exports={project,run,compareRoutes,rankRoutes,movementTicks,delayPenalty,estimateDemand,investmentReview};
 
 // Offline only. A projection does not modify reservations in room Memory.
 function advisory(layout, level, traffic=[]) {
