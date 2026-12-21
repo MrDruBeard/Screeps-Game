@@ -62,3 +62,5 @@ Supersedes fixed maintenance staffing and single surplus helper in earlier rollo
 - [ ] Gate additional upgrading on every wall/rampart meeting its adaptive RCL/economy/threat target, essential construction complete, and measured surplus; fail closed on missing evidence.
 - [ ] Compare baseline and candidate under construction, wear, shortage, breach, replacement and surplus scenarios; measure output, idle/travel, reserve health and CPU.
 - [ ] Validate incremental PRs, exact active World readback and live outcomes; continue scoped scouting evidence collection independently.
+
+- [ ] Apply initial 25,000 HP milestone, adaptive 10–40% reinforcement surplus share and RCL 4 progression priority; protect emergency maintenance and reserve gates. Validate controller and defensive progress together.
