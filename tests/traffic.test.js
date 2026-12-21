@@ -721,10 +721,13 @@ test('one extra adjacent road requires two protected surplus samples and fresh m
   room.memory.defensiveBudget={enabled:true,tick:t};
   traffic.recordCandidateSnapshot(room);
  };
- review(500);review(600);
+ review(500);review(525);
  assert.equal(traffic.getApprovedRoadCandidates(room).length,0);
- for(const tile of Object.values(room.memory.traffic.tiles))tile.lastSeen=690;
- review(700);
+ for(const tile of Object.values(room.memory.traffic.tiles))tile.lastSeen=540;
+ review(550);
+ assert.equal(traffic.getApprovedRoadCandidates(room).length,0);
+ for(const tile of Object.values(room.memory.traffic.tiles))tile.lastSeen=570;
+ review(575);
  assert.equal(traffic.getApprovedRoadCandidates(room).length,2);
  room.memory.defensiveBudget.enabled=false;
  assert.equal(traffic.planAdaptiveRoads(room),false);
