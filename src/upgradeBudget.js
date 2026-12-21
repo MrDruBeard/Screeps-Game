@@ -87,7 +87,15 @@ function calculateBudget(room) {
 
   if (room.name === 'W19N23' && room.controller?.my && room.controller.ticksToDowngrade >= 3000 &&
       reserveRatio >= SPAWN_RESERVE_RATIO && surplus) {
-    if (room.controller.level === 3) { share = 0.40; reason = 'rcl4-progression'; }
+    if (room.controller.level === 3) {
+      share = 0.40; reason = 'rcl4-progression';
+      const p=room.memory.economicPolicy,f=p?.forecast;
+      const healthy=p?.state==='surplus'&&!p.candidate&&Number.isFinite(p.lastEvaluationTick)&&
+        Game.time>=p.lastEvaluationTick&&Game.time-p.lastEvaluationTick<=10&&f&&f.reserve===0&&
+        !f.emergency&&!f.deliveryRisk&&!f.miningRisk&&!f.refillOverdue&&
+        room.energyAvailable===room.energyCapacityAvailable;
+      if(healthy) share=supply.droppedEnergy>=4000?0.8:0.6;
+    }
     else if (room.controller.level === 4) { share = 0.05; reason = 'defensive-development'; }
   }
 
