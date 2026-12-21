@@ -78,13 +78,17 @@ test('surplus helper fails closed on missing defense evidence or unfinished cons
  }
 });
 
-test('RCL3 initial milestone permits helper only after every defense reaches 25000',()=>{
+test('RCL3 rush permits multiple helpers before milestone but restores defense gate at RCL4',()=>{
  const {room,assign}=fixture();
  room.controller.level=3;
  room.fortCanSpend=()=>false;
  room.fortDefenses.forEach(s=>s.hits=25000);
  room.fortDefenses[0].hits=24999;
- assert.equal(assign('early'),null);
- room.fortDefenses[0].hits=25000;
- assert.equal(assign('ready').job,'upgrade');
+ assert.equal(assign('early').job,'upgrade');
+ assert.equal(assign('second').job,'upgrade');
+ room.controller.level=4;
+ assert.equal(assign('after'),null);
+ room.controller.level=3;
+ room.memory.defensiveObjective={tier:'emergency'};
+ assert.equal(assign('emergency'),null);
 });
