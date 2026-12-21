@@ -64,7 +64,7 @@ test('defensive overlay shows active objective and ledger, respects opacity and 
  room.memory={defensiveObjective:{id:'wall',tier:'routine',goal:100000},defensiveBudget:{enabled:true,balance:20,spent:10}};
  f.game.rooms={W1N1:room};
  const before=JSON.stringify(room.memory);
- draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:0.5}});
+ draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:0.5,hud:false}});
  const bars=f.calls.filter(c=>c[0]==='line');
  assert.deepEqual(bars.map(c=>[c[5].width,c[5].opacity]),[[0.12,0.25],[0.08,0.25]]);
  assert.ok(Math.abs(bars[0][3]-bars[0][1]-0.84*0.65)<1e-8);
@@ -73,7 +73,7 @@ test('defensive overlay shows active objective and ledger, respects opacity and 
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='Defense E: 20 | spent: 10'));
  assert.equal(JSON.stringify(room.memory),before);
  f.calls.length=0;
- draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:false}});
+ draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:false,hud:false}});
  assert.equal(f.calls.length,0);
  f.calls.length=0;f.game.cpu.bucket=999;
  draw(f.game,f.Visual);assert.equal(f.calls.length,0);
@@ -103,4 +103,16 @@ test('workforce overlay shows post-turnover coverage and measured activation wit
   f.game.cpu.bucket=9000;
   f.game.time=143;
   assert.equal(read(),undefined);
+});
+
+test('HUD shows live room data, respects visibility and does not mutate memory',()=>{
+ const f=fixture(),room=f.creep.room;
+ Object.assign(room,{controller:{my:true,level:3,progress:50,progressTotal:100},energyAvailable:800,energyCapacityAvailable:800,memory:{}});
+ f.game.rooms={W1N1:room};const before=JSON.stringify(room.memory);
+ draw(f.game,f.Visual);
+ assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='Controller 50%'));
+ assert.ok(f.calls.some(c=>c[0]==='rect'&&c[5].opacity===0.95));
+ assert.equal(JSON.stringify(room.memory),before);
+ f.calls.length=0;draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{hud:false}});
+ assert.ok(!f.calls.some(c=>c[0]==='text'&&c[1]==='Controller 50%'));
 });
