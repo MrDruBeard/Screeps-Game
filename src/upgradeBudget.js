@@ -58,6 +58,13 @@ function calculateBudget(room) {
   const reserveRatio = room.energyCapacityAvailable > 0
     ? room.energyAvailable / room.energyCapacityAvailable
     : 0;
+  const policy=room.memory.economicPolicy;
+  const forecast=policy?.forecast;
+  const fresh=Number.isFinite(policy?.lastEvaluationTick)&&Game.time>=policy.lastEvaluationTick&&Game.time-policy.lastEvaluationTick<=10&&
+    forecast&&Number.isFinite(forecast.reserve)&&Number.isFinite(forecast.rate)&&forecast.rate>0&&Number.isFinite(forecast.accessible);
+  const protectedReserve=fresh
+    ? !!(forecast.emergency||forecast.deliveryRisk||forecast.miningRisk||forecast.refillOverdue||forecast.reserve>room.energyAvailable)
+    : reserveRatio<SPAWN_RESERVE_RATIO;
   const supply = sourceEnergyState(room);
   const delivery = deliveryCapacity(room);
   const saturatedThreshold = Math.max(
@@ -74,7 +81,7 @@ function calculateBudget(room) {
   if (room.controller && room.controller.ticksToDowngrade < 3000) {
     share = 0.40;
     reason = 'controller-downgrade-protection';
-  } else if (reserveRatio < SPAWN_RESERVE_RATIO) {
+  } else if (protectedReserve) {
     share = UPGRADE_EMERGENCY_SHARE;
     reason = 'spawn-reserve-constrained';
   } else if (surplus && saturated) {
@@ -86,14 +93,14 @@ function calculateBudget(room) {
   }
 
   if (room.name === 'W19N23' && room.controller?.my && room.controller.ticksToDowngrade >= 3000 &&
-      reserveRatio >= SPAWN_RESERVE_RATIO && surplus) {
+      !protectedReserve && surplus) {
     if (room.controller.level === 3) {
       share = 0.40; reason = 'rcl4-progression';
       const p=room.memory.economicPolicy,f=p?.forecast;
       const healthy=p?.state==='surplus'&&!p.candidate&&Number.isFinite(p.lastEvaluationTick)&&
         Game.time>=p.lastEvaluationTick&&Game.time-p.lastEvaluationTick<=10&&f&&f.reserve===0&&
         !f.emergency&&!f.deliveryRisk&&!f.miningRisk&&!f.refillOverdue&&
-        room.energyAvailable===room.energyCapacityAvailable;
+        (fresh ? !protectedReserve : room.energyAvailable===room.energyCapacityAvailable);
       if(healthy) share=supply.droppedEnergy>=4000?0.8:0.6;
     }
     else if (room.controller.level === 4) { share = 0.05; reason = 'defensive-development'; }
