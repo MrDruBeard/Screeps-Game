@@ -125,6 +125,11 @@ function stateFor(room) {
       estimatedIncomePerTick: estimate.estimatedIncomePerTick,
       budget: estimate.budget,
       spent: 0,
+      credit: ['rcl4-progression','defensive-development'].includes(estimate.reason)
+        ? Math.min(Math.max(5,estimate.budget+4),estimate.budget+
+          (previous?.tick===Game.time-1&&previous.reason===estimate.reason&&previous.budget===estimate.budget
+            ? Math.max(0,(previous.credit??previous.budget)-previous.spent):0))
+        : estimate.budget,
       share: estimate.share,
       reason: estimate.reason,
       reserveRatio: estimate.reserveRatio,
@@ -167,7 +172,7 @@ function run(creep) {
     return false;
   }
   const allowance = helper ? energyCost : 0;
-  if (state.spent + energyCost > state.budget + allowance) {
+  if (state.spent + energyCost > (state.credit??state.budget) + allowance) {
     if (['worker','builder','repairer'].includes(creep.memory?.role))
       activity.record(creep, 'idle', null, null, 'upgrade-budget');
     return false;
@@ -179,6 +184,7 @@ function run(creep) {
     if (helper) {
       state.helperSpent = energyCost;
       state.budget += energyCost;
+      state.credit += energyCost;
     }
     state.spent += energyCost;
   }
@@ -200,7 +206,8 @@ function getSummary(room) {
     reason: recent ? state.reason : estimate.reason,
     budget,
     spent,
-    remaining: Math.max(0, budget - spent),
+    credit: recent ? state.credit??budget : budget,
+    remaining: Math.max(0, (recent ? state.credit??budget : budget) - spent),
     reserveRatio: recent ? state.reserveRatio : estimate.reserveRatio,
     sourceContainerRatio: recent ? state.sourceContainerRatio : estimate.sourceContainerRatio,
     droppedEnergy: recent ? state.droppedEnergy : estimate.droppedEnergy,
