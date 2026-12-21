@@ -58,6 +58,10 @@ function rankRoutes(choices, trips=100, tickValue=1) {
   const cost=c=>c.travelTicks*trips*tickValue+c.buildCost+(c.maintenanceCost||0);
   return valid.slice().sort((a,b)=>cost(a)-cost(b)||a.buildCost-b.buildCost||a.travelTicks-b.travelTicks);
 }
+function delayPenalty(tile,tick) {
+  if(!tile||tile.hits<4||!Number.isFinite(tile.lastSeen)||tick-tile.lastSeen>500||tick<tile.lastSeen)return 0;
+  return Math.min(8,Math.max(0,Math.ceil((tile.unfatiguedTravelDelayTicks||0)/tile.hits)));
+}
 function compareRoutes(room,structures,sites,plan,preview) {
   if(typeof PathFinder==='undefined'||typeof RoomPosition==='undefined')return [];
   const spawn=structures.find(s=>s.structureType==='spawn'&&s.my);
@@ -75,20 +79,29 @@ function compareRoutes(room,structures,sites,plan,preview) {
   const results=[];
   for(const target of targets){
     const choices=[];
-    for(const mode of ['existing','direct']){
+    for(const mode of ['existing','direct','bypass']){
       if(Game.cpu&&(Game.cpu.bucket<5000||Game.cpu.getUsed()>Game.cpu.limit*.60))return results;
       const costs=new PathFinder.CostMatrix();
       for(const i of roads)costs.set(i%50,Math.floor(i/50),mode==='existing'?1:2);
+      const traffic=room.memory.traffic?.tiles||{};
+      if(mode==='bypass')for(const [coordinate,tile] of Object.entries(traffic)){
+        const penalty=delayPenalty(tile,Game.time);
+        if(!penalty)continue;
+        const [x,y]=coordinate.split(':').map(Number);
+        if(!Number.isInteger(x)||!Number.isInteger(y)||x<1||x>48||y<1||y>48)continue;
+        costs.set(x,y,(roads.has(key(x,y))?1:terrain.get(x,y)===2?5:2)+penalty);
+      }
       for(const i of blocked)costs.set(i%50,Math.floor(i/50),255);
-      const result=PathFinder.search(spawn.pos,{pos:target.pos,range:target.range},{maxRooms:1,maxOps:1500,plainCost:2,swampCost:mode==='existing'?5:2,roomCallback:()=>costs});
+      const result=PathFinder.search(spawn.pos,{pos:target.pos,range:target.range},{maxRooms:1,maxOps:1500,plainCost:2,swampCost:mode==='direct'?2:5,roomCallback:()=>costs});
       if(result.incomplete)continue;
       const missing=result.path.filter(p=>!roads.has(key(p.x,p.y)));
-      const travelTicks=result.path.length*(movementTicks(5,3,1)+movementTicks(8,3,1));
+      const delayTicks=result.path.reduce((n,p)=>n+2*delayPenalty(traffic[p.x+':'+p.y],Game.time),0);
+      const travelTicks=result.path.length*(movementTicks(5,3,1)+movementTicks(8,3,1))+delayTicks;
       const currentTicks=result.path.reduce((n,p)=>{
         const f=roads.has(key(p.x,p.y))?1:terrain.get(p.x,p.y)===2?10:2;
         return n+movementTicks(5,3,f)+movementTicks(8,3,f);
       },0);
-      choices.push({mode,length:result.path.length,travelTicks,currentTicks,missing:missing.map(p=>({x:p.x,y:p.y})),buildCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?1500:300),0),maintenanceCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?5:1),0)});
+      choices.push({mode,length:result.path.length,travelTicks,currentTicks,delayTicks,missing:missing.map(p=>({x:p.x,y:p.y})),buildCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?1500:300),0),maintenanceCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?5:1),0)});
     }
     const ranked=rankRoutes(choices);
     results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices,preferred:ranked[0]?.mode||null});
@@ -142,7 +155,7 @@ function run(room,sites,fortify,preview) {
     if(room.createConstructionSite(p.x,p.y,p.type)===OK)objects.push(p);
   }
 }
-module.exports={project,run,compareRoutes,rankRoutes,movementTicks};
+module.exports={project,run,compareRoutes,rankRoutes,movementTicks,delayPenalty};
 
 // Offline only. A projection does not modify reservations in room Memory.
 function advisory(layout, level, traffic=[]) {
