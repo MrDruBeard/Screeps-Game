@@ -21,12 +21,13 @@ function chooseSite(creep, sites) {
   if (assignmentTick !== Game.time) { assignments.clear(); assignmentTick = Game.time; }
   const preferred = prioritySites(sites);
   const blocked = creep.memory.buildBlockedUntil > Game.time ? creep.memory.buildBlocked : null;
-  // Give storage the first builder, then allow parallel extension construction.
+  // RCL4 consolidation: prioritize storage with up to three workers, retaining parallel capacity work.
   const storage=preferred.find(s=>s.structureType==='storage' && s.id!==blocked);
-  if(storage && !assignments.has(storage.id)) {
+  const storageWorkers=creep.room?.name==='W19N23' && creep.room.controller?.level===4 ? 3 : 1;
+  if(storage && (assignments.get(storage.id)||0)<storageWorkers) {
     const reachable=creep.pos.findClosestByPath([storage],{range:3});
     if(reachable) {
-      assignments.set(storage.id,1);
+      assignments.set(storage.id,(assignments.get(storage.id)||0)+1);
       creep.memory.buildTarget=storage.id;
       creep.memory.buildReview=Game.time;
       return storage;
