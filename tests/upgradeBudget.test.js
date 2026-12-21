@@ -238,3 +238,16 @@ test('only one designated helper adds work on saturated surplus without taking s
  room.energyAvailable=100;
  assert.equal(budget.run(helper),false);
 });
+
+test('RCL4 accumulates one energy per tick for a five WORK upgrader and clears credit on reserve constraint',()=>{
+ const room=makeRoom(2,{sourceContainers:[{store:makeStore(4000,4000)}]});room.name='W19N23';room.controller={my:true,level:4,ticksToDowngrade:10000};
+ const creep=makeCreep(room,5,50);
+ for(let i=0;i<4;i++){game.time++;assert.equal(budget.run(creep),false);}
+ game.time++;assert.equal(budget.run(creep),true);assert.equal(budget.getSummary(room).spent,5);
+ game.time++;assert.equal(budget.run(creep),false);room.energyAvailable=100;game.time++;assert.equal(budget.run(creep),false);assert.equal(room.memory.controllerUpgradeBudget.credit,1);
+});
+test('RCL3 unused credit permits two full worker actions without exceeding cumulative allowance',()=>{
+ const room=makeRoom(2,{sourceContainers:[{store:makeStore(4000,4000)}]});room.name='W19N23';room.controller={my:true,level:3,ticksToDowngrade:10000};
+ game.time++;assert.equal(budget.run(makeCreep(room,5,50)),true);assert.equal(budget.run(makeCreep(room,5,50)),false);
+ game.time++;assert.equal(budget.run(makeCreep(room,5,50)),true);assert.equal(budget.run(makeCreep(room,5,50)),true);assert.equal(budget.getSummary(room).spent,10);
+});
