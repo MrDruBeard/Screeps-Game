@@ -1,6 +1,31 @@
 'use strict';
 const {surplusWindow} = require('./surplus-window');
+const {roomDemand} = require('./room-demand');
 const {execFileSync} = require('node:child_process');
+
+// Point-in-time diagnostics, separate from the preceding interval's hauler ticks.
+// Source stocks supply an independent target list. Never infer a live spawn plan.
+function capacitySnapshot(room) {
+  const flow = room.energyFlow;
+  if (flow?.tick !== room.latestSampleTick || !Array.isArray(flow.stocks)) return null;
+  const shadow = roomDemand(room.room, flow.stocks.map(stock => stock?.id), room.workforceDemand);
+  if (shadow.status !== 'ready') return {status: shadow.status};
+  const carry = shadow.demand.find(row => row.role === 'hauler');
+  const work = shadow.demand.filter(row => row.role === 'miner');
+  const delivery = room.logistics?.deliveryCapacity;
+  const free = delivery?.totalFree;
+  const observed = Number.isSafeInteger(free) && free >= 0 &&
+    Number.isSafeInteger(delivery.totalCapacity) && delivery.totalCapacity > 0 && free <= delivery.totalCapacity;
+  return {
+    status: 'ready',
+    workGap: work.reduce((sum, row) => sum + row.gap, 0),
+    expiringWork: work.some(row => row.nearReplacement === null) ? null :
+      work.reduce((sum, row) => sum + row.nearReplacement, 0),
+    carryGap: carry.gap, expiringCarry: carry.nearReplacement, spawningCarry: carry.spawning,
+    deliveryFree: observed ? free : null,
+    proposedRole: shadow.assignment?.role ?? null,
+  };
+}
 
 // Same half-open intervals as workforce-forecast.js. Prefer the newest complete
 // window when captures overlap. Never combine per-snapshot route counts.
@@ -25,7 +50,7 @@ function windows(samples) {
     const refillOverlap = Array.isArray(r.spawnRefills) && r.spawnRefills.every(refill =>
       Number.isSafeInteger(refill.tick) && Number.isSafeInteger(refill.lastTick))
       ? r.spawnRefills.some(refill => refill.tick < end && refill.lastTick >= boundary) : null;
-    rows.push({start:boundary,end,refillOverlap,loaded:f.loadedNoTargetTicks,observations:f.haulerTicks,
+    rows.push({start:boundary,end,capacitySnapshot:capacitySnapshot(r),refillOverlap,loaded:f.loadedNoTargetTicks,observations:f.haulerTicks,
       drops:r.droppedEnergy, stored:r.sourceContainerEnergy, capacity:r.sourceContainerCapacity,
       deliveryFree:r.controllerUpgrade?.deliveryFreeCapacity ?? null,
       carryGap:f.carry?.baselineGap ?? null, carryNeeded:f.measuredCarryRequirement ?? null,
