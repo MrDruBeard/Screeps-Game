@@ -82,6 +82,10 @@ function decay(mem) {
     for (const role in mem.tiles[key].roles || {}) mem.tiles[key].roles[role] *= tileFactor;
     if (mem.tiles[key].hits < 1) delete mem.tiles[key];
   }
+  for(const k in mem.destinations||{}){
+    const d=mem.destinations[k];d.arrivals*=tileFactor;
+    if(d.arrivals<0.25)delete mem.destinations[k];
+  }
   mem.lastDecay += periods * DECAY_INTERVAL;
 }
 
@@ -142,6 +146,20 @@ function run() {
             if(previous.fatigue===0)tile.unfatiguedTravelDelayTicks=(tile.unfatiguedTravelDelayTicks||0)+1;
           }
         }
+      }
+    }
+    const intent=creep.memory.__dashboardAction;
+    if(previous?.tick===Game.time-1&&previous.roomName===pos.roomName&&intent?.tick===Game.time-1&&intent.action==='travel'&&Number.isInteger(intent.targetX)&&Number.isInteger(intent.targetY)){
+      const range=p=>Math.max(Math.abs(p.x-intent.targetX),Math.abs(p.y-intent.targetY));
+      const goal=intent.targetType==='controller'?3:1;
+      const room=Game.rooms[pos.roomName];
+      if(room&&ownedRoom(room)&&range(previous)>goal&&range(pos)<=goal){
+        const mem=getMemory(room);const destinations=mem.destinations||(mem.destinations={});
+        const k=intent.targetX+':'+intent.targetY;
+        const d=destinations[k]||(destinations[k]={arrivals:0,lastSeen:Game.time});
+        d.arrivals++;d.lastSeen=Game.time;
+        const keys=Object.keys(destinations);
+        if(keys.length>50){keys.sort((a,b)=>destinations[a].lastSeen-destinations[b].lastSeen);delete destinations[keys[0]];}
       }
     }
     creep.memory.__trafficLastPos = { roomName: pos.roomName, x: pos.x, y: pos.y, tick: Game.time, fatigue:creep.fatigue||0 };
