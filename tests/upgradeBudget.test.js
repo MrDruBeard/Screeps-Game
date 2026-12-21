@@ -256,3 +256,12 @@ test('healthy RCL3 surplus rush increases allowance only with protected reserves
  const room=makeRoom(2,{sourceContainers:[{store:makeStore(4000,4000)}]});room.name='W19N23';room.controller={my:true,level:3,ticksToDowngrade:10000};room.memory.economicPolicy={state:'surplus',lastEvaluationTick:game.time,forecast:{reserve:0}};
  assert.equal(budget.calculateBudget(room).budget,12);room.dropped=[{resourceType:'energy',amount:5000}];assert.equal(budget.calculateBudget(room).budget,16);room.memory.economicPolicy.forecast.deliveryRisk=true;assert.equal(budget.calculateBudget(room).budget,8);room.energyAvailable=100;assert.equal(budget.calculateBudget(room).budget,1);
 });
+
+test('fresh measured forecast permits spending below fixed fill and protects replacement risk',()=>{
+ const room=makeRoom(2,{energyAvailable:100,sourceContainers:[{store:makeStore(4000,4000)}]});
+ room.memory.economicPolicy={state:'surplus',lastEvaluationTick:game.time,forecast:{reserve:0,rate:10,accessible:3000}};
+ assert.equal(budget.calculateBudget(room).budget,2);
+ room.memory.economicPolicy.forecast.deliveryRisk=true;assert.equal(budget.calculateBudget(room).budget,1);
+ room.memory.economicPolicy.forecast.deliveryRisk=false;room.memory.economicPolicy.lastEvaluationTick-=11;
+ assert.equal(budget.calculateBudget(room).budget,1);
+});
