@@ -67,7 +67,7 @@ test('defensive overlay shows active objective and ledger, respects opacity and 
  room.memory={defensiveObjective:{id:'wall',tier:'routine',goal:100000},defensiveBudget:{enabled:true,balance:20,spent:10}};
  f.game.rooms={W1N1:room};
  const before=JSON.stringify(room.memory);
- draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:0.5,hud:false,legend:false}});
+ draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:0.5,hud:false,legend:false,energy:false,alerts:false}});
  const bars=f.calls.filter(c=>c[0]==='line');
  assert.deepEqual(bars.map(c=>[c[5].width,c[5].opacity]),[[0.12,0.25],[0.08,0.25]]);
  assert.ok(Math.abs(bars[0][3]-bars[0][1]-0.84*0.65)<1e-8);
@@ -76,7 +76,7 @@ test('defensive overlay shows active objective and ledger, respects opacity and 
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='Defense E: 20 | spent: 10'));
  assert.equal(JSON.stringify(room.memory),before);
  f.calls.length=0;
- draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:false,hud:false,legend:false}});
+ draw(f.game,f.Visual,{mode:'full',opacity:0.5,overlays:{defense:false,hud:false,legend:false,energy:false,alerts:false}});
  assert.equal(f.calls.length,0);
  f.calls.length=0;f.game.cpu.bucket=999;
  draw(f.game,f.Visual);assert.equal(f.calls.length,0);
@@ -116,7 +116,7 @@ test('HUD shows live room data, respects visibility and does not mutate memory',
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='Controller 50%'));
  assert.ok(f.calls.some(c=>c[0]==='rect'&&c[5].opacity===0.95));
  assert.equal(JSON.stringify(room.memory),before);
- f.calls.length=0;draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{hud:false,legend:false}});
+ f.calls.length=0;draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{hud:false,legend:false,energy:false,alerts:false}});
  assert.ok(!f.calls.some(c=>c[0]==='text'&&c[1]==='Controller 50%'));
 });
 
@@ -187,4 +187,12 @@ test('essential HUD precedes task curves when CPU is constrained',()=>{
 test('separate task cells retain individual connections',()=>{
  const f=fixture();f.game.creeps.two={...f.creep,pos:{...f.creep.pos,x:20}};
  draw(f.game,f.Visual);assert.equal(f.calls.filter(c=>c[0]==='poly').length,2);
+});
+
+test('energy panel distinguishes recorded estimates, budgets and missing expenditure',()=>{
+ const f=fixture();f.creep.room.controller.level=3;f.game.rooms={W1N1:f.creep.room};
+ f.creep.room.memory={controllerUpgradeBudget:{tick:42,spent:5,budget:8}};
+ f.creep.memory.__dashboardAction={tick:42,action:'harvest',energyAmount:10};
+ draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{hud:false,legend:false}});
+ for(const label of ['Harvest est. 10','Upgrade spent 5','Upgrade budget 8','Defense spent --','Spawn / build / repair: --'])assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]===label),label);
 });
