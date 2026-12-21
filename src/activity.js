@@ -41,6 +41,19 @@ function estimateEnergyAmount(creep, action, target) {
 }
 function record(creep, action, target, direction, detail) {
   if (!creep || !creep.memory) return;
+  const previous=creep.memory.__dashboardAction;
+  const stats=creep.memory.__idleStats;
+  if(action==='idle'){
+    const continuous=previous?.action==='idle' && previous.tick===Game.time-1;
+    const sameTick=stats?.last===Game.time;
+    creep.memory.__idleStats={
+      since:sameTick||continuous?(stats?.since??Game.time):Game.time,
+      last:Game.time,
+      total:(stats?.total||0)+(sameTick?0:1),
+      episodes:(stats?.episodes||0)+(sameTick||continuous?0:1),
+      reason:detail||'unspecified'
+    };
+  }
   const pos = targetPosition(target);
   const energyAmount = ['transfer', 'withdraw', 'pickup', 'harvest'].includes(action)
     ? estimateEnergyAmount(creep, action, target) : null;
