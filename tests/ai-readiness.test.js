@@ -87,3 +87,12 @@ test('overlapping shadow captures exclude conflicts, unsupported decisions, futu
   assert.equal(empty.comparable, 0);
   assert.equal(empty.peakCpu, null);
 });
+
+test('between-sample proposals require a covering heartbeat', () => {
+  const row = {tick:125, comparison:'agree', guard:'none', proposed:'hauler', cpu:0.2};
+  const room = 'W19N23';
+  const sample = {room, latestSampleTick:100, demandShadow:[row]};
+  assert.equal(shadowReport([sample],room).invalid,1);
+  assert.equal(shadowReport([{...sample,observedUntilTick:125}],room).agreements,1);
+  assert.equal(shadowReport([{...sample,observedUntilTick:124}],room).invalid,1);
+});

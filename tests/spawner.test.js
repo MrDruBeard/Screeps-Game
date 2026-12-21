@@ -26,6 +26,7 @@ function loadSpawner(creeps = {}, events = [], game = { creeps, time: 100 }) {
     BODYPART_COST: { work: 100, carry: 50, move: 50, tough: 10, ranged_attack: 150 },
     _: { filter: (collection, fn) => Object.values(collection).filter(fn) },
     require(name) {
+      if (name === 'workforceDemand' && game.demand) return game.demand;
       if (name === 'roomDemand') return game.observer || require('../src/roomDemand');
       if (name === 'role.repairer') return { candidates: room => room.repair ? [room.repair] : [] };
       if (name === 'economicForecast') return { assess: room => ({ reserve: room.testReserve || 0 }) };
@@ -431,6 +432,7 @@ function observedPilot(ttl = 100) {
     module: demand, Game: game, WORK: 'work', CARRY: 'carry', FIND_SOURCES: 3,
     require: () => ({ sourceContainers: () => [{ pos: {} }] }),
   });
+  game.demand = demand.exports;
   const observe = (tick = game.time) => {
     const sample = { tick, workforceDemand: demand.exports.getSummary(p.room) };
     p.room.memory.economy = { lastSampleTick: tick, samples: [sample] };
@@ -489,16 +491,18 @@ test('recovery, hostile response and busy spawn bypass the observer', () => {
 test('shadow skips stale and costly samples and isolates observer failures from spawning', () => {
   const p = observedPilot(80);
   assert.equal(p.observe(99).role, 'miner');
+  assert.equal(p.last().guard, 'early-replacement');
+  p.game.time++;
   p.game.cpu.bucket = 1999;
   assert.equal(p.observe().role, 'miner');
   p.game.cpu.bucket = 10000;
   p.game.cpu.getUsed = () => 14;
   assert.equal(p.observe().role, 'miner');
-  assert.equal(p.last(), undefined);
+  assert.equal(p.last().tick, 100);
   p.game.cpu.getUsed = () => 1;
   p.game.observer = { assessPlan() { throw Error('synthetic failure'); } };
   assert.equal(p.observe().role, 'miner');
-  assert.equal(p.last(), undefined);
+  assert.equal(p.last().tick, 100);
 });
 
 test('shadow retains one observation per sampled tick and exports only bounded categories', () => {
@@ -519,4 +523,34 @@ test('shadow retains one observation per sampled tick and exports only bounded c
   const exported = buildSummary(memory, 'test', Buffer.alloc(0)).rooms[0].demandShadow;
   assert.equal(exported.length, 10);
   assert.deepEqual(exported[0], { tick: 400, comparison: 'agree', guard: 'none', proposed: null, cpu: 0 });
+});
+
+test('off-sample request compares fresh demand then observes the right active creep during a busy spawn', () => {
+  const p = observedPilot();
+  delete p.creeps.a;
+  assert.equal(p.observe(85).role, 'hauler');
+  assert.equal(p.last().proposed, 'hauler');
+  assert.equal(p.last().tick, 100);
+  const row = p.room.memory.spawnRefills[0];
+  assert.equal(row.activeAfter, undefined);
+  p.spawn.spawning = {};
+  const c = p.creeps.hauler_100 = creep('hauler',['carry'], {spawning:true});
+  c.memory.home = p.room.name;
+  p.game.time++;
+  p.observe(85);
+  assert.equal(row.activeAfter, undefined);
+  c.spawning = false;
+  c.memory.home = 'other';
+  p.game.time++;
+  p.observe(85);
+  assert.equal(row.activeAfter, undefined);
+  c.memory.home = p.room.name;
+  p.game.time++;
+  p.observe(85);
+  p.game.time++;
+  p.observe(85);
+  assert.equal(row.activeAfter, 3);
+  const { buildSummary } = require('../scripts/backup-telemetry');
+  const report = buildSummary({rooms:{W19N23:p.room.memory}}, 'test', Buffer.alloc(0));
+  assert.equal(report.rooms[0].spawnRefills[0].activeAfter, 3);
 });

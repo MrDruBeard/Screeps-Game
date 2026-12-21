@@ -78,3 +78,29 @@ test('defensive overlay shows active objective and ledger, respects opacity and 
  f.calls.length=0;f.game.cpu.bucket=999;
  draw(f.game,f.Visual);assert.equal(f.calls.length,0);
 });
+
+test('workforce overlay shows post-turnover coverage and measured activation with visibility gates',()=>{
+  const f=fixture();
+  const sample={tick:42,workforceDemand:{miners:{sources:[{activeWork:2,spawningWork:3,requiredWork:5}]},
+    haulers:{activeCarry:7,spawningCarry:1,nearReplacementCarry:8,requiredCarry:15}}};
+  const memory={economy:{samples:[sample]},spawnRefills:[{tick:10,role:'hauler',activeAfter:25}]};
+  f.game.rooms={W1N1:{memory}};
+  function read(mode='full',workforce=true){
+    f.calls.length=0;
+    draw(f.game,f.Visual,{mode,opacity:0.6,overlays:{workforce}});
+    return f.calls.find(c=>c[0]==='text' && c[1].startsWith('WORK '));
+  }
+  const line=read('full',0.5);
+  assert.match(line[1],/WORK 5\/5.*CARRY 8\/15.*hauler active \+25t/);
+  assert.equal(line[4].opacity,0.3);
+  sample.workforceDemand.haulers.requiredCarry=null;
+  delete memory.spawnRefills[0].activeAfter;
+  assert.match(read()[1],/CARRY 8\/\?.*requested/);
+  assert.equal(read('standard'),undefined);
+  assert.equal(read('full',false),undefined);
+  f.game.cpu.bucket=4000;
+  assert.equal(read(),undefined);
+  f.game.cpu.bucket=9000;
+  f.game.time=143;
+  assert.equal(read(),undefined);
+});

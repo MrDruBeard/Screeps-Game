@@ -162,22 +162,25 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   }
   return null;
 }
-// Side channel only. No additional scans, pathfinding, spawn calls or policy changes.
+// Side channel only. Reuse economy samples. Also measure affordable core proposals between samples.
 // Called only after busy, hostile and emergency recovery paths have returned.
 function observeDemand(room, sources, plan) {
   const economy = room.memory.economy;
-  if (!economy || economy.lastSampleTick !== Game.time || !Game.cpu) return;
-  const samples = economy.samples;
-  const sample = samples && samples[samples.length - 1];
-  if (!sample || sample.tick !== Game.time || !sample.workforceDemand) return;
+  if (!Game.cpu || !economy) return;
+  const sampled = economy.lastSampleTick === Game.time;
+  if (!sampled && (!(plan?.role === 'miner' || plan?.role === 'hauler') ||
+      !plan.body.length || bodyCost(plan.body) > room.energyAvailable)) return;
   const previous = room.memory.demandShadow;
   if (Array.isArray(previous) && previous[previous.length - 1]?.tick === Game.time) return;
   const cpu = Game.cpu;
   if (!(cpu.bucket >= 2000 && cpu.limit > 0)) return;
   const start = cpu.getUsed();
   if (!(start <= cpu.limit * 0.65)) return;
-  const result = require('roomDemand').assessPlan(room.name, sources.map(s => s.id),
-    sample.workforceDemand, plan);
+  const sample = economy.samples?.[economy.samples.length - 1];
+  const demand = sampled && sample?.tick === Game.time ? sample.workforceDemand :
+    require('workforceDemand').getSummary(room);
+  if (!demand) return;
+  const result = require('roomDemand').assessPlan(room.name, sources.map(s => s.id), demand, plan);
   const rows = Array.isArray(previous) ? previous.slice(-11) : [];
   rows.push({ tick: Game.time, ...result, cpu: Math.max(0, cpu.getUsed() - start) });
   room.memory.demandShadow = rows;
@@ -216,6 +219,23 @@ function startRefill(room, role, cost) {
   });
   if (rows.length > 12) rows.splice(0, rows.length - 12);
   room.memory.spawnRefills = rows;
+}
+
+// An accepted spawn intent is not an active creep. Check the deterministic
+// name against the live roster even if the pool already refilled or a spawn is busy.
+function observeActivation(room) {
+  const rows = room.memory.spawnRefills;
+  if (!Array.isArray(rows)) return;
+  for (let i = rows.length - 1; i >= Math.max(0, rows.length - 12); i--) {
+    const row = rows[i];
+    if (!row || row.activeAfter !== undefined || !Number.isInteger(row.tick) ||
+        (row.role !== 'miner' && row.role !== 'hauler')) continue;
+    const elapsed = Game.time - row.tick;
+    if (elapsed < 1 || elapsed > 500) continue;
+    const creep = Game.creeps[row.role + '_' + row.tick];
+    if (!creep || creep.spawning || creep.memory?.home !== room.name || creep.memory.role !== row.role) continue;
+    row.activeAfter = elapsed;
+  }
 }
 
 function observeRefill(room) {
@@ -279,6 +299,7 @@ function trySpawn(room, spawn, plan) {
 module.exports = {
   run(room, expedition) {
     observeRefill(room);
+    try { observeActivation(room); } catch (_) { /* Optional telemetry must never stop spawning. */ }
     const hostiles = room.find(FIND_HOSTILE_CREEPS);
     const spawns = room.find(FIND_MY_SPAWNS);
     const spawn = spawns.find(s => !s.spawning);
