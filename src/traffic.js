@@ -78,6 +78,7 @@ function decay(mem) {
     // Tile evidence fades faster than the room-wide activity baseline. A route
     // that stops being used therefore loses relative priority to newly active routes.
     mem.tiles[key].hits *= tileFactor;
+    for (const role in mem.tiles[key].roles || {}) mem.tiles[key].roles[role] *= tileFactor;
     if (mem.tiles[key].hits < 1) delete mem.tiles[key];
   }
   mem.lastDecay += periods * DECAY_INTERVAL;
@@ -90,12 +91,16 @@ function trim(mem) {
   for (let i = 0; i < keys.length - MAX_TILES; i++) delete mem.tiles[keys[i]];
 }
 
-function recordMove(room, x, y) {
+function recordMove(room, x, y, role) {
   if (!ownedRoom(room)) return;
   const mem = getMemory(room);
   const key = x + ':' + y;
   if (!mem.tiles[key]) mem.tiles[key] = { hits: 0, lastSeen: Game.time };
   mem.tiles[key].hits += 1;
+  const tile = mem.tiles[key];
+  const category = ['miner','hauler','worker','builder','upgrader','repairer','defender','scout'].includes(role) ? role : 'other';
+  tile.roles = tile.roles || {};
+  tile.roles[category] = (tile.roles[category] || 0) + 1;
   mem.tiles[key].lastSeen = Game.time;
   mem.totalMoves += 1;
   trim(mem);
@@ -111,11 +116,11 @@ function run() {
     const creep = Game.creeps[name];
     const pos = creep.pos;
     const previous = creep.memory.__trafficLastPos;
-    if (previous && (previous.roomName !== pos.roomName || previous.x !== pos.x || previous.y !== pos.y)) {
+    if (previous && (previous.tick == null || previous.tick === Game.time - 1) && (previous.roomName !== pos.roomName || previous.x !== pos.x || previous.y !== pos.y)) {
       const destinationRoom = Game.rooms[pos.roomName];
-      recordMove(destinationRoom, pos.x, pos.y);
+      recordMove(destinationRoom, pos.x, pos.y, creep.memory.role);
     }
-    creep.memory.__trafficLastPos = { roomName: pos.roomName, x: pos.x, y: pos.y };
+    creep.memory.__trafficLastPos = { roomName: pos.roomName, x: pos.x, y: pos.y, tick: Game.time };
   }
 }
 
