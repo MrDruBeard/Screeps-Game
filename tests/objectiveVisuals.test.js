@@ -125,8 +125,8 @@ test('crowded workers share target indicator and compact symbols',()=>{
  draw(f.game,f.Visual);
  assert.equal(f.calls.filter(c=>c[0]==='circle'&&c[1]===15&&c[2]===15).length,1);
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='2'));
- const symbols=f.calls.filter(c=>c[0]==='text'&&c[1]==='B');
- assert.deepEqual(symbols.map(c=>c[4].font),[0.4,0.32]);
+ assert.equal(f.calls.filter(c=>c[0]==='text'&&c[1]==='B ×2').length,1);
+ assert.equal(f.calls.filter(c=>c[0]==='poly').length,2);
 });
 
 test('task curves have prominent solid strokes and eight segments',()=>{
@@ -157,6 +157,7 @@ test('cached movement paths never render alongside task connections',()=>{
 test('workforce legend uses role colours and local counts',()=>{
  const f=fixture();f.creep.room.controller.level=3;f.game.rooms={W1N1:f.creep.room};
  draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{hud:false}});
+ assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='build'));
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='Workers'&&c[4].color==='#ff985b'));
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='1'&&c[2]===10.1));
  f.calls.length=0;draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{legend:false,hud:false}});
