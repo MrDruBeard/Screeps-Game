@@ -107,7 +107,8 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
       ['upgrader', upgraderCount(sources.length)],
     ];
     for (const [role, count] of wanted) {
-      if (creepsOf(room, role).filter(alive).length < count) {
+      if (creepsOf(room, role).filter(alive).length +
+          (role === 'builder' ? creepsOf(room, 'worker').filter(alive).length : 0) < count) {
         const body = role === 'upgrader' ? bodyUpgrader(available) :
           role === 'builder' ? bodyBuilder(available) : bodyGeneralist(available);
         const reason = role === 'harvester'
@@ -135,9 +136,10 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
   const builderBaseline = builderCount(siteCount);
   const repairCoverage = creepsOf(room, 'repairer').filter(alive).length >= 2;
   const builderTarget = repairCoverage && typeof room.find === 'function' ? workloadBuilderCount(room.find(FIND_CONSTRUCTION_SITES), room) : builderBaseline;
-  if (creepsOf(room, 'builder').filter(alive).length < builderTarget) {
+  const builders = creepsOf(room, 'builder').filter(alive).length + creepsOf(room, 'worker').filter(alive).length;
+  if (builders < builderTarget) {
     const budget = available;
-    return { role: 'builder', body: bodyBuilder(budget), memory: {},
+    return { role: room.name === 'W19N23' ? 'worker' : 'builder', body: bodyBuilder(budget), memory: {},
       reason: 'Construction workload has ' + siteCount + ' site(s); builder coverage is below target' };
   }
   if (creepsOf(room, 'upgrader').filter(alive).length < upgraderCount(sources.length)) {
@@ -346,7 +348,7 @@ module.exports = {
       }
     }
     if (plan) {
-      if (containered && ['builder','upgrader'].includes(plan.role) &&
+      if (containered && ['worker','builder','upgrader'].includes(plan.role) &&
           room.controller && room.controller.ticksToDowngrade >= 3000 &&
           bodyCost(plan.body) > room.energyAvailable - forecast.assess(room).reserve) {
         recordSpawnDecision(room, 'replacement-reserve', 'Optional spawn deferred to protect essential workforce replacement energy.');
@@ -379,6 +381,18 @@ module.exports = {
           task.launches = (task.launches || 0) + 1;
         }
         return;
+      }
+      if (containered && room.name === 'W19N23' && !room.memory.expedition) {
+        let patrol;
+        try { patrol = require('scoutPatrol').plan(room); }
+        catch (_) { patrol = null; }
+        if (patrol) {
+          if (trySpawn(room, spawn, patrol)) {
+            const attempts = room.memory.scoutAttempts || (room.memory.scoutAttempts = {});
+            attempts[patrol.memory.target] = Game.time;
+          }
+          return;
+        }
       }
       recordSpawnDecision(room, 'no-plan',
         'No spawn request: core role targets and reserve defender coverage are currently satisfied.');

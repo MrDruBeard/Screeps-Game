@@ -1,10 +1,10 @@
 # Current checkpoint
 
-Mode: Gameplay development resumed by explicit owner request on 2026-12-21 UTC. Scoped live activation and uploads are authorized under the [runbook](docs/RUNBOOK.md).
-Next: Verify [Phase 1](docs/IMPLEMENTATION_PLAN.md) release and matching snapshots. Join core proposals to spawnRefills by room and tick. Check real activations and CPU before widening authority. Legacy planner controls spawning. No strategic blocker.
+Mode: Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized under the [runbook](docs/RUNBOOK.md).
+Next: Verify the [workforce release](docs/IMPLEMENTATION_PLAN.md) and matching live snapshots. Prioritize construction, even wall strength, surplus controller progress and peaceful intelligence. Check scout launches, contacts, safe return and alternative exit selection. No further hauler tuning planned.
 
-Base main 1fccc8af9c17f07db09468ec67d19b2d0c1f927c (#263), validation 50708902167 passed. Branch feature/workforce-outcomes adds event comparisons, observed activation delays and a detailed native workforce overlay. Native appearance requires live review.
+2026-12-21 UTC · Base main b6c0569b7f58add4794de51f239e8278cefa4d87 (#264), validation 50710169044 and deployment 50710168915 passed with exact World readback. Matching archive 26a1cd8, tick 84997902 complete with zero consecutive failures or errors. No active construction. 526/648 repairer ticks waiting on the defense budget. RCL3 progress 89,458/135,000. No neighboring observations.
 
-Previous deployment 579fb96 (#262), 50708525559 verified active World branch and modules at 01:36:23 UTC. Matching backup 50708902213 at 01:39:37 UTC, shard3 W19N23 heartbeat 84997711 complete, no consecutive failures or telemetry errors. Latest economy sample predated deployment. No comparison rows yet in that capture. Pre-release CPU averaged 7.30/20, minimum bucket 9999, peak Memory 1,204,030 bytes.
+Branch feature/workforce-jobs introduces worker jobs, even reinforcement, a single surplus upgrade helper and recurring peaceful scouts. Paired construction, shortage and breach simulations passed. Verify PR and main checks, deployment and runtime separately. Actual live results and native visual appearance pending.
 
-Remote mining and scouting development permitted. Live trials require staged readiness and scoped authorization. Safe Mode simulation only. No claims, unrelated destruction or spending. Preserve Memory and combat reserves. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue.
+[Owner scope](docs/DECISIONS.md) covers recurring unarmed scouting from shard3 W19N23 to W18N23 and W20N23 only. Preserve two maintenance positions, scheduled replacements, Memory, recovery and combat reserves. No live remote mining, claims, settlement, unrelated destruction, spending or live Safe Mode. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue.

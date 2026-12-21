@@ -1,6 +1,6 @@
 // Render recorded intents only; never select targets or calculate paths.
 const colors = { miner:'#fcdc64', harvester:'#fcdc64', hauler:'#6aea99',
-  repairer:'#d6b45c', builder:'#ff985b', upgrader:'#50e2ff', defender:'#ff405e', expedition:'#bc91ff' };
+  repairer:'#d6b45c', worker:'#ff985b', builder:'#ff985b', upgrader:'#50e2ff', defender:'#ff405e', expedition:'#bc91ff' };
 const symbols = { build:'B', repair:'R', harvest:'H', transfer:'T', withdraw:'W',
   pickup:'P', upgrade:'U', upgradeController:'U', travel:'>', blocked:'!', idle:'-' };
 function valid(x,y) { return Number.isInteger(x) && Number.isInteger(y) && x>=0 && x<50 && y>=0 && y<50; }

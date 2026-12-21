@@ -1,0 +1,44 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+function fixture(){
+ const mod={exports:{}};
+ const game={time:100,cpu:{bucket:10000,limit:20,getUsed:()=>5}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/workforceJobs.js'),'utf8'),{
+   module:mod,Game:game,WORK:'work',FIND_HOSTILE_CREEPS:1,FIND_CONSTRUCTION_SITES:2});
+ const walls=[12000,11000,90000].map((hits,i)=>({hits,hitsMax:100000,id:String(i)}));
+ const room={name:'W19N23',controller:{my:true,ticksToDowngrade:20000},energyAvailable:800,energyCapacityAvailable:800,
+   memory:{economicPolicy:{state:'surplus',lastEvaluationTick:100,forecast:{reserve:0,rate:20,accessible:4000}},
+     defensiveBudget:{enabled:true}},repairClaims:new Map(),find:()=>[],fortDefenses:walls,
+     fortRepair:walls[1],fortCanSpend:()=>true,fortBands:{emergency:{start:10000}}};
+ const assign=name=>mod.exports.assign({room,name,memory:{},pos:{getRangeTo:()=>2},getActiveBodyparts:()=>3});
+ return {room,assign,game};
+}
+test('parallel workers use separate weak targets and respect tower claims',()=>{
+ const {room,assign}=fixture();
+ room.towerRampartRepair='1';
+ room.repairClaims.set('1','tower');
+ assert.equal(assign('a').target.id,'0');
+ assert.equal(room.repairClaims.get('0'),'a');
+ assert.equal(assign('b').job,'upgrade');
+ assert.equal(room.repairClaims.has('2'),false);
+});
+test('one surplus helper when repair credits are spent, no upgrade in an emergency',()=>{
+ const {room,assign}=fixture();
+ room.fortCanSpend=()=>false;
+ assert.equal(assign('a').job,'upgrade');
+ assert.equal(assign('b'),null);
+ room.memory.defensiveObjective={tier:'emergency'};
+ assert.equal(assign('c'),null);
+});
+test('spare assignments yield to builds, hostile sightings, low CPU, scheduled replacements and stale forecasts',()=>{
+ for(const change of [
+  r=>r.find=t=>t===2?[{}]:[], r=>r.find=t=>t===1?[{}]:[], r=>r.energyAvailable=500,
+  r=>r.memory.economicPolicy.forecast.reserve=550,r=>r.memory.economicPolicy.lastEvaluationTick=89,
+  (r,g)=>g.cpu.bucket=500,r=>r.memory.economicPolicy.forecast.miningRisk=true,
+ ]){
+   const {room,game,assign}=fixture();
+   change(room,game);
+   assert.equal(assign('spare'),null);
+ }
+});

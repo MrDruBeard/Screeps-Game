@@ -224,3 +224,17 @@ test('the room-wide budget is selected once per tick and exposes its evidence', 
   room.energyAvailable = 100;
   assert.equal(budget.calculateBudget(room).budget, 1);
 });
+
+test('only one designated helper adds work on saturated surplus without taking scheduled upgrade capacity',()=>{
+ const room=makeRoom(2,{sourceContainers:[{store:makeStore(4000,4000)}],
+   structures:[{structureType:'spawn',store:makeStore(300,300)}]});
+ room.spareWork={upgrader:'helper'};
+ const helper={...makeCreep(room,3,30),name:'helper'};
+ assert.equal(budget.run(helper),true);
+ assert.equal(budget.run(makeCreep(room,2,20)),true);
+ assert.equal(budget.run(helper),false);
+ assert.equal(budget.getSummary(room).spent,5);
+ game.time++;
+ room.energyAvailable=100;
+ assert.equal(budget.run(helper),false);
+});

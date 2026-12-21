@@ -153,15 +153,29 @@ function run(creep) {
   if (energyCost <= 0) return false;
 
   const state = stateFor(room);
-  if (state.spent + energyCost > state.budget) {
-    if (creep.memory?.role === 'builder' || creep.memory?.role === 'repairer')
+  // One designated helper, only from a saturated surplus. Do not consume
+  // the regular upgraders' allowance or credit failed and travel intents.
+  const helper = creep.name && room.spareWork?.upgrader === creep.name;
+  if (helper && (state.reason !== 'surplus-and-delivery-saturated' || state.helperSpent)) {
+    activity.record(creep, 'idle', null, null, 'upgrade-budget');
+    return false;
+  }
+  const allowance = helper ? energyCost : 0;
+  if (state.spent + energyCost > state.budget + allowance) {
+    if (['worker','builder','repairer'].includes(creep.memory?.role))
       activity.record(creep, 'idle', null, null, 'upgrade-budget');
     return false;
   }
 
   const result = creep.upgradeController(controller);
   activity.recordResult(creep, 'upgrade', controller, result, 'creep_to_target');
-  if (result === OK) state.spent += energyCost;
+  if (result === OK) {
+    if (helper) {
+      state.helperSpent = energyCost;
+      state.budget += energyCost;
+    }
+    state.spent += energyCost;
+  }
   else if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, controller, 'upgrade'); creep.moveTo(controller); }
   return result === OK;
 }

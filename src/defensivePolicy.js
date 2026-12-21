@@ -28,23 +28,28 @@ function selectObjective(structures, previous, level, state, threat, complete=tr
   const suspended=current&&previous.tier!=='emergency'?previous:previous?.suspended;
   return {id:emergency.id,tier:'emergency',goal:band(emergency).emergency.stop,...(suspended?{suspended}: {})};
  }
- if(current && !(previous.tier==='surplus' && weakest.some(s=>s.hits<band(s).routine.start)))return previous;
+ // Even reinforcement in small steps. Suspend the old long-running objective
+ // when it pulls ahead of the weakest segment. Emergency goals stay intact.
+ const step=Math.floor(objectives(level,state).minimum/4);
+ const rotate=current && complete && !threat && state==='surplus' &&
+   previous.tier!=='emergency' && current.hits>=weakest[0].hits+step;
+ if(current && !rotate && !(previous.tier==='surplus' && weakest.some(s=>s.hits<band(s).routine.start)))return previous;
  const suspended=previous?.suspended;
  if(suspended&&eligible.some(s=>s.id===suspended.id&&s.hits<suspended.goal))return suspended;
  if(!complete||state!=='surplus'||threat)return null;
  // Stable footprint order prefers core ramparts for equally weak segments.
  const routine=weakest.find(s=>s.hits<band(s).routine.start);
- if(routine)return {id:routine.id,tier:'routine',goal:band(routine).routine.stop};
+ if(routine)return {id:routine.id,tier:'routine',goal:Math.min(band(routine).routine.stop,routine.hits+step)};
  const s=weakest[0];
- return s?{id:s.id,tier:'surplus',goal:Math.min(s.hitsMax,s.hits+band(s).surplusBatch)}:null;
+ return s?{id:s.id,tier:'surplus',goal:Math.min(s.hitsMax,s.hits+Math.min(step,band(s).surplusBatch))}:null;
 }
 // Accrue only from newly observed positive surplus flow, never from repeated stock.
-function accrue(previous,tick,stock,enabled){
+function accrue(previous,tick,stock,enabled,share=SURPLUS_SHARE){
  const p=previous||{};
  if(p.tick===tick)return p;
  const valid=Number.isFinite(stock)&&stock>=0;
  const continuous=enabled&&p.enabled&&p.tick===tick-1&&valid&&Number.isFinite(p.stock);
- const credit=continuous?Math.max(0,stock-p.stock)*SURPLUS_SHARE:0;
+ const credit=continuous?Math.max(0,stock-p.stock)*(share===0.4||share===0.25?share:SURPLUS_SHARE):0;
  const balance=Math.max(0,p.balance||0);
  const available=balance+credit;
  return {tick,discretionaryTotal:p.discretionaryTotal||0,emergencyTotal:p.emergencyTotal||0,

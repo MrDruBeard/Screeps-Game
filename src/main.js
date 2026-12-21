@@ -35,6 +35,12 @@ module.exports.loop = function () {
       };
       
       
+      // Builders already in the world keep their identity and share the worker executor.
+      roles.worker = roles.builder;
+      roles.scout = { run(creep) {
+        try { require('scoutPatrol').run(creep, expedition.observe); }
+        catch (_) { creep.memory.returning = true; }
+      } };
       loaded = true;
     }
     phase = 'migrations';

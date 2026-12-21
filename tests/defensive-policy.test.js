@@ -86,3 +86,18 @@ test('ledger distinguishes cap loss and resets once per observed tick',()=>{
  assert.equal(resumed.observedTicks,4);
  assert.equal(resumed.discretionaryTotal,42);
 });
+
+test('reinforcement rotates away from legacy high goals and funds weak segments from new surplus only',()=>{
+ const {selectObjective,accrue}=require('../src/defensivePolicy');
+ const walls=[{id:'a',hits:42000,hitsMax:1000000},{id:'b',hits:10500,hitsMax:1000000}];
+ const current={id:'a',tier:'routine',goal:100000};
+ const next=selectObjective(walls,current,3,'surplus',false);
+ assert.deepEqual(next,{id:'b',tier:'routine',goal:13000});
+ walls[1].hits=900;
+ assert.equal(selectObjective(walls,current,3,'surplus',false).tier,'emergency');
+ const old=accrue(null,10,1000,true,0.40);
+ assert.equal(accrue(old,11,1100,true,0.40).balance,40);
+ assert.equal(accrue(old,11,1000,true,0.40).balance,0);
+ assert.equal(accrue(old,11,1100,true,0.25).balance,25);
+ assert.equal(accrue(old,11,1100,false,0.40).balance,0);
+});

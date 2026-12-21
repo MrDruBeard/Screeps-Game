@@ -147,7 +147,7 @@ function workReport(frames) {
         else reason = c.x === after.x && c.y === after.y ? 'travelStationary' : 'travelMoved';
       } else if (c.action === 'blocked') reason = 'blockedIntent';
       else if (['harvest','withdraw','transfer','pickup','upgrade','build','repair'].includes(c.action)) reason = 'workIntent';
-      else if (c.action === 'idle' && (role === 'repairer' || role === 'builder')) {
+      else if (c.action === 'idle' && (role === 'repairer' || role === 'builder' || role === 'worker')) {
         switch (c.detail) {
           case 'tower-assigned': reason = 'towerAssigned'; break;
           case 'repair-claimed': reason = 'repairClaimed'; break;
@@ -175,7 +175,7 @@ function workReport(frames) {
 function spawnRefills(rows) {
   if (!Array.isArray(rows)) return null;
   const statuses = ['tracking', 'overlap', 'full', 'gap', 'invalidated', 'timeout'];
-  const roles = ['miner', 'hauler', 'upgrader', 'builder', 'defender', 'harvester'];
+  const roles = ['miner', 'hauler', 'upgrader', 'builder', 'worker', 'repairer', 'defender', 'harvester', 'expedition', 'scout'];
   return rows.slice(-12).filter(row => row && statuses.includes(row.status) &&
     [row.tick, row.lastTick, row.cost, row.before, row.capacity].every(Number.isSafeInteger) &&
     row.cost > 0 && row.capacity >= row.before && row.before >= row.cost &&
