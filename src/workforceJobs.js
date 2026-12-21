@@ -32,7 +32,8 @@ function chooseReinforcement(creep, targets, tick) {
 // Conservative first-stage gate: use the existing normal defense band,
 // including capacity caps. Missing evidence never authorizes extra upgrading.
 function upgradeEligible(room) {
-  const goal = room.fortBands?.routine?.stop;
+  const normal = room.fortBands?.routine?.stop;
+  const goal = room.controller?.level === 3 && Number.isFinite(normal) ? Math.min(normal, 25000) : normal;
   return Number.isFinite(goal) && goal > 0 && Array.isArray(room.fortDefenses) &&
     room.fortDefenses.length > 0 && room.memory.defensiveBudget?.enabled === true &&
     room.fortDefenses.every(s => Number.isFinite(s.hits) && Number.isFinite(s.hitsMax) &&
