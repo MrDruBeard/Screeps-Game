@@ -943,6 +943,9 @@ function drawRoadOptions(room,v,settings,alpha,existing,sites,expired) {
   const fresh=(tick,limit)=>tick<=Game.time && Game.time-tick<=limit;
   const routes=review?.version===2 && fresh(review.tick,100)?review.routes:[];
   const full=settings.mode==='full';
+  // Full mode includes alternatives unless the owner explicitly hides them.
+  const factor=value=>value===false?0:typeof value==='number'?value:1;
+  const alternatives=full?factor(settings.overlays.roadAlternatives):0;
   const cap=full?32:14;
   let count=0;
   function draw(p,kind,label) {
@@ -957,7 +960,7 @@ function drawRoadOptions(room,v,settings,alpha,existing,sites,expired) {
     }else{
       const solid=kind==='watch';
       v.circle(p.x,p.y,{radius:solid ? .14 : .29,fill:solid?color:'transparent',stroke:color,strokeWidth:.07,
-        lineStyle:kind==='option'?'dashed':'solid',opacity});
+        lineStyle:kind==='option'?'dashed':'solid',opacity:kind==='option'?opacity*alternatives:opacity});
     }
     return true;
   }
@@ -977,7 +980,7 @@ function drawRoadOptions(room,v,settings,alpha,existing,sites,expired) {
       else if(full && (q.state==='candidate'||q.state==='emerging'))draw(q,'watch');
     }
   }
-  if(full && settings.overlays.roadAlternatives===true){
+  if(alternatives && count<cap && !expired()){
     for(const route of routes)for(const choice of route.choices){
       if(choice.mode==='existing')continue;
       for(const p of choice.missing){
@@ -986,12 +989,17 @@ function drawRoadOptions(room,v,settings,alpha,existing,sites,expired) {
       }
     }
   }
-  if(count && settings.overlays.legend!==false && !expired()){
-    const key=(text,x,color)=>v.text(text,x,48.5,{align:'left',font:.49,color,backgroundColor:'#101827',backgroundPadding:.15,opacity});
-    key('Roads   □ essential',12,'#55eaff');
-    key('○ approved',18,'#79ff9e');
-    if(full)key('• considering',22,'#ffc45b');
-    if(full && settings.overlays.roadAlternatives===true)key('◌ alternative',27,'#c0a3ff');
+  const legend=opacity*factor(settings.overlays.legend);
+  if(count && legend && !expired()){
+    // Leave the energy panel (through x=15.2) and alerts (from x=34) clear.
+    const key=(text,x,color,scale=1)=>{
+      if(!expired())v.text(text,x,48.5,{align:'center',font:.45,color,backgroundColor:'#101827',
+        backgroundPadding:.12,opacity:legend*scale});
+    };
+    key('□ essential',18,'#55eaff');
+    key('○ approved',22,'#79ff9e');
+    if(full)key('• considering',26,'#ffc45b');
+    if(alternatives)key('◌ alternative',30.5,'#c0a3ff',alternatives);
   }
 }
 
