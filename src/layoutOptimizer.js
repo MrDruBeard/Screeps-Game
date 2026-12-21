@@ -60,6 +60,7 @@ function candidates(tiles, origin, count, buildable, walkable, distance) {
     if(strategy==='connected'){
      const blocked=new Set(used);blocked.add(key(p.x,p.y));
      const reached=floodFill(origin,(x,y)=>!blocked.has(key(x,y))&&walkable({x,y}));
+     if(!adjacent(origin).some(q=>reached[key(q.x,q.y)]))continue;
      if(![...selected,p].every(s=>adjacent(s).some(q=>reached[key(q.x,q.y)])))continue;
     }
     if(!best||cost<best.cost)best={p,cost};
