@@ -78,6 +78,7 @@ function decay(mem) {
     // Tile evidence fades faster than the room-wide activity baseline. A route
     // that stops being used therefore loses relative priority to newly active routes.
     mem.tiles[key].hits *= tileFactor;
+    for(const field of ['bodyCrossings','loadedCrossings','weightedCrossings'])if(Number.isFinite(mem.tiles[key][field]))mem.tiles[key][field]*=tileFactor;
     for (const role in mem.tiles[key].roles || {}) mem.tiles[key].roles[role] *= tileFactor;
     if (mem.tiles[key].hits < 1) delete mem.tiles[key];
   }
