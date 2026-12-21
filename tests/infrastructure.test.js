@@ -151,3 +151,11 @@ test('route delay penalties require fresh repeated observations and are bounded'
  assert.equal(infra.delayPenalty({hits:4,lastSeen:100,unfatiguedTravelDelayTicks:100},100),8);
  assert.equal(infra.delayPenalty({hits:4,lastSeen:100,unfatiguedTravelDelayTicks:12},601),0);
 });
+
+test('route demand uses bounded fresh arrival proxies and explicit fallback',()=>{
+ assert.equal(infra.estimateDemand(null,100).kind,'assumed');
+ assert.equal(infra.estimateDemand({arrivals:3,lastSeen:100},100).trips,100);
+ assert.equal(infra.estimateDemand({arrivals:40,lastSeen:100},100).trips,20);
+ assert.equal(infra.estimateDemand({arrivals:40,lastSeen:100},601).kind,'assumed');
+ assert.equal(infra.estimateDemand({arrivals:2000,lastSeen:100},100).trips,500);
+});
