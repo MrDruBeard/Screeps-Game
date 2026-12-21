@@ -232,3 +232,6 @@ Owner approved C/C/C: adaptive tower/worker selection, shared flexible 0–2 E/t
 
 ## Native visual clarity — 2026-12-21 UTC
 Owner approved B/C/C: 95% default opacity, compact top-right statistics/budgets/recent activity, adaptive map detail. Preserve configurable overlays, CPU gates and read-only rendering. Actual data only; distinguish unavailable samples and credits from measured rates.
+
+## Controller ETA — 2026-12-21 UTC
+Owner approved adaptive 200/1000-tick measured progress and wall-clock timing in native HUD. Weight recent window 65%, long window 35%; indicate low confidence until both rates agree, show calculating or stalled instead of fabricated estimates. No gameplay changes.
