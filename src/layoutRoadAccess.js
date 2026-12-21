@@ -22,4 +22,18 @@ function roadAccess(extensions,roads,walkable){
  for(const k of roadKeys)if(adjacent({x:k%50,y:Math.floor(k/50)}).filter(p=>roadKeys.has(key(p))).length<=1)deadEnds++;
  return {roadside,multipleAccess,serviceTiles:stops.size,sharedServiceTiles:[...stops.values()].filter(n=>n>1).length,deadEnds};
 }
-module.exports={roadAccess};
+// Distinguish service access from through-traffic corridors.
+function serviceSeparation(extensions,roads,throughRoads,walkable){
+ const occupied=new Set(extensions.map(key));
+ const through=new Set(throughRoads.map(key));
+ const roadKeys=new Set(roads.filter(p=>walkable(p)&&!occupied.has(key(p))).map(key));
+ let offMain=0,mainOnly=0,unserved=0;
+ for(const e of extensions){
+  const access=adjacent(e).filter(p=>roadKeys.has(key(p)));
+  if(access.some(p=>!through.has(key(p))))offMain++;
+  else if(access.length)mainOnly++;
+  else unserved++;
+ }
+ return {offMain,mainOnly,unserved};
+}
+module.exports={roadAccess,serviceSeparation};
