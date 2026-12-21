@@ -250,3 +250,6 @@ Owner approved option C: target 12 E/t under healthy surplus, temporarily increa
 
 ## Hybrid road network — 2026-12-21 UTC
 Owner approved C+D: preplan essential logistics routes, complete missing segments before optional roads, relax adaptive shortcut evidence to four visits and score 150, retain construction and economic safeguards. Improve movement evidence and compare alternative paths for travel cost, congestion, work access and future footprints. Stage tracking, faster review and route placement separately; measure actual journey duration before claiming savings.
+
+## Adaptive pending road capacity — 2026-12-21 UTC
+Owner approved C: essential/optional limits recovery 4/0, RCL3 rush 12/4, healthy surplus 24/8, mature 30/10. Retain global site reserves. Separate site placement from construction energy/workforce budgets. Stage capacity policy first, essential route placement and shared construction budget next.
