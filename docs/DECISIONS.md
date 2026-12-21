@@ -235,3 +235,6 @@ Owner approved B/C/C: 95% default opacity, compact top-right statistics/budgets/
 
 ## Controller ETA — 2026-12-21 UTC
 Owner approved adaptive 200/1000-tick measured progress and wall-clock timing in native HUD. Weight recent window 65%, long window 35%; indicate low confidence until both rates agree, show calculating or stalled instead of fabricated estimates. No gameplay changes.
+
+## Compact native map — 2026-12-21 UTC
+Owner approved B/C/C: curved colour-coded connections, compact action symbols and important-event text only, automatic crowd simplification and shared target counts. Keep HUD opacity independent and preserve CPU gates. Curves indicate intent, not calculated movement routes.
