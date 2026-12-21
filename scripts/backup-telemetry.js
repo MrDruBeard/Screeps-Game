@@ -250,6 +250,13 @@ function buildSummary(memory, capturedAt, compressed) {
       .sort((a, b) => b.hits - a.hits).slice(0, 100);
     return {
       room: name,
+      // CPU covers both renderers across all rooms. Byte count is room-local.
+      visualSample: (() => {
+        const v=memory.visualPerformance, bytes=v?.roomBytes?.[name];
+        if(!Number.isSafeInteger(v?.tick)||!Number.isSafeInteger(bytes)||bytes<0||
+          ![v.planCpu,v.objectiveCpu,v.totalCpu].every(n=>Number.isFinite(n)&&n>=0))return null;
+        return {tick:v.tick,bytes,planCpu:v.planCpu,objectiveCpu:v.objectiveCpu,totalCpu:v.totalCpu};
+      })(),
       infrastructure: name==='W19N23' && roomMemory.planner?.infrastructureTick &&
         Array.isArray(roomMemory.planner.core) ? {
           tick:roomMemory.planner.infrastructureTick,level:roomMemory.planner.rcl,

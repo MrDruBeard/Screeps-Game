@@ -272,3 +272,6 @@ Owner requested visible road proposals. Reuse recent planner and traffic evidenc
 
 ## Default native road display — 2026-12-21 UTC
 Owner requested all road proposal views without console setup. Include alternative segments in the default full view. Respect explicit overlay preferences, opacity, reduced modes and CPU gates. Keep the key between the lower panels.
+
+## Native visual overhaul C — 2026-12-21 UTC
+Owner selected the complete visual proposal and requested an assessment of CPU costs. Keep full as the default, preserve individual controls and prioritize current HUD data. Share the existing 0.25 plan allowance across rooms and retain the 0.5 objective allowance. Cache the home perimeter in the module heap only, keyed by opacity and observed condition bands. Never persist exported drawings in Memory. Measure CPU and serialized bytes independently. No gameplay policy, road retirement, remote activation or workforce changes.

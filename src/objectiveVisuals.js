@@ -5,42 +5,99 @@ const symbols = { build:'B', repair:'R', harvest:'H', transfer:'T', withdraw:'W'
   pickup:'P', upgrade:'U', upgradeController:'U', travel:'>', blocked:'!', idle:'-' };
 function activity(c,tick){const a=c.memory?.__dashboardAction;return c.spawning?'Spawning':a?.tick!==tick?'Unreported':a.action==='travel'?(a.detail||'travel'):a.action||'Unreported';}
 function valid(x,y) { return Number.isInteger(x) && Number.isInteger(y) && x>=0 && x<50 && y>=0 && y<50; }
-function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
+// Event logs cover the preceding tick. Build progress is an energy proxy
+// for unboosted builders. Ignore mineral harvest and unrelated event types.
+function previousFlow(room,sources,tick) {
+  if(typeof room.getEventLog!=='function'||!sources.length||
+     typeof EVENT_HARVEST==='undefined'||typeof EVENT_BUILD==='undefined'||
+     typeof EVENT_REPAIR==='undefined'||typeof EVENT_UPGRADE_CONTROLLER==='undefined')return null;
+  let events;
+  try { events=room.getEventLog(); } catch (_) { return null; }
+  if(!Array.isArray(events)||events.length>150)return null;
+  const ids=new Set(sources.map(s=>s.id));
+  const flow={income:0,build:0,repair:0,upgrade:0,spawn:0};
+  for(const {event,data} of events){
+    if(!data)continue;
+    if(event===EVENT_HARVEST&&ids.has(data.targetId))flow.income+=data.amount;
+    if(event===EVENT_BUILD)flow.build+=data.amount;
+    if(event===EVENT_REPAIR)flow.repair+=data.energySpent;
+    if(event===EVENT_UPGRADE_CONTROLLER)flow.upgrade+=data.energySpent;
+  }
+  for(const row of room.memory?.spawnRefills||[])if(row.tick===tick-1)flow.spawn+=row.cost;
+  if(!Object.values(flow).every(n=>Number.isFinite(n)&&n>=0))return null;
+  flow.out=flow.spawn+flow.build+flow.repair+flow.upgrade;
+  return flow;
+}
+
+function regionalRows(memory,tick) {
+  return Object.entries(memory.neighbors||{}).filter(([name,r])=>
+    /^[WE]\d+[NS]\d+$/.test(name)&&r&&r.tick<=tick&&tick-r.tick<=1500)
+    .sort((a,b)=>Number(!!b[1].dangerous)-Number(!!a[1].dangerous)||b[1].tick-a[1].tick)
+    .slice(0,3).map(([name,r])=>({name,age:tick-r.tick,risk:r.dangerous,
+      label:(r.dangerous?'risk':r.mine?'owned':r.occupied?'occupied':r.frontier?'frontier':'observed')+
+        ' · '+(Array.isArray(r.sources)?r.sources.length:'?')+' src'}));
+}
+
+let eta;
+function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}, allowance=.5) {
   if(settings.mode==='off')return 0;
   const alpha=settings.opacity;
   if(!alpha)return 0;
   const overlay=(name,base)=>settings.overlays[name]===false?0:alpha*base*(typeof settings.overlays[name]==='number'?settings.overlays[name]:1);
   if (!Visual || !game.cpu || typeof game.cpu.getUsed !== 'function') return null;
   const cpu=game.cpu, start=cpu.getUsed();
-  const budget=Math.min(0.5, Math.max(0,(cpu.limit || 0)*0.8-start));
+  const budget=Math.min(allowance,0.5, Math.max(0,(cpu.limit || 0)*0.8-start));
   if (budget<=0 || cpu.bucket<1000) return 0;
   const detailed=cpu.bucket>=5000 && settings.mode==='full';
+  const mapped=new Set();
+  const fullRooms=new Set();
+  for(const room of Object.values(game.rooms||{})){
+    if(room.controller?.my&&room.visual?.getSize?.()>448000)fullRooms.add(room.name);
+  }
   const visuals=new Map(), labels=new Set(), targets=new Map(), cells=new Map(), taskGroups=new Map();
   if (settings.mode!=='simple' && overlay('hud',1)) for (const room of Object.values(game.rooms || {})) {
     if (cpu.getUsed()-start>=budget) break;
-    if (!room.controller?.my || !Number.isFinite(room.controller.level)) continue;
+    if (fullRooms.has(room.name)||!room.controller?.my || !Number.isFinite(room.controller.level)) continue;
     const v=visuals.get(room.name)||new Visual(room.name);
     const m=room.memory||{}, c=room.controller, alpha=overlay('hud',1);
     const sample=m.economy?.samples?.slice(-1)[0];
     const fresh=sample && Number.isFinite(sample.tick) && sample.tick<=game.time && game.time-sample.tick<=100;
     const workers=Object.values(game.creeps||{}).filter(x=>x.memory?.home===room.name || x.room?.name===room.name);
     const general=workers.filter(x=>['worker','builder'].includes(x.memory?.role));
+    // World uploads use flat module names. Node fixtures load a sibling file.
+    if(!eta)eta=typeof Game==='undefined'?require('./rclEta'):require('rclEta');
     const rows=[
       room.name+' | RCL '+c.level+' | '+(m.economicPolicy?.state||'unknown'),
       'Controller '+(c.progressTotal>0?Math.floor(c.progress/c.progressTotal*100)+'%':'--'),
-      require('./rclEta').label(require('./rclEta').estimate(m.economy?.samples,c,game.time)),
+      eta.label(eta.estimate(m.economy?.samples,c,game.time)),
       'Spawn E '+(room.energyAvailable??'?')+'/'+(room.energyCapacityAvailable??'?'),
       'Workers '+general.length+' | spawning '+general.filter(x=>x.spawning).length,
       'CPU '+cpu.getUsed().toFixed(1)+'/'+cpu.limit+' | bucket '+cpu.bucket
     ];
     if(detailed){
-      const u=m.controllerUpgradeBudget, d=m.defensiveBudget, maintenance=m.infrastructureMaintenance;
-      rows.push('Upgrade E '+(u?.tick===game.time?(u.spent??0)+'/'+(u.budget??'?'):'--'));
-      rows.push('Repair credit '+(maintenance?.tick===game.time?Math.floor(maintenance.balance):'--')+' | fort '+Math.floor(d?.balance||0));
+      const bytes=sample?.performance?.memoryBytes;
+      if(fresh&&Number.isFinite(bytes))rows.push('Memory '+(bytes/1048576).toFixed(2)+' MiB');
       rows.push('Sample '+(fresh?(game.time-sample.tick)+'t ago':'unavailable'));
-      const recent=workers.filter(x=>x.memory?.__dashboardAction?.tick===game.time).slice(0,2);
-      for(const x of recent)rows.push((x.memory.role||'creep')+': '+String(x.memory.__dashboardAction.action||'?').slice(0,20));
+      if(overlay('territory',1)){
+        const intel=regionalRows(m,game.time);
+        rows.push(...intel.map(r=>r.name+' '+r.label+' · '+r.age+'t'));
+        const map=game.map?.visual;
+        if(map?.text&&typeof RoomPosition!=='undefined'&&!(map.getSize?.()>960000)){
+          for(const r of intel){
+            if(mapped.has(r.name)||cpu.getUsed()-start>=budget)continue;
+            mapped.add(r.name);
+            map.text(r.label,new RoomPosition(25,24,r.name),{fontSize:5,
+              color:r.risk?'#ff775d':'#8ddff5',opacity:overlay('territory',1)});
+          }
+        }
+      }
     }
+    const priority=c.ticksToDowngrade<3000?'Controller recovery':
+      m.defensiveObjective?.tier==='emergency'?'Emergency defense':
+      m.economicPolicy?.forecast?.deliveryRisk?'Delivery at risk':
+      m.economicPolicy?.forecast?.miningRisk?'Mining at risk':
+      m.controllerUpgradeBudget?.tick===game.time&&m.controllerUpgradeBudget.reason==='rcl4-progression'?'RCL4 progression':null;
+    if(priority&&cpu.getUsed()-start<budget)v.text(priority,25,.65,{font:.52,color:'#fcdc64',backgroundColor:'#101827',opacity:alpha});
     v.rect(34,0.2,15.5,rows.length*0.72+0.4,{fill:'#101827',stroke:'#8194a8',opacity:alpha});
     for(let i=0;i<rows.length;i++){
       if(cpu.getUsed()-start>=budget)break;
@@ -49,35 +106,36 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
   }
   if(settings.mode!=='simple' && overlay('legend',1)) for(const room of Object.values(game.rooms||{})){
     if(cpu.getUsed()-start>=budget)break;
-    if(!room.controller?.my||!Number.isFinite(room.controller.level))continue;
+    if(fullRooms.has(room.name)||!room.controller?.my||!Number.isFinite(room.controller.level))continue;
     const v=visuals.get(room.name)||new Visual(room.name),alpha=overlay('legend',1);
     const groups=[['Miners',['miner','harvester']],['Haulers',['hauler']],['Workers',['worker','builder']],['Upgraders',['upgrader']],['Repairers',['repairer']],['Defenders',['defender']],['Scouts',['scout','expedition']]];
     const local=Object.values(game.creeps||{}).filter(c=>c.room?.name===room.name);
-    const rows=groups.map(([name,roles])=>({name,color:colors[roles[0]],count:local.filter(c=>roles.includes(c.memory?.role)).length}));
-    const other=local.filter(c=>!groups.some(g=>g[1].includes(c.memory?.role))).length;
-    if(other)rows.push({name:'Other',color:'#aaaaaa',count:other});
-    const activities=new Map();
-    for(const c of local){let key=activity(c,game.time);if(key==='idle'){if(['worker','builder'].includes(c.memory?.role))key='IDLE workers';else if(c.memory?.role==='hauler')key='Hauler standby';}activities.set(key,(activities.get(key)||0)+1);}
-    const activityRows=[...activities].sort((a,b)=>Number(b[0]==='IDLE workers')-Number(a[0]==='IDLE workers')||b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8);
-    v.rect(0.2,0.2,10.5,1.85+(rows.length+activityRows.length)*0.65,{fill:'#101827',stroke:'#8194a8',opacity:alpha});
-    v.text('WORKFORCE',0.6,0.85,{align:'left',font:0.5,color:'#fcdc64',opacity:alpha});
-    for(let i=0;i<rows.length;i++){
-      if(cpu.getUsed()-start>=budget)break;
-      const row=rows[i],y=1.5+i*0.65;
-      v.circle(0.85,y-0.16,{radius:0.16,fill:row.color,opacity:alpha});
-      v.text(row.name,1.25,y,{align:'left',font:0.48,color:row.color,opacity:alpha});
-      v.text(String(row.count),10.1,y,{align:'right',font:0.48,color:'#ffffff',opacity:alpha});
+    const rows=[];
+    for(const [name,roles] of groups.concat([['Other',[]]])){
+      const members=local.filter(c=>roles.length?roles.includes(c.memory?.role):!groups.some(g=>g[1].includes(c.memory?.role)));
+      if(!members.length)continue;
+      const activities=new Map();
+      for(const c of members){
+        let task=activity(c,game.time);
+        if(task==='idle'&&name==='Workers')task='IDLE workers';
+        if(task==='idle'&&name==='Haulers')task='Hauler standby';
+        activities.set(task,(activities.get(task)||0)+1);
+      }
+      rows.push([name,members.length,colors[roles[0]]||'#aaaaaa',true]);
+      for(const [task,n] of activities)rows.push([task,n,task==='IDLE workers'?'#ffcf54':'#c3d2e2',false]);
     }
-    if(cpu.getUsed()-start<budget)v.text('ACTIVITY',0.6,1.5+rows.length*0.65,{align:'left',font:0.48,color:'#fcdc64',opacity:alpha});
-    for(let i=0;i<activityRows.length;i++){
-      if(cpu.getUsed()-start>=budget)break;
-      const [name,n]=activityRows[i],y=1.5+(rows.length+1+i)*0.65;
-      v.text(name.slice(0,22),0.6,y,{align:'left',font:0.46,color:name==='IDLE workers'?'#ffcf54':name==='Hauler standby'?'#a0aaa8':'#ffffff',opacity:alpha});
-      v.text(String(n),10.1,y,{align:'right',font:0.48,color:'#ffffff',opacity:alpha});
+    if(!rows.length)continue;
+    const shown=rows.slice(0,20);
+    v.rect(.2,.2,10.5,1.1+shown.length*.57,{fill:'#101827',stroke:'#8194a8',opacity:alpha});
+    v.text('WORKFORCE',.6,.85,{align:'left',font:.5,color:'#fcdc64',opacity:alpha});
+    for(let i=0;i<shown.length&&cpu.getUsed()-start<budget;i++){
+      const [name,n,color,role]=shown[i],y=1.46+i*.57;
+      v.text(name.slice(0,22),role ? .6 : 1.35,y,{align:'left',font:role ? .48 : .43,color,opacity:alpha});
+      v.text(String(n),10.1,y,{align:'right',font:.46,color,opacity:alpha});
     }
   }
   if(settings.mode!=='simple') for(const room of Object.values(game.rooms||{})){
-    if(cpu.getUsed()-start>=budget||!room.controller?.my||!Number.isFinite(room.controller.level))continue;
+    if(fullRooms.has(room.name)||cpu.getUsed()-start>=budget||!room.controller?.my||!Number.isFinite(room.controller.level))continue;
     const local=Object.values(game.creeps||{}).filter(c=>c.room?.name===room.name&&!c.spawning);
     const m=room.memory||{},v=visuals.get(room.name)||new Visual(room.name);
     const fresh=local.filter(c=>c.memory?.__dashboardAction?.tick===game.time);
@@ -89,43 +147,74 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
     if(local.length>fresh.length)alerts.push((local.length-fresh.length)+' unreported');
     if(room.controller.ticksToDowngrade<3000)alerts.push('Controller downgrade risk');
     if(cpu.bucket<5000)alerts.push('CPU bucket low');
-    if(overlay('alerts',1)&&cpu.getUsed()-start<budget){
-      const rows=['ALERTS',...(alerts.length?alerts:['No recorded alerts'])];
+    const ledger=m.defensiveBudget;
+    const defense=overlay('defense',1)&&ledger?.tick===game.time;
+    if(defense&&m.defensiveObjective?.tier==='emergency')alerts.unshift('Emergency defenses');
+    if(detailed&&overlay('replacement',1)){
+      const due=local.filter(c=>Number.isFinite(c.ticksToLive)&&c.ticksToLive<=100)
+        .sort((a,b)=>a.ticksToLive-b.ticksToLive);
+      for(const c of due.slice(0,3))alerts.push((c.memory.role||'creep')+' · '+c.ticksToLive+'t left');
+      if(due.length>3)alerts.push('+'+(due.length-3)+' more expiring');
+    }
+    if(overlay('alerts',1)&&cpu.getUsed()-start<budget&&(alerts.length||defense)){
+      const rows=alerts.length?['ALERTS',...alerts]:[];
+      if(defense)rows.push('DEFENSE · '+(m.defensiveObjective?.tier||'monitor'),
+        'Credit '+Math.floor(ledger.balance??0)+'   Spent '+(ledger.spent??'--'));
       v.rect(34,49-rows.length*0.65,15.5,rows.length*0.65+0.5,{fill:'#101827',stroke:'#8194a8',opacity:overlay('alerts',1)});
       for(let i=0;i<rows.length&&cpu.getUsed()-start<budget;i++)v.text(rows[i],34.4,49-(rows.length-1-i)*0.65,{align:'left',font:0.48,color:i===0||alerts.length?'#ffcf54':'#6aea99',opacity:overlay('alerts',1)});
     }
+    if(cpu.getUsed()-start>=budget)break;
+    const sources=detailed && typeof FIND_SOURCES!=='undefined' && room.find &&
+      (overlay('sources',1)||overlay('energy',1))?room.find(FIND_SOURCES).slice(0,3):[];
     if(overlay('energy',1)&&cpu.getUsed()-start<budget){
-      const u=m.controllerUpgradeBudget,d=m.defensiveBudget;
+      const u=m.controllerUpgradeBudget,d=m.defensiveBudget,r=m.roadConstruction;
       const harvest=fresh.map(c=>c.memory.__dashboardAction).filter(a=>a.action==='harvest'&&Number.isFinite(a.energyAmount));
-      const rows=['ENERGY / CURRENT TICK','Harvest est. '+(harvest.length?harvest.reduce((n,a)=>n+a.energyAmount,0):'--'),'Upgrade spent '+(u?.tick===game.time?u.spent??'--':'--'),'Upgrade budget '+(u?.tick===game.time?u.budget??'--':'--'),'Defense spent '+(d?.tick===game.time?d.spent??'--':'--'),'Spawn / build / repair: --'];
-      v.rect(0.2,49-rows.length*0.65,15,rows.length*0.65+0.5,{fill:'#101827',stroke:'#8194a8',opacity:overlay('energy',1)});
-      for(let i=0;i<rows.length&&cpu.getUsed()-start<budget;i++)v.text(rows[i],0.6,49-(rows.length-1-i)*0.65,{align:'left',font:0.48,color:i===0?'#fcdc64':'#ffffff',opacity:overlay('energy',1)});
+      const flow=previousFlow(room,sources,game.time);
+      const rows=flow?['LAST TICK · TRACKED ENERGY',
+        'Harvest +'+flow.income+'   Out est. '+flow.out,
+        'Spawn '+flow.spawn+'   Build est. '+flow.build,
+        'Repair '+flow.repair+'   Upgrade '+flow.upgrade]:
+        ['ENERGY / CURRENT TICK','Harvest est. '+(harvest.length?harvest.reduce((n,a)=>n+a.energyAmount,0):'--')];
+      if(flow)rows.push('CURRENT ALLOCATION');
+      rows.push('Upgrade spent '+(u?.tick===game.time?u.spent??'--':'--'),'Upgrade budget '+(u?.tick===game.time?u.budget??'--':'--'));
+      if(r?.tick===game.time)rows.push('Road spent '+r.spent+'   Credit '+r.balance);
+      if(m.infrastructureMaintenance?.tick===game.time)rows.push('Repair credit '+m.infrastructureMaintenance.balance);
+      if(!overlay('alerts',1)||!d||!overlay('defense',1))rows.push('Defense spent '+(d?.tick===game.time?d.spent??'--':'--'));
+      if(!flow)rows.push('Spawn / build / repair: --');
+      v.rect(.2,49-rows.length*.65,15,rows.length*.65+.5,{fill:'#101827',stroke:'#8194a8',opacity:overlay('energy',1)});
+      for(let i=0;i<rows.length&&cpu.getUsed()-start<budget;i++)v.text(rows[i],.6,49-(rows.length-1-i)*.65,
+        {align:'left',font:.48,color:i===0||rows[i]==='CURRENT ALLOCATION'?'#fcdc64':'#ffffff',opacity:overlay('energy',1)});
+    }
+    if(overlay('sources',1))for(const s of sources){
+      if(cpu.getUsed()-start>=budget)break;
+      if(!s.pos||!Number.isFinite(s.ticksToRegeneration))continue;
+      v.text('+'+s.ticksToRegeneration+'t',s.pos.x,s.pos.y-.58,{font:.4,color:'#ffdf7a',backgroundColor:'#101827',opacity:overlay('sources',1)});
     }
   }
   let count=0;
   for (const name in game.creeps) {
     if (count>=100 || cpu.getUsed()-start>=budget) break;
     const c=game.creeps[name], p=c.pos, m=c.memory || {};
-    if (!p || !valid(p.x,p.y) || !c.room || !c.room.controller || !c.room.controller.my) continue;
+    if (fullRooms.has(c.room?.name)||!p || !valid(p.x,p.y) || !c.room || !c.room.controller || !c.room.controller.my) continue;
     if (!visuals.has(c.room.name)) visuals.set(c.room.name,new Visual(c.room.name));
     const v=visuals.get(c.room.name), color=colors[m.role] || '#aaaaaa';
     const a=m.__dashboardAction;
     const fresh=a && a.tick===game.time;
     if(overlay('workers',1))v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.11,opacity:overlay('workers',0.74)});
     if (fresh && settings.mode!=='simple' && overlay('objectives',1)>0) {
+      const cell=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/5);
+      const crowded=cells.has(cell);
+      cells.set(cell,true);
       const idleWorker=a.action==='idle'&&['worker','builder'].includes(m.role);
       const standby=a.action==='idle'&&m.role==='hauler';
       if(idleWorker&&!c.spawning){
         v.text('×',p.x,p.y+0.17,{font:0.65,color:'#ffcf54',opacity:overlay('objectives',1)});
         const stats=m.__idleStats;
-        if(detailed && stats?.last===game.time && cpu.getUsed()-start<budget*0.8)
+        if(detailed && !crowded && stats?.last===game.time && cpu.getUsed()-start<budget*0.8)
           v.text((stats.reason||'unspecified').slice(0,24)+' '+(game.time-stats.since+1)+'t / '+stats.episodes+'x',p.x,p.y+0.8,{font:0.35,color:'#ffcf54',backgroundColor:'#101827',opacity:overlay('objectives',1)});
       }
       const symbol=idleWorker?'IDLE':standby?'STBY':symbols[a.action==='travel'?a.detail:a.action] || symbols[a.action] || '?';
       const labelColor=idleWorker?'#ffcf54':standby?'#a0aaa8':color;
-      const cell=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/5);
-      const crowded=cells.has(cell);
-      cells.set(cell,true);
       const taskKey=JSON.stringify([cell,color,activity(c,game.time),a.targetId||'']);
       const task=taskGroups.get(taskKey);
       if(task){task.count++;task.x+=p.x;task.y+=p.y;}
@@ -197,7 +286,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
   // Draw actual defensive objectives within the same CPU budget.
   if (overlay('defense',1)>0) for (const room of Object.values(game.rooms || {})) {
     if (cpu.getUsed()-start>=budget) break;
-    if (!room.controller?.my || !Array.isArray(room.fortDefenses)) continue;
+    if (fullRooms.has(room.name)||!room.controller?.my || !Array.isArray(room.fortDefenses)) continue;
     const v=visuals.get(room.name)||new Visual(room.name);
     const objective=room.memory?.defensiveObjective;
     const ledger=room.memory?.defensiveBudget;
@@ -215,8 +304,9 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
       const opacity=overlay('defense',1);
       v.line(p.x-0.42,p.y+0.42,p.x-0.42+0.84*ratio,p.y+0.42,{color,width:active?0.12:0.08,opacity});
     }
-    if (detailed && ledger && cpu.getUsed()-start<budget)
-      v.text('Defense E: '+Math.floor(ledger.balance||0)+' | spent: '+(ledger.spent||0),25,2,{font:0.5,color:'#fcdc64',opacity:overlay('defense',1)});
+    if (detailed && ledger && (ledger.tick===undefined||ledger.tick===game.time) &&
+        !overlay('alerts',1) && !overlay('energy',1) && cpu.getUsed()-start<budget)
+      v.text('Defense E: '+Math.floor(ledger.balance||0)+' | spent: '+(ledger.spent||0),25,3.4,{font:0.5,color:'#fcdc64',opacity:overlay('defense',1)});
   }
   // A single sampled line below the defense ledger. Keep expiring parts out
   // of coverage and show the most recent observed activation separately.

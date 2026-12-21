@@ -196,3 +196,47 @@ test('energy panel distinguishes recorded estimates, budgets and missing expendi
  draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{hud:false,legend:false}});
  for(const label of ['Harvest est. 10','Upgrade spent 5','Upgrade budget 8','Defense spent --','Spawn / build / repair: --'])assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]===label),label);
 });
+
+test('full dashboard separates tracked prior events, current budgets, source clocks and recent scouting',()=>{
+ const f=fixture(),r=f.creep.room,world=[];
+ const constants={FIND_SOURCES:1,EVENT_BUILD:4,EVENT_HARVEST:5,EVENT_REPAIR:7,EVENT_UPGRADE_CONTROLLER:9,
+  RoomPosition:class {constructor(x,y,roomName){this.roomName=roomName;}}};
+ const old={...global};
+ Object.assign(global,constants);
+ try{
+  f.game.rooms={W1N1:r};f.game.map={visual:{text:(label,pos)=>world.push([label,pos.roomName])}};
+  r.controller.level=3;
+  r.find=()=>[{id:'src',ticksToRegeneration:47,pos:{x:13,y:20}}];
+  r.getEventLog=()=>[
+   {event:5,data:{targetId:'src',amount:10}},{event:5,data:{targetId:'mineral',amount:50}},
+   {event:4,data:{amount:5}},{event:7,data:{amount:200,energySpent:2}},{event:9,data:{energySpent:3}}];
+  r.memory={neighbors:{W2N1:{tick:41,sources:['a','b'],dangerous:true},W3N1:{tick:-1900},W4N1:{tick:43}},
+    spawnRefills:[{tick:40,cost:100},{tick:41,cost:200}],defensiveBudget:{tick:42,spent:1,balance:5},
+    controllerUpgradeBudget:{tick:42,budget:8,spent:4,reason:'rcl4-progression'},
+    economy:{samples:[{tick:41,performance:{memoryBytes:1048576}}]}};
+  f.creep.ticksToLive=52;
+  const before=JSON.stringify(r.memory);
+  draw(f.game,f.Visual);
+  const labels=f.calls.filter(c=>c[0]==='text').map(c=>c[1]);
+  for(const label of ['Harvest +10   Out est. 210','Spawn 200   Build est. 5','Repair 2   Upgrade 3',
+    'Upgrade spent 4','+47t','builder · 52t left','RCL4 progression','Memory 1.00 MiB','Credit 5   Spent 1'])
+    assert.ok(labels.includes(label),label);
+  assert.deepEqual(world,[['risk · 2 src','W2N1']]);
+  assert.equal(JSON.stringify(r.memory),before);
+  assert.ok(!labels.some(s=>s.startsWith('Defense spent')||s.startsWith('Upgrade E')));
+  f.calls.length=0;r.getEventLog=()=>{throw Error('unavailable');};
+  draw(f.game,f.Visual,{mode:'full',opacity:.8,overlays:{territory:false,sources:false,replacement:false}});
+  assert.equal(world.length,1);
+  assert.ok(f.calls.some(c=>c[1]==='Spawn / build / repair: --'));
+  assert.ok(!f.calls.some(c=>c[1]==='+47t'||c[1]==='builder · 52t left'));
+ }finally{for(const k of Object.keys(constants)){if(k in old)global[k]=old[k];else delete global[k];}}
+});
+
+test('objective visuals yield to exhausted shared allowance and room byte headroom',()=>{
+ const f=fixture();f.creep.room.controller.level=3;f.game.rooms={W1N1:f.creep.room};
+ assert.equal(draw(f.game,f.Visual,undefined,0),0);
+ assert.equal(f.calls.length,0);
+ f.creep.room.visual={getSize:()=>500000};
+ draw(f.game,f.Visual);
+ assert.equal(f.calls.length,0);
+});

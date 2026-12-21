@@ -56,6 +56,7 @@ module.exports.loop = function () {
     phase = 'traffic observation';
     traffic.run();
 
+    let planCpu=0;
     const hazards = {};
     const recoveryWorkers = new Set();
     for (const roomName in Game.rooms) {
@@ -80,7 +81,13 @@ module.exports.loop = function () {
         traffic.reportCandidates(room);
         traffic.sampleRoadOutcomes(room);
         // A missing visual API must never interrupt spawning or creep actions.
-        try { traffic.drawPlans(room, require('visualSettings').read(Memory)); } catch (error) {
+        try {
+          if(planCpu<.25){
+            const before=Game.cpu?.getUsed?.()||0;
+            try { traffic.drawPlans(room,require('visualSettings').read(Memory),.25-planCpu); }
+            finally { planCpu+=Math.max(0,(Game.cpu?.getUsed?.()||0)-before); }
+          }
+        } catch (error) {
           if (Game.time % 500 === 0) console.log('Plan overlay unavailable in ' + roomName);
         }
 
@@ -111,7 +118,7 @@ module.exports.loop = function () {
     // Optional visual diagnostics must never interrupt gameplay or telemetry.
     if (typeof RoomVisual !== 'undefined') {
       try {
-        const cost = require('objectiveVisuals').draw(Game, RoomVisual, require('visualSettings').read(Memory));
+        const cost = require('objectiveVisuals').draw(Game, RoomVisual, require('visualSettings').read(Memory),Math.max(0,.75-planCpu));
         if (Game.time % 100 === 0 && Number.isFinite(cost)) {
           const sizes={};
           for(const room of Object.values(Game.rooms||{})){
@@ -122,8 +129,8 @@ module.exports.loop = function () {
               if(Number.isFinite(size))sizes[room.name]=size;
             }
           }
-          Memory.visualPerformance={tick:Game.time,objectiveCpu:cost,roomBytes:sizes};
-          console.log('Objective overlay CPU: '+cost.toFixed(3)+' | room visual bytes: '+JSON.stringify(sizes));
+          Memory.visualPerformance={tick:Game.time,objectiveCpu:cost,planCpu,totalCpu:cost+planCpu,roomBytes:sizes};
+          console.log('Visual CPU: '+(cost+planCpu).toFixed(3)+' | room visual bytes: '+JSON.stringify(sizes));
         }
       }
       catch (error) { if (Game.time % 500 === 0) console.log('Objective overlay unavailable'); }

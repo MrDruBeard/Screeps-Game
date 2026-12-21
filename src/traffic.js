@@ -1003,48 +1003,149 @@ function drawRoadOptions(room,v,settings,alpha,existing,sites,expired) {
   }
 }
 
-function drawPlans(room, settings={mode:'full',opacity:0.45,overlays:{}}) {
+// Only the fixed home perimeter is cached. Capture it first, in an empty room
+// stream, so unrelated visuals, progress and creep positions cannot be replayed.
+let perimeterCache;
+const perimeterTiles=[
+  ...preview.walls.map(i=>[i,'constructedWall']),
+  ...preview.roads.map(i=>[i,'road']),
+  ...preview.gates.concat(preview.core).map(i=>[i,'rampart'])
+];
+function perimeter(v,existing,alpha,mark,expired){
+  const canCache=typeof v.getSize==='function'&&typeof v.export==='function'&&
+    typeof v.import==='function'&&v.getSize()===0;
+  const signature=canCache && alpha+'|'+perimeterTiles.map(([i,type])=>{
+    const s=existing.get(type+i);
+    return !s?.hitsMax?0:worn(s,type)?1:2;
+  }).join('');
+  if(expired())return;
+  if(canCache && perimeterCache?.signature===signature){
+    v.import(perimeterCache.data);
+    return;
+  }
+  for(const [i,type] of perimeterTiles){
+    if(expired())return;
+    mark(i,type);
+  }
+  if(canCache&&!expired()&&v.getSize()>0&&v.getSize()<32000){
+    const data=v.export();
+    if(typeof data==='string'&&data.length)perimeterCache={signature,data};
+  }
+}
+function worn(s,type){
+  return s.hits<(type==='road'?s.hitsMax*.5:Math.min(10000,s.hitsMax));
+}
+
+// Health is descriptive only. Missing traffic history is not evidence of disuse.
+function drawCondition(room,v,structures,settings,alpha,expired) {
+  if(settings.mode!=='full'||Game.cpu?.bucket<5000||expired())return;
+  const opacity=name=>alpha*(settings.overlays[name]===false?0:
+    typeof settings.overlays[name]==='number'?settings.overlays[name]:1);
+  const traffic=room.memory.traffic?.tiles||{},review=room.memory.planner?.routeReview;
+  const routes=review?.version===2&&review.tick<=Game.time&&Game.time-review.tick<=100?review.routes:[];
+  const protectedRoads=new Set(room.name==='W19N23'&&Game.shard?.name==='shard3'?preview.roads:[]);
+  for(const route of routes)for(const i of route.choices.find(c=>c.mode==='existing')?.completed||[])protectedRoads.add(i);
+  const health=opacity('roadHealth'),delay=opacity('delays');
+  if(health){
+    const marks=[];
+    let scan=0;
+    for(const s of structures){
+      if(++scan%16===0&&expired())return;
+      if(s.structureType!=='road'||!(s.hitsMax>0)||!Number.isFinite(s.hits))continue;
+      const {x,y}=s.pos,t=traffic[x+':'+y],ratio=s.hits/s.hitsMax;
+      const core=protectedRoads.has(50*y+x);
+      const recent=t&&t.lastSeen<=Game.time&&Game.time-t.lastSeen<=500;
+      const quiet=!core&&recent&&t.hits>0&&t.hits<3;
+      const priority=core&&ratio<=.25?0:ratio<=.35||recent&&t.hits>=5&&ratio<=.65?1:
+        ratio<=.7?2:quiet?3:core||recent&&t.hits>=5?4:-1;
+      if(priority>=0)marks.push({x,y,priority,ratio});
+    }
+    marks.sort((a,b)=>a.priority-b.priority||a.ratio-b.ratio);
+    const palette=['#ff405e','#ff933e','#fcdc64','#9ba8ba','#56ed96'];
+    for(const {x,y,priority,ratio} of marks.slice(0,40)){
+      if(expired())return;
+      v.rect(x-.34,y+.29,.68*Math.max(.1,ratio),.08,{fill:palette[priority],opacity:health*(priority===4 ? .5 : .9)});
+    }
+    if(marks.length&&opacity('legend')&&!expired())v.text('HP   Green OK · Yellow watch · Orange repair · Red critical · Grey light use',25,47.75,
+      {font:.42,color:'#d4dfeb',backgroundColor:'#101827',opacity:opacity('legend')});
+  }
+  if(delay&&!expired()){
+    let n=0;
+    let checked=0;
+    for(const coordinate in traffic){
+      if(n>=6||(++checked%16===1&&expired()))break;
+      const tile=traffic[coordinate];
+      if(!(tile.hits>=4&&tile.unfatiguedTravelDelayTicks>=3&&tile.lastSeen<=Game.time&&Game.time-tile.lastSeen<=500))continue;
+      const [x,y]=coordinate.split(':').map(Number);
+      if(!(x>0&&x<49&&y>0&&y<49))continue;
+      v.text('delay',x,y-.38,{font:.32,color:'#ffc45b',backgroundColor:'#101827',opacity:delay});
+      n++;
+    }
+  }
+  if(opacity('investment')&&!expired()){
+    const rows=routes.filter(r=>r.investment?.investment>0&&Number.isFinite(r.investment.paybackTrips));
+    if(rows.length){
+      const r=rows[Math.floor(Game.time/25)%rows.length],q=r.investment;
+      v.text(r.kind+' '+r.x+','+r.y+' · '+q.mode+' · est. '+q.paybackTrips+' trips to repay',25,2,
+        {font:.45,color:'#c0a3ff',backgroundColor:'#101827',opacity:opacity('investment')});
+    }
+  }
+}
+
+function drawPlans(room, settings={mode:'full',opacity:0.45,overlays:{}}, allowance=.25) {
   if(settings.mode==='off'||settings.mode==='simple'||settings.overlays.plans===false)return;
   const alpha=settings.opacity*(typeof settings.overlays.plans==='number'?settings.overlays.plans:1);
   if (!alpha || !ownedRoom(room) || typeof RoomVisual === 'undefined') return;
   const cpu=Game.cpu;
   const start=cpu?.getUsed?.()||0;
-  const expired=()=>cpu && (cpu.bucket<1000 || cpu.getUsed()>=Math.min(start+0.25,cpu.limit*0.8));
+  const expired=()=>cpu && (cpu.bucket<1000 || cpu.getUsed()>=Math.min(start+Math.min(.25,allowance),cpu.limit*0.8));
   if(expired())return;
   const v = new RoomVisual(room.name);
+  if(v.getSize?.()>448000)return;
   const colors = { road:'#bc91ff', constructedWall:'#ff985b', rampart:'#50e2ff',
     storage:'#ff985b', link:'#65eaff', terminal:'#af90fa', tower:'#ff74c9', extension:'#fcdc64', container:'#6aea99', spawn:'#78aaff' };
-  const existing = new Map(room.find(FIND_STRUCTURES).map(s=>[s.structureType+(s.pos.y*50+s.pos.x),s]));
+  const structures=room.find(FIND_STRUCTURES);
+  const existing = new Map(structures.map(s=>[s.structureType+(s.pos.y*50+s.pos.x),s]));
   const mark = (i,type) => {
-    if(expired())return;
     const s=existing.get(type+i);
-    const damaged=s && s.hits < (type==='road' ? s.hitsMax*0.5 : Math.min(10000,s.hitsMax));
+    const damaged=s && worn(s,type);
     const x=i%50, y=Math.floor(i/50), color=s && s.hitsMax ? (damaged?'#ff405e':'#56ed96') : colors[type] || '#ffffff';
     if (type==='road') v.circle(x,y,{radius:0.12,fill:color,opacity:alpha*0.22});
     else v.rect(x-0.4,y-0.4,0.8,0.8,{fill:'transparent',stroke:color,strokeWidth:0.05,opacity:alpha*(s?0.57:0.22)});
   };
+  const home=room.name==='W19N23'&&Game.shard?.name==='shard3';
+  if(home)perimeter(v,existing,alpha,mark,expired);
+  if(expired())return;
   const sites=room.find(FIND_CONSTRUCTION_SITES);
+  for(const site of sites.slice(0,50)){
+    if(expired())return;
+    const p=site.pos;
+    mark(p.y*50+p.x,site.structureType);
+    v.text('+',p.x,p.y+.16,{font:.35,color:'#ffffff',opacity:alpha});
+    if(site.progressTotal>0&&Number.isFinite(site.progress)&&settings.overlays.progress!==false){
+      const opacity=alpha*(typeof settings.overlays.progress==='number'?settings.overlays.progress:1);
+      const ratio=Math.min(1,Math.max(0,site.progress/site.progressTotal));
+      v.rect(p.x-.4,p.y+.32,.8,.1,{fill:'#101827',opacity});
+      if(ratio>0)v.rect(p.x-.4,p.y+.32,.8*ratio,.1,{fill:'#60edbc',opacity});
+    }
+  }
   drawRoadOptions(room,v,settings,alpha,existing,sites,expired);
   const core=room.memory?.planner?.core;
   if(Array.isArray(core)) for(const q of core.slice(0,30)) {
     if(expired())return;
     if(q.level && q.level!==room.controller.level+1)continue;
     mark(q.y*50+q.x,q.type);
+    const symbol={storage:'ST',extension:'E',link:'L',tower:'T',terminal:'TM'}[q.type];
+    if(symbol&&settings.mode==='full'&&(!Game.cpu||Game.cpu.bucket>=5000))
+      v.text(symbol+q.level,q.x,q.y+.12,{font:.34,color:colors[q.type],opacity:alpha*.78});
   }
-  if (room.name==='W19N23' && Game.shard && Game.shard.name==='shard3') {
-    preview.walls.forEach(i=>mark(i,'constructedWall'));
-    preview.roads.forEach(i=>mark(i,'road'));
-    preview.gates.concat(preview.core).forEach(i=>mark(i,'rampart'));
+  drawCondition(room,v,structures,settings,alpha,expired);
+  if(home && !expired()){
     preview.roads.filter(i=>!expired()&&existing.has('constructedWall'+i)).forEach(i=>v.circle(i%50,Math.floor(i/50),{radius:0.38,fill:'transparent',stroke:'#ff405e',strokeWidth:0.05,opacity:alpha}));
     if(expired())return;
-    v.text('Plan '+preview.tick+' | + site | green built | red worn',25,1.3,{font:0.45,backgroundColor:'#101827',opacity:alpha});
+    v.text('+ site   ·   ST storage   E extension   L link   T tower   ·   number = RCL',25,1.3,{font:0.45,backgroundColor:'#101827',opacity:alpha});
   }
-  sites.slice(0,100).forEach(site=>{
-    if(expired())return;
-    const p=site.pos;
-    mark(p.y*50+p.x,site.structureType);
-    v.text('+',p.x,p.y+0.16,{font:0.35,color:'#ffffff',opacity:alpha});
-  });
+
 }
 
 module.exports = {
