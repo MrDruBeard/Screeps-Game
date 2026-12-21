@@ -14,7 +14,7 @@ In detailed native visuals, the workforce line under the defense budget lists WO
 
 ## Schedule and collection window
 
-The [scheduled workflow](../.github/workflows/telemetry-backup.yml) requests shard3 Memory every 15 minutes in UTC. Runs can be delayed or missed. Manual dispatch is available. The [deploy workflow](../.github/workflows/deploy.yml) verifies uploaded active branch and modules without waiting for ticks or snapshots. Scheduled backups run independently.
+The [scheduled workflow](../.github/workflows/telemetry-backup.yml) requests shard3 Memory every 15 minutes in UTC. Runs can be delayed or missed. Manual dispatch is available. The [deploy workflow](../.github/workflows/deploy.yml) verifies uploaded active branch and modules without waiting for ticks or snapshots. Scheduled backups run independently. A successful main-branch deployment also triggers a separate backup. It reads the shard clock after deployment and polls up to four times at 15-second intervals for a completed heartbeat beyond that clock. If freshness cannot be confirmed, it still attempts an ordinary encrypted backup and records a warning. The summary postDeploy field records the trigger SHA and observation status, not proof that the exact revision executed (a newer upload may intervene). Neither waiting nor backup failure blocks deployment.
 
 In-game economy observations are sampled every 100 ticks and retain the latest 250 samples per owned room. At normal tick speed this represents about 25,000 ticks. Wall time varies with tick speed. The backup therefore preserves a rolling window that overlaps successive snapshots. This is a bounded history, not a guarantee that every tick or every event is recorded.
 
