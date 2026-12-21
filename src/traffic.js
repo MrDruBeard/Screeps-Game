@@ -354,7 +354,7 @@ function approved(candidate, history, policy) {
       (history.standardSamples == null ? history.samples : history.standardSamples) >= MIN_AUTO_ROAD_CONFIDENCE) return true;
   if (policy.expand && candidate.adjacentRoad && candidate.score >= policy.minScore &&
       history.extraRepeat && Game.time - history.lastSampleTick < policy.interval) return true;
-  return policy.interval === 100 && candidate.score >= SURPLUS_SCORE &&
+  return policy.interval <= 100 && candidate.score >= SURPLUS_SCORE &&
     candidate.share >= SURPLUS_SHARE && history.freshRepeat === true &&
     Game.time - history.lastSampleTick < policy.interval;
 }
@@ -413,7 +413,7 @@ function getDecisionTiles(room, candidates) {
           state = 'emerging';
           reason = candidate.score < policy.minScore
             ? 'Connected candidate is below the automatic score threshold'
-            : policy.interval === 100 ? 'Waiting for a new visit between surplus reviews' : 'Candidate needs one more qualifying confidence snapshot';
+            : policy.interval <= 100 ? 'Waiting for a new visit between surplus reviews' : 'Candidate needs one more qualifying confidence snapshot';
         } else {
           state = 'candidate';
           reason = candidate.score < policy.minScore
@@ -471,7 +471,7 @@ function recordCandidateSnapshot(room) {
   if (!ownedRoom(room)) return false;
   const mem = getMemory(room);
   const policy = roadPolicy(room);
-  if (Game.time - (mem.lastDashboardSnapshot || 0) < (policy.interval === 100 ? 100 : CONFIDENCE_SAMPLE_INTERVAL)) {
+  if (Game.time - (mem.lastDashboardSnapshot || 0) < (policy.interval <= 100 ? policy.interval : CONFIDENCE_SAMPLE_INTERVAL)) {
     // Older Memory versions predate dashboardDecisionTiles. Backfill the first
     // decision overlay immediately without consuming a confidence sample.
     if (Array.isArray(mem.dashboardDecisionTiles)) return false;
@@ -492,9 +492,9 @@ function recordCandidateSnapshot(room) {
     const firstSampleTick = continuous ? previous.firstSampleTick : Game.time;
     const priorStandard = continuous ? (previous.standardSamples == null ? previous.samples : previous.standardSamples) : 0;
     const standardSamples = mem.tiles[key].hits >= MIN_TILE_HITS && candidate.share >= MIN_TRAFFIC_SHARE ? Math.min(6, (priorStandard || 0) + 1) : 0;
-    const surplusSample = policy.interval === 100 && mem.tiles[key].hits >= MIN_TILE_HITS &&
+    const surplusSample = policy.interval <= 100 && mem.tiles[key].hits >= MIN_TILE_HITS &&
       candidate.share >= SURPLUS_SHARE && candidate.score >= SURPLUS_SCORE;
-    const extraSample = !!policy.expand && candidate.adjacentRoad && candidate.score >= policy.minScore;
+    const extraSample = !!policy.expand && candidate.adjacentRoad && candidate.score >= policy.minScore && candidate.ageTicks <= policy.interval;
     const seen = mem.tiles[key].lastSeen;
     const revisited = !!previous &&
       Game.time - previous.lastSampleTick >= policy.interval &&
@@ -577,8 +577,8 @@ function roadPolicy(room) {
     room.memory.defensiveObjective?.tier !== 'emergency' &&
     room.memory.economicPolicy.forecast?.accessible >= 2000 &&
     !room.find(FIND_CONSTRUCTION_SITES).length;
-  if (expand) return { expand:true, minHits:6, minShare:0.0008, minScore:160,
-    interval:100, batch:6, pending:20, roomLimit:50, roomReserve:5 };
+  if (expand) return { expand:true, minHits:4, minShare:0.0008, minScore:150,
+    interval:25, batch:6, pending:20, roomLimit:50, roomReserve:5 };
   return surplus ? { minHits:MIN_TILE_HITS, minShare: SURPLUS_SHARE, minScore: SURPLUS_SCORE, interval: 100, batch: 6, pending: 20, roomLimit: 50, roomReserve: 5 } :
     { minHits:MIN_TILE_HITS, minShare: MIN_TRAFFIC_SHARE, minScore: MIN_AUTO_ROAD_SCORE, interval: ROAD_PLAN_INTERVAL, batch: MAX_ROADS_PER_INTERVAL, pending: MAX_PENDING_ROAD_SITES,
       roomLimit: ROOM_SITE_LIMIT, roomReserve: ROOM_SITE_RESERVE };
