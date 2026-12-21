@@ -806,3 +806,11 @@ test('only fresh travel intentions count as unfatigued travel delays',()=>{
  creep.memory.__dashboardAction={tick:3,action:'upgrade'};game.time++;traffic.run();
  const tile=room.memory.traffic.tiles['11:10'];assert.equal(tile.stationaryTicks,2);assert.equal(tile.travelDelayTicks,1);assert.equal(tile.unfatiguedTravelDelayTicks,1);
 });
+
+test('travel destination arrivals count range entry once',()=>{
+ const room=makeRoom();const creep={pos:{roomName:room.name,x:10,y:10},memory:{}};
+ const game={time:1,rooms:{W1N1:room},creeps:{c:creep}};const traffic=loadTraffic(game);traffic.run();
+ creep.memory.__dashboardAction={tick:1,action:'travel',targetX:12,targetY:10};game.time++;creep.pos={roomName:room.name,x:11,y:10};traffic.run();
+ creep.memory.__dashboardAction.tick=2;game.time++;traffic.run();
+ assert.equal(room.memory.traffic.destinations['12:10'].arrivals,1);
+});
