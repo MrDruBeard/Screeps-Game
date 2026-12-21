@@ -83,6 +83,32 @@ function maintain(creep, target, working) {
   }
 }
 
+function spareWork(creep, working) {
+  if (creep.room.name !== 'W19N23') return false;
+  let assignment;
+  try { assignment = require('workforceJobs').assign(creep); }
+  catch (_) { return false; }
+  if (!assignment) return false;
+  if (!working) {
+    if (!collection.collect(creep)) utils.getEnergy(creep);
+  } else if (assignment.job === 'upgrade') {
+    utils.upgrade(creep);
+  } else {
+    const target = assignment.target;
+    const cost = Math.min(creep.getActiveBodyparts(WORK), creep.store[RESOURCE_ENERGY],
+      Math.ceil((target.hitsMax - target.hits) / REPAIR_POWER));
+    if (!creep.room.fortCanSpend(cost)) return true;
+    const result = creep.repair(target);
+    if (result === OK) creep.room.fortSpend(cost);
+    activity.recordResult(creep, 'repair', target, result, 'creep_to_target');
+    if (result === ERR_NOT_IN_RANGE) {
+      activity.travel(creep, target, 'repair');
+      if (creep.moveTo(target, { range: 3 }) === -2) delete creep.memory.upkeepTarget;
+    }
+  }
+  return true;
+}
+
 module.exports = {
   prioritySites,
   chooseSite,
@@ -92,6 +118,7 @@ module.exports = {
     const sites = creep.room.find(FIND_CONSTRUCTION_SITES);
     if (!sites.some(s=>s.id===creep.memory.buildTarget)) { delete creep.memory.buildTarget; delete creep.memory.buildReview; }
     if (constructionOnly && !sites.length) {
+      if (spareWork(creep, working)) return;
       activity.record(creep, 'idle', null, null, wait);
       return;
     }
@@ -119,6 +146,7 @@ module.exports = {
       return;
     }
     if (!buildingContainer && !target && creep.memory) delete creep.memory.repairContainer;
+    if (!sites.length && spareWork(creep, working)) return;
     if (working) {
       // Source containers unlock stationary mining and efficient hauling; finish them first.
       const site = chooseSite(creep, sites);

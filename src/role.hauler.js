@@ -24,7 +24,7 @@ function nearbyBuilder(creep) {
       !room.controller || !room.controller.my || !(room.controller.ticksToDowngrade >= 3000) ||
       !room.find(FIND_MY_CONSTRUCTION_SITES).length) return null;
   return creep.pos.findInRange(FIND_MY_CREEPS, 1, {
-    filter: c => !c.spawning && c.memory.role === 'builder' && c.memory.working &&
+    filter: c => !c.spawning && ['builder','worker'].includes(c.memory.role) && c.memory.working &&
       c.store[E] > 0 && c.store.getFreeCapacity(E) >= 25 && !suppliedBuilders.has(c.id),
   })[0];
 }

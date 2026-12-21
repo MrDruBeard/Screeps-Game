@@ -203,3 +203,9 @@ See [canonical workforce architecture](WORKFORCE_ARCHITECTURE.md). Implementatio
 
 ## 2026-12-20 — Handoff audit decisions
 Owner approved 1C/2C/3C/4C/5C/6A: separate canonical documentation responsibilities and archive history; reversible engineering experiments within safeguards; tests, measurable acceptance and appropriate runtime evidence; automated structural checks plus periodic semantic audits; progressive task-specific retrieval; leave Phase 1 implementation discovery to GPT-6.3. No gameplay policy change.
+
+## 2026-12-21 UTC · Workforce progress and peaceful exploration
+
+Owner prioritizes construction, even perimeter strengthening, productive worker jobs and exploration over additional hauling optimization. Preserve scheduled replacements, essential delivery and emergency defense. Use flexible workers for construction and general repair, keep two maintenance positions, and let one spare worker assist upgrading from verified surplus after priority work. Favor weak wall and rampart sections and keep the shared 10–40% surplus ledger. No change to hauler sizing.
+
+Owner authorizes recurring unarmed scouting from shard3 W19N23 to adjacent W18N23 and W20N23. Seek fresh room and hostile observations, leave immediately, avoid known occupied or fortified destinations and try the other exit when unsafe. No attacks, claims, reservations, mining, settlement or new destinations. Manual missions and home readiness take precedence. Keep the existing expansion readiness gates.

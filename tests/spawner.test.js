@@ -26,6 +26,7 @@ function loadSpawner(creeps = {}, events = [], game = { creeps, time: 100 }) {
     BODYPART_COST: { work: 100, carry: 50, move: 50, tough: 10, ranged_attack: 150 },
     _: { filter: (collection, fn) => Object.values(collection).filter(fn) },
     require(name) {
+      if (name === 'scoutPatrol' && game.patrol) return game.patrol;
       if (name === 'workforceDemand' && game.demand) return game.demand;
       if (name === 'roomDemand') return game.observer || require('../src/roomDemand');
       if (name === 'role.repairer') return { candidates: room => room.repair ? [room.repair] : [] };
@@ -553,4 +554,34 @@ test('off-sample request compares fresh demand then observes the right active cr
   const { buildSummary } = require('../scripts/backup-telemetry');
   const report = buildSummary({rooms:{W19N23:p.room.memory}}, 'test', Buffer.alloc(0));
   assert.equal(report.rooms[0].spawnRefills[0].activeAfter, 3);
+});
+
+test('W19N23 uses flexible workers for construction and counts both worker generations',()=>{
+ const p=pilot(300,300);
+ const bot=loadSpawner(p.creeps);
+ const next=()=>bot.nextPlan(p.room,p.spawn,p.sources,true,1);
+ assert.equal(next().role,'worker');
+ for(const role of ['builder','worker'])p.creeps[role]=creep(role,['work'],{memory:{home:p.room.name,role}});
+ assert.equal(next(),null);
+ p.creeps.worker.ticksToLive=49;
+ assert.equal(next().role,'worker');
+});
+
+test('scout only consumes an attempt on accepted spawn and never preempts scheduled mining',()=>{
+ const p=pilot(300,300);
+ for(const key of ['a1','a2'])p.creeps[key]=creep('repairer',['work'],{memory:{home:p.room.name,role:'repairer'}});
+ const game={time:200,creeps:p.creeps,patrol:{plan:()=>({role:'scout',body:['move'],memory:{target:'W18N23'}})}};
+ const bot=loadSpawner(p.creeps,[],game);
+ let role;
+ p.spawn.spawnCreep=()=>-6;
+ bot.run(p.room);
+ assert.equal(p.room.memory.scoutAttempts,undefined);
+ p.spawn.spawnCreep=(body,name,args)=>{role=args.memory.role;return 0;};
+ bot.run(p.room);
+ assert.equal(role,'scout');
+ assert.equal(p.room.memory.scoutAttempts.W18N23,200);
+ game.time++;
+ p.creeps.long.ticksToLive=80;
+ bot.run(p.room);
+ assert.equal(role,'miner');
 });
