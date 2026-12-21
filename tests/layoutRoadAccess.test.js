@@ -8,3 +8,9 @@ test('roadside extensions share service positions',()=>{
 test('extension footprints cannot count as roads',()=>{
  assert.equal(roadAccess([{x:10,y:10},{x:11,y:10}],[{x:10,y:10}],()=>true).roadside,0);
 });
+
+test('service separation distinguishes main-only and off-main access',()=>{
+ const {serviceSeparation}=require('../src/layoutRoadAccess');
+ const main=[{x:10,y:10},{x:11,y:10}];
+ assert.deepEqual(serviceSeparation([{x:10,y:9},{x:11,y:11},{x:20,y:20}],[...main,{x:10,y:8}],main,()=>true),{offMain:1,mainOnly:1,unserved:1});
+});
