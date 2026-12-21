@@ -193,3 +193,11 @@ test('unfatigued delay alone cannot justify investment',()=>{
  const q={mode:'direct',currentTicks:20,travelTicks:20,delayTicks:50,buildCost:300};
  assert.equal(infra.investmentReview([q],100).recommendBuild,false);
 });
+
+test('RCL4 capacity placement below full energy is bounded and preserves guards',()=>{
+ const r=fixture(4);r.energyAvailable=572;run(r);
+ assert.deepEqual(r.sites.map(s=>s.structureType),['storage']);
+ const low=fixture(4);low.energyAvailable=549;run(low);assert.equal(low.sites.length,0);
+ const emergency=fixture(4);emergency.energyAvailable=572;emergency.memory.defensiveObjective={tier:'emergency'};run(emergency);assert.equal(emergency.sites.length,0);
+ const later=fixture(5);later.energyAvailable=572;run(later);assert.equal(later.sites.length,0);
+});
