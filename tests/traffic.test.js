@@ -893,7 +893,7 @@ test('home shortcut connectivity requires completed infrastructure',()=>{
  assert.equal(traffic.getRoadCandidates(room).length,1);
 });
 
-test('road overlay distinguishes purpose, approval, consideration and opt-in alternatives without changing Memory',()=>{
+test('road overlay distinguishes purpose, approval, consideration and optional alternatives without changing Memory',()=>{
  const room=makeRoom(),marks=[];
  class Visual {
   rect(x,y,w,h,o){marks.push([x+.29,o.stroke,o.opacity]);}
@@ -912,7 +912,7 @@ test('road overlay distinguishes purpose, approval, consideration and opt-in alt
  const before=JSON.stringify(room.memory);
  const render=(mode,overlays={})=>{marks.length=0;traffic.drawPlans(room,{mode,opacity:.8,overlays});};
  const has=color=>marks.some(m=>m[1]===color);
- render('full',{roads:.5});
+ render('full',{roads:.5,roadAlternatives:false});
  assert.deepEqual(marks.filter(m=>m[1]==='#55eaff'),[[4,'#55eaff',.4],[5,'#55eaff',.4]]);
  assert.ok(marks.some(m=>m[0]==='C')&&marks.some(m=>m[0]==='+'));
  assert.ok(has('#79ff9e')&&has('#ffc45b')&&!has('#c0a3ff'));
@@ -923,4 +923,34 @@ test('road overlay distinguishes purpose, approval, consideration and opt-in alt
  game.cpu={bucket:500,limit:20,getUsed:()=>1};render('full');assert.equal(marks.length,0);
  delete game.cpu;game.time=601;render('full');assert.ok(!has('#55eaff')&&!has('#79ff9e'));
  assert.equal(JSON.stringify(room.memory),before);
+});
+
+
+test('default native view includes alternatives, keeps its key clear of corner panels and respects saved preferences',()=>{
+ const room=makeRoom(),calls=[],memory={};
+ const {read,install}=require('../src/visualSettings');
+ const controls=install(memory);
+ class Visual {
+  circle(x,y,o){calls.push({x,y,...o});}
+  text(text,x,y,o){calls.push({text,x,y,...o});}
+ }
+ const traffic=loadTraffic({time:50},{RoomVisual:Visual});
+ room.memory.planner={routeReview:{version:2,tick:45,routes:[{choices:[
+  {mode:'direct',missing:[{x:15,y:12}]},{mode:'bypass',missing:[{x:15,y:12},{x:16,y:12}]}
+ ]}]}};
+ const render=()=>{
+  calls.length=0;
+  traffic.drawPlans(room,read(memory));
+  return calls.filter(c=>c.stroke==='#c0a3ff');
+ };
+ assert.equal(render().length,2);
+ assert.deepEqual(memory,{});
+ const keys=calls.filter(c=>c.text);
+ assert.equal(keys.length,4);
+ assert.ok(keys.every(c=>c.x>=18&&c.x<=31&&c.align==='center'));
+ controls.overlay('roadAlternatives',false);assert.equal(render().length,0);
+ controls.overlay('roadAlternatives',.5);assert.equal(render()[0].opacity,.475);
+ controls.standard();assert.equal(render().length,0);
+ controls.reset();assert.equal(render().length,2);
+ controls.overlay('legend',0);render();assert.ok(!calls.some(c=>c.text));
 });

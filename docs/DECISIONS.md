@@ -269,3 +269,6 @@ Compare consecutive travel intents along identical directed paths with matching 
 
 ## Native road review — 2026-12-21 UTC
 Owner requested visible road proposals. Reuse recent planner and traffic evidence within the existing RoomVisual CPU allowance. Leave maintenance, construction and demolition policies unchanged. Low observed traffic alone cannot establish that a road is redundant.
+
+## Default native road display — 2026-12-21 UTC
+Owner requested all road proposal views without console setup. Include alternative segments in the default full view. Respect explicit overlay preferences, opacity, reduced modes and CPU gates. Keep the key between the lower panels.
