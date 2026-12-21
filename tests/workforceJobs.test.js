@@ -12,7 +12,7 @@ function fixture(){
      defensiveBudget:{enabled:true}},repairClaims:new Map(),find:()=>[],fortDefenses:walls,
      fortRepair:walls[1],fortCanSpend:()=>true,fortBands:{emergency:{start:10000}}};
  const assign=name=>mod.exports.assign({room,name,memory:{},pos:{getRangeTo:()=>2},getActiveBodyparts:()=>3});
- return {room,assign,game};
+ return {room,assign,game,choose:mod.exports.chooseReinforcement};
 }
 test('parallel workers use separate weak targets and respect tower claims',()=>{
  const {room,assign}=fixture();
@@ -41,4 +41,21 @@ test('spare assignments yield to builds, hostile sightings, low CPU, scheduled r
    change(room,game);
    assert.equal(assign('spare'),null);
  }
+});
+
+test('reinforcement review retains valid targets then reconsiders travel',()=>{
+ const {choose}=fixture();
+ const a={id:'a',hits:11000},b={id:'b',hits:12000};
+ const creep={memory:{upkeepTarget:'a',upkeepReview:100},pos:{getRangeTo:s=>s===a?5:1}};
+ assert.equal(choose(creep,[a,b],124),a);
+ assert.equal(choose(creep,[a,b],125),b);
+ assert.equal(creep.memory.upkeepReview,125);
+});
+test('invalid reinforcement target overrides review immediately',()=>{
+ const {choose}=fixture();
+ const creep={memory:{upkeepTarget:'a',upkeepReview:100},pos:{getRangeTo:()=>1}};
+ const b={id:'b',hits:12000};
+ assert.equal(choose(creep,[b],101),b);
+ assert.equal(choose(creep,[],102),undefined);
+ assert.equal(creep.memory.upkeepTarget,undefined);
 });
