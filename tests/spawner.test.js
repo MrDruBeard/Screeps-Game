@@ -26,6 +26,7 @@ function loadSpawner(creeps = {}, events = [], game = { creeps, time: 100 }) {
     BODYPART_COST: { work: 100, carry: 50, move: 50, tough: 10, ranged_attack: 150 },
     _: { filter: (collection, fn) => Object.values(collection).filter(fn) },
     require(name) {
+      if (name === 'roomDemand') return game.observer || require('../src/roomDemand');
       if (name === 'role.repairer') return { candidates: room => room.repair ? [room.repair] : [] };
       if (name === 'economicForecast') return { assess: room => ({ reserve: room.testReserve || 0 }) };
       if (name === 'utils') return { controllerContainer: () => null, maintenanceTarget: room => room.repair };
@@ -418,4 +419,104 @@ test('offline shadow compares real workforce summaries with nextPlan without cha
   check('shadow-only', 'hauler');
   hauler.body.pop();
   check('agree', 'hauler');
+});
+
+function observedPilot(ttl = 100) {
+  const p = pilot(ttl);
+  const game = { creeps: p.creeps, time: 100, cpu: { bucket: 10000, limit: 20, getUsed: () => 5 } };
+  for (const c of [p.creeps.long, p.creeps.short]) c.body = Array(5).fill({ type: 'work' });
+  for (const source of p.sources) source.pos.inRangeTo = () => true;
+  const demand = { exports: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/workforceDemand.js'), 'utf8'), {
+    module: demand, Game: game, WORK: 'work', CARRY: 'carry', FIND_SOURCES: 3,
+    require: () => ({ sourceContainers: () => [{ pos: {} }] }),
+  });
+  const observe = (tick = game.time) => {
+    const sample = { tick, workforceDemand: demand.exports.getSummary(p.room) };
+    p.room.memory.economy = { lastSampleTick: tick, samples: [sample] };
+    const before = JSON.stringify(sample);
+    const attempts = [];
+    p.spawn.spawnCreep = (body, name, options) => { attempts.push(options.memory); return 0; };
+    loadSpawner(p.creeps, p.events, game).run(p.room);
+    assert.equal(JSON.stringify(sample), before);
+    assert.ok(attempts.length <= 1);
+    return attempts[0];
+  };
+  return { ...p, game, observe, last: () => p.room.memory.demandShadow?.at(-1) };
+}
+
+test('shadow cannot displace early replacement, duplicate a successor or fill a partial miner slot', () => {
+  const early = observedPilot(80);
+  const intent = early.observe();
+  assert.equal(intent.sourceId, early.sources[0].id);
+  assert.equal(intent.earlyReplacement, undefined);
+  assert.equal(early.last().guard, 'early-replacement');
+  assert.equal(early.last().comparison, 'legacy-only');
+  const successor = observedPilot(50);
+  successor.creeps.next = { ...successor.creeps.long, spawning: true };
+  assert.equal(successor.observe(), undefined);
+  assert.equal(successor.last().comparison, 'agree');
+  const partial = observedPilot();
+  partial.creeps.long.body.pop();
+  assert.equal(partial.observe(), undefined);
+  assert.equal(partial.last().guard, 'unconfirmed');
+  delete partial.creeps.a;
+  partial.game.time += 100;
+  assert.equal(partial.observe().role, 'hauler');
+  assert.equal(partial.last().proposed, 'miner');
+  assert.equal(partial.last().guard, 'priority');
+});
+
+test('recovery, hostile response and busy spawn bypass the observer', () => {
+  const recovery = observedPilot();
+  delete recovery.creeps.a;
+  delete recovery.creeps.b;
+  delete recovery.creeps.long;
+  assert.equal(recovery.observe().role, 'harvester');
+  assert.equal(recovery.last(), undefined);
+  const busy = observedPilot();
+  busy.spawn.spawning = {};
+  assert.equal(busy.observe(), undefined);
+  assert.equal(busy.last(), undefined);
+  const hostile = observedPilot();
+  delete hostile.creeps.guard;
+  const find = hostile.room.find;
+  hostile.room.find = type => type === 2 ? [{}] : find(type);
+  assert.equal(hostile.observe().role, 'defender');
+  assert.equal(hostile.last(), undefined);
+});
+
+test('shadow skips stale and costly samples and isolates observer failures from spawning', () => {
+  const p = observedPilot(80);
+  assert.equal(p.observe(99).role, 'miner');
+  p.game.cpu.bucket = 1999;
+  assert.equal(p.observe().role, 'miner');
+  p.game.cpu.bucket = 10000;
+  p.game.cpu.getUsed = () => 14;
+  assert.equal(p.observe().role, 'miner');
+  assert.equal(p.last(), undefined);
+  p.game.cpu.getUsed = () => 1;
+  p.game.observer = { assessPlan() { throw Error('synthetic failure'); } };
+  assert.equal(p.observe().role, 'miner');
+  assert.equal(p.last(), undefined);
+});
+
+test('shadow retains one observation per sampled tick and exports only bounded categories', () => {
+  const { buildSummary } = require('../scripts/backup-telemetry');
+  const p = observedPilot();
+  for (let i = 1; i <= 15; i++) {
+    p.game.time = i * 100;
+    p.observe();
+    p.observe();
+  }
+  const rows = p.room.memory.demandShadow;
+  assert.equal(rows.length, 12);
+  assert.equal(rows[0].tick, 400);
+  rows[0].privateData = 'secret';
+  rows[1].guard = 'secret';
+  rows[2].cpu = Infinity;
+  const memory = { rooms: { W19N23: p.room.memory } };
+  const exported = buildSummary(memory, 'test', Buffer.alloc(0)).rooms[0].demandShadow;
+  assert.equal(exported.length, 10);
+  assert.deepEqual(exported[0], { tick: 400, comparison: 'agree', guard: 'none', proposed: null, cpu: 0 });
 });

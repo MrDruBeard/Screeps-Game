@@ -156,12 +156,33 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
       const ttl = assigned[0].ticksToLive;
       if (ttl <= lead && (!due || ttl < due.ttl)) due = { id: source.id, ttl, lead };
     }
-    if (due) return { role: 'miner', body: bodyMiner(available), memory: { sourceId: due.id },
+    if (due) return { role: 'miner', earlyReplacement: true, body: bodyMiner(available), memory: { sourceId: due.id },
       reason: 'Early miner replacement for ' + due.id + ' at ' + due.ttl +
         ' ticks remaining (window ' + due.lead + ', full energy and staffed)' };
   }
   return null;
 }
+// Side channel only. No additional scans, pathfinding, spawn calls or policy changes.
+// Called only after busy, hostile and emergency recovery paths have returned.
+function observeDemand(room, sources, plan) {
+  const economy = room.memory.economy;
+  if (!economy || economy.lastSampleTick !== Game.time || !Game.cpu) return;
+  const samples = economy.samples;
+  const sample = samples && samples[samples.length - 1];
+  if (!sample || sample.tick !== Game.time || !sample.workforceDemand) return;
+  const previous = room.memory.demandShadow;
+  if (Array.isArray(previous) && previous[previous.length - 1]?.tick === Game.time) return;
+  const cpu = Game.cpu;
+  if (!(cpu.bucket >= 2000 && cpu.limit > 0)) return;
+  const start = cpu.getUsed();
+  if (!(start <= cpu.limit * 0.65)) return;
+  const result = require('roomDemand').assessPlan(room.name, sources.map(s => s.id),
+    sample.workforceDemand, plan);
+  const rows = Array.isArray(previous) ? previous.slice(-11) : [];
+  rows.push({ tick: Game.time, ...result, cpu: Math.max(0, cpu.getUsed() - start) });
+  room.memory.demandShadow = rows;
+}
+
 function availableRepairBudget(room) { return room.energyAvailable-forecast.assess(room).reserve; }
 function bodyDefender(energy) {
   // Ranged units can engage without standing directly beside the hostile.
@@ -297,6 +318,12 @@ module.exports = {
       return;
     }
     const plan = nextPlan(room, spawn, sources, containered, siteCount);
+    if (containered) {
+      try { observeDemand(room, sources, plan); }
+      catch (_) {
+        if (room.memory.economy?.lastSampleTick === Game.time) console.log('Demand observation unavailable');
+      }
+    }
     if (plan) {
       if (containered && ['builder','upgrader'].includes(plan.role) &&
           room.controller && room.controller.ticksToDowngrade >= 3000 &&
