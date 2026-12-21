@@ -103,7 +103,15 @@ function calculateBudget(room) {
         (fresh ? !protectedReserve : room.energyAvailable===room.energyCapacityAvailable);
       if(healthy) share=supply.droppedEnergy>=4000?0.8:0.6;
     }
-    else if (room.controller.level === 4) { share = 0.05; reason = 'defensive-development'; }
+    else if (room.controller.level === 4) {
+      share = 0.05; reason = 'defensive-development';
+      const constructionPending=room.find(FIND_CONSTRUCTION_SITES).some(site=>site.progressTotal>site.progress);
+      if(fresh && policy.state==='surplus' && !policy.candidate && forecast.reserve===0 &&
+         forecast.accessible>=4000 && !constructionPending && saturated &&
+         room.memory.defensiveObjective?.tier!=='emergency') {
+        share=UPGRADE_BASE_SHARE; reason='surplus-and-delivery-saturated';
+      }
+    }
   }
 
   // Reserve part of the surplus upgrade allowance for active construction.
