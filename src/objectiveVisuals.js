@@ -4,7 +4,7 @@ const colors = { miner:'#fcdc64', harvester:'#fcdc64', hauler:'#6aea99',
 const symbols = { build:'B', repair:'R', harvest:'H', transfer:'T', withdraw:'W',
   pickup:'P', upgrade:'U', upgradeController:'U', travel:'>', blocked:'!', idle:'-' };
 function valid(x,y) { return Number.isInteger(x) && Number.isInteger(y) && x>=0 && x<50 && y>=0 && y<50; }
-function draw(game, Visual, settings={mode:'full',opacity:0.45,overlays:{}}) {
+function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
   if(settings.mode==='off')return 0;
   const alpha=settings.opacity;
   if(!alpha)return 0;
@@ -24,10 +24,10 @@ function draw(game, Visual, settings={mode:'full',opacity:0.45,overlays:{}}) {
     const v=visuals.get(c.room.name), color=colors[m.role] || '#aaaaaa';
     const a=m.__dashboardAction;
     const fresh=a && a.tick===game.time;
-    if(overlay('workers',1))v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.05,opacity:overlay('workers',1)});
+    if(overlay('workers',1))v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.11,opacity:overlay('workers',1)});
     if (fresh && settings.mode!=='simple' && overlay('objectives',1)>0) {
       const symbol=symbols[a.action] || '?';
-      v.text(symbol,p.x+0.32,p.y-0.23,{font:0.32,color,opacity:overlay('objectives',1)});
+      v.text(symbol,p.x+0.32,p.y-0.23,{font:0.45,color,backgroundColor:'#101827',opacity:overlay('objectives',1)});
       // Only resolve a target in the same room; unknown coordinates are not guessed.
       const target=a.targetId && typeof game.getObjectById==='function' && game.getObjectById(a.targetId);
       const q=target && target.pos;
@@ -35,9 +35,9 @@ function draw(game, Visual, settings={mode:'full',opacity:0.45,overlays:{}}) {
         const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
         if (d>0.5 && overlay('arrows',1)) {
           const ux=dx/d,uy=dy/d,ex=q.x-ux*0.25,ey=q.y-uy*0.25;
-          v.line(p.x,p.y,ex,ey,{color,opacity:overlay('arrows',0.36),lineStyle:'dashed'});
-          v.line(ex,ey,ex-ux*0.3-uy*0.15,ey-uy*0.3+ux*0.15,{color,opacity:overlay('arrows',0.36)});
-          v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color,opacity:overlay('arrows',0.36)});
+          v.line(p.x,p.y,ex,ey,{color,opacity:overlay('arrows',0.72),lineStyle:'dashed'});
+          v.line(ex,ey,ex-ux*0.3-uy*0.15,ey-uy*0.3+ux*0.15,{color,opacity:overlay('arrows',0.72)});
+          v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color,opacity:overlay('arrows',0.72)});
         }
         v.circle(q.x,q.y,{radius:0.3,fill:'transparent',stroke:color,opacity:overlay('objectives',1)});
         // Highlight selected construction objectives, not hypothetical priorities.
@@ -63,7 +63,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.45,overlays:{}}) {
           const index=steps.findIndex(step=>step.x===p.x && step.y===p.y);
           if (index>=0) {
             const points=steps.slice(index,index+16).filter(step=>valid(step.x,step.y));
-            if (points.length>1) v.poly(points.map(step=>[step.x,step.y]),{stroke:color,opacity:overlay('paths',0.4),lineStyle:'dotted'});
+            if (points.length>1) v.poly(points.map(step=>[step.x,step.y]),{stroke:color,opacity:overlay('paths',0.7),lineStyle:'dotted'});
           }
         } catch (_) { /* Ignore incompatible cache formats. */ }
       }
@@ -153,6 +153,36 @@ function draw(game, Visual, settings={mode:'full',opacity:0.45,overlays:{}}) {
         if (item.capacity>0 && item.energy>=item.capacity*0.9)
           v.text('FULL',q.x,q.y+0.7,{font:0.4,color:'#ff985b',opacity:overlay('logistics',1)});
       }
+    }
+  }
+  if (settings.mode!=='simple' && overlay('hud',1)) for (const room of Object.values(game.rooms || {})) {
+    if (cpu.getUsed()-start>=budget) break;
+    if (!room.controller?.my || !Number.isFinite(room.controller.level)) continue;
+    const v=visuals.get(room.name)||new Visual(room.name);
+    const m=room.memory||{}, c=room.controller, alpha=overlay('hud',1);
+    const sample=m.economy?.samples?.slice(-1)[0];
+    const fresh=sample && Number.isFinite(sample.tick) && sample.tick<=game.time && game.time-sample.tick<=100;
+    const workers=Object.values(game.creeps||{}).filter(x=>x.memory?.home===room.name || x.room?.name===room.name);
+    const general=workers.filter(x=>['worker','builder'].includes(x.memory?.role));
+    const rows=[
+      room.name+' | RCL '+c.level+' | '+(m.economicPolicy?.state||'unknown'),
+      'Controller '+(c.progressTotal>0?Math.floor(c.progress/c.progressTotal*100)+'%':'--'),
+      'Spawn E '+(room.energyAvailable??'?')+'/'+(room.energyCapacityAvailable??'?'),
+      'Workers '+general.length+' | spawning '+general.filter(x=>x.spawning).length,
+      'CPU '+cpu.getUsed().toFixed(1)+'/'+cpu.limit+' | bucket '+cpu.bucket
+    ];
+    if(detailed){
+      const u=m.controllerUpgradeBudget, d=m.defensiveBudget, maintenance=m.infrastructureMaintenance;
+      rows.push('Upgrade E '+(u?.tick===game.time?(u.spent??0)+'/'+(u.budget??'?'):'--'));
+      rows.push('Repair credit '+(maintenance?.tick===game.time?Math.floor(maintenance.balance):'--')+' | fort '+Math.floor(d?.balance||0));
+      rows.push('Sample '+(fresh?(game.time-sample.tick)+'t ago':'unavailable'));
+      const recent=workers.filter(x=>x.memory?.__dashboardAction?.tick===game.time).slice(0,2);
+      for(const x of recent)rows.push((x.memory.role||'creep')+': '+String(x.memory.__dashboardAction.action||'?').slice(0,20));
+    }
+    v.rect(34,0.2,15.5,rows.length*0.72+0.4,{fill:'#101827',stroke:'#8194a8',opacity:alpha});
+    for(let i=0;i<rows.length;i++){
+      if(cpu.getUsed()-start>=budget)break;
+      v.text(rows[i],34.4,0.85+i*0.72,{align:'left',font:0.53,color:i===0?'#fcdc64':'#ffffff',opacity:alpha});
     }
   }
   return cpu.getUsed()-start;
