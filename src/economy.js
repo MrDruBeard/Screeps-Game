@@ -138,6 +138,7 @@ function snapshot(room) {
   const dropped = piles.reduce((sum, resource) => sum + resource.amount, 0);
   const sample = {
     tick: Game.time,
+    capturedAtMs: Date.now(),
     sourceCount: sources.length,
     sourceEnergy: sources.reduce((sum, source) => sum + source.energy, 0),
     sourceContainerEnergy: sumStoreEnergy(containers),
