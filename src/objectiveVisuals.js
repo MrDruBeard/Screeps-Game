@@ -99,6 +99,35 @@ function draw(game, Visual, settings={mode:'full',opacity:0.45,overlays:{}}) {
     if (detailed && ledger && cpu.getUsed()-start<budget)
       v.text('Defense E: '+Math.floor(ledger.balance||0)+' | spent: '+(ledger.spent||0),25,2,{font:0.5,color:'#fcdc64',opacity:overlay('defense',1)});
   }
+  // A single sampled line below the defense ledger. Keep expiring parts out
+  // of coverage and show the most recent observed activation separately.
+  if (detailed && overlay('workforce',1)) for (const [name,v] of visuals) {
+    if (cpu.getUsed()-start>=budget) break;
+    const memory=game.rooms?.[name]?.memory;
+    const samples=memory?.economy?.samples;
+    const sample=Array.isArray(samples) && samples[samples.length-1];
+    const demand=sample?.workforceDemand, miners=demand?.miners?.sources, h=demand?.haulers;
+    if (!Number.isInteger(sample?.tick) || sample.tick>game.time || game.time-sample.tick>100 ||
+        !Array.isArray(miners) || !miners.length || miners.length>3 || !h) continue;
+    const known=n=>Number.isSafeInteger(n)&&n>=0;
+    if (!miners.every(s=>s && [s.activeWork,s.spawningWork,s.requiredWork].every(known)) ||
+        ![h.activeCarry,h.spawningCarry].every(known)) continue;
+    const slots=miners.map(s=>(s.activeWork+s.spawningWork)+'/'+s.requiredWork);
+    const carry=h.activeCarry+h.spawningCarry;
+    const gap=miners.some(s=>s.activeWork+s.spawningWork<s.requiredWork) ||
+      (known(h.requiredCarry) && carry<h.requiredCarry);
+    let label='WORK '+slots.join(' · ')+'   CARRY '+carry+'/'+(known(h.requiredCarry)?h.requiredCarry:'?');
+    const rows=memory.spawnRefills;
+    if (Array.isArray(rows)) for (let i=rows.length-1;i>=Math.max(0,rows.length-12);i--) {
+      const row=rows[i];
+      if (!row || !['miner','hauler'].includes(row.role) || !known(row.tick) || row.tick>game.time) continue;
+      if (game.time-row.tick<=500) label+='   '+row.role+' '+(known(row.activeAfter)?
+        'active +'+row.activeAfter+'t':'requested');
+      break;
+    }
+    v.text(label,25,2.75,{font:0.48,color:gap?'#ffb65e':'#98e2ec',
+      backgroundColor:'#101827',opacity:overlay('workforce',1)});
+  }
   // Reuse sampled logistics and actual assignments, not a second planning pass.
   if (detailed && overlay('logistics',1)) for (const [roomName,v] of visuals) {
     if (cpu.getUsed()-start>=budget) break;

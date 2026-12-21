@@ -1,10 +1,10 @@
 # Current checkpoint
 
 Mode: Gameplay development resumed by explicit owner request on 2026-12-21 UTC. Scoped live activation and uploads are authorized under the [runbook](docs/RUNBOOK.md).
-Next: Inspect matching post-release [Phase 1](docs/IMPLEMENTATION_PLAN.md) comparisons via [archive readiness](docs/GAMEPLAY_READINESS.md#historical-comparison). Check observed CPU, Memory, recovery and discrepancies before changing staffing. Legacy planner retains all spawn authority. No strategic blocker.
+Next: Verify [Phase 1](docs/IMPLEMENTATION_PLAN.md) release and matching snapshots. Join core proposals to spawnRefills by room and tick. Check real activations and CPU before widening authority. Legacy planner controls spawning. No strategic blocker.
 
-Deployed main 579fb96804f71158c81def3b2cf67c7ccfe14e37 (#262). PR validation 50708428073 and main validation 50708525562 passed (428 tests). Turnover and shortage matched baseline in isolation. Deployment 50708525559 verified the exact active World branch and modules on shard3 at 01:36:23 UTC, first policy C success. Pages 50708583260 passed. Branch docs/observer-release-checkpoint adds offline comparison reporting. No additional gameplay changes.
+Base main 1fccc8af9c17f07db09468ec67d19b2d0c1f927c (#263), validation 50708902167 passed. Branch feature/workforce-outcomes adds event comparisons, observed activation delays and a detailed native workforce overlay. Native appearance requires live review.
 
-Backup 50708525545 captured 01:36:09 UTC before upload verification and reported a module mismatch. Exclude it from post-release evidence. Last matching pre-release sample from 50708129449, W19N23 tick 84997603, spawn 800/800, zero consecutive failures or telemetry errors. Average CPU 7.30/20, minimum bucket 9999, peak Memory 1,204,030 bytes (250 samples). Live shadow evidence pending.
+Previous deployment 579fb96 (#262), 50708525559 verified active World branch and modules at 01:36:23 UTC. Matching backup 50708902213 at 01:39:37 UTC, shard3 W19N23 heartbeat 84997711 complete, no consecutive failures or telemetry errors. Latest economy sample predated deployment. No comparison rows yet in that capture. Pre-release CPU averaged 7.30/20, minimum bucket 9999, peak Memory 1,204,030 bytes.
 
 Remote mining and scouting development permitted. Live trials require staged readiness and scoped authorization. Safe Mode simulation only. No claims, unrelated destruction or spending. Preserve Memory and combat reserves. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue.

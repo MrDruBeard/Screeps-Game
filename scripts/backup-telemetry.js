@@ -186,6 +186,8 @@ function spawnRefills(rows) {
       tick: row.tick, lastTick: row.lastTick, status: row.status,
       role: roles.includes(row.role) ? row.role : 'other',
       cost: row.cost, before: row.before, capacity: row.capacity,
+      ...(['miner', 'hauler'].includes(row.role) && Number.isInteger(row.activeAfter) &&
+        row.activeAfter > 0 && row.activeAfter <= 500 ? { activeAfter: row.activeAfter } : {}),
       reserveTicks: duration(row.reserveTicks),
       fullTicks: row.status === 'full' ? duration(row.fullTicks) : null,
     };

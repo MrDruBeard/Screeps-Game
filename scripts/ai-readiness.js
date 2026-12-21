@@ -73,8 +73,11 @@ function shadowReport(samples, room) {
     if (sample.room !== room || !Array.isArray(sample.demandShadow)) continue;
     const rows = demandShadow(sample.demandShadow);
     invalid += sample.demandShadow.length - rows.length;
+    // Core proposals can occur between economy samples. Never extrapolate
+    // beyond the verified heartbeat of the archive containing this row.
+    const through = sample.observedUntilTick ?? sample.latestSampleTick;
     for (const row of rows) {
-      if (!Number.isSafeInteger(sample.latestSampleTick) || row.tick > sample.latestSampleTick) {
+      if (!Number.isSafeInteger(through) || row.tick > through) {
         invalid++;
         continue;
       }
@@ -114,7 +117,7 @@ function archiveReport(ref, shard, room, limit = 10) {
         summary.activeBranchCheck !== 'match' || summary.runtimeHeartbeat?.phase !== 'complete' ||
         summary.runtimeHeartbeat?.consecutiveFailures !== 0 || summary.telemetryErrors?.length !== 0) continue;
     const sample = summary.rooms.find(r => r.room === room);
-    if (sample) samples.push(sample);
+    if (sample) samples.push({...sample, observedUntilTick:summary.runtimeHeartbeat.tick});
   }
   const report = windows(samples);
   const byTick = new Map(samples.map(r => [r.latestSampleTick,r]));
