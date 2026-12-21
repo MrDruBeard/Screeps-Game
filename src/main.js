@@ -111,7 +111,19 @@ module.exports.loop = function () {
     if (typeof RoomVisual !== 'undefined') {
       try {
         const cost = require('objectiveVisuals').draw(Game, RoomVisual, require('visualSettings').read(Memory));
-        if (Game.time % 100 === 0 && Number.isFinite(cost)) console.log('Objective overlay CPU: '+cost.toFixed(3));
+        if (Game.time % 100 === 0 && Number.isFinite(cost)) {
+          const sizes={};
+          for(const room of Object.values(Game.rooms||{})){
+            if(!room.controller?.my || Game.cpu.getUsed()>=Game.cpu.limit*0.8)continue;
+            const visual=new RoomVisual(room.name);
+            if(typeof visual.getSize==='function'){
+              const size=visual.getSize();
+              if(Number.isFinite(size))sizes[room.name]=size;
+            }
+          }
+          Memory.visualPerformance={tick:Game.time,objectiveCpu:cost,roomBytes:sizes};
+          console.log('Objective overlay CPU: '+cost.toFixed(3)+' | room visual bytes: '+JSON.stringify(sizes));
+        }
       }
       catch (error) { if (Game.time % 500 === 0) console.log('Objective overlay unavailable'); }
     }
