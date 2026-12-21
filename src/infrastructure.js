@@ -47,6 +47,41 @@ function project(objects, horizon, clear) {
   return result;
 }
 
+
+ // Compare complete paths without placing sites. Existing roads and direct
+ // alternatives share the same obstacle matrix and reserved footprints.
+function compareRoutes(room,structures,sites,plan,preview) {
+  if(typeof PathFinder==='undefined'||typeof RoomPosition==='undefined')return [];
+  const spawn=structures.find(s=>s.structureType==='spawn'&&s.my);
+  if(!spawn)return [];
+  const roads=new Set(structures.concat(sites).filter(s=>s.structureType==='road').map(s=>key(s.pos.x,s.pos.y)));
+  const blocked=new Set(preview.walls);
+  for(const s of structures.concat(sites))if(!['road','container','rampart'].includes(s.structureType)||s.structureType==='rampart'&&!s.my&&!s.isPublic)blocked.add(key(s.pos.x,s.pos.y));
+  for(const p of plan)blocked.add(key(p.x,p.y));
+  for(const p of room.find(FIND_SOURCES).concat(room.find(FIND_MINERALS),room.controller))blocked.add(key(p.pos.x,p.pos.y));
+  const targets=room.find(FIND_SOURCES).map(s=>({kind:'source',pos:s.pos,range:1}));
+  targets.push({kind:'controller',pos:room.controller.pos,range:2});
+  const storage=structures.concat(sites).find(s=>s.structureType==='storage');
+  if(storage&&room.controller.level>=4)targets.push({kind:'storage',pos:storage.pos,range:1});
+  const terrain=room.getTerrain();
+  const results=[];
+  for(const target of targets){
+    const choices=[];
+    for(const mode of ['existing','direct']){
+      if(Game.cpu&&(Game.cpu.bucket<5000||Game.cpu.getUsed()>Game.cpu.limit*.60))return results;
+      const costs=new PathFinder.CostMatrix();
+      for(const i of roads)costs.set(i%50,Math.floor(i/50),mode==='existing'?1:2);
+      for(const i of blocked)costs.set(i%50,Math.floor(i/50),255);
+      const result=PathFinder.search(spawn.pos,{pos:target.pos,range:target.range},{maxRooms:1,maxOps:1500,plainCost:2,swampCost:mode==='existing'?5:2,roomCallback:()=>costs});
+      if(result.incomplete)continue;
+      const missing=result.path.filter(p=>!roads.has(key(p.x,p.y)));
+      choices.push({mode,length:result.path.length,missing:missing.map(p=>({x:p.x,y:p.y})),buildCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?1500:300),0)});
+    }
+    results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices});
+  }
+  return results;
+}
+
 function run(room,sites,fortify,preview) {
   const level=room.controller.level, mem=room.memory.planner;
   const structures=room.find(FIND_STRUCTURES);
@@ -61,6 +96,9 @@ function run(room,sites,fortify,preview) {
   const plan=project(objects,level+1,clear);
   mem.core=plan;
   mem.infrastructureTick=Game.time;
+  if(!mem.routeReview||Game.time-mem.routeReview.tick>=100){
+    if(typeof PathFinder!=='undefined'&&(!Game.cpu||Game.cpu.bucket>=5000&&Game.cpu.getUsed()<Game.cpu.limit*.5))mem.routeReview={tick:Game.time,routes:compareRoutes(room,structures,sites,plan,preview)};
+  }
   const budget=room.memory.defensiveBudget;
   if(!budget?.enabled||budget.tick!==Game.time||room.memory.defensiveObjective?.tier==='emergency'||
      room.energyAvailable<room.energyCapacityAvailable||sites.length>=50||
@@ -90,7 +128,7 @@ function run(room,sites,fortify,preview) {
     if(room.createConstructionSite(p.x,p.y,p.type)===OK)objects.push(p);
   }
 }
-module.exports={project,run};
+module.exports={project,run,compareRoutes};
 
 // Offline only. A projection does not modify reservations in room Memory.
 function advisory(layout, level, traffic=[]) {
