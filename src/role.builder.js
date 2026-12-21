@@ -156,6 +156,7 @@ module.exports = {
         if (result === ERR_NOT_IN_RANGE) {
           activity.travel(creep, site, 'build');
           const move = creep.moveTo(site, { range: 3 });
+          if (move === OK) require('infrastructureMaintenance').travelRepair(creep);
           if (move === -2) {
             creep.memory.buildBlocked = site.id;
             creep.memory.buildBlockedUntil = Game.time + 25;
