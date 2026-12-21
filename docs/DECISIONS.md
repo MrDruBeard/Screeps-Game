@@ -288,3 +288,6 @@ Owner B/B/B/B/B after review of https://wiki.screepspl.us/Automatic_base_buildin
 
 ## RCL8-first layout objective — 2026-12-21 UTC
 Owner clarification: optimize the complete RCL8 layout first and progressively construct toward it at lower RCLs. Accept temporary lower-RCL inefficiency and justified reconstruction for better mature-room performance. Equal-capacity current-RCL benchmarks are diagnostic, not a veto on future-optimal layouts. Compare staged access, essential coverage, reconstruction cost and mature operating costs; preserve storage consolidation and recovery. No premature removal without a feasible replacement sequence.
+
+## Functional network and road co-optimization — 2026-12-21 UTC
+Owner endorses specialized functional areas rather than one oversized hub. Optimize roads jointly with buildings, prioritize roadside extension access, preserve multiple movement routes in busy areas, and evaluate congestion near spawn and service positions. Retain measured traffic evidence and compare planned corridors, refill throughput, construction and maintenance costs at RCL8 and staged RCLs.
