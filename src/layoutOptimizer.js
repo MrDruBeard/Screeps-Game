@@ -1,4 +1,5 @@
 // Pure layout scoring; no Game, Memory or construction side effects.
+const {distanceTransform,floodFill}=require('./layoutTerrain');
 const key=(x,y)=>y*50+x;
 function adjacent(p) {
  const out=[];
@@ -41,7 +42,8 @@ function scoreExtensions(extensions, origin, walkable, distance) {
 // Deterministic bounded candidate generation. Caller supplies terrain and reserved tiles.
 function candidates(tiles, origin, count, buildable, walkable, distance) {
  const pool=tiles.filter(buildable).filter(p=>Number.isFinite(distance(origin,p)));
- const strategies=['near','shared','distributed'];
+ const strategies=['near','shared','distributed','connected'];
+ const clearance=distanceTransform((x,y)=>!walkable({x,y}));
  return strategies.map(strategy=>{
   const selected=[], used=new Set();
   while(selected.length<count){
@@ -53,7 +55,13 @@ function candidates(tiles, origin, count, buildable, walkable, distance) {
     const shared=access.reduce((n,q)=>n+selected.filter(s=>Math.max(Math.abs(s.x-q.x),Math.abs(s.y-q.y))===1).length,0);
     const d=distance(origin,p);
     const spacing=selected.length?Math.min(...selected.map(s=>Math.max(Math.abs(s.x-p.x),Math.abs(s.y-p.y)))):0;
-    const cost=d+(strategy==='shared'?-2*shared:strategy==='distributed'?-2*spacing:0);
+    const cost=d+(strategy==='shared'?-2*shared:strategy==='distributed'?-2*spacing:strategy==='connected'?-Math.min(4,clearance[key(p.x,p.y)]):0);
+    if(strategy==='connected'&&best&&cost>=best.cost)continue;
+    if(strategy==='connected'){
+     const blocked=new Set(used);blocked.add(key(p.x,p.y));
+     const reached=floodFill(origin,(x,y)=>!blocked.has(key(x,y))&&walkable({x,y}));
+     if(![...selected,p].every(s=>adjacent(s).some(q=>reached[key(q.x,q.y)])))continue;
+    }
     if(!best||cost<best.cost)best={p,cost};
    }
    if(!best)break;
