@@ -797,3 +797,12 @@ test('stationary fatigue evidence does not inflate crossing counts',()=>{
  game.time++;creep.fatigue=0;traffic.run();game.time++;traffic.run();
  const tile=room.memory.traffic.tiles['11:10'];assert.equal(tile.hits,1);assert.equal(tile.stationaryTicks,2);assert.equal(tile.fatigueTicks,1);
 });
+
+test('only fresh travel intentions count as unfatigued travel delays',()=>{
+ const room=makeRoom();const creep={pos:{roomName:room.name,x:10,y:10},memory:{},fatigue:0};
+ const game={time:1,rooms:{W1N1:room},creeps:{c:creep}};const traffic=loadTraffic(game);traffic.run();
+ game.time++;creep.pos={roomName:room.name,x:11,y:10};traffic.run();
+ creep.memory.__dashboardAction={tick:2,action:'travel'};game.time++;traffic.run();
+ creep.memory.__dashboardAction={tick:3,action:'upgrade'};game.time++;traffic.run();
+ const tile=room.memory.traffic.tiles['11:10'];assert.equal(tile.stationaryTicks,2);assert.equal(tile.travelDelayTicks,1);assert.equal(tile.unfatiguedTravelDelayTicks,1);
+});
