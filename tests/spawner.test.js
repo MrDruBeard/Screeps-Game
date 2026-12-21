@@ -380,3 +380,42 @@ test('P10 yields to recovery, hauling, upgrading, defense and a busy spawn', () 
   busy.spawn.spawning = {};
   assert.equal(busy.run(), undefined);
 });
+
+test('offline shadow compares real workforce summaries with nextPlan without changing Memory', () => {
+  const { roomDemand, comparePlan } = require('../scripts/room-demand');
+  const sources = [{ id: 's1', pos: { inRangeTo: () => true } }];
+  const room = { name: 'W1N1', energyAvailable: 800, energyCapacityAvailable: 800,
+    memory: { dist: { s1: 10 } }, find: () => sources };
+  const miners = creep('miner', Array(5).fill('work'),
+    { memory: { role: 'miner', home: room.name, sourceId: 's1' } });
+  const hauler = creep('hauler', Array(5).fill('carry'));
+  const creeps = { miners, hauler, upgrader: creep('upgrader', ['work']) };
+  const spawner = loadSpawner(creeps);
+  const summary = { exports: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/workforceDemand.js'), 'utf8'), {
+    module: summary, Game: { creeps }, WORK: 'work', CARRY: 'carry', FIND_SOURCES: 3,
+    require: name => {
+      assert.equal(name, 'utils');
+      return { sourceContainers: () => [{ pos: {} }] };
+    },
+  });
+  function check(expected, role) {
+    const before = JSON.stringify([room.memory, creeps]);
+    const legacy = spawner.nextPlan(room, {}, sources, true, 0);
+    const shadow = roomDemand(room.name, ['s1'], summary.exports.getSummary(room));
+    assert.equal(comparePlan(shadow, legacy), expected);
+    assert.equal(shadow.assignment?.role, role);
+    assert.equal(JSON.stringify([room.memory, creeps]), before);
+  }
+  check('agree');
+  miners.body[0].hits = 0;
+  check('shadow-only', 'miner');
+  miners.ticksToLive = 50;
+  check('agree', 'miner');
+  creeps.successor = creep('miner', Array(5).fill('work'), { memory: miners.memory, spawning: true });
+  check('agree');
+  hauler.body[0].hits = 0;
+  check('shadow-only', 'hauler');
+  hauler.body.pop();
+  check('agree', 'hauler');
+});
