@@ -229,3 +229,6 @@ Owner approved temporary RCL3 controller rush: flexible 8 E/t upgrade, 1 E/t dis
 
 ## Adaptive infrastructure maintenance — 2026-12-21 UTC
 Owner approved C/C/C: adaptive tower/worker selection, shared flexible 0–2 E/t maintenance budget, predictive decay and traffic scheduling. Owner also approves opportunistic road repairs during worker movement on the same tick. Preserve primary work intents, emergency overrides, tower reserves, replacement coverage and shared repair claims. Measure actual energy, travel and decay before tuning. No unrelated gameplay policy change.
+
+## Native visual clarity — 2026-12-21 UTC
+Owner approved B/C/C: 95% default opacity, compact top-right statistics/budgets/recent activity, adaptive map detail. Preserve configurable overlays, CPU gates and read-only rendering. Actual data only; distinguish unavailable samples and credits from measured rates.
