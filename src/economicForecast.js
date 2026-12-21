@@ -14,6 +14,10 @@ function replacementEstimate(capacity, role) {
  const pairs=Math.min(12,Math.floor(energy/100));
  return {cost:pairs*100,spawnTicks:pairs*6};
 }
+function replacementLead(estimate, queue, available, rate, travel=0) {
+ const refill=rate>0?Math.ceil(Math.max(0,estimate.cost-available)/rate):50;
+ return queue+refill+estimate.spawnTicks+travel;
+}
 function assess(room) {
  const creeps=Object.values(Game.creeps).filter(c=>c.memory.home===room.name);
  const spawns=room.find(FIND_MY_SPAWNS);
@@ -45,6 +49,13 @@ function assess(room) {
  const deliveryReplacement=replacementEstimate(room.energyCapacityAvailable,'hauler');
  const replacementShadow={miner:minerReplacement,hauler:deliveryReplacement,
    reserve:Math.max(miningRisk?minerReplacement.cost:0,deliveryRisk?deliveryReplacement.cost:0)};
+ const deliveryLead=replacementLead(deliveryReplacement,queue,room.energyAvailable,rate);
+ const minerLead=replacementLead(minerReplacement,queue,room.energyAvailable,rate);
+ replacementShadow.deliveryLead=Number.isFinite(deliveryLead)?deliveryLead:null;
+ replacementShadow.minerLead=Number.isFinite(minerLead)?minerLead:null;
+ replacementShadow.deliveryRisk=!haulers.some(c=>c.ticksToLive>deliveryLead)&&!pending('hauler')&&!pending('harvester');
+ replacementShadow.miningRisk=sources.some(s=>!miners.some(c=>c.ticksToLive>minerLead+toSpawn(s)&&(c.memory.role==='harvester'||c.memory.sourceId===s.id))&&!creeps.some(c=>c.spawning&&c.memory.role==='miner'&&c.memory.sourceId===s.id)&&!pending('harvester'));
+ replacementShadow.reserve=Math.max(replacementShadow.miningRisk?minerReplacement.cost:0,replacementShadow.deliveryRisk?deliveryReplacement.cost:0);
  const emergency=!spawns.length||(!haulers.length&&!pending('hauler')&&!pending('harvester'));
  const bootstrapAffordable=room.energyAvailable>=200;
  const last=(room.memory.spawnRefills||[]).slice(-1)[0];
@@ -52,4 +63,4 @@ function assess(room) {
  refillOverdue:!!(last&&last.status==='tracking'&&rate&&Game.time-last.tick>Math.max(20,2*Math.max(0,last.capacity-last.before+last.cost)/rate)),
  miningWorkers:miners.length,deliveryWorkers:haulers.length};
 }
-module.exports={assess,refillRate,replacementEstimate};
+module.exports={assess,refillRate,replacementEstimate,replacementLead};
