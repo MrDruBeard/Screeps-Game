@@ -277,3 +277,5 @@ Owner requested all road proposal views without console setup. Include alternati
 
 ## Native visual overhaul C — 2026-12-21 UTC
 Owner selected the complete visual proposal and requested an assessment of CPU costs. Keep full as the default, preserve individual controls and prioritize current HUD data. Share the existing 0.25 plan allowance across rooms and retain the 0.5 objective allowance. Cache the home perimeter in the module heap only, keyed by opacity and observed condition bands. Never persist exported drawings in Memory. Measure CPU and serialized bytes independently. No gameplay policy, road retirement, remote activation or workforce changes.
+
+- 2026-12-21 | RCL4 consolidation | Owner direction | Prioritize rapid permanent storage construction and effective use of unlocked infrastructure over rushing RCL5. Maintain essential workforce, defense and recovery; controller progression uses residual surplus. Initial storage assignment target three workers, with parallel capacity work retained.
