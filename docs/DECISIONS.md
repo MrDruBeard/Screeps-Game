@@ -220,3 +220,5 @@ This supersedes the two permanent maintenance positions and single surplus helpe
 Owner approved initial 25,000 HP per wall/rampart, adaptive 10–40% of measured surplus for reinforcement based on weakness, and priority reaching RCL 4 first. Preserve emergency maintenance, recovery, essential construction and spawn reserves. Initial milestone is not a permanent cap. Numerical controller allocation and subsequent targets are engineering candidates subject to validation.
 
 Owner approved aggressive workforce option C: 6–8 general workers during sustained surplus, natural role turnover, one dedicated upgrader, no guaranteed dedicated repairers. Protect core coverage and replacement reserves; stage increases and reduce demand when surplus disappears.
+
+Owner approved coordinated workforce release rather than separate deployments for each interdependent role change. Existing validation and rollback safeguards remain mandatory.
