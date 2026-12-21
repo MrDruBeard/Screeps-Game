@@ -172,4 +172,5 @@ test('idle workers are conspicuous and hauler standby is distinct from stale act
  draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{hud:false}});
  for(const label of ['IDLE','STBY','IDLE workers','Hauler standby','Unreported'])assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]===label),label);
  assert.equal(f.calls.find(c=>c[0]==='text'&&c[1]==='IDLE')[4].color,'#ffcf54');
+ assert.equal(f.calls.filter(c=>c[0]==='text'&&c[1]==='×').length,1);
 });
