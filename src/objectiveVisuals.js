@@ -14,7 +14,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
   const budget=Math.min(0.5, Math.max(0,(cpu.limit || 0)*0.8-start));
   if (budget<=0 || cpu.bucket<1000) return 0;
   const detailed=cpu.bucket>=5000 && settings.mode==='full';
-  const visuals=new Map(), labels=new Set();
+  const visuals=new Map(), labels=new Set(), targets=new Map(), cells=new Map();
   let count=0;
   for (const name in game.creeps) {
     if (count>=100 || cpu.getUsed()-start>=budget) break;
@@ -24,10 +24,13 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
     const v=visuals.get(c.room.name), color=colors[m.role] || '#aaaaaa';
     const a=m.__dashboardAction;
     const fresh=a && a.tick===game.time;
-    if(overlay('workers',1))v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.11,opacity:overlay('workers',1)});
+    if(overlay('workers',1))v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.11,opacity:overlay('workers',0.74)});
     if (fresh && settings.mode!=='simple' && overlay('objectives',1)>0) {
-      const symbol=symbols[a.action] || '?';
-      v.text(symbol,p.x+0.32,p.y-0.23,{font:0.45,color,backgroundColor:'#101827',opacity:overlay('objectives',1)});
+      const symbol=symbols[a.action==='travel'?a.detail:a.action] || symbols[a.action] || '?';
+      const cell=c.room.name+':'+Math.floor(p.x/3)+':'+Math.floor(p.y/3);
+      const crowded=cells.has(cell);
+      cells.set(cell,true);
+      v.text(symbol,p.x+0.32,p.y-0.23,{font:crowded?0.32:0.4,color,opacity:overlay('objectives',0.74)});
       // Only resolve a target in the same room; unknown coordinates are not guessed.
       const target=a.targetId && typeof game.getObjectById==='function' && game.getObjectById(a.targetId);
       const q=target && target.pos;
@@ -35,11 +38,17 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
         const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
         if (d>0.5 && overlay('arrows',1)) {
           const ux=dx/d,uy=dy/d,ex=q.x-ux*0.25,ey=q.y-uy*0.25;
-          v.line(p.x,p.y,ex,ey,{color,opacity:overlay('arrows',0.72),lineStyle:'dashed'});
-          v.line(ex,ey,ex-ux*0.3-uy*0.15,ey-uy*0.3+ux*0.15,{color,opacity:overlay('arrows',0.72)});
-          v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color,opacity:overlay('arrows',0.72)});
+          const bend=Math.min(1.2,d*0.15), mx=(p.x+ex)/2-uy*bend,my=(p.y+ey)/2+ux*bend;
+          const points=[[p.x,p.y]];
+          for(let i=1;i<=6;i++){const t=i/6,k=1-t;points.push([k*k*p.x+2*k*t*mx+t*t*ex,k*k*p.y+2*k*t*my+t*t*ey]);}
+          v.poly(points,{stroke:color,strokeWidth:0.06,fill:'transparent',opacity:overlay('arrows',crowded?0.4:0.65),lineStyle:'dashed'});
+          v.line(ex,ey,ex-ux*0.3-uy*0.15,ey-uy*0.3+ux*0.15,{color,opacity:overlay('arrows',0.65)});
+          v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color,opacity:overlay('arrows',0.65)});
         }
-        v.circle(q.x,q.y,{radius:0.3,fill:'transparent',stroke:color,opacity:overlay('objectives',1)});
+        const targetKey=c.room.name+':'+a.targetId;
+        const group=targets.get(targetKey);
+        if(group)group.count++;
+        else {targets.set(targetKey,{v,q,color,count:1});v.circle(q.x,q.y,{radius:0.3,fill:'transparent',stroke:color,opacity:overlay('objectives',0.74)});}
         // Highlight selected construction objectives, not hypothetical priorities.
         if (detailed && (a.action==='build' || (a.action==='travel' && a.detail==='build')) &&
             Number.isFinite(target.progressTotal) && target.progressTotal>0) {
@@ -68,12 +77,16 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
         } catch (_) { /* Ignore incompatible cache formats. */ }
       }
       const key=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/2);
-      if (detailed && !labels.has(key)) {
+      if (detailed && a.action==='blocked' && !crowded && !labels.has(key)) {
         labels.add(key);
         v.text([a.action,a.detail || a.targetType].filter(Boolean).join(': ').slice(0,40),p.x,p.y-0.65,{font:0.4,color,backgroundColor:'#101827',opacity:overlay('objectives',1)});
       }
     }
     count++;
+  }
+  for(const {v,q,color,count} of targets.values()){
+    if(cpu.getUsed()-start>=budget)break;
+    if(count>1)v.text(String(count),q.x+0.38,q.y-0.35,{font:0.38,color,opacity:overlay('objectives',0.85)});
   }
   // Draw actual defensive objectives within the same CPU budget.
   if (overlay('defense',1)>0) for (const room of Object.values(game.rooms || {})) {
