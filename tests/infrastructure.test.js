@@ -132,10 +132,15 @@ test('essential route review compares alternatives without placing sites',()=>{
 });
 
 test('route ranking balances shortcuts against construction investment',()=>{
- const existing={mode:'existing',length:20,buildCost:0};
- const costly={mode:'direct',length:19,buildCost:1500};
- const shortcut={mode:'direct',length:15,buildCost:300};
+ const existing={mode:'existing',length:20,travelTicks:60,buildCost:0};
+ const costly={mode:'direct',length:19,travelTicks:57,buildCost:1500};
+ const shortcut={mode:'direct',length:15,travelTicks:45,buildCost:300};
  assert.equal(infra.rankRoutes([costly,existing])[0],existing);
  assert.equal(infra.rankRoutes([existing,shortcut])[0],shortcut);
  assert.equal(infra.rankRoutes([]).length,0);
+});
+
+test('movement fatigue reflects loaded and empty worker bodies',()=>{
+ assert.deepEqual([1,2,10].map(f=>infra.movementTicks(5,3,f)),[1,2,9]);
+ assert.deepEqual([1,2,10].map(f=>infra.movementTicks(8,3,f)),[2,3,14]);
 });
