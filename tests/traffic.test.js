@@ -776,3 +776,16 @@ test('next-level footprints exclude adaptive roads and only the next tier gets a
  room.memory.economicPolicy.forecast.deliveryRisk=true;
  assert.deepEqual({...traffic.pendingRoadLimits(room)},{essential:4,optional:0});
  });
+
+test('weighted movement observations decay with tile visits',()=>{
+ const room=makeRoom();
+ const creep={pos:{roomName:room.name,x:10,y:10},memory:{role:'worker'},body:[{type:'work'},{type:'carry'},{type:'move'}],store:{getUsedCapacity:()=>50}};
+ const game={time:1,rooms:{W1N1:room},creeps:{c:creep}};
+ const traffic=loadTraffic(game);
+ traffic.run();
+ for(let i=0;i<4;i++){game.time++;creep.pos={roomName:room.name,x:11,y:10+i%2};traffic.run();}
+ const tile=room.memory.traffic.tiles['11:10'];
+ assert.equal(tile.bodyCrossings,6);assert.equal(tile.loadedCrossings,2);assert.equal(tile.weightedCrossings,4);
+ game.time=251;traffic.run();
+ assert.equal(tile.bodyCrossings,4.5);assert.equal(tile.loadedCrossings,1.5);assert.equal(tile.weightedCrossings,3);
+});
