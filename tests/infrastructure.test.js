@@ -130,3 +130,12 @@ test('essential route review compares alternatives without placing sites',()=>{
   assert.equal(infra.compareRoutes(r,r.structures,r.sites,[],preview).length,0);
  }finally{global.PathFinder=oldPF;global.RoomPosition=oldRP;delete Game.cpu;}
 });
+
+test('route ranking balances shortcuts against construction investment',()=>{
+ const existing={mode:'existing',length:20,buildCost:0};
+ const costly={mode:'direct',length:19,buildCost:1500};
+ const shortcut={mode:'direct',length:15,buildCost:300};
+ assert.equal(infra.rankRoutes([costly,existing])[0],existing);
+ assert.equal(infra.rankRoutes([existing,shortcut])[0],shortcut);
+ assert.equal(infra.rankRoutes([]).length,0);
+});
