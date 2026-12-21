@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {windows,archiveReport} = require('../scripts/ai-readiness');
+const {windows,archiveReport,shadowReport} = require('../scripts/ai-readiness');
 const {pagesEvidence,resume} = require('../scripts/ai-checkpoint');
 
 test('only newer successful Pages deployments on this revision supersede cancellations', () => {
@@ -68,4 +68,22 @@ test('capacity snapshot distinguishes full delivery stores from expiring or miss
   assert.equal(read(), null);
   delete sample.energyFlow;
   assert.equal(read(), null);
+});
+
+test('overlapping shadow captures exclude conflicts, unsupported decisions, future ticks and other rooms', () => {
+  const room = 'W19N23';
+  const row = {tick:100, comparison:'agree', guard:'none', proposed:null, cpu:0.1};
+  const diff = {...row, tick:200, comparison:'legacy-only', guard:'early-replacement', cpu:0.42};
+  const sample = demandShadow => ({room, latestSampleTick:500, demandShadow});
+  const report = shadowReport([
+    sample([row, diff, {...row, tick:300}]),
+    sample([diff, {...row, tick:300, cpu:1}, {...row, tick:400, comparison:'outside-scope', guard:'other-job'},
+      {...row, tick:500, comparison:'unavailable', guard:'unknown'}, {...row, tick:600}, {...row, guard:'private'}]),
+    {...sample([{...row, tick:50}]), room:'W1N1'},
+  ], room);
+  assert.deepEqual(report, {observations:4, repeated:1, invalid:2, conflicts:1, firstTick:100,
+    lastTick:500, comparable:2, agreements:1, differences:[diff], peakCpu:0.42});
+  const empty = shadowReport([sample(undefined)], room);
+  assert.equal(empty.comparable, 0);
+  assert.equal(empty.peakCpu, null);
 });

@@ -1,6 +1,7 @@
 'use strict';
 const {surplusWindow} = require('./surplus-window');
 const {roomDemand} = require('./room-demand');
+const {demandShadow} = require('./backup-telemetry');
 const {execFileSync} = require('node:child_process');
 
 // Point-in-time diagnostics, separate from the preceding interval's hauler ticks.
@@ -63,6 +64,43 @@ function windows(samples) {
 
 }
 
+// Input has already passed shard, module and heartbeat checks. The 12-row ring
+// overlaps captures independently of the 200-tick economic observation windows.
+function shadowReport(samples, room) {
+  const unique = new Map();
+  let repeated = 0, invalid = 0, conflicts = 0;
+  for (const sample of samples) {
+    if (sample.room !== room || !Array.isArray(sample.demandShadow)) continue;
+    const rows = demandShadow(sample.demandShadow);
+    invalid += sample.demandShadow.length - rows.length;
+    for (const row of rows) {
+      if (!Number.isSafeInteger(sample.latestSampleTick) || row.tick > sample.latestSampleTick) {
+        invalid++;
+        continue;
+      }
+      if (!unique.has(row.tick)) unique.set(row.tick, row);
+      else {
+        const prior = unique.get(row.tick);
+        if (!prior) continue;
+        if (JSON.stringify(prior) === JSON.stringify(row)) repeated++;
+        else {
+          unique.set(row.tick, null);
+          conflicts++;
+        }
+      }
+    }
+  }
+  const rows = [...unique.values()].filter(Boolean).sort((a, b) => a.tick - b.tick);
+  const comparable = rows.filter(r => !['outside-scope', 'unavailable'].includes(r.comparison));
+  const differences = comparable.filter(r => r.comparison !== 'agree');
+  return {
+    observations: rows.length, repeated, invalid, conflicts,
+    firstTick: rows[0]?.tick ?? null, lastTick: rows.at(-1)?.tick ?? null,
+    comparable: comparable.length, agreements: comparable.length - differences.length,
+    differences, peakCpu: rows.length ? Math.max(...rows.map(r => r.cpu)) : null,
+  };
+}
+
 function archiveReport(ref, shard, room, limit = 10) {
   if (!/^[a-f0-9]{40}$/.test(ref) || !shard || !room || !Number.isInteger(limit) || limit < 1 || limit > 30)
     throw Error('Supply a full local archive SHA, shard, room and optional count (1–30)');
@@ -87,10 +125,10 @@ function archiveReport(ref, shard, room, limit = 10) {
     if (pair) row.intervalReview = {saturated:pair.allNewSamplesSaturated,
       proposal:pair.extraUpgrader.review, reserveGap:pair.extraUpgrader.gapToRoadReserve};
   }
-  return {ref,shard,room,captures:files.length,excluded:files.length-samples.length,...report};
+  return {ref,shard,room,captures:files.length,excluded:files.length-samples.length,shadow:shadowReport(samples,room),...report};
 }
 if (require.main === module) {
   const [ref,shard,room,count] = process.argv.slice(2);
   console.log(JSON.stringify(archiveReport(ref,shard,room,Number(count ?? 10))));
 }
-module.exports = {windows,archiveReport};
+module.exports = {windows,archiveReport,shadowReport};
