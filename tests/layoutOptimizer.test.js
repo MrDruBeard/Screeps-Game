@@ -30,3 +30,12 @@ test('candidate extensions obstruct travel',()=>{
  const {evaluateLayout}=require('../src/layoutOptimizer');
  assert.equal(evaluateLayout([{x:10,y:10}],{x:10,y:10},()=>1).feasible,false);
 });
+
+test('captured room adapter preserves roads and non-extension footprints',()=>{
+ const {compareCapturedRoom}=require('../src/layoutOptimizer');
+ const layout={terrainMap:'0'.repeat(2500),structures:[{type:'spawn',x:25,y:25},{type:'road',x:24,y:24},{type:'storage',x:26,y:25}],sites:[],sources:[{x:20,y:20}],controller:{x:30,y:30}};
+ const result=compareCapturedRoom(layout,6);
+ assert.equal(result.alternatives.length,3);
+ for(const c of result.alternatives)assert.ok(c.extensions.every(p=>![ '25:25','24:24','26:25','20:20','30:30'].includes(p.x+':'+p.y)));
+ assert.equal(compareCapturedRoom({...layout,terrainMap:''}),null);
+});
