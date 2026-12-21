@@ -141,7 +141,7 @@ module.exports = {
     const assist = managed && repair && !sites.length && working && creep.room.fortCost(creep) > 0;
     const fallback = !managed && !covered && (repair?.structureType === 'rampart' ? nearby : !sites.length);
     if (!constructionOnly && repair && affordable && !towerAssigned &&
-        !creep.room.repairClaims?.has(repair.id) && (fragile || assist || fallback)) {
+        !creep.room.repairClaims?.has(repair.id) && (fragile || (assist && creep.room.controller?.level !== 3) || fallback)) {
       maintain(creep, repair, working);
       return;
     }
