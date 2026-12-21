@@ -163,7 +163,8 @@ module.exports = {
           }
         }
       } else {
-        utils.upgrade(creep); // nothing to build, so help upgrade
+        if (creep.room.name !== 'W19N23' || creep.room.controller?.ticksToDowngrade < 3000) utils.upgrade(creep);
+        else activity.record(creep, 'idle', null, null, 'no-eligible-job');
       }
     } else {
       if (!collection.collect(creep)) utils.getEnergy(creep);
