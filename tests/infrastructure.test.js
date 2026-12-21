@@ -108,3 +108,25 @@ test('Command Centre shows next level first and later levels only when selected'
  assert.equal(labels.filter(x=>x==='T').length,5);
  assert.equal(labels.filter(x=>x==='E').length,50);
 });
+
+test('essential route review compares alternatives without placing sites',()=>{
+ const r=fixture(3), calls=[];
+ const oldPF=global.PathFinder, oldRP=global.RoomPosition;
+ global.RoomPosition=class {};
+ global.PathFinder={CostMatrix:class {constructor(){this.values=new Map()}set(x,y,v){this.values.set(x+':'+y,v)}},
+ search(origin,target,opts){
+  const matrix=opts.roomCallback();
+  calls.push({matrix,opts});
+  return {incomplete:opts.swampCost===2,path:[{x:20,y:20}]};
+ }};
+ try {
+  const routes=infra.compareRoutes(r,r.structures,r.sites,[{x:28,y:18}],preview);
+  assert.equal(routes.length,3);
+  assert.equal(calls.length,6);
+  assert.ok(routes.every(q=>q.choices.length===1&&q.choices[0].mode==='existing'));
+  assert.ok(calls.every(c=>c.matrix.values.get('28:18')===255&&c.opts.maxOps===1500));
+  assert.equal(r.sites.length,0);
+  Game.cpu={bucket:100,limit:20,getUsed:()=>0};
+  assert.equal(infra.compareRoutes(r,r.structures,r.sites,[],preview).length,0);
+ }finally{global.PathFinder=oldPF;global.RoomPosition=oldRP;delete Game.cpu;}
+});
