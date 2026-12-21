@@ -17,9 +17,9 @@ function bodyGeneralist(energy) {
 function bodyUpgrader(energy) {
   return energy >= UNIT_COST ? [WORK, CARRY, MOVE] : [];
 }
-function bodyBuilder(energy) {
+function bodyBuilder(energy, maxWork = 5) {
   // Builders benefit from extra WORK; add balanced CARRY/MOVE support as energy allows.
-  for (let work = 5; work >= 1; work--) {
+  for (let work = maxWork; work >= 1; work--) {
     const support = Math.ceil(work / 2);
     const cost = work * BODYPART_COST[WORK] + support * BODYPART_COST[CARRY] + support * BODYPART_COST[MOVE];
     if (cost <= energy) {
@@ -154,7 +154,7 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
       reason: 'Construction workload has ' + siteCount + ' site(s); builder coverage is below target' };
   }
   if (creepsOf(room, 'upgrader').filter(alive).length < (room.name === 'W19N23' ? 1 : upgraderCount(sources.length))) {
-    return { role: 'upgrader', body: room.name === 'W19N23' && room.controller?.level === 3 ? bodyBuilder(available) : bodyUpgrader(available), memory: {},
+    return { role: 'upgrader', body: room.name === 'W19N23' ? bodyBuilder(available, room.controller?.level === 3 && room.memory.economicPolicy?.state === 'surplus' ? 5 : room.controller?.ticksToDowngrade < 3000 ? 5 : 1) : bodyUpgrader(available), memory: {},
       reason: 'Active upgrader count is below the source-count baseline' };
   }
   if (room.name === 'W19N23' && available >= 550 && available === room.energyCapacityAvailable &&
