@@ -27,7 +27,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
     if(overlay('workers',1))v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.11,opacity:overlay('workers',0.74)});
     if (fresh && settings.mode!=='simple' && overlay('objectives',1)>0) {
       const symbol=symbols[a.action==='travel'?a.detail:a.action] || symbols[a.action] || '?';
-      const cell=c.room.name+':'+Math.floor(p.x/3)+':'+Math.floor(p.y/3);
+      const cell=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/5);
       const crowded=cells.has(cell);
       cells.set(cell,true);
       v.text(symbol,p.x+0.32,p.y-0.23,{font:crowded?0.32:0.4,color,opacity:overlay('objectives',0.74)});
@@ -38,12 +38,13 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
         const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
         if (d>0.5 && overlay('arrows',1)) {
           const ux=dx/d,uy=dy/d,ex=q.x-ux*0.25,ey=q.y-uy*0.25;
-          const bend=Math.min(1.2,d*0.15), mx=(p.x+ex)/2-uy*bend,my=(p.y+ey)/2+ux*bend;
+          const bend=Math.min(3,d*0.32), mx=(p.x+ex)/2-uy*bend,my=(p.y+ey)/2+ux*bend;
           const points=[[p.x,p.y]];
-          for(let i=1;i<=6;i++){const t=i/6,k=1-t;points.push([k*k*p.x+2*k*t*mx+t*t*ex,k*k*p.y+2*k*t*my+t*t*ey]);}
-          v.poly(points,{stroke:color,strokeWidth:0.06,fill:'transparent',opacity:overlay('arrows',crowded?0.4:0.65),lineStyle:'dashed'});
-          v.line(ex,ey,ex-ux*0.3-uy*0.15,ey-uy*0.3+ux*0.15,{color,opacity:overlay('arrows',0.65)});
-          v.line(ex,ey,ex-ux*0.3+uy*0.15,ey-uy*0.3-ux*0.15,{color,opacity:overlay('arrows',0.65)});
+          for(let i=1;i<=8;i++){const t=i/8,k=1-t;points.push([k*k*p.x+2*k*t*mx+t*t*ex,k*k*p.y+2*k*t*my+t*t*ey]);}
+          v.poly(points,{stroke:color,strokeWidth:0.12,fill:'transparent',opacity:overlay('arrows',crowded?0.75:0.95),lineStyle:'solid'});
+          const tangent=Math.hypot(ex-mx,ey-my)||1,tx=(ex-mx)/tangent,ty=(ey-my)/tangent;
+          v.line(ex,ey,ex-tx*0.45-ty*0.23,ey-ty*0.45+tx*0.23,{color,width:0.12,opacity:overlay('arrows',0.95)});
+          v.line(ex,ey,ex-tx*0.45+ty*0.23,ey-ty*0.45-tx*0.23,{color,width:0.12,opacity:overlay('arrows',0.95)});
         }
         const targetKey=c.room.name+':'+a.targetId;
         const group=targets.get(targetKey);
