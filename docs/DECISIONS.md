@@ -244,3 +244,6 @@ Owner approved C/C/C/C/C: adaptive operational display with optional specialist 
 
 ## Controller budget granularity — 2026-12-21 UTC
 Owner approved option D: bounded accumulating upgrade credit plus adaptive replacement upgrader bodies. Preserve RCL3 rush and RCL4 minimal progression targets, reset credit on policy changes or missing ticks, protect spawn reserves, transition existing creeps naturally. No forced recycling.
+
+## RCL4 adaptive surplus rush — 2026-12-21 UTC
+Owner approved option C: target 12 E/t under healthy surplus, temporarily increase to 16 E/t when ground energy is at least 4000, prioritize recoverable dropped energy, retain existing essential reserves and fallback budgets. End rush at RCL4. Threshold and collection weighting are reversible engineering choices.
