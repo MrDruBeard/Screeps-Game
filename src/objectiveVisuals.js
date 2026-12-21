@@ -1,6 +1,6 @@
 // Render recorded intents only; never select targets or calculate paths.
 const colors = { miner:'#fcdc64', harvester:'#fcdc64', hauler:'#6aea99',
-  repairer:'#d6b45c', worker:'#ff985b', builder:'#ff985b', upgrader:'#50e2ff', defender:'#ff405e', expedition:'#bc91ff' };
+  repairer:'#d6b45c', worker:'#ff985b', builder:'#ff985b', upgrader:'#50e2ff', defender:'#ff405e', expedition:'#bc91ff', scout:'#bc91ff' };
 const symbols = { build:'B', repair:'R', harvest:'H', transfer:'T', withdraw:'W',
   pickup:'P', upgrade:'U', upgradeController:'U', travel:'>', blocked:'!', idle:'-' };
 function valid(x,y) { return Number.isInteger(x) && Number.isInteger(y) && x>=0 && x<50 && y>=0 && y<50; }
@@ -161,6 +161,25 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
         if (item.capacity>0 && item.energy>=item.capacity*0.9)
           v.text('FULL',q.x,q.y+0.7,{font:0.4,color:'#ff985b',opacity:overlay('logistics',1)});
       }
+    }
+  }
+  if(settings.mode!=='simple' && overlay('legend',1)) for(const room of Object.values(game.rooms||{})){
+    if(cpu.getUsed()-start>=budget)break;
+    if(!room.controller?.my||!Number.isFinite(room.controller.level))continue;
+    const v=visuals.get(room.name)||new Visual(room.name),alpha=overlay('legend',1);
+    const groups=[['Miners',['miner','harvester']],['Haulers',['hauler']],['Workers',['worker','builder']],['Upgraders',['upgrader']],['Repairers',['repairer']],['Defenders',['defender']],['Scouts',['scout','expedition']]];
+    const local=Object.values(game.creeps||{}).filter(c=>c.room?.name===room.name);
+    const rows=groups.map(([name,roles])=>({name,color:colors[roles[0]],count:local.filter(c=>roles.includes(c.memory?.role)).length}));
+    const other=local.filter(c=>!groups.some(g=>g[1].includes(c.memory?.role))).length;
+    if(other)rows.push({name:'Other',color:'#aaaaaa',count:other});
+    v.rect(0.2,0.2,10.5,1.2+rows.length*0.65,{fill:'#101827',stroke:'#8194a8',opacity:alpha});
+    v.text('WORKFORCE',0.6,0.85,{align:'left',font:0.5,color:'#fcdc64',opacity:alpha});
+    for(let i=0;i<rows.length;i++){
+      if(cpu.getUsed()-start>=budget)break;
+      const row=rows[i],y=1.5+i*0.65;
+      v.circle(0.85,y-0.16,{radius:0.16,fill:row.color,opacity:alpha});
+      v.text(row.name,1.25,y,{align:'left',font:0.48,color:row.color,opacity:alpha});
+      v.text(String(row.count),10.1,y,{align:'right',font:0.48,color:'#ffffff',opacity:alpha});
     }
   }
   if (settings.mode!=='simple' && overlay('hud',1)) for (const room of Object.values(game.rooms || {})) {
