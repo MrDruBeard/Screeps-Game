@@ -24,6 +24,10 @@ Historical milestone numbering is not the current delivery sequence. Unfinished 
 
 Historical milestone grouping for the dashboard; not implementation order. Detailed evidence is in the archive above.
 
+## Development workflow
+- [x] Adopt [coordinated releases](DEVELOPMENT_WORKFLOW.md) with full regression coverage and exact verification.
+- [ ] Compare PR counts, validation time and uploads across comparable releases before claiming savings.
+
 ## Guiding principles
 ## Milestone 1 — Traffic-aware planning and adaptive roads
 ### 1.1 Traffic observation
