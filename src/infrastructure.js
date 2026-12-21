@@ -50,6 +50,12 @@ function project(objects, horizon, clear) {
 
  // Compare complete paths without placing sites. Existing roads and direct
  // alternatives share the same obstacle matrix and reserved footprints.
+function rankRoutes(choices) {
+  // Construction progress costs five units per energy. Compare the
+  // additional investment against repeated travel, not distance alone.
+  const valid=choices.filter(c=>Number.isFinite(c.length)&&Number.isFinite(c.buildCost));
+  return valid.slice().sort((a,b)=>(a.length*100+a.buildCost/5)-(b.length*100+b.buildCost/5)||a.buildCost-b.buildCost||a.length-b.length);
+}
 function compareRoutes(room,structures,sites,plan,preview) {
   if(typeof PathFinder==='undefined'||typeof RoomPosition==='undefined')return [];
   const spawn=structures.find(s=>s.structureType==='spawn'&&s.my);
@@ -77,7 +83,8 @@ function compareRoutes(room,structures,sites,plan,preview) {
       const missing=result.path.filter(p=>!roads.has(key(p.x,p.y)));
       choices.push({mode,length:result.path.length,missing:missing.map(p=>({x:p.x,y:p.y})),buildCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?1500:300),0)});
     }
-    results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices});
+    const ranked=rankRoutes(choices);
+    results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices,preferred:ranked[0]?.mode||null});
   }
   return results;
 }
@@ -128,7 +135,7 @@ function run(room,sites,fortify,preview) {
     if(room.createConstructionSite(p.x,p.y,p.type)===OK)objects.push(p);
   }
 }
-module.exports={project,run,compareRoutes};
+module.exports={project,run,compareRoutes,rankRoutes};
 
 // Offline only. A projection does not modify reservations in room Memory.
 function advisory(layout, level, traffic=[]) {
