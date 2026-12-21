@@ -122,8 +122,8 @@ test('essential route review compares alternatives without placing sites',()=>{
  try {
   const routes=infra.compareRoutes(r,r.structures,r.sites,[{x:28,y:18}],preview);
   assert.equal(routes.length,3);
-  assert.equal(calls.length,6);
-  assert.ok(routes.every(q=>q.choices.length===1&&q.choices[0].mode==='existing'));
+  assert.equal(calls.length,9);
+  assert.ok(routes.every(q=>q.choices.length===2&&q.choices[0].mode==='existing'&&q.choices[1].mode==='bypass'));
   assert.ok(calls.every(c=>c.matrix.values.get('28:18')===255&&c.opts.maxOps===1500));
   assert.equal(r.sites.length,0);
   Game.cpu={bucket:100,limit:20,getUsed:()=>0};
@@ -143,4 +143,11 @@ test('route ranking balances shortcuts against construction investment',()=>{
 test('movement fatigue reflects loaded and empty worker bodies',()=>{
  assert.deepEqual([1,2,10].map(f=>infra.movementTicks(5,3,f)),[1,2,9]);
  assert.deepEqual([1,2,10].map(f=>infra.movementTicks(8,3,f)),[2,3,14]);
+});
+
+test('route delay penalties require fresh repeated observations and are bounded',()=>{
+ assert.equal(infra.delayPenalty({hits:3,lastSeen:100,unfatiguedTravelDelayTicks:30},100),0);
+ assert.equal(infra.delayPenalty({hits:4,lastSeen:100,unfatiguedTravelDelayTicks:12},100),3);
+ assert.equal(infra.delayPenalty({hits:4,lastSeen:100,unfatiguedTravelDelayTicks:100},100),8);
+ assert.equal(infra.delayPenalty({hits:4,lastSeen:100,unfatiguedTravelDelayTicks:12},601),0);
 });
