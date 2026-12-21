@@ -1,10 +1,10 @@
 # Current checkpoint
 
-Mode: Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized under the runbook. Owner selected C, the complete native visual overhaul.
-Next: Reconcile the [visual PR](https://github.com/MrDruBeard/Screeps-Game/pulls?q=is%3Apr+head%3Afeature%2Fnative-visual-overhaul) and exact World readback. Inspect post-release visualSample CPU and bytes, runtime warnings and legibility. Continue RCL4 and matched journey checks.
+Mode: Gameplay development authorized; hold further releases for the owner's eight-hour overnight observation. Live operation and scheduled backups continue.
+Next: Review post-release visualSample CPU and bytes, runtime warnings and native legibility; track RCL4 and matched journey observations. Resume development when owner returns.
 
-2026-12-21 UTC: #305 merged main d56621a0aea5b30eb996f643f90de9798289bbbd. 491 tests passed, exact World readback 06:25:54. Backup at 06:22:47 predates #305, with a complete heartbeat and full CPU bucket.
+2026-12-21 UTC: #306 merged main 569bd3d213c295767ee98346bad16118b8b26964. PR and main validation passed; 497 tests reported by PR. Deploy run 50744866472 verified active World branch and uploaded modules at 06:41:24. Backup run 50744866547 succeeded; digest 06:41:05 predates upload by 19 seconds: complete heartbeat, zero telemetry errors, spawn energy 800/800, surplus, 118 roads, zero risky observed neighboring rooms. Post-release runtime and visual costs pending. Pages run 50744866470 cancelled overall despite successful deployment step; published site not independently verified.
 
-Branch feature/native-visual-overhaul consolidates HUD panels, adds map indicators and measures combined rendering. Synthetic visual, CPU, cache and telemetry checks passed. Steam lab unavailable. Full CI and deployment evidence pending at authoring. No demolition or road retirement authorized.
+#306 consolidates HUD panels, adds map indicators and measures combined rendering. Steam lab unavailable; authorized synthetic fallback used. No demolition or road retirement authorized.
 
-Preserve Memory, recovery, reserves and core coverage. Local lab fallback authorized. Scouting W18N23/W20N23 only; no remote activation or spending. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue.
+Preserve Memory, recovery, reserves and core coverage. Scouting W18N23/W20N23 only; no remote activation or spending. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue.
