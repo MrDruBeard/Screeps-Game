@@ -103,27 +103,8 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
       const target=a.targetId && typeof game.getObjectById==='function' && game.getObjectById(a.targetId);
       const q=target && target.pos;
       if (q && q.roomName===p.roomName && valid(q.x,q.y)) {
-        const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
-        if (d>0.5 && overlay('arrows',1)) {
-          const ux=dx/d,uy=dy/d,ex=q.x-ux*0.25,ey=q.y-uy*0.25;
-          const bend=Math.min(3,d*0.32), mx=(p.x+ex)/2-uy*bend,my=(p.y+ey)/2+ux*bend;
-          const points=[[p.x,p.y]];
-          for(let i=1;i<=8;i++){const t=i/8,k=1-t;points.push([k*k*p.x+2*k*t*mx+t*t*ex,k*k*p.y+2*k*t*my+t*t*ey]);}
-          v.poly(points,{stroke:color,strokeWidth:0.12,fill:'transparent',opacity:overlay('arrows',crowded?0.75:0.95),lineStyle:'solid'});
-          const heads=detailed && cpu.getUsed()-start<budget*0.6?Math.min(6,Math.max(1,Math.floor(d/4)+1)):1;
-          // Destination first; additional chevrons yield to the existing CPU budget.
-          for(let i=0;i<heads;i++){
-            if(cpu.getUsed()-start>=budget)break;
-            const t=1-i/heads,k=1-t;
-            const x=k*k*p.x+2*k*t*mx+t*t*ex,y=k*k*p.y+2*k*t*my+t*t*ey;
-            const dx=k*(mx-p.x)+t*(ex-mx),dy=k*(my-p.y)+t*(ey-my);
-            const tangent=Math.hypot(dx,dy)||1,tx=dx/tangent,ty=dy/tangent;
-            const length=i===0?0.45:0.35,wing=i===0?0.23:0.19;
-            const style={color,width:0.12,opacity:overlay('arrows',0.95)};
-            v.line(x,y,x-tx*length-ty*wing,y-ty*length+tx*wing,style);
-            v.line(x,y,x-tx*length+ty*wing,y-ty*length-tx*wing,style);
-          }
-        }
+        const connection=taskGroups.get(taskKey);
+        if(connection){connection.q=q;connection.crowded=crowded||connection.count>1;}
         const targetKey=c.room.name+':'+a.targetId;
         const group=targets.get(targetKey);
         if(group)group.count++;
@@ -146,6 +127,33 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
       }
     }
     count++;
+  }
+  for(const g of taskGroups.values()){
+    if(cpu.getUsed()-start>=budget)break;
+    if(!g.q)continue;
+    const p={x:g.x/g.count,y:g.y/g.count},q=g.q,v=g.v,color=g.color,crowded=g.crowded;
+        const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
+        if (d>0.5 && overlay('arrows',1)) {
+          const ux=dx/d,uy=dy/d,ex=q.x-ux*0.25,ey=q.y-uy*0.25;
+          const bend=Math.min(3,d*0.32), mx=(p.x+ex)/2-uy*bend,my=(p.y+ey)/2+ux*bend;
+          const points=[[p.x,p.y]];
+          for(let i=1;i<=8;i++){const t=i/8,k=1-t;points.push([k*k*p.x+2*k*t*mx+t*t*ex,k*k*p.y+2*k*t*my+t*t*ey]);}
+          v.poly(points,{stroke:color,strokeWidth:0.12,fill:'transparent',opacity:overlay('arrows',crowded?0.75:0.95),lineStyle:'solid'});
+          const heads=detailed && cpu.getUsed()-start<budget*0.6?Math.min(6,Math.max(1,Math.floor(d/4)+1)):1;
+          // Destination first; additional chevrons yield to the existing CPU budget.
+          for(let i=0;i<heads;i++){
+            if(cpu.getUsed()-start>=budget)break;
+            const t=1-i/heads,k=1-t;
+            const x=k*k*p.x+2*k*t*mx+t*t*ex,y=k*k*p.y+2*k*t*my+t*t*ey;
+            const dx=k*(mx-p.x)+t*(ex-mx),dy=k*(my-p.y)+t*(ey-my);
+            const tangent=Math.hypot(dx,dy)||1,tx=dx/tangent,ty=dy/tangent;
+            const length=i===0?0.45:0.35,wing=i===0?0.23:0.19;
+            const style={color,width:0.12,opacity:overlay('arrows',0.95)};
+            v.line(x,y,x-tx*length-ty*wing,y-ty*length+tx*wing,style);
+            v.line(x,y,x-tx*length+ty*wing,y-ty*length-tx*wing,style);
+          }
+        }
+
   }
   for(const g of taskGroups.values()){
     if(cpu.getUsed()-start>=budget)break;

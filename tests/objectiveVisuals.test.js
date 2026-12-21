@@ -126,7 +126,7 @@ test('crowded workers share target indicator and compact symbols',()=>{
  assert.equal(f.calls.filter(c=>c[0]==='circle'&&c[1]===15&&c[2]===15).length,1);
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='2'));
  assert.equal(f.calls.filter(c=>c[0]==='text'&&c[1]==='B ×2').length,1);
- assert.equal(f.calls.filter(c=>c[0]==='poly').length,2);
+ assert.equal(f.calls.filter(c=>c[0]==='poly').length,1);
 });
 
 test('task curves have prominent solid strokes and eight segments',()=>{
@@ -182,4 +182,9 @@ test('essential HUD precedes task curves when CPU is constrained',()=>{
  assert.ok(f.calls.some(c=>c[0]==='text'&&c[1].startsWith('Controller ')));
  assert.ok(f.calls.findIndex(c=>c[0]==='text'&&c[1].startsWith('Controller '))<f.calls.length);
  assert.equal(f.calls.filter(c=>c[0]==='poly').length,0);
+});
+
+test('separate task cells retain individual connections',()=>{
+ const f=fixture();f.game.creeps.two={...f.creep,pos:{...f.creep.pos,x:20}};
+ draw(f.game,f.Visual);assert.equal(f.calls.filter(c=>c[0]==='poly').length,2);
 });
