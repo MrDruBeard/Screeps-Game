@@ -64,3 +64,5 @@ Supersedes fixed maintenance staffing and single surplus helper in earlier rollo
 - [ ] Validate incremental PRs, exact active World readback and live outcomes; continue scoped scouting evidence collection independently.
 
 - [ ] Apply initial 25,000 HP milestone, adaptive 10–40% reinforcement surplus share and RCL 4 progression priority; protect emergency maintenance and reserve gates. Validate controller and defensive progress together.
+
+- [ ] Stage guarded 6–8 general worker demand during sustained surplus; verify energy consumption, controller progress, coverage and CPU before expanding live staffing.
