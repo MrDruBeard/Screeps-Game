@@ -174,3 +174,12 @@ test('idle workers are conspicuous and hauler standby is distinct from stale act
  assert.equal(f.calls.find(c=>c[0]==='text'&&c[1]==='IDLE')[4].color,'#ffcf54');
  assert.equal(f.calls.filter(c=>c[0]==='text'&&c[1]==='×').length,1);
 });
+
+test('essential HUD precedes task curves when CPU is constrained',()=>{
+ const f=fixture();f.creep.room.controller.level=3;f.game.rooms={W1N1:f.creep.room};
+ f.game.cpu.getUsed=()=>1+f.calls.length*0.025;
+ draw(f.game,f.Visual);
+ assert.ok(f.calls.some(c=>c[0]==='text'&&c[1].startsWith('Controller ')));
+ assert.ok(f.calls.findIndex(c=>c[0]==='text'&&c[1].startsWith('Controller '))<f.calls.length);
+ assert.equal(f.calls.filter(c=>c[0]==='poly').length,0);
+});

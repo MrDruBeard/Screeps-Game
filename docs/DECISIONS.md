@@ -238,3 +238,6 @@ Owner approved adaptive 200/1000-tick measured progress and wall-clock timing in
 
 ## Compact native map — 2026-12-21 UTC
 Owner approved B/C/C: curved colour-coded connections, compact action symbols and important-event text only, automatic crowd simplification and shared target counts. Keep HUD opacity independent and preserve CPU gates. Curves indicate intent, not calculated movement routes.
+
+## Native visualization roadmap — 2026-12-21 UTC
+Owner approved C/C/C/C/C: adaptive operational display with optional specialist overlays; individual task connections when uncrowded and shared connections when crowded; measured energy flow and alerts panels; idle reasons, duration and recurring-idle statistics; essential HUD priority and measured CPU-adaptive detail. Implement incrementally with regression validation and exact deployment readback. Preserve gameplay, Memory, existing controls and CPU ceiling. Do not infer missing telemetry.
