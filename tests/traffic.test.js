@@ -954,3 +954,56 @@ test('default native view includes alternatives, keeps its key clear of corner p
  controls.reset();assert.equal(render().length,2);
  controls.overlay('legend',0);render();assert.ok(!calls.some(c=>c.text));
 });
+
+test('perimeter replay isolates static marks and invalidates on damage, opacity or existing drawings',()=>{
+ const room=makeRoom('W19N23'),game={time:500,shard:{name:'shard3'}};
+ const imports=[],exports=[],live=[];
+ let prior=0;
+ class Visual {
+  constructor(){this.calls=[];}
+  rect(...a){this.calls.push(a);}
+  circle(...a){this.calls.push(a);}
+  text(t){live.push(t);this.calls.push(t);}
+  getSize(){return prior+this.calls.length*80;}
+  export(){exports.push(this.calls.slice());return JSON.stringify(this.calls);}
+  import(data){imports.push(data);}
+ }
+ const traffic=loadTraffic(game,{RoomVisual:Visual});
+ room.sites.push({pos:{x:10,y:12},structureType:'extension',progress:5,progressTotal:10});
+ const run=(opacity=1)=>traffic.drawPlans(room,{mode:'full',opacity,overlays:{}});
+ run();run();
+ assert.equal(exports.length,1);assert.equal(imports.length,1);
+ assert.ok(!exports[0].includes('+'));assert.equal(live.filter(t=>t==='+').length,2);
+ room.structures.push({pos:{x:26,y:17},structureType:'road',hits:5000,hitsMax:5000});
+ run();room.structures[0].hits=100;run();run(.4);
+ assert.equal(exports.length,4);
+ prior=80;run(.4);assert.equal(imports.length,1);assert.equal(exports.length,4);
+ prior=500000;live.length=0;run();assert.equal(live.length,0);
+});
+
+test('construction bars, footprint labels, road health, delay and payback use bounded actual data',()=>{
+ const room=makeRoom(),game={time:500,shard:{name:'shard3'}},calls=[];
+ class Visual {
+  rect(x,y,w,h,o){calls.push([o.fill,w]);}
+  circle(){}
+  text(t){calls.push([t]);}
+ }
+ const traffic=loadTraffic(game,{RoomVisual:Visual});
+ room.controller.level=3;
+ room.sites.push({structureType:'extension',pos:{x:10,y:12},progress:25,progressTotal:100});
+ room.structures.push(...[20,30,68,90,99].map((hits,i)=>({pos:{x:10+i,y:10},hits,hitsMax:100,structureType:'road'})));
+ room.memory.planner={core:[{x:20,y:20,type:'storage',level:4}],routeReview:{version:2,tick:500,routes:[
+   {kind:'controller',x:25,y:25,choices:[{mode:'existing',completed:[510,514],missing:[]}],
+    investment:{mode:'direct',investment:300,paybackTrips:90}}]}};
+ room.memory.traffic={tiles:{'13:10':{hits:2,lastSeen:499},'14:10':{hits:6,lastSeen:495,unfatiguedTravelDelayTicks:4}}};
+ const before=JSON.stringify(room.memory);
+ traffic.drawPlans(room);
+ assert.ok(calls.some(([c,w])=>c==='#60edbc'&&w===.2));
+ for(const c of ['#ff405e','#ff933e','#fcdc64','#9ba8ba','#56ed96','ST4','delay','controller 25,25 · direct · est. 90 trips to repay'])
+   assert.ok(calls.some(a=>a[0]===c),c);
+ assert.equal(JSON.stringify(room.memory),before);
+ game.time=1100;calls.length=0;traffic.drawPlans(room);
+ assert.ok(!calls.some(([c])=>c==='delay'||c==='#9ba8ba'||String(c).includes('repay')));
+ calls.length=0;game.cpu={getUsed:()=>1,limit:20,bucket:10000};traffic.drawPlans(room,undefined,0);
+ assert.equal(calls.length,0);
+});

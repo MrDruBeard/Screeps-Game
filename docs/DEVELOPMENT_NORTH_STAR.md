@@ -28,6 +28,11 @@ Historical milestone grouping for the dashboard; not implementation order. Detai
 - [x] Adopt [coordinated releases](DEVELOPMENT_WORKFLOW.md) with full regression coverage and exact verification.
 - [ ] Compare PR counts, validation time and uploads across comparable releases before claiming savings.
 
+## Native display
+- [x] Group activity by role, separate event history from budgets, highlight expiry and recent regional observations.
+- [x] Display site progress, projected unlocks, road condition, delays and provisional payback with bounded CPU and cached perimeter geometry.
+- [ ] Compare live renderer CPU and room bytes across fresh samples and review legibility under crowding before changing the allowance.
+
 ## Guiding principles
 ## Milestone 1 — Traffic-aware planning and adaptive roads
 ### 1.1 Traffic observation

@@ -313,3 +313,11 @@ test('road comparison exports adequate matched samples and excludes private keys
  assert.equal(results[0].savedTicks,1);
  assert.equal(JSON.stringify(results).includes('private'),false);
 });
+
+test('visual sample exports bounded numerical measurements without archived drawing data',()=>{
+ const m={rooms:{W19N23:{economy:{samples:[{tick:100}]}}},
+   visualPerformance:{tick:100,objectiveCpu:.3,planCpu:.1,totalCpu:.4,roomBytes:{W19N23:24000},extra:'private'}};
+ const read=()=>telemetry.buildSummary(m,'2026-12-21T06:35:00Z',Buffer.from('gzip')).rooms[0].visualSample;
+ assert.deepEqual(read(),{tick:100,objectiveCpu:.3,planCpu:.1,totalCpu:.4,bytes:24000});
+ delete m.visualPerformance.planCpu;assert.equal(read(),null);
+});

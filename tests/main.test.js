@@ -4,13 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function loadMain(stubs, game, memory) {
+function loadMain(stubs, game, memory, RoomVisual) {
   stubs = { infrastructureMaintenance: { credit() {} }, visualSettings: require('../src/visualSettings'), defense: { run() { return []; }, retreat() { return false; } }, expedition: {}, 'role.repairer': { run() {} }, ...stubs };
   const filename = path.join(__dirname, '..', 'src', 'main.js');
   const source = fs.readFileSync(filename, 'utf8');
   const module = { exports: {} };
   const context = {
-    module, exports: module.exports, Game: game, Memory: memory, global: {},
+    module, exports: module.exports, RoomVisual, Game: game, Memory: memory, global: {},
     require(name) {
       if (!(name in stubs)) throw new Error('Unexpected module: ' + name);
       return stubs[name];
@@ -87,4 +87,21 @@ test('main loop registers the defender role', () => {
   const game = { time: 1000, rooms: {}, creeps: { guard: creep } };
   loadMain(stubs, game, { creeps: { guard: {} } }).loop();
   assert.equal(creep.defenderRan, true);
+});
+
+test('native plans share the room allowance and combined sampling survives a plan exception',()=>{
+ const noop={run(){}},memory={creeps:{}},calls=[];
+ let used=1;
+ const game={time:100,rooms:{},creeps:{},cpu:{limit:20,getUsed:()=>used}};
+ for(const name of ['W1N1','W2N2'])game.rooms[name]={name,controller:{my:true},memory:{},energyAvailable:800};
+ const stubs={migrations:noop,planner:noop,spawner:noop,economy:noop,economicPolicy:noop,
+  reporter:{run:()=>calls.push('reported')},
+  traffic:{...noop,recordCandidateSnapshot(){},planAdaptiveRoads(){},reportCandidates(){},sampleRoadOutcomes(){},
+   drawPlans(room,settings,allowance){calls.push(allowance);used+=.25;throw Error('drawing failed');}},
+  objectiveVisuals:{draw(g,v,s,allowance){calls.push(allowance);return .375;}}};
+ for(const name of ['harvester','upgrader','builder','miner','hauler','defender'])stubs['role.'+name]=noop;
+ loadMain(stubs,game,memory,class {getSize(){return 256;}}).loop();
+ assert.deepEqual(calls,[.25,.5,'reported']);
+ assert.equal(memory.visualPerformance.totalCpu,.625);
+ assert.equal(memory.visualPerformance.roomBytes.W1N1,256);
 });

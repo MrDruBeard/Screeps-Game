@@ -162,7 +162,9 @@ function compareRoutes(room,structures,sites,plan,preview,includeExtensions=fals
         const f=roads.has(key(p.x,p.y))?1:terrain.get(p.x,p.y)===2?10:2;
         return n+movementTicks(5,3,f)+movementTicks(8,3,f);
       },0);
-      choices.push({mode,length:result.path.length,travelTicks,currentTicks,delayTicks,missing:missing.map(p=>({x:p.x,y:p.y})),pending:queued.map(p=>({x:p.x,y:p.y})),remaining,buildCost:remaining+missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?1500:300),0),maintenanceCost});
+      // Preserve completed coordinates for the native health overlay only.
+      const completed=mode==='existing'?result.path.map(p=>key(p.x,p.y)).filter(i=>roads.has(i)):undefined;
+      choices.push({mode,completed,length:result.path.length,travelTicks,currentTicks,delayTicks,missing:missing.map(p=>({x:p.x,y:p.y})),pending:queued.map(p=>({x:p.x,y:p.y})),remaining,buildCost:remaining+missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?1500:300),0),maintenanceCost});
     }
     const ranked=rankRoutes(choices,demand.trips,tickValueEstimate);
     results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices,demand,investment:investmentReview(choices,demand.trips,tickValueEstimate),preferred:ranked[0]?.mode||null});
