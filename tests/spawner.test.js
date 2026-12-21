@@ -586,3 +586,13 @@ test('scout only consumes an attempt on accepted spawn and never preempts schedu
  bot.run(p.room);
  assert.equal(role,'miner');
 });
+
+test('measured healthy surplus permits workforce expansion below full spawn energy',()=>{
+ const bot=loadSpawner();const room={name:'W19N23',energyAvailable:400,energyCapacityAvailable:800,controller:{my:true,ticksToDowngrade:9000},memory:{economicPolicy:{state:'surplus',lastEvaluationTick:100,forecast:{reserve:0,rate:10,accessible:5000}}}};
+ const sites=[{progressTotal:6000,progress:0}];
+ assert.equal(bot.workloadBuilderCount(sites,room),6);assert.equal(bot.surplusWorkerTarget(room,100),6);
+ room.memory.economicPolicy.forecast.deliveryRisk=true;
+ assert.equal(bot.workloadBuilderCount(sites,room),2);assert.equal(bot.surplusWorkerTarget(room,100),0);
+ room.memory.economicPolicy.forecast.deliveryRisk=false;room.memory.economicPolicy.lastEvaluationTick=89;
+ assert.equal(bot.workloadBuilderCount(sites,room),2);assert.equal(bot.surplusWorkerTarget(room,100),0);
+});
