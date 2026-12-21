@@ -42,9 +42,19 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
           const points=[[p.x,p.y]];
           for(let i=1;i<=8;i++){const t=i/8,k=1-t;points.push([k*k*p.x+2*k*t*mx+t*t*ex,k*k*p.y+2*k*t*my+t*t*ey]);}
           v.poly(points,{stroke:color,strokeWidth:0.12,fill:'transparent',opacity:overlay('arrows',crowded?0.75:0.95),lineStyle:'solid'});
-          const tangent=Math.hypot(ex-mx,ey-my)||1,tx=(ex-mx)/tangent,ty=(ey-my)/tangent;
-          v.line(ex,ey,ex-tx*0.45-ty*0.23,ey-ty*0.45+tx*0.23,{color,width:0.12,opacity:overlay('arrows',0.95)});
-          v.line(ex,ey,ex-tx*0.45+ty*0.23,ey-ty*0.45-tx*0.23,{color,width:0.12,opacity:overlay('arrows',0.95)});
+          const heads=detailed?Math.min(6,Math.max(1,Math.floor(d/4)+1)):1;
+          // Destination first; additional chevrons yield to the existing CPU budget.
+          for(let i=0;i<heads;i++){
+            if(cpu.getUsed()-start>=budget)break;
+            const t=1-i/heads,k=1-t;
+            const x=k*k*p.x+2*k*t*mx+t*t*ex,y=k*k*p.y+2*k*t*my+t*t*ey;
+            const dx=k*(mx-p.x)+t*(ex-mx),dy=k*(my-p.y)+t*(ey-my);
+            const tangent=Math.hypot(dx,dy)||1,tx=dx/tangent,ty=dy/tangent;
+            const length=i===0?0.45:0.35,wing=i===0?0.23:0.19;
+            const style={color,width:0.12,opacity:overlay('arrows',0.95)};
+            v.line(x,y,x-tx*length-ty*wing,y-ty*length+tx*wing,style);
+            v.line(x,y,x-tx*length+ty*wing,y-ty*length-tx*wing,style);
+          }
         }
         const targetKey=c.room.name+':'+a.targetId;
         const group=targets.get(targetKey);
