@@ -144,3 +144,12 @@ test('adaptive chevrons are capped and simplify under low CPU bucket',()=>{
  f.calls.length=0;f.game.cpu.bucket=9000;f.target.pos.x=12;f.target.pos.y=10;
  draw(f.game,f.Visual);assert.equal(f.calls.filter(c=>c[0]==='line').length,2);
 });
+
+test('cached movement paths never render alongside task connections',()=>{
+ const f=fixture();f.creep.memory._move={room:'W1N1',dest:{room:'W1N1',x:15,y:15},path:'101044444'};
+ const prior=global.Room;let decoded=0;
+ global.Room={deserializePath(){decoded++;return [{x:10,y:10},{x:11,y:11}];}};
+ try{draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{paths:1}});
+ assert.equal(decoded,0);assert.equal(f.calls.filter(c=>c[0]==='poly').length,1);
+ }finally{if(prior===undefined)delete global.Room;else global.Room=prior;}
+});
