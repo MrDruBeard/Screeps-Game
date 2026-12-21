@@ -5,7 +5,7 @@ Copy the paragraph below into a new chat with repository access. Add your assign
 > Resume MrDruBeard/Screeps-Game using the owner-authorized model (normally GPT-6.3 Low). Read current main AGENTS.md and STATUS.md via GitHub, verify the checkpoint and continue approved work.
 
 ## Progressive retrieval
-Start with AGENTS, STATUS and the active assignment (target 1,000–2,000 tokens). Next retrieve relevant decision and architecture sections, source and tests (suggested 2,000–6,000 additional tokens). Retrieve archives, telemetry and logs only for evidence needed by the assignment. These are targets, not hard limits. Do not reread settled decisions unnecessarily.
+Start with AGENTS, STATUS and the active assignment (target 1,000–2,000 tokens). Next retrieve relevant decision and architecture sections, source and tests (suggested 2,000–6,000 additional tokens). Retrieve archives, telemetry and logs only for evidence needed by the assignment. These are targets, not hard limits. Group independent reads at the verified SHA and reuse them across the batch. Refresh changed inputs and moving evidence such as checks, approvals and main before acting. Follow the [batch procedure](DEVELOPMENT_WORKFLOW.md) for release boundaries and blockers.
 
 ## When starting from a clean checkout
 

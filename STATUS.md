@@ -1,8 +1,10 @@
 # Current checkpoint
 
-Mode: Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized under the runbook.
-Next: Validate #294 weighted movement evidence, verify exact deployment, then measure journey demand and congestion, calibrate route economics and implement guarded essential route completion. Verify RCL4 rush telemetry; storage/extensions, predictive maintenance and rolling expenditure remain priorities.
+Mode: Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized under the runbook. Current assignment ends after the Phase 1 workflow report. Await explicit owner authorization before Phase 2.
+Next: After approval, verify mechanics and baseline evidence, then coordinate road economics, journey measurement, guarded essential access and independent construction spending. Preserve RCL4 progression. Economic estimates remain provisional.
 
-2026-12-21 UTC: #291 adaptive road capacity exact World readback 05:13:37 UTC. #292 advisory route comparison 470 tests passed; #293 fatigue and economic ranking 472 tests passed, merged main 536f332ecae81a1a405f02c09cf66f97a1f05b28; exact deployment verification pending. #294 feature/weighted-movement-evidence adds decaying body/load/weight crossing observations and regression coverage; validation pending. No new essential road placement. Economic estimates remain provisional.
+2026-12-21 UTC: main #301 dfc20821ef939a6d709784bc3d5aee79350441ce includes separate pending road classifications. [Main validation](https://github.com/MrDruBeard/Screeps-Game/actions/runs/50737258493) passed. [Deployment](https://github.com/MrDruBeard/Screeps-Game/actions/runs/50737258582) verified the active World branch and exact shard3 modules at 05:42:53 UTC. Runtime outcomes unverified.
+
+Phase 1 branch `docs/coordinated-development-batches` documents the approved workflow. At authoring, PR validation and merge pending. See the [branch PR](https://github.com/MrDruBeard/Screeps-Game/pulls?q=is%3Apr+head%3Adocs/coordinated-development-batches) for final checks and merge evidence. No bot upload required.
 
 Preserve Memory, recovery, reserves and core coverage. Local lab fallback authorized. Scouting W18N23/W20N23 only; no remote activation or spending. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue.
