@@ -10,3 +10,11 @@ test('inaccessible layout is rejected',()=>{
  assert.equal(scoreExtensions([{x:11,y:10}],{x:10,y:10},()=>false,distance).feasible,false);
  assert.equal(scoreExtensions([{x:11,y:10}],{x:10,y:10},()=>true,()=>Infinity).feasible,false);
 });
+
+test('candidate generation compares three strategies and respects reserved tiles',()=>{
+ const {candidates}=require('../src/layoutOptimizer');
+ const tiles=[];for(let x=8;x<=14;x++)for(let y=8;y<=14;y++)tiles.push({x,y});
+ const result=candidates(tiles,{x:10,y:10},6,p=>p.x!==10,()=>true,distance);
+ assert.equal(result.length,3);
+ for(const c of result){assert.equal(c.extensions.length,6);assert.ok(c.extensions.every(p=>p.x!==10));assert.equal(new Set(c.extensions.map(p=>p.x+':'+p.y)).size,6);}
+});
