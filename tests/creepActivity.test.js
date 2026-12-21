@@ -122,3 +122,13 @@ test('classifies controller, construction site and source targets for animation'
   activity.recordResult(creep, 'harvest', source, OK, 'source_to_creep');
   assert.equal(creep.memory.__dashboardAction.targetType, 'source');
 });
+
+test('idle counters distinguish continuous episodes, gaps and duplicate records',()=>{
+ const activity=require('../src/activity'),creep={memory:{}};
+ global.Game={time:100};activity.record(creep,'idle',null,null,'no-eligible-job');activity.record(creep,'idle',null,null,'no-eligible-job');
+ Game.time=101;activity.record(creep,'idle',null,null,'budget');
+ assert.deepEqual(creep.memory.__idleStats,{since:100,last:101,total:2,episodes:1,reason:'budget'});
+ Game.time=102;activity.record(creep,'build');Game.time=103;activity.record(creep,'idle');
+ assert.deepEqual(creep.memory.__idleStats,{since:103,last:103,total:3,episodes:2,reason:'unspecified'});
+ Game.time=105;activity.record(creep,'idle');assert.equal(creep.memory.__idleStats.episodes,3);
+});
