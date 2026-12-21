@@ -78,7 +78,7 @@ function decay(mem) {
     // Tile evidence fades faster than the room-wide activity baseline. A route
     // that stops being used therefore loses relative priority to newly active routes.
     mem.tiles[key].hits *= tileFactor;
-    for(const field of ['bodyCrossings','loadedCrossings','weightedCrossings'])if(Number.isFinite(mem.tiles[key][field]))mem.tiles[key][field]*=tileFactor;
+    for(const field of ['bodyCrossings','loadedCrossings','weightedCrossings','fatigueTicks','stationaryTicks'])if(Number.isFinite(mem.tiles[key][field]))mem.tiles[key][field]*=tileFactor;
     for (const role in mem.tiles[key].roles || {}) mem.tiles[key].roles[role] *= tileFactor;
     if (mem.tiles[key].hits < 1) delete mem.tiles[key];
   }
@@ -129,7 +129,17 @@ function run() {
       const weight=body.filter(p=>p.type!=='move'&&p.type!=='carry').length+Math.min(body.filter(p=>p.type==='carry').length,Math.ceil(loaded/50));
       recordMove(destinationRoom, pos.x, pos.y, creep.memory.role,{parts:body.length,loaded:loaded>0,weight});
     }
-    creep.memory.__trafficLastPos = { roomName: pos.roomName, x: pos.x, y: pos.y, tick: Game.time };
+    if(previous?.tick===Game.time-1&&previous.roomName===pos.roomName&&previous.x===pos.x&&previous.y===pos.y){
+      const room=Game.rooms[pos.roomName];
+      if(room&&ownedRoom(room)){
+        const tile=getMemory(room).tiles[pos.x+':'+pos.y];
+        if(tile){
+          tile.stationaryTicks=(tile.stationaryTicks||0)+1;
+          if(previous.fatigue>0)tile.fatigueTicks=(tile.fatigueTicks||0)+1;
+        }
+      }
+    }
+    creep.memory.__trafficLastPos = { roomName: pos.roomName, x: pos.x, y: pos.y, tick: Game.time, fatigue:creep.fatigue||0 };
   }
 }
 
