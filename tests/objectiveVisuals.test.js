@@ -20,7 +20,7 @@ function fixture(bucket=9000) {
 test('fresh intent renders arrow, target and purpose without mutating memory',()=>{
   const f=fixture(), before=JSON.stringify(f.creep.memory);
   assert.equal(draw(f.game,f.Visual),0);
-  assert.equal(f.calls.filter(c=>c[0]==='line').length,2);
+  assert.equal(f.calls.filter(c=>c[0]==='line').length,4);
   assert.equal(f.calls.filter(c=>c[0]==='poly').length,1);
   assert.ok(f.calls.some(c=>c[0]==='text' && c[1]==='B'));
   assert.ok(!f.calls.some(c=>c[0]==='text' && c[1]==='travel: build'));
@@ -134,4 +134,13 @@ test('task curves have prominent solid strokes and eight segments',()=>{
  const curve=f.calls.find(c=>c[0]==='poly');
  assert.equal(curve[1].length,9);assert.equal(curve[2].strokeWidth,0.12);
  assert.equal(curve[2].lineStyle,'solid');assert.ok(curve[2].opacity>0.9);
+});
+
+test('adaptive chevrons are capped and simplify under low CPU bucket',()=>{
+ const f=fixture();f.target.pos.x=45;f.target.pos.y=45;
+ draw(f.game,f.Visual);assert.equal(f.calls.filter(c=>c[0]==='line').length,12);
+ f.calls.length=0;f.game.cpu.bucket=4000;draw(f.game,f.Visual);
+ assert.equal(f.calls.filter(c=>c[0]==='line').length,2);
+ f.calls.length=0;f.game.cpu.bucket=9000;f.target.pos.x=12;f.target.pos.y=10;
+ draw(f.game,f.Visual);assert.equal(f.calls.filter(c=>c[0]==='line').length,2);
 });
