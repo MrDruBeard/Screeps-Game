@@ -10,9 +10,10 @@ function credit(room) {
     room.energyAvailable===room.energyCapacityAvailable;
   let s=room.memory.infrastructureMaintenance;
   if (!s || s.tick!==Game.time) {
-    s={tick:Game.time,balance:healthy?Math.min(20,Math.max(0,s?.balance||0)+2):0};
+    s={tick:Game.time,balance:healthy?Math.min(20,Math.max(0,s?.tick===Game.time-1?s.balance||0:0)+2):0};
     room.memory.infrastructureMaintenance=s;
   }
+  if(!healthy)s.balance=0;
   return s;
 }
 function due(road,room) {
