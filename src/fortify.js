@@ -51,6 +51,7 @@ function run(room,p,policy=require('defensivePolicy')) {
   if (!room.controller.my || room.name!=='W19N23' || !Game.shard || Game.shard.name!=='shard3') return;
   const structures = room.find(FIND_STRUCTURES);
   const map = new Map(structures.map(s=>[s.structureType+index(s),s]));
+  room.fortRoads=new Set(p.roads);
   const plan = jobs(p);
   const defenses = [], missing = [];
   for (const job of plan) {

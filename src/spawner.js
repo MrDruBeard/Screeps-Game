@@ -144,9 +144,15 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
     .reduce((sum, h) => sum + h.body.filter(p => p.type === CARRY).length, 0);
   if (haveCarry < needCarry) return { role: 'hauler', body: bodyHauler(available), memory: {},
     reason: 'Active hauler CARRY capacity ' + haveCarry + ' is below distance-based need ' + needCarry };
-  const builderBaseline = builderCount(siteCount);
+  // The road ledger admits one worker. A queue of roads must not multiply
+  // growth demand or compete with RCL4 progression.
+  const scoped=room.name==='W19N23' && Game.shard?.name==='shard3' && room.memory.roadConstruction;
+  const jobs=typeof room.find==='function'?room.find(FIND_CONSTRUCTION_SITES):[];
+  const infrastructure=scoped?jobs.filter(s=>s.structureType!=='road'||room.fortRoads?.has(s.pos.y*50+s.pos.x)):jobs;
+  const roadWorker=scoped && scoped.tick===Game.time && scoped.balance && jobs.length>infrastructure.length?1:0;
+  const builderBaseline = scoped?Math.max(roadWorker,builderCount(infrastructure.length)):builderCount(siteCount);
   const repairCoverage = creepsOf(room, 'repairer').filter(alive).length >= 2;
-  const builderTarget = repairCoverage && typeof room.find === 'function' ? workloadBuilderCount(room.find(FIND_CONSTRUCTION_SITES), room) : builderBaseline;
+  const builderTarget = repairCoverage && typeof room.find === 'function' ? Math.max(roadWorker,workloadBuilderCount(infrastructure, room)) : builderBaseline;
   const builders = creepsOf(room, 'builder').filter(alive).length + creepsOf(room, 'worker').filter(alive).length;
   if (builders < builderTarget) {
     const budget = available;

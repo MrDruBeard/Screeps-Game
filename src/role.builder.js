@@ -109,13 +109,31 @@ function spareWork(creep, working) {
   return true;
 }
 
+// Mandatory fortification access remains under its own recovery policy.
+function constructionSites(creep,sites,working) {
+  const room=creep.room;
+  if(room.name!=='W19N23'||Game.shard?.name!=='shard3')return sites;
+  const ledger=room.memory.roadConstruction;
+  const other=sites.filter(s=>s.structureType!=='road'||room.fortRoads?.has(s.pos.y*50+s.pos.x));
+  if(other.length || ledger?.tick!==Game.time || !ledger.balance || ledger.spent ||
+     room.roadWorker || !require('workforceJobs').surplus(room,Game.time))return other;
+  const core=room.memory.planner?.essentialRoadSites||{};
+  const essential=sites.filter(s=>core[s.pos.x+':'+s.pos.y]);
+  const allowed=(essential.length?essential:sites).filter(s=>!working||buildCost(creep,s)<=ledger.balance);
+  if(allowed.length)room.roadWorker=creep.name;
+  return allowed;
+}
+function buildCost(creep,site) {
+  return Math.min(creep.getActiveBodyparts(WORK)*BUILD_POWER,creep.store[RESOURCE_ENERGY],site.progressTotal-site.progress);
+}
+
 module.exports = {
   prioritySites,
   chooseSite,
   run(creep, constructionOnly = false, wait = 'no-repair') {
     if (creep.spawning) return;
     const working = utils.updateWorking(creep);
-    const sites = creep.room.find(FIND_CONSTRUCTION_SITES);
+    const sites = constructionSites(creep,creep.room.find(FIND_CONSTRUCTION_SITES),working);
     if (!sites.some(s=>s.id===creep.memory.buildTarget)) { delete creep.memory.buildTarget; delete creep.memory.buildReview; }
     if (constructionOnly && !sites.length) {
       if (spareWork(creep, working)) return;
@@ -152,6 +170,11 @@ module.exports = {
       const site = chooseSite(creep, sites);
       if (site) {
         const result = creep.build(site);
+        if(site.structureType==='road' && creep.room.roadWorker===creep.name && creep.name && result===OK){
+          const ledger=creep.room.memory.roadConstruction;
+          ledger.spent=buildCost(creep,site);
+          ledger.balance-=ledger.spent;
+        }
         activity.recordResult(creep, 'build', site, result, 'creep_to_target');
         if (result === ERR_NOT_IN_RANGE) {
           activity.travel(creep, site, 'build');

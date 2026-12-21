@@ -46,7 +46,10 @@ function assign(creep) {
   if (!surplus(room, Game.time) || !room.repairClaims || !Game.cpu ||
       Game.cpu.bucket < 2000 || Game.cpu.getUsed() > Game.cpu.limit * 0.65) return null;
   if (!room.spareWork) {
-    if (room.find(FIND_HOSTILE_CREEPS).length || room.find(FIND_CONSTRUCTION_SITES).length) return null;
+    if (room.find(FIND_HOSTILE_CREEPS).length) return null;
+    const sites=room.find(FIND_CONSTRUCTION_SITES);
+    const rush=room.controller.level===3 && room.memory.roadConstruction?.tick===Game.time;
+    if (sites.some(s=>!rush || s.structureType!=='road'||room.fortRoads?.has(s.pos.y*50+s.pos.x))) return null;
     room.spareWork = {};
   }
   if (room.controller.level === 3) return { job: 'upgrade' }; // temporary owner-approved rush; shared controller budget applies

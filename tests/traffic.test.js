@@ -820,3 +820,75 @@ test('pending essential roads do not consume optional road quota',()=>{
  assert.deepEqual({...traffic.classifyPendingRoads(sites,{'10:10':true})},{essential:1,optional:1});
  assert.deepEqual({...traffic.classifyPendingRoads(sites)},{essential:0,optional:2});
 });
+
+function routeFixture(){
+ const room=makeRoom('W19N23'),game={time:500,rooms:{W19N23:room},shard:{name:'shard3'},creeps:{},constructionSites:{}};
+ const traffic=loadTraffic(game);
+ Object.assign(room.controller,{level:3,ticksToDowngrade:9000});
+ room.energyCapacityAvailable=room.energyAvailable=800;
+ const missing=[{x:14,y:10},{x:15,y:10},{x:16,y:10}];
+ room.memory={planner:{infrastructureVersion:1,core:[missing[0]],routeReview:{tick:500,version:2,
+   routes:[{choices:[{mode:'existing',pending:[],missing}]}]}},
+   economicPolicy:{state:'surplus',lastEvaluationTick:500,forecast:{accessible:4000,rate:10,reserve:0}},
+   defensiveBudget:{tick:500,enabled:true}};
+ return {traffic,game,room};
+}
+test('essential gaps respect projected footprints, site headroom and quota tags',()=>{
+ const {traffic,game,room}=routeFixture();
+ for(let i=0;i<94;i++)game.constructionSites[i]={structureType:'extension'};
+ traffic.planAdaptiveRoads(room);
+ assert.equal(room.sites.length,1);
+ assert.equal(room.sites[0].pos.x,15);
+ assert.equal(traffic.classifyPendingRoads(room.sites,room.memory.planner.essentialRoadSites).essential,1);
+ assert.equal(room.memory.roadConstruction.balance,1);
+ game.time++;
+ room.memory.defensiveBudget.tick++;
+ room.memory.economicPolicy.forecast.deliveryRisk=true;
+ traffic.planAdaptiveRoads(room);
+ assert.equal(room.memory.roadConstruction.balance,0);
+});
+test('stale forecasts, emergency, low CPU and exhausted reserves block new essential work',()=>{
+ for(const stop of [
+  (r,g)=>r.memory.economicPolicy.lastEvaluationTick-=11,
+  r=>r.memory.defensiveObjective={tier:'emergency'},
+  (r,g)=>g.cpu={bucket:100,limit:20,getUsed:()=>1},
+  r=>r.energyAvailable--,
+  r=>r.memory.economicPolicy.forecast.reserve=50,
+  r=>r.memory.planner.routeReview.tick-=101,
+  r=>{for(let i=0;i<12;i++){r.sites.push({structureType:'road',pos:{x:i,y:20}});
+    (r.memory.planner.essentialRoadSites||={})[i+':20']=490;}}
+ ]){
+  const {traffic,game,room}=routeFixture();stop(room,game);
+  const before=room.sites.length;traffic.planAdaptiveRoads(room);
+  assert.equal(room.sites.length,before);
+ }
+});
+test('matched travel legs compare elapsed time after a completed road, excluding pending sites',()=>{
+ const {traffic,game,room}=routeFixture();
+ const c=game.creeps.a={memory:{},body:[{type:'move'},{type:'work'}],pos:{roomName:room.name,x:10,y:10}};
+ function trip(delay){
+  c.pos={...c.pos,x:10};game.time+=2;traffic.run();
+  for(const x of delay?[11,11,12]:[11,12]){
+   c.memory.__dashboardAction={tick:game.time,action:'travel',targetX:13,targetY:10};
+   c.pos={...c.pos,x};game.time++;traffic.run();
+  }
+ }
+ room.sites.push({structureType:'road',pos:{x:11,y:10}});
+ for(let i=0;i<3;i++)trip(true);
+ room.structures.push(room.sites.pop());
+ for(let i=0;i<3;i++)trip(false);
+ const [row]=room.memory.traffic.journeys;
+ assert.equal(row.before.mean,3);
+ assert.equal(row.count,3);
+ assert.equal(row.ticks/row.count,2);
+ assert.equal(row.roads,1);
+});
+
+test('home shortcut connectivity requires completed infrastructure',()=>{
+ const {traffic,room}=routeFixture();
+ room.sites.push({structureType:'road',pos:{x:10,y:10}});
+ seedTraffic(room,{'11:10':60},100);
+ assert.equal(traffic.getRoadCandidates(room).length,0);
+ room.structures.push(room.sites.pop());
+ assert.equal(traffic.getRoadCandidates(room).length,1);
+});
