@@ -4,6 +4,7 @@ const {draw}=require('../src/objectiveVisuals');
 function fixture(bucket=9000) {
   const calls=[];
   class Visual {
+    poly(...a){calls.push(['poly',...a]);}
     rect(...a){calls.push(['rect',...a]);}
     circle(...a){calls.push(['circle',...a]);}
     line(...a){calls.push(['line',...a]);}
@@ -19,8 +20,10 @@ function fixture(bucket=9000) {
 test('fresh intent renders arrow, target and purpose without mutating memory',()=>{
   const f=fixture(), before=JSON.stringify(f.creep.memory);
   assert.equal(draw(f.game,f.Visual),0);
-  assert.equal(f.calls.filter(c=>c[0]==='line').length,3);
-  assert.ok(f.calls.some(c=>c[0]==='text' && c[1]==='travel: build'));
+  assert.equal(f.calls.filter(c=>c[0]==='line').length,2);
+  assert.equal(f.calls.filter(c=>c[0]==='poly').length,1);
+  assert.ok(f.calls.some(c=>c[0]==='text' && c[1]==='B'));
+  assert.ok(!f.calls.some(c=>c[0]==='text' && c[1]==='travel: build'));
   assert.equal(JSON.stringify(f.creep.memory),before);
 });
 test('stale and cross-room targets do not draw arrows',()=>{
@@ -115,4 +118,13 @@ test('HUD shows live room data, respects visibility and does not mutate memory',
  assert.equal(JSON.stringify(room.memory),before);
  f.calls.length=0;draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{hud:false}});
  assert.ok(!f.calls.some(c=>c[0]==='text'&&c[1]==='Controller 50%'));
+});
+
+test('crowded workers share target indicator and compact symbols',()=>{
+ const f=fixture();f.game.creeps.two={...f.creep,pos:{...f.creep.pos,x:11}};
+ draw(f.game,f.Visual);
+ assert.equal(f.calls.filter(c=>c[0]==='circle'&&c[1]===15&&c[2]===15).length,1);
+ assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]==='2'));
+ const symbols=f.calls.filter(c=>c[0]==='text'&&c[1]==='B');
+ assert.deepEqual(symbols.map(c=>c[4].font),[0.4,0.32]);
 });
