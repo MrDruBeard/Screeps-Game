@@ -38,3 +38,34 @@ test('economic windows reject repeated, incomplete and overlapping evidence and 
   assert.throws(() => archiveReport('main','shard3','W19N23'));
   assert.throws(() => archiveReport('a'.repeat(40),'shard3','W19N23',31));
 });
+
+test('capacity snapshot distinguishes full delivery stores from expiring or missing capacity', () => {
+  const sample = {
+    room: 'W19N23', latestSampleTick: 400,
+    workforceForecast: {tick:400, completeTicks:200, haulerTicks:400, loadedNoTargetTicks:268, loadedWaitShare:0.67},
+    energyFlow: {tick:400, stocks:[{id:'a'}]},
+    workforceDemand: {
+      miners: {sources:[{id:'a', hasContainer:true, requiredWork:5, activeWork:5, spawningWork:0}]},
+      haulers: {requiredCarry:15, activeCarry:8, spawningCarry:7, nearReplacementCarry:7},
+    },
+    logistics: {deliveryCapacity:{totalFree:0, totalCapacity:3800}},
+  };
+  const read = () => windows([sample]).rows[0].capacitySnapshot;
+  assert.deepEqual(read(), {status:'ready', workGap:0, expiringWork:null, carryGap:0,
+    expiringCarry:7, spawningCarry:7, deliveryFree:0, proposedRole:null});
+  sample.workforceDemand.haulers.spawningCarry = 0;
+  sample.logistics.deliveryCapacity.totalFree = 4000;
+  assert.equal(read().carryGap, 7);
+  assert.equal(read().proposedRole, 'hauler');
+  assert.equal(read().deliveryFree, null);
+  delete sample.logistics;
+  assert.equal(read().deliveryFree, null);
+  sample.workforceDemand.haulers.requiredCarry = null;
+  assert.deepEqual(read(), {status:'incomplete'});
+  sample.energyFlow.stocks[0].id = 'other';
+  assert.deepEqual(read(), {status:'missing-sources'});
+  sample.energyFlow.tick--;
+  assert.equal(read(), null);
+  delete sample.energyFlow;
+  assert.equal(read(), null);
+});
