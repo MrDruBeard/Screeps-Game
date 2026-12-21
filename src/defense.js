@@ -63,10 +63,18 @@ function run(room) {
         (s.structureType === STRUCTURE_CONTAINER || (s.my && s.structureType === STRUCTURE_SPAWN)) &&
         s.hits < s.hitsMax * 0.2).sort((a,b) => a.hits / a.hitsMax - b.hits / b.hitsMax)[0] ||
         (managed ? affordable && objective : room.fortRepair && room.fortRepair.hits < 3000 && room.fortRepair) ||
-        wornRoad(room, repairer, structures);
+        (() => {
+          if (room.name !== 'W19N23' || !room.controller?.level) return wornRoad(room, repairer, structures);
+          const m = require('infrastructureMaintenance');
+          if (m.credit(room).balance < TOWER_ENERGY_COST) return null;
+          return structures.filter(s => m.due(s,room) && !room.repairClaims?.has(s.id) &&
+            repairer.pos.getRangeTo(s)<=10 && s.hitsMax-s.hits>=800)
+            .sort((a,b)=>a.hits/a.hitsMax-b.hits/b.hitsMax)[0];
+        })();
       if (target) {
         repaired = repairer.repair(target) === OK;
         if (repaired) room.repairClaims?.set(target.id,repairer.id);
+        if (repaired && target.structureType==='road' && room.name==='W19N23' && room.controller?.level) require('infrastructureMaintenance').credit(room).balance-=TOWER_ENERGY_COST;
         if (repaired && managed && target === objective) {
           room.fortSpend(TOWER_ENERGY_COST,true);
           room.towerRampartRepair = target.id;
