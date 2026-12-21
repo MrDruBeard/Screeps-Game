@@ -96,7 +96,7 @@ function run(room,p,policy=require('defensivePolicy')) {
   // The weakest quarter of the normal target receives the highest share.
   const weakest = defenses.reduce((n,s)=>Math.min(n,s.hits/Math.min(s.hitsMax,room.fortBands.routine.stop)),1);
   const reinforce = weakest < 0.25 ? 0.40 : weakest < 0.5 ? 0.25 : 0.10;
-  room.memory.defensiveBudget = policy.accrue(room.memory.defensiveBudget,Game.time,stock,enabled,reinforce);
+  room.memory.defensiveBudget = policy.accrue(room.memory.defensiveBudget,Game.time,stock,enabled,room.name === 'W19N23' && room.controller?.level === 3 ? 0.10 : reinforce);
   room.fortCost = creep=>policy.repairCost(creep,room.fortRepair);
   room.repairClaims = new Map();
   room.fortCanSpend = cost=>policy.canSpend(room,cost);

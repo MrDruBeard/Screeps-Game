@@ -377,6 +377,7 @@ test('P10 yields to recovery, hauling, upgrading, defense and a busy spawn', () 
   for (const [key,role] of [['a','hauler'],['v','upgrader'],['guard','defender']]) {
     const p = pilot();
     delete p.creeps[key];
+    if (role === 'upgrader') for (const k of Object.keys(p.creeps)) if (p.creeps[k].memory.role === 'upgrader') delete p.creeps[k];
     assert.equal(p.run().role, role);
   }
   const busy = pilot();

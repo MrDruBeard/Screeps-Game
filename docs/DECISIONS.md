@@ -218,3 +218,11 @@ This supersedes the two permanent maintenance positions and single surplus helpe
 
 ## RCL 4 progression and initial reinforcement — 2026-12-21 UTC
 Owner approved initial 25,000 HP per wall/rampart, adaptive 10–40% of measured surplus for reinforcement based on weakness, and priority reaching RCL 4 first. Preserve emergency maintenance, recovery, essential construction and spawn reserves. Initial milestone is not a permanent cap. Numerical controller allocation and subsequent targets are engineering candidates subject to validation.
+
+Owner approved aggressive workforce option C: 6–8 general workers during sustained surplus, natural role turnover, one dedicated upgrader, no guaranteed dedicated repairers. Protect core coverage and replacement reserves; stage increases and reduce demand when surplus disappears.
+
+Owner approved coordinated workforce release rather than separate deployments for each interdependent role change. Existing validation and rollback safeguards remain mandatory.
+
+Owner approved two-phase flexible energy targets (E/t at income 20): RCL3 spawn 5.73, upgrade 5, construction 1.27, maintenance 2, reinforcement 4, reserves/loss 2; RCL4 spawn 5.73, upgrade 1, construction 3.27, maintenance 2, reinforcement 6, reserves/loss 2. Progressive 250000 HP defense target at RCL4; predictive decay maintenance; minimal sustained upgrading until defense readiness. Essential infrastructure and emergency reserves override targets; unused allocations transferable. Full affordable worker bodies approved.
+
+Owner approved temporary RCL3 controller rush: flexible 8 E/t upgrade, 1 E/t discretionary reinforcement; all available general workers may assist under shared controller budget without defense milestone. Essential maintenance, construction, recovery and reserves protected. Restore defense eligibility at RCL4; plan storage and ten additional extensions after workforce release.

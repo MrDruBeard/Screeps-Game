@@ -85,9 +85,15 @@ function calculateBudget(room) {
     reason = 'surplus-with-delivery-capacity';
   }
 
+  if (room.name === 'W19N23' && room.controller?.my && room.controller.ticksToDowngrade >= 3000 &&
+      reserveRatio >= SPAWN_RESERVE_RATIO && surplus) {
+    if (room.controller.level === 3) { share = 0.40; reason = 'rcl4-progression'; }
+    else if (room.controller.level === 4) { share = 0.05; reason = 'defensive-development'; }
+  }
+
   // Reserve part of the surplus upgrade allowance for active construction.
   // Never reduce the existing baseline or emergency allowance.
-  if (share > UPGRADE_BASE_SHARE && room.controller &&
+  if (share > UPGRADE_BASE_SHARE && reason !== 'rcl4-progression' && room.controller &&
       room.controller.ticksToDowngrade >= 3000 &&
       room.find(FIND_CONSTRUCTION_SITES).some(site =>
         site.progressTotal > site.progress)) {

@@ -141,7 +141,7 @@ module.exports = {
     const assist = managed && repair && !sites.length && working && creep.room.fortCost(creep) > 0;
     const fallback = !managed && !covered && (repair?.structureType === 'rampart' ? nearby : !sites.length);
     if (!constructionOnly && repair && affordable && !towerAssigned &&
-        !creep.room.repairClaims?.has(repair.id) && (fragile || assist || fallback)) {
+        !creep.room.repairClaims?.has(repair.id) && (fragile || (assist && creep.room.controller?.level !== 3) || fallback)) {
       maintain(creep, repair, working);
       return;
     }
@@ -163,7 +163,8 @@ module.exports = {
           }
         }
       } else {
-        utils.upgrade(creep); // nothing to build, so help upgrade
+        if (creep.room.name !== 'W19N23' || creep.room.controller?.ticksToDowngrade < 3000) utils.upgrade(creep);
+        else activity.record(creep, 'idle', null, null, 'no-eligible-job');
       }
     } else {
       if (!collection.collect(creep)) utils.getEnergy(creep);

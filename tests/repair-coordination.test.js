@@ -63,10 +63,11 @@ test('tower, builder and repairer share charges and claims only for accepted int
  assert.deepEqual([calls,ledger.balance,ledger.spent],[3,0,14]);
  next();builder.run(creep('b'));repairer.run(creep('r'));assert.equal(calls,3);
  assert.equal(ledger.discretionaryTotal,14);
- assert.deepEqual(waits,['tower-assigned','repair-claimed','repair-budget']);
+ assert.deepEqual(waits.filter(w=>w!=='no-eligible-job'),['tower-assigned','repair-claimed','repair-budget']);
+ assert.ok(waits.includes('no-eligible-job'));
  let upgrades=0;
  modules.utils.upgrade=()=>upgrades++;
- next();builder.run(creep('b'));assert.equal(upgrades,1);
+ next();builder.run(creep('b'));assert.equal(upgrades,0);
  next();room.memory.defensiveObjective.tier='emergency';ledger.enabled=false;
  repairer.run(creep('r'));builder.run(creep('b'));
  assert.deepEqual([calls,ledger.balance,ledger.spent],[4,0,16]);

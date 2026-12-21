@@ -64,3 +64,9 @@ Supersedes fixed maintenance staffing and single surplus helper in earlier rollo
 - [ ] Validate incremental PRs, exact active World readback and live outcomes; continue scoped scouting evidence collection independently.
 
 - [ ] Apply initial 25,000 HP milestone, adaptive 10–40% reinforcement surplus share and RCL 4 progression priority; protect emergency maintenance and reserve gates. Validate controller and defensive progress together.
+
+- [ ] Stage guarded 6–8 general worker demand during sustained surplus; verify energy consumption, controller progress, coverage and CPU before expanding live staffing.
+
+- [ ] Implement and validate: Owner approved two-phase flexible energy targets (E/t at income 20): RCL3 spawn 5.73, upgrade 5, construction 1.27, maintenance 2, reinforcement 4, reserves/loss 2; RCL4 spawn 5.73, upgrade 1, construction 3.27, maintenance 2, reinforcement 6, reserves/loss 2. Progressive 250000 HP defense target at RCL4; predictive decay maintenance; minimal sustained upgrading until defense readiness. Essential infrastructure and emergency reserves override targets; unused allocations transferable. Full affordable worker bodies approved.
+
+- [ ] Owner approved temporary RCL3 controller rush: flexible 8 E/t upgrade, 1 E/t discretionary reinforcement; all available general workers may assist under shared controller budget without defense milestone. Essential maintenance, construction, recovery and reserves protected. Restore defense eligibility at RCL4; plan storage and ten additional extensions after workforce release.

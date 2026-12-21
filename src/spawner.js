@@ -88,6 +88,17 @@ function workloadBuilderCount(sites, room) {
     Math.max(0, (site.progressTotal || 0) - (site.progress || 0)), 0);
   return Math.max(baseline, Math.min(6, Math.ceil(remaining / 1000)));
 }
+function surplusWorkerTarget(room, tick) {
+  const p = room.memory.economicPolicy, f = p?.forecast;
+  if (room.name !== 'W19N23' || !room.controller?.my ||
+      room.controller.ticksToDowngrade < 3000 || p?.state !== 'surplus' ||
+      p.candidate || !Number.isFinite(p.lastEvaluationTick) || tick-p.lastEvaluationTick > 10 ||
+      tick-p.lastEvaluationTick < 0 || !f || f.reserve !== 0 || f.emergency ||
+      f.deliveryRisk || f.miningRisk || f.refillOverdue || !(f.rate > 0) ||
+      room.energyAvailable !== room.energyCapacityAvailable ||
+      !(f.accessible >= 4000)) return 0;
+  return f.accessible >= 8000 ? 8 : 6;
+}
 function upgraderCount(sourceCount) { return Math.max(1, Math.min(2, sourceCount)); }
 
 // P10 pilot. Only these two source IDs have measured full-body arrivals.
@@ -142,8 +153,8 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
     return { role: room.name === 'W19N23' ? 'worker' : 'builder', body: bodyBuilder(budget), memory: {},
       reason: 'Construction workload has ' + siteCount + ' site(s); builder coverage is below target' };
   }
-  if (creepsOf(room, 'upgrader').filter(alive).length < upgraderCount(sources.length)) {
-    return { role: 'upgrader', body: bodyUpgrader(available), memory: {},
+  if (creepsOf(room, 'upgrader').filter(alive).length < (room.name === 'W19N23' ? 1 : upgraderCount(sources.length))) {
+    return { role: 'upgrader', body: room.name === 'W19N23' && room.controller?.level === 3 ? bodyBuilder(available) : bodyUpgrader(available), memory: {},
       reason: 'Active upgrader count is below the source-count baseline' };
   }
   if (room.name === 'W19N23' && available >= 550 && available === room.energyCapacityAvailable &&
@@ -161,6 +172,10 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
     if (due) return { role: 'miner', earlyReplacement: true, body: bodyMiner(available), memory: { sourceId: due.id },
       reason: 'Early miner replacement for ' + due.id + ' at ' + due.ttl +
         ' ticks remaining (window ' + due.lead + ', full energy and staffed)' };
+  }
+  const target = surplusWorkerTarget(room, Game.time);
+  if (builders < target && creepsOf(room, 'defender').some(alive) && Game.cpu?.bucket >= 5000 && Game.cpu.getUsed() < Game.cpu.limit * 0.65) {
+    return { role: 'worker', body: bodyBuilder(available), memory: {}, reason: 'Measured surplus supports expanded general workforce' };
   }
   return null;
 }
@@ -366,7 +381,8 @@ module.exports = {
         reason: 'Essential role targets are met; maintain one low-cost ranged reserve defender' });
     } else if (containered && room.energyAvailable >= UNIT_COST &&
         room.controller && room.controller.ticksToDowngrade >= 3000 &&
-        creepsOf(room, 'repairer').filter(alive).length < 2) {
+        creepsOf(room, 'repairer').filter(alive).length < 2 &&
+        (room.name !== 'W19N23' || creepsOf(room, 'worker').filter(alive).length < 2)) {
       const budget=Math.min(600,availableRepairBudget(room));
       if(budget>=UNIT_COST) trySpawn(room,spawn,{role:'repairer',body:bodyGeneralist(budget),memory:{},
         reason:'Maintain two permanent repairers'});
@@ -405,5 +421,6 @@ module.exports = {
   bodyBuilder,
   builderCount,
   workloadBuilderCount,
+  surplusWorkerTarget,
   upgraderCount,
 };
