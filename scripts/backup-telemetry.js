@@ -640,5 +640,5 @@ if (require.main === module) {
 
 module.exports = {
   decodeMemoryResponse, parseEncryptionKey, encryptSnapshot, decryptSnapshot,
-  compareModules, checkActiveBranch, runtimeWarnings, workReport, energyFlow, buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
+  compareModules, checkActiveBranch, runtimeWarnings, workReport, energyFlow, demandShadow, buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
 };
