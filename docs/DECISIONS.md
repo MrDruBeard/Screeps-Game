@@ -294,3 +294,5 @@ Owner endorses specialized functional areas rather than one oversized hub. Optim
 
 ## Road hierarchy — 2026-12-21 UTC
 Owner approves main transport corridors, separate service corridors, local passing areas, selective double-width corridors and secondary access roads. Prefer underused accessible areas for stopping-intensive services. Compare mature and staged layouts using travel, congestion, road lifecycle costs and route redundancy. Lane-aware movement is recommended for evaluation; live routing changes require regression and CPU validation, preserving fallback movement.
+
+2026-12-21 UTC | Movement policy | B | Owner approves adaptive directional lane preferences, flexible switching and fallback. Evaluate congestion and CPU costs before live integration; preserve essential movement and recovery.
