@@ -215,3 +215,6 @@ Owner explicitly approved D/D/C/D/D/D/D/B: adaptive general worker count and exa
 This supersedes the two permanent maintenance positions and single surplus helper limits in prior workforce decisions for the new validated rollout only. Preserve emergency maintenance, recovery, replacement continuity, Memory and existing reserve safeguards. Existing creeps transition naturally. No change to scouting scope or remote activation. Numerical targets and staffing algorithms remain engineering candidates subject to measured validation, not new fixed owner thresholds.
 
 - 2026-12-21 UTC | Owner explicitly authorizes development to continue when Steam or local simulation is unavailable. Use documented fallback validation in RUNBOOK; distinguish synthetic evidence from engine/live results. Supersedes mandatory local lab availability, not other validation or deployment safeguards.
+
+## RCL 4 progression and initial reinforcement — 2026-12-21 UTC
+Owner approved initial 25,000 HP per wall/rampart, adaptive 10–40% of measured surplus for reinforcement based on weakness, and priority reaching RCL 4 first. Preserve emergency maintenance, recovery, essential construction and spawn reserves. Initial milestone is not a permanent cap. Numerical controller allocation and subsequent targets are engineering candidates subject to validation.
