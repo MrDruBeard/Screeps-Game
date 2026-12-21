@@ -66,6 +66,7 @@ module.exports.loop = function () {
           try { require('fortify').run(room, traffic.preview); }
           catch (err) { if (Game.time % 100 === 0) console.log('Fortification deferred: ' + err.message); }
         }
+        require('infrastructureMaintenance').credit(room);
         hazards[roomName] = defense.run(room);
         phase = 'room planning (' + roomName + ')';
         // Reserve footprints before road scoring. A failed optional plan must not stop spawning.
