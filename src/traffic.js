@@ -584,14 +584,25 @@ function roadPolicy(room) {
       roomLimit: ROOM_SITE_LIMIT, roomReserve: ROOM_SITE_RESERVE };
 }
 
+function pendingRoadLimits(room) {
+  const p=room.memory.economicPolicy;
+  const healthy=p?.state==='surplus' && !p.candidate && p.forecast && p.forecast.reserve===0 && !p.forecast.emergency && !p.forecast.deliveryRisk && !p.forecast.miningRisk && !p.forecast.refillOverdue && room.energyAvailable===room.energyCapacityAvailable && room.controller.ticksToDowngrade>=3000;
+  if(!healthy)return {essential:4,optional:0};
+  if(room.controller.level===3)return {essential:12,optional:4};
+  if(room.controller.level>=7)return {essential:30,optional:10};
+  return {essential:24,optional:8};
+}
+
 function hasConstructionCapacity(room, additionalSites) {
   const policy = roadPolicy(room);
   const counts = getConstructionSiteCounts(room);
   const pending = additionalSites || 0;
+  const scoped=room.name==='W19N23' && Game.shard?.name==='shard3';
+  const limit=scoped?pendingRoadLimits(room).optional:policy.pending;
   return counts.globalSites + pending < GLOBAL_SITE_LIMIT - GLOBAL_SITE_RESERVE &&
     counts.roomSites + pending < policy.roomLimit - policy.roomReserve &&
-    counts.globalRoadSites + pending < policy.pending &&
-    counts.roomRoadSites + pending < policy.pending;
+    counts.globalRoadSites + pending < (scoped ? pendingRoadLimits(room).essential+limit : limit) &&
+    counts.roomRoadSites + pending < limit;
 }
 
 function recordRoadSite(room, candidate) {
@@ -798,5 +809,5 @@ module.exports = {
   preview, drawPlans,
   run, getSummary, getRoadCandidates, getDecisionTiles, reportCandidates, drawHeatmap,
   planAdaptiveRoads, getApprovedRoadCandidates, hasRoadCandidates, getRoadMemory, sampleRoadOutcomes,
-  recordCandidateSnapshot, roadPolicy,
+  recordCandidateSnapshot, roadPolicy, pendingRoadLimits,
 };
