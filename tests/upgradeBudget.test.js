@@ -265,3 +265,13 @@ test('fresh measured forecast permits spending below fixed fill and protects rep
  room.memory.economicPolicy.forecast.deliveryRisk=false;room.memory.economicPolicy.lastEvaluationTick-=11;
  assert.equal(budget.calculateBudget(room).budget,1);
 });
+
+test('RCL4 idle surplus restores baseline only with fresh healthy forecast and no construction',()=>{
+ const room=makeRoom(2,{sourceContainers:[{store:makeStore(4000,4000)}],structures:[{structureType:'spawn',store:makeStore(300,300)}]});
+ room.name='W19N23';room.controller={my:true,level:4,ticksToDowngrade:10000};
+ room.memory.economicPolicy={state:'surplus',lastEvaluationTick:game.time,forecast:{reserve:0,rate:10,accessible:5000}};
+ assert.equal(budget.calculateBudget(room).reason,'rcl4-idle-surplus');assert.equal(budget.calculateBudget(room).budget,2);
+ const find=room.find.bind(room);room.find=type=>type==='sites'?[{progress:0,progressTotal:1000}]:find(type);
+ assert.equal(budget.calculateBudget(room).budget,1);room.find=find;
+ room.memory.economicPolicy.forecast.deliveryRisk=true;assert.equal(budget.calculateBudget(room).budget,1);
+});
