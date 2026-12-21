@@ -167,6 +167,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
     const rows=[
       room.name+' | RCL '+c.level+' | '+(m.economicPolicy?.state||'unknown'),
       'Controller '+(c.progressTotal>0?Math.floor(c.progress/c.progressTotal*100)+'%':'--'),
+      require('./rclEta').label(require('./rclEta').estimate(m.economy?.samples,c,game.time)),
       'Spawn E '+(room.energyAvailable??'?')+'/'+(room.energyCapacityAvailable??'?'),
       'Workers '+general.length+' | spawning '+general.filter(x=>x.spawning).length,
       'CPU '+cpu.getUsed().toFixed(1)+'/'+cpu.limit+' | bucket '+cpu.bucket
