@@ -892,3 +892,35 @@ test('home shortcut connectivity requires completed infrastructure',()=>{
  room.structures.push(room.sites.pop());
  assert.equal(traffic.getRoadCandidates(room).length,1);
 });
+
+test('road overlay distinguishes purpose, approval, consideration and opt-in alternatives without changing Memory',()=>{
+ const room=makeRoom(),marks=[];
+ class Visual {
+  rect(x,y,w,h,o){marks.push([x+.29,o.stroke,o.opacity]);}
+  circle(x,y,o){marks.push([x,o.stroke,o.opacity]);}
+  text(t){marks.push([t]);}
+ }
+ const game={time:100,shard:{name:'shard3'}},traffic=loadTraffic(game,{RoomVisual:Visual});
+ const tile=x=>({x,y:12});
+ room.memory.planner={core:[{...tile(6),level:5}],routeReview:{version:2,tick:99,routes:[
+  {kind:'controller',choices:[{mode:'existing',missing:[2,3,4,5,6].map(tile)},{mode:'direct',missing:[tile(9)]}]}
+ ]}};
+ room.structures.push({structureType:'road',pos:tile(2)});
+ room.sites.push({structureType:'road',pos:tile(3)});
+ room.memory.traffic={lastDashboardSnapshot:100,dashboardDecisionTiles:
+  ['approved','emerging','candidate','blocked'].map((state,i)=>({...tile([7,8,4,10][i]),state}))};
+ const before=JSON.stringify(room.memory);
+ const render=(mode,overlays={})=>{marks.length=0;traffic.drawPlans(room,{mode,opacity:.8,overlays});};
+ const has=color=>marks.some(m=>m[1]===color);
+ render('full',{roads:.5});
+ assert.deepEqual(marks.filter(m=>m[1]==='#55eaff'),[[4,'#55eaff',.4],[5,'#55eaff',.4]]);
+ assert.ok(marks.some(m=>m[0]==='C')&&marks.some(m=>m[0]==='+'));
+ assert.ok(has('#79ff9e')&&has('#ffc45b')&&!has('#c0a3ff'));
+ render('full',{roadAlternatives:true});assert.ok(has('#c0a3ff'));
+ render('standard');assert.ok(has('#55eaff')&&has('#79ff9e')&&!has('#ffc45b'));
+ render('full',{roads:false});assert.ok(!has('#55eaff')&&!has('#79ff9e'));
+ render('simple');assert.equal(marks.length,0);
+ game.cpu={bucket:500,limit:20,getUsed:()=>1};render('full');assert.equal(marks.length,0);
+ delete game.cpu;game.time=601;render('full');assert.ok(!has('#55eaff')&&!has('#79ff9e'));
+ assert.equal(JSON.stringify(room.memory),before);
+});

@@ -38,3 +38,8 @@ Require enabled surplus, full spawn energy, defense and CPU headroom. Stage up t
 Native plans show next-level outlines. Use visuals.overlay('plans', false) to hide them. Command Centre → Perimeter shows the archived plan tick or an estimate and a level selector. RCL projections are illustrative beyond the next unlock. Compare the latest archive infrastructure.footprints and active sites when geometry changes.
 
 For defense budget reviews, subtract consecutive summary defense counters. Divide disabledTicks by observedTicks using deltas over the same interval. cappedCredit measures credit discarded above 100 and clearedCredit measures remaining credit erased when eligibility ends. Both are accounting values in energy units. Skip missing or decreasing counters and intervals without observations.
+
+## Native road proposals
+Use `visuals.full()` for cyan squares on essential gaps, green rings on traffic-approved tiles and amber dots on candidates. M marks mining access, C controller, ST storage and E extension. The first visible gap per route carries the label. A plus marks an actual construction site. Shared gaps appear once. Standard mode hides tentative options. Simple and off omit plans.
+
+Use `visuals.overlay('roadAlternatives',true)` for dashed violet rings on other reviewed routes in full mode. Set false to hide them. Adjust proposals with `visuals.overlay('roads',0.6)` or hide them with `visuals.overlay('roads',false)`. The plans overlay must be enabled. Rendering skips stale reviews and stops at the CPU ceiling. Absence of a marker does not establish that a road can be removed.
