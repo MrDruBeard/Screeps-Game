@@ -103,7 +103,15 @@ function calculateBudget(room) {
         (fresh ? !protectedReserve : room.energyAvailable===room.energyCapacityAvailable);
       if(healthy) share=supply.droppedEnergy>=4000?0.8:0.6;
     }
-    else if (room.controller.level === 4) { share = 0.05; reason = 'defensive-development'; }
+    else if (room.controller.level === 4) {
+      share = 0.05; reason = 'defensive-development';
+      const constructionPending=room.find(FIND_CONSTRUCTION_SITES).some(site=>site.progressTotal>site.progress);
+      if(fresh && policy.state==='surplus' && !policy.candidate && forecast.reserve===0 &&
+         forecast.accessible>=4000 && !constructionPending && saturated &&
+         room.memory.defensiveObjective?.tier!=='emergency') {
+        share=UPGRADE_BASE_SHARE; reason='rcl4-idle-surplus';
+      }
+    }
   }
 
   // Reserve part of the surplus upgrade allowance for active construction.
@@ -140,7 +148,7 @@ function stateFor(room) {
       estimatedIncomePerTick: estimate.estimatedIncomePerTick,
       budget: estimate.budget,
       spent: 0,
-      credit: ['rcl4-progression','defensive-development'].includes(estimate.reason)
+      credit: ['rcl4-progression','defensive-development','rcl4-idle-surplus'].includes(estimate.reason)
         ? Math.min(Math.max(5,estimate.budget+4),estimate.budget+
           (previous?.tick===Game.time-1&&previous.reason===estimate.reason&&previous.budget===estimate.budget
             ? Math.max(0,(previous.credit??previous.budget)-previous.spent):0))
