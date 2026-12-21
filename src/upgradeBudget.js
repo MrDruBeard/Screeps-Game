@@ -109,7 +109,7 @@ function calculateBudget(room) {
       if(fresh && policy.state==='surplus' && !policy.candidate && forecast.reserve===0 &&
          forecast.accessible>=4000 && !constructionPending && saturated &&
          room.memory.defensiveObjective?.tier!=='emergency') {
-        share=UPGRADE_BASE_SHARE; reason='surplus-and-delivery-saturated';
+        share=UPGRADE_BASE_SHARE; reason='rcl4-idle-surplus';
       }
     }
   }
@@ -148,7 +148,7 @@ function stateFor(room) {
       estimatedIncomePerTick: estimate.estimatedIncomePerTick,
       budget: estimate.budget,
       spent: 0,
-      credit: ['rcl4-progression','defensive-development'].includes(estimate.reason)
+      credit: ['rcl4-progression','defensive-development','rcl4-idle-surplus'].includes(estimate.reason)
         ? Math.min(Math.max(5,estimate.budget+4),estimate.budget+
           (previous?.tick===Game.time-1&&previous.reason===estimate.reason&&previous.budget===estimate.budget
             ? Math.max(0,(previous.credit??previous.budget)-previous.spent):0))
