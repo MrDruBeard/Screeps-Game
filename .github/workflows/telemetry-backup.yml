@@ -10,6 +10,10 @@ on:
       - '.github/workflows/telemetry-backup.yml'
       - 'scripts/ai-code-index.js'
       - 'scripts/ai-context.js'
+  workflow_run:
+    workflows: ['Deploy to Screeps']
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
@@ -23,6 +27,7 @@ concurrency:
 
 jobs:
   backup:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out bot source
@@ -42,6 +47,8 @@ jobs:
         env:
           SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
           SCREEPS_SHARD: shard3
+          SCREEPS_POST_DEPLOY: ${{ github.event_name == 'workflow_run' }}
+          SCREEPS_DEPLOYMENT_SHA: ${{ github.event.workflow_run.head_sha || '' }}
           TELEMETRY_ENCRYPTION_KEY: ${{ secrets.TELEMETRY_ENCRYPTION_KEY }}
           TELEMETRY_OUTPUT_DIR: ${{ runner.temp }}/telemetry-export
 

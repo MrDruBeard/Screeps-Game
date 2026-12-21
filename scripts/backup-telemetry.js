@@ -592,11 +592,30 @@ function runtimeWarnings(summary) {
   return warnings;
 }
 
+// A successful deployment trigger is asynchronous. Require a completed heartbeat
+// strictly beyond the shard clock observed after that trigger, not just a newer archive.
+async function waitForPostDeployHeartbeat({ readClock, readPayload, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), attempts = 4 }) {
+  let baseline;
+  try { baseline = await readClock(); } catch (_) { return { status: 'clock-unavailable' }; }
+  if (!Number.isSafeInteger(baseline) || baseline < 0) return { status: 'clock-unavailable' };
+  for (let i = 0; i < attempts; i++) {
+    await sleep(15000);
+    try {
+      const payload = await readPayload();
+      const heartbeat = summarizeHeartbeat(decodeMemoryResponse(payload).memory.runtimeHeartbeat);
+      if (heartbeat?.phase === 'complete' && heartbeat.lastSuccess > baseline && heartbeat.consecutiveFailures === 0)
+        return { status: 'fresh-heartbeat', baseline, payload };
+    } catch (_) { return { status: 'read-unavailable', baseline }; }
+  }
+  return { status: 'heartbeat-unconfirmed', baseline };
+}
+
 async function runBackup(options = {}) {
   const token = options.token || process.env.SCREEPS_TOKEN;
   if (!token) throw new Error('Missing SCREEPS_TOKEN secret');
   const key = options.key || parseEncryptionKey(process.env.TELEMETRY_ENCRYPTION_KEY);
-  const payload = options.payload || await fetchMemory(token, options.fetchImpl);
+  const postDeploy = !options.payload && process.env.SCREEPS_POST_DEPLOY === 'true' ? await waitForPostDeployHeartbeat({ readClock: () => fetchWorldTick(options.fetchImpl), readPayload: () => fetchMemory(token, options.fetchImpl) }) : null;
+  const payload = options.payload || postDeploy?.payload || await fetchMemory(token, options.fetchImpl);
   const decoded = decodeMemoryResponse(payload);
   const capturedAt = options.capturedAt || new Date().toISOString();
   const summary = buildSummary(decoded.memory, capturedAt, decoded.compressed);
@@ -610,6 +629,10 @@ async function runBackup(options = {}) {
   summary.activeBranchCheck = options.payload ? 'unknown' :
     await checkActiveBranch(token, process.env.SCREEPS_BRANCH || 'default', options.fetchImpl, summary);
   summary.runtimeWarnings = runtimeWarnings(summary);
+  if (postDeploy) {
+    summary.postDeploy = { status: postDeploy.status, baseline: postDeploy.baseline ?? null, deploymentSha: process.env.SCREEPS_DEPLOYMENT_SHA || null };
+    if (postDeploy.status !== 'fresh-heartbeat') summary.runtimeWarnings.push('post-deploy-heartbeat-unconfirmed');
+  }
   const encrypted = encryptSnapshot(decoded.compressed, key);
   const outputDir = options.outputDir || process.env.TELEMETRY_OUTPUT_DIR || path.join(process.cwd(), 'telemetry-export');
   const stamp = capturedAt.replace(/[:.]/g, '-');
@@ -656,5 +679,5 @@ if (require.main === module) {
 
 module.exports = {
   decodeMemoryResponse, parseEncryptionKey, encryptSnapshot, decryptSnapshot,
-  compareModules, checkActiveBranch, runtimeWarnings, workReport, energyFlow, demandShadow, buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
+  waitForPostDeployHeartbeat, compareModules, checkActiveBranch, runtimeWarnings, workReport, energyFlow, demandShadow, buildSummary, fetchMemory, runBackup, runDecrypt, assessFreshness, fetchWorldTick,
 };
