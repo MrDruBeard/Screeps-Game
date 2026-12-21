@@ -154,7 +154,7 @@ function nextPlan(room, spawn, sources, containered, siteCount) {
       reason: 'Construction workload has ' + siteCount + ' site(s); builder coverage is below target' };
   }
   if (creepsOf(room, 'upgrader').filter(alive).length < (room.name === 'W19N23' ? 1 : upgraderCount(sources.length))) {
-    return { role: 'upgrader', body: bodyUpgrader(available), memory: {},
+    return { role: 'upgrader', body: room.name === 'W19N23' && room.controller?.level === 3 ? bodyBuilder(available) : bodyUpgrader(available), memory: {},
       reason: 'Active upgrader count is below the source-count baseline' };
   }
   if (room.name === 'W19N23' && available >= 550 && available === room.energyCapacityAvailable &&
