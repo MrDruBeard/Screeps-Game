@@ -451,6 +451,16 @@ function buildSummary(memory, capturedAt, compressed) {
       } : null,
       economicState: policy.state || null,
       economicReasons: policy.reasons || [],
+      replacementForecast: (() => {
+        const f=policy.forecast, s=f?.replacementShadow;
+        if(!s||!Number.isSafeInteger(policy.lastEvaluationTick))return null;
+        const number=n=>Number.isSafeInteger(n)&&n>=0?n:null;
+        const body=b=>({cost:number(b?.cost),spawnTicks:number(b?.spawnTicks)});
+        return {tick:policy.lastEvaluationTick,activeReserve:number(f.reserve),
+          candidateReserve:number(s.reserve),miner:body(s.miner),hauler:body(s.hauler),
+          minerLead:number(s.minerLead),deliveryLead:number(s.deliveryLead),
+          miningRisk:s.miningRisk===true,deliveryRisk:s.deliveryRisk===true};
+      })(),
       lastPolicyChangeTick: policy.lastChangedTick || null,
     };
   }).sort((a, b) => a.room.localeCompare(b.room));
