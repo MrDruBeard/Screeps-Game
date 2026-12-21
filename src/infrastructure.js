@@ -51,10 +51,10 @@ function project(objects, horizon, clear) {
  // Compare complete paths without placing sites. Existing roads and direct
  // alternatives share the same obstacle matrix and reserved footprints.
 function rankRoutes(choices) {
-  // Construction progress costs five units per energy. Compare the
+  // Construction progress consumes energy one-for-one. Compare the
   // additional investment against repeated travel, not distance alone.
   const valid=choices.filter(c=>Number.isFinite(c.length)&&Number.isFinite(c.buildCost));
-  return valid.slice().sort((a,b)=>(a.length*100+a.buildCost/5)-(b.length*100+b.buildCost/5)||a.buildCost-b.buildCost||a.length-b.length);
+  return valid.slice().sort((a,b)=>(a.length*100+a.buildCost)-(b.length*100+b.buildCost)||a.buildCost-b.buildCost||a.length-b.length);
 }
 function compareRoutes(room,structures,sites,plan,preview) {
   if(typeof PathFinder==='undefined'||typeof RoomPosition==='undefined')return [];
