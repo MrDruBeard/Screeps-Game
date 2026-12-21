@@ -2,6 +2,12 @@
 
 This project uses scheduled GitHub Actions rather than an always-on collector.
 
+## Workforce shadow comparisons
+
+On eligible 100-tick economy samples the spawner compares the freshly collected demand with the single existing nextPlan result. Busy spawns, hostiles, emergency recovery, missing infrastructure and low CPU headroom skip comparison. Missing observations cannot establish agreement. The comparison precedes optional reserve checks and fallback jobs, so it says nothing about whether a spawn occurred.
+
+The room keeps at most 12 demandShadow rows. Deduplicate by room and tick across archives. Each summary row reports tick, raw comparison, guard category, proposed capacity role and CPU used for that comparison (including lazy module loading, excluding final storage). The guard explains which cases require the legacy decision, including early replacements, competing priorities and unconfirmed gaps. The legacy planner retains control even on agreement. No targets, bodies, plan Memory or arbitrary messages are exported by this field.
+
 ## Schedule and collection window
 
 The [scheduled workflow](../.github/workflows/telemetry-backup.yml) requests shard3 Memory every 15 minutes in UTC. Runs can be delayed or missed. Manual dispatch is available. The [deploy workflow](../.github/workflows/deploy.yml) verifies uploaded active branch and modules without waiting for ticks or snapshots. Scheduled backups run independently.

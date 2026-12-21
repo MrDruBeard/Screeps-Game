@@ -192,6 +192,19 @@ function spawnRefills(rows) {
   });
 }
 
+// Publish only bounded decision categories and cost, never job targets or plan Memory.
+function demandShadow(rows) {
+  if (!Array.isArray(rows)) return [];
+  const comparisons = ['agree', 'unavailable', 'outside-scope', 'shadow-only', 'legacy-only',
+    'different-role', 'different-target'];
+  const guards = ['none', 'unknown', 'other-job', 'early-replacement', 'priority', 'unconfirmed', 'legacy'];
+  return rows.slice(-12).filter(row => row && Number.isSafeInteger(row.tick) && row.tick >= 0 &&
+    comparisons.includes(row.comparison) && guards.includes(row.guard) &&
+    [null, 'miner', 'hauler'].includes(row.proposed) && Number.isFinite(row.cpu) && row.cpu >= 0)
+    .map(({ tick, comparison, guard, proposed, cpu }) =>
+      ({ tick, comparison, guard, proposed, cpu: Number(cpu.toFixed(4)) }));
+}
+
 function buildSummary(memory, capturedAt, compressed) {
   const rooms = Object.entries(memory.rooms || {}).filter(([, roomMemory]) => {
     const samples = roomMemory && roomMemory.economy && roomMemory.economy.samples;
@@ -305,6 +318,7 @@ function buildSummary(memory, capturedAt, compressed) {
       } : null,
       economySampleCount: samples.length,
       spawnRefills: spawnRefills(roomMemory.spawnRefills),
+      demandShadow: demandShadow(roomMemory.demandShadow),
       firstSampleTick: samples.length ? samples[0].tick : null,
       latestSampleTick: latest ? latest.tick : null,
       sourceEnergy: latest ? latest.sourceEnergy : null,
