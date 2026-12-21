@@ -62,4 +62,35 @@ function candidates(tiles, origin, count, buildable, walkable, distance) {
   return {strategy,extensions:selected,score:selected.length===count?scoreExtensions(selected,origin,walkable,distance):{feasible:false}};
  });
 }
-module.exports={scoreExtensions,candidates};
+// Bounded room-grid shortest paths. Cache per origin within one immutable layout.
+// Tile cost is movement ticks for the modeled body; Infinity blocks a tile.
+function pathCosts(tileCost) {
+ const cache=new Map();
+ return (from,to)=>{
+  const start=key(from.x,from.y),end=key(to.x,to.y);
+  if(!Number.isFinite(tileCost(from))||!Number.isFinite(tileCost(to)))return Infinity;
+  if(!cache.has(start)){
+   const dist=new Float64Array(2500);dist.fill(Infinity);dist[start]=0;
+   const heap=[];
+   function push(v){let i=heap.length;heap.push(v);while(i){const p=(i-1)>>1;if(heap[p][0]<=v[0])break;heap[i]=heap[p];i=p;}heap[i]=v;}
+   function pop(){const top=heap[0],last=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let c=i*2+1;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[c][0]>=last[0])break;heap[i]=heap[c];i=c;}heap[i]=last;}return top;}
+   push([0,start]);
+   while(heap.length){
+    const [d,k]=pop();if(d!==dist[k])continue;
+    for(const p of adjacent({x:k%50,y:Math.floor(k/50)})){
+     const cost=tileCost(p);if(!Number.isFinite(cost)||cost<=0)continue;
+     const n=key(p.x,p.y),next=d+cost;
+     if(next<dist[n]){dist[n]=next;push([next,n]);}
+    }
+   }
+   cache.set(start,dist);
+  }
+  return cache.get(start)[end];
+ };
+}
+function evaluateLayout(extensions,origin,tileCost){
+ const occupied=new Set(extensions.map(p=>key(p.x,p.y)));
+ const cost=p=>occupied.has(key(p.x,p.y))?Infinity:tileCost(p);
+ return scoreExtensions(extensions,origin,p=>Number.isFinite(cost(p)),pathCosts(cost));
+}
+module.exports={scoreExtensions,candidates,pathCosts,evaluateLayout};
