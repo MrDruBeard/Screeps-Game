@@ -1,6 +1,6 @@
 # Workforce architecture
 
-Owner-approved target design (2026-12-20); not yet implemented. Inspired by [Overmind](https://github.com/bencbartlett/Overmind), not a copy of its implementation.
+Owner-approved target design (updated 2026-12-21); incremental implementation. Inspired by [Overmind](https://github.com/bencbartlett/Overmind), not a copy of its implementation.
 
 ```mermaid
 flowchart TD
@@ -8,7 +8,7 @@ flowchart TD
  B --> C["Miners: dedicated production"]
  B --> D["Logistics: collection and delivery"]
  B --> E["Workers: construction, repair, upgrading"]
- B --> F["Maintenance: guaranteed repair coverage"]
+ B --> F["Dedicated upgrader: one position"]
  C -.-> A
  D -.-> A
  E -.-> A
@@ -19,7 +19,7 @@ flowchart TD
 - Intelligence observes income, reserves, workload, deadlines and actual outcomes; produces room priorities.
 - Workforce manager owns demand, staffing, replacement timing, body selection and persistent job assignments. Roles execute jobs rather than independently competing for the same work.
 - Miners specialize in production; logistics balances collection and direct delivery with worker self-collection.
-- Workers prefer construction, with repair and upgrade fallback; guarantee two maintenance workers with flexible fallback and demand-based expansion.
+- General workers prioritize emergency repairs, construction, reinforcement and then surplus upgrading. Adapt worker count to measured demand; no guaranteed dedicated repairer positions. Maintain one dedicated upgrader.
 - Assign separate defensive targets under one shared budget, prioritize emergency maintenance, grow HP continuously through adaptive milestones bounded by hitsMax. Allocate 10–40% of available surplus adaptively; preserve essential and combat reserves.
 - Optimize bodies for workload, terrain, refill distance, spawn time and lifetime output. Scale staffing by measured demand rather than fixed counts alone.
 - Keep jobs persistent with invalid-target and higher-priority overrides. Expand useful infrastructure continuously within available income and placement constraints.
@@ -57,7 +57,7 @@ flowchart TD
  A[Workforce Manager] --> B[Production]
  A --> C[Logistics]
  A --> D[Workforce]
- A --> E[Maintenance]
+ A --> E[Maintenance jobs]
  A --> F[Security]
  A --> G[Exploration]
  A --> H[Emergency]
@@ -67,13 +67,13 @@ flowchart TD
  C -.-> L[Distribution Hauler]
  C -.-> M[Specialized Transporter]
  D --> N[Worker]
- D --> O[Conditional Upgrader]
- E --> P[Maintenance Worker]
+ D --> O[One dedicated upgrader]
+ E --> P[General worker assignment]
  F --> Q[Defender and future specialists]
  G --> R[Scout]
  H --> S[Recovery Worker]
 ```
-Two initial adaptive hauling types; distribution and specialized resource transportation only when justified by demand. Workers build and perform general repairs, with upgrading fallback. Dedicated maintenance prioritizes upkeep and assists construction when idle; retain two guaranteed maintenance workers. Dedicated upgraders only when justified. Scouts use low-cost MOVE bodies; security body selection remains game-role-specific.
+Two initial adaptive hauling types; distribution and specialized resource transportation only when justified by demand. General workers execute maintenance and construction jobs without guaranteed dedicated repairer positions. Maintain one dedicated upgrader; additional workers upgrade only when all walls and ramparts meet adaptive targets, essential construction is complete and measured surplus permits. Scouts use low-cost MOVE bodies; security body selection remains game-role-specific.
 
 ## Body generation
 ```mermaid
