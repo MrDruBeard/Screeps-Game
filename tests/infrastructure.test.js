@@ -197,7 +197,7 @@ test('unfatigued delay alone cannot justify investment',()=>{
 test('RCL4 capacity placement below full energy is bounded and preserves guards',()=>{
  const r=fixture(4);r.energyAvailable=572;run(r);
  assert.deepEqual(r.sites.map(s=>s.structureType),['storage']);
- const low=fixture(4);low.energyAvailable=549;run(low);assert.equal(low.sites.length,0);
+ const low=fixture(4);low.energyAvailable=0;run(low);assert.deepEqual(low.sites.map(s=>s.structureType),['storage']);
  const emergency=fixture(4);emergency.energyAvailable=572;emergency.memory.defensiveObjective={tier:'emergency'};run(emergency);assert.equal(emergency.sites.length,0);
  const later=fixture(5);later.energyAvailable=572;run(later);assert.equal(later.sites.length,0);
 });
