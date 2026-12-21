@@ -159,3 +159,11 @@ test('route demand uses bounded fresh arrival proxies and explicit fallback',()=
  assert.equal(infra.estimateDemand({arrivals:40,lastSeen:100},601).kind,'assumed');
  assert.equal(infra.estimateDemand({arrivals:2000,lastSeen:100},100).trips,500);
 });
+
+test('road investment must outperform the no-build alternative',()=>{
+ const choice={mode:'direct',currentTicks:60,travelTicks:40,buildCost:300,maintenanceCost:5};
+ assert.equal(infra.investmentReview([choice],10).recommendBuild,false);
+ const result=infra.investmentReview([choice],20);
+ assert.equal(result.recommendBuild,true);assert.equal(result.paybackTrips,16);assert.equal(result.netValue,95);
+ assert.equal(infra.investmentReview([],20),null);
+});
