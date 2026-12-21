@@ -92,3 +92,11 @@ test('RCL3 rush permits multiple helpers before milestone but restores defense g
  room.memory.defensiveObjective={tier:'emergency'};
  assert.equal(assign('emergency'),null);
 });
+
+test('road queue leaves spare RCL3 workers available for budgeted progression',()=>{
+ const {room,assign}=fixture();
+ room.controller.level=3;
+ room.memory.roadConstruction={tick:100,balance:0};
+ room.find=t=>t===2?[{structureType:'road',pos:{x:10,y:10}}]:[];
+ assert.equal(assign('spare').job,'upgrade');
+});

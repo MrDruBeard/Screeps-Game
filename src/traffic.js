@@ -116,6 +116,54 @@ function recordMove(room, x, y, role, movement) {
   trim(mem);
 }
 
+// Compare consecutive local travel intents with matching start, destination,
+// body, load and path. A stall adds elapsed time without adding a crossing.
+function observeJourney(room,creep,previous,intent,arrived) {
+  const pos=creep.pos, mem=creep.memory;
+  const dx=pos.x-previous.x,dy=pos.y-previous.y;
+  if(Math.abs(dx)>1||Math.abs(dy)>1||!Array.isArray(creep.body)||!creep.body.length){
+    delete mem.roadLeg;
+    return;
+  }
+  const target=intent.targetX+':'+intent.targetY;
+  const body=creep.body.map(p=>p.type+(p.hits===0?'-':'')+(p.boost||'')).join('.');
+  const profile=[target,intent.detail,body,Math.ceil((creep.store?.getUsedCapacity?.()||0)/50)].join('/');
+  let leg=mem.roadLeg;
+  if(!leg||leg.tick!==Game.time-1||leg.profile!==profile){
+    leg=mem.roadLeg={start:Game.time-1,origin:previous.y*50+previous.x,profile,path:'',roads:0,fatigue:0};
+  }
+  leg.tick=Game.time;
+  if(previous.fatigue>0)leg.fatigue++;
+  if(dx||dy){
+    leg.path+=String(4+3*dy+dx);
+    if(room.lookForAt(LOOK_STRUCTURES,pos.x,pos.y).some(s=>s.structureType==='road'))leg.roads++;
+  }
+  if(Game.time-leg.start>150){delete mem.roadLeg;return;}
+  if(!arrived)return;
+  delete mem.roadLeg;
+  if(leg.path.length<2)return;
+  const traffic=getMemory(room);
+  const rows=traffic.journeys||(traffic.journeys=[]);
+  const key=leg.origin+'/'+profile+'/'+leg.path;
+  let row=rows.find(r=>r.key===key);
+  if(!row){
+    if(rows.length>=32)rows.sort((a,b)=>a.last-b.last).shift();
+    row={key,target,roads:leg.roads,count:0,ticks:0,fatigue:0};
+    rows.push(row);
+  }
+  if(row.roads!==leg.roads){
+    if(leg.roads>row.roads && row.count>=3){
+      row.before={roads:row.roads,count:row.count,mean:row.ticks/row.count,last:row.last};
+    }else delete row.before;
+    row.roads=leg.roads;
+    row.count=row.ticks=row.fatigue=0;
+  }
+  row.count++;
+  row.ticks+=Game.time-leg.start;
+  row.fatigue+=leg.fatigue;
+  row.last=Game.time;
+}
+
 function run() {
   for (const roomName in Game.rooms) {
     const room = Game.rooms[roomName];
@@ -151,8 +199,12 @@ function run() {
     const intent=creep.memory.__dashboardAction;
     if(previous?.tick===Game.time-1&&previous.roomName===pos.roomName&&intent?.tick===Game.time-1&&intent.action==='travel'&&Number.isInteger(intent.targetX)&&Number.isInteger(intent.targetY)){
       const range=p=>Math.max(Math.abs(p.x-intent.targetX),Math.abs(p.y-intent.targetY));
-      const goal=intent.targetType==='controller'?3:1;
+      const goal=intent.targetType==='controller'||['build','repair','upgrade'].includes(intent.detail)?3:1;
       const room=Game.rooms[pos.roomName];
+      if(ownedRoom(room)&&room.name==='W19N23'&&Game.shard?.name==='shard3'&&range(previous)>goal &&
+         (!Game.cpu||Game.cpu.bucket>=5000&&Game.cpu.getUsed()<Game.cpu.limit*.5)){
+        observeJourney(room,creep,previous,intent,range(pos)<=goal);
+      }
       if(room&&ownedRoom(room)&&range(previous)>goal&&range(pos)<=goal){
         const mem=getMemory(room);const destinations=mem.destinations||(mem.destinations={});
         const k=intent.targetX+':'+intent.targetY;
@@ -263,11 +315,16 @@ function getSummary(room) {
 function getProtectedWorkTiles(room) {
   const workTiles = {};
   if(room.name==='W19N23' && Game.shard?.name==='shard3') {
+    for(const i of preview.walls.concat(room.memory.planner?.roadExclusions||[]))workTiles[(i%50)+':'+Math.floor(i/50)]=true;
+    for(const s of room.find(FIND_STRUCTURES))if(s.structureType==='container')workTiles[s.pos.x+':'+s.pos.y]=true;
     for(const p of room.memory.planner?.core||[])workTiles[p.x+':'+p.y]=true;
   }
   const mark = pos => { if (pos) workTiles[pos.x + ':' + pos.y] = true; };
   room.find(FIND_SOURCES).forEach(source => {
     mark(source.pos);
+    if(room.name==='W19N23' && Game.shard?.name==='shard3'){
+      for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)workTiles[(source.pos.x+dx)+':'+(source.pos.y+dy)]=true;
+    }
     const containers = source.pos.findInRange(FIND_STRUCTURES, 1, {
       filter: structure => structure.structureType === STRUCTURE_CONTAINER,
     });
@@ -297,7 +354,8 @@ function getInfrastructure(room) {
     s.structureType === STRUCTURE_LINK ||
     s.structureType === STRUCTURE_CONTAINER
   );
-  return { roads, anchors, pendingRoads };
+  // Pending sites remain visible in decisions, but cannot extend the live network.
+  return { roads, anchors, pendingRoads:room.name==='W19N23' && Game.shard?.name==='shard3'?[]:pendingRoads };
 }
 
 function scoreConnectivity(x, y, infrastructure) {
@@ -736,10 +794,78 @@ function getApprovedRoadCandidates(room, limit) {
   }).slice(0, limit || 5);
 }
 
+function roadCredit(room) {
+  const p=room.memory.economicPolicy, defense=room.memory.defensiveBudget;
+  const enabled=pendingRoadLimits(room).optional>0 && p.forecast.accessible>=2000 &&
+    p.forecast.rate>0 && Game.time>=p.lastEvaluationTick && Game.time-p.lastEvaluationTick<=10 &&
+    defense?.enabled && defense.tick===Game.time && room.memory.defensiveObjective?.tier!=='emergency' &&
+    room.controller.level>=3 && (!Game.cpu || Game.cpu.bucket>=5000 && Game.cpu.getUsed()<Game.cpu.limit*.65);
+  const previous=room.memory.roadConstruction;
+  if(previous?.tick===Game.time){
+    if(!enabled)previous.balance=0;
+    return previous;
+  }
+  // Independent energy and worker ceilings. No credit for missed ticks or recovery.
+  const rate=room.controller.level===3?1:2;
+  return room.memory.roadConstruction={tick:Game.time,spent:0,
+    balance:enabled?Math.min(50,rate+(previous?.tick===Game.time-1?previous.balance:0)):0};
+}
+
+function planEssential(room,policy,credit) {
+  const planner=room.memory.planner, review=planner?.routeReview;
+  if(!review || review.version!==2 || Game.time<review.tick || Game.time-review.tick>100)return false;
+  const mem=getRoadMemory(room);
+  if(!credit.balance || Game.time-mem.lastRun<policy.interval)return true;
+  const sites=room.find(FIND_CONSTRUCTION_SITES);
+  const tags=planner.essentialRoadSites||(planner.essentialRoadSites={});
+  const pending=new Set(sites.filter(s=>s.structureType==='road').map(s=>s.pos.x+':'+s.pos.y));
+  for(const k in tags)if(!pending.has(k)&&tags[k]!==Game.time)delete tags[k];
+  const gaps=new Map();
+  for(const route of review.routes){
+    // Follow the road-preferring path only. Shortcuts still require traffic approval.
+    const path=route.choices.find(c=>c.mode==='existing');
+    if(!path)continue;
+    for(const p of (path.pending||[]).concat(path.missing)){
+      const k=p.x+':'+p.y;
+      if(pending.has(k))tags[k]=Game.time;
+      else gaps.set(k,p);
+    }
+  }
+  if(!gaps.size)return false;
+  const limits=pendingRoadLimits(room), counts=getConstructionSiteCounts(room);
+  const slots=Math.min(policy.batch,limits.essential-classifyPendingRoads(sites,tags).essential,
+    GLOBAL_SITE_LIMIT-GLOBAL_SITE_RESERVE-counts.globalSites,policy.roomLimit-policy.roomReserve-counts.roomSites,
+    limits.essential+limits.optional-counts.globalRoadSites);
+  if(slots<=0)return true;
+  const terrain=room.getTerrain(), protectedTiles=getProtectedWorkTiles(room);
+  const created=[];
+  for(const [k,p] of gaps){
+    if(created.length>=slots)break;
+    if(!isRoadEligible(room,p.x,p.y,protectedTiles,terrain))continue;
+    if(room.createConstructionSite(p.x,p.y,STRUCTURE_ROAD)!==OK)break;
+    tags[k]=Game.time;
+    const hits=getMemory(room).tiles[k]?.hits||0;
+    recordRoadSite(room,{...p,hits,share:hits/Math.max(1,getMemory(room).totalMoves),confidenceLabel:'essential'});
+    created.push(p);
+  }
+  if(!created.length){mem.lastRun=Game.time;return true;}
+  mem.lastRun=Game.time;
+  appendDecisionEvent(getMemory(room),{type:'road_construction',status:'sites_created',created,
+    candidatesConsidered:gaps.size,limits:{maxPerInterval:policy.batch,intervalTicks:policy.interval,
+      maxPendingGlobally:limits.essential+limits.optional}});
+  return true;
+}
+
 function planAdaptiveRoads(room) {
   if (!ownedRoom(room)) return false;
   const policy = roadPolicy(room);
   sampleBuiltRoads(room);
+  if(room.name==='W19N23' && Game.shard?.name==='shard3'){
+    const credit=roadCredit(room);
+    if(planEssential(room,policy,credit))return true;
+    if(room.memory.planner?.infrastructureVersion && (!credit.balance ||
+       room.memory.planner.routeReview?.version!==2 || Game.time-room.memory.planner.routeReview.tick>100))return false;
+  }
   const candidates = getApprovedRoadCandidates(room, 10);
   if (candidates.length === 0) {
     reportRoadResults(room);

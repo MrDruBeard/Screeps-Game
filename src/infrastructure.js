@@ -10,6 +10,8 @@ const anchors = [
 ];
 const first = [[21,15],[21,17],[21,19],[23,13],[25,13],[27,13],[26,14],[28,14],[28,16],[29,19]];
 const key = (x,y)=>50*y+x;
+// Replacement energy per lifetime tick for the modeled unboosted worker.
+const tickValueEstimate=(5*100+6*50)/1500;
 const shieldOrder = ['spawn','tower','storage','terminal','link','extension'];
 
 function project(objects, horizon, clear) {
@@ -71,7 +73,7 @@ function estimateDemand(observation,tick) {
 function investmentReview(choices,trips,tickValue=1) {
   const valid=choices.filter(c=>Number.isFinite(c.currentTicks)&&Number.isFinite(c.travelTicks)&&Number.isFinite(c.buildCost));
   if(!valid.length)return null;
-  const baseline=Math.min(...valid.map(c=>c.currentTicks+(c.delayTicks||0)));
+  const baseline=Math.min(...valid.map(c=>c.currentTicks));
   const ranked=rankRoutes(valid,trips,tickValue);
   const best=ranked[0];
   const savings=Math.max(0,baseline-best.travelTicks);
@@ -79,23 +81,51 @@ function investmentReview(choices,trips,tickValue=1) {
   const net=savings*trips*tickValue-cost;
   return {baselineTicks:baseline,mode:best.mode,savingsPerTrip:savings,investment:cost,netValue:net,paybackTrips:savings*tickValue>0?Math.ceil(cost/(savings*tickValue)):null,recommendBuild:best.buildCost>0&&net>0};
 }
-function compareRoutes(room,structures,sites,plan,preview) {
+function compareRoutes(room,structures,sites,plan,preview,includeExtensions=false) {
   if(typeof PathFinder==='undefined'||typeof RoomPosition==='undefined')return [];
   const spawn=structures.find(s=>s.structureType==='spawn'&&s.my);
   if(!spawn)return [];
-  const roads=new Set(structures.concat(sites).filter(s=>s.structureType==='road').map(s=>key(s.pos.x,s.pos.y)));
+  const roads=new Set(structures.filter(s=>s.structureType==='road').map(s=>key(s.pos.x,s.pos.y)));
+  const pending=new Map(sites.filter(s=>s.structureType==='road').map(s=>[key(s.pos.x,s.pos.y),s]));
   const blocked=new Set(preview.walls);
+  for(let i=0;i<50;i++){
+    blocked.add(key(i,0));blocked.add(key(i,49));blocked.add(key(0,i));blocked.add(key(49,i));
+  }
+  for(const [, ,x,y] of anchors)blocked.add(key(x,y));
+  for(const creep of Object.values(Game.creeps||{})){
+    if(creep.room===room && creep.memory.role==='miner')blocked.add(key(creep.pos.x,creep.pos.y));
+  }
+  for(const s of structures.concat(sites))if(s.structureType==='container')blocked.add(key(s.pos.x,s.pos.y));
+  for(const source of room.find(FIND_SOURCES)){
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)blocked.add(key(source.pos.x+dx,source.pos.y+dy));
+  }
   for(const s of structures.concat(sites))if(!['road','container','rampart'].includes(s.structureType)||s.structureType==='rampart'&&!s.my&&!s.isPublic)blocked.add(key(s.pos.x,s.pos.y));
   for(const p of plan)blocked.add(key(p.x,p.y));
   for(const p of room.find(FIND_SOURCES).concat(room.find(FIND_MINERALS),room.controller))blocked.add(key(p.pos.x,p.pos.y));
-  const targets=room.find(FIND_SOURCES).map(s=>({kind:'source',pos:s.pos,range:1}));
-  targets.push({kind:'controller',pos:room.controller.pos,range:2});
+  const targets=room.find(FIND_SOURCES).map(s=>{
+    const container=structures.concat(sites).find(c=>c.structureType==='container' &&
+      Math.max(Math.abs(c.pos.x-s.pos.x),Math.abs(c.pos.y-s.pos.y))<=1);
+    return {kind:'source',pos:container?.pos||s.pos,range:container?1:2};
+  });
+  targets.push({kind:'controller',pos:room.controller.pos,range:3});
   const storage=structures.concat(sites).find(s=>s.structureType==='storage');
   if(storage&&room.controller.level>=4)targets.push({kind:'storage',pos:storage.pos,range:1});
+  // Rotate extension access checks to bound PathFinder CPU at higher RCL.
+  const extensions=structures.concat(sites).filter(s=>s.structureType==='extension'&&s.my);
+  for(let i=0;includeExtensions&&i<Math.min(2,extensions.length);i++){
+    const e=extensions[(Math.floor(Game.time/100)*2+i)%extensions.length];
+    targets.push({kind:'extension',pos:e.pos,range:1});
+  }
   const terrain=room.getTerrain();
   const results=[];
   for(const target of targets){
     const choices=[];
+    const trafficMemory=room.memory.traffic;
+    const coordinate=target.pos.x+':'+target.pos.y;
+    const demand=estimateDemand(trafficMemory?.destinations?.[coordinate],Game.time);
+    const observed=(trafficMemory?.journeys||[]).filter(r=>r.target===coordinate && Game.time-r.last<=500);
+    demand.observedLegs=observed.reduce((n,r)=>n+r.count,0);
+    demand.meanLegTicks=demand.observedLegs?observed.reduce((n,r)=>n+r.ticks,0)/demand.observedLegs:null;
     for(const mode of ['existing','direct','bypass']){
       if(Game.cpu&&(Game.cpu.bucket<5000||Game.cpu.getUsed()>Game.cpu.limit*.60))return results;
       const costs=new PathFinder.CostMatrix();
@@ -110,19 +140,32 @@ function compareRoutes(room,structures,sites,plan,preview) {
       }
       for(const i of blocked)costs.set(i%50,Math.floor(i/50),255);
       const result=PathFinder.search(spawn.pos,{pos:target.pos,range:target.range},{maxRooms:1,maxOps:1500,plainCost:2,swampCost:mode==='direct'?2:5,roomCallback:()=>costs});
-      if(result.incomplete)continue;
-      const missing=result.path.filter(p=>!roads.has(key(p.x,p.y)));
+      if(result.incomplete||result.path.some(p=>p.x<1||p.y<1||p.x>48||p.y>48))continue;
+      const unfinished=result.path.filter(p=>!roads.has(key(p.x,p.y)));
+      const missing=unfinished.filter(p=>!pending.has(key(p.x,p.y)));
+      const queued=unfinished.filter(p=>pending.has(key(p.x,p.y)));
+      const remaining=queued.reduce((sum,p)=>{
+        const site=pending.get(key(p.x,p.y));
+        return sum+Math.max(0,site.progressTotal-site.progress);
+      },0);
+      // One 1000-tick horizon. Each crossing advances decay by body length.
+      // Model the same 5 WORK / 3 CARRY / 3 MOVE body in both directions.
+      const maintenanceCost=unfinished.reduce((sum,p)=>{
+        const tile=traffic[p.x+':'+p.y];
+        const parts=tile?.hits>=4 && tile.bodyCrossings>0 && Game.time-tile.lastSeen<=500
+          ? Math.min(50,tile.bodyCrossings/tile.hits):11;
+        return sum+(terrain.get(p.x,p.y)===2?5:1)*(1+2*parts*demand.trips/1000);
+      },0);
       const delayTicks=result.path.reduce((n,p)=>n+2*delayPenalty(traffic[p.x+':'+p.y],Game.time),0);
-      const travelTicks=result.path.length*(movementTicks(5,3,1)+movementTicks(8,3,1))+delayTicks;
+      const travelTicks=result.path.length*(movementTicks(5,3,1)+movementTicks(8,3,1));
       const currentTicks=result.path.reduce((n,p)=>{
         const f=roads.has(key(p.x,p.y))?1:terrain.get(p.x,p.y)===2?10:2;
         return n+movementTicks(5,3,f)+movementTicks(8,3,f);
       },0);
-      choices.push({mode,length:result.path.length,travelTicks,currentTicks,delayTicks,missing:missing.map(p=>({x:p.x,y:p.y})),buildCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?1500:300),0),maintenanceCost:missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?5:1),0)});
+      choices.push({mode,length:result.path.length,travelTicks,currentTicks,delayTicks,missing:missing.map(p=>({x:p.x,y:p.y})),pending:queued.map(p=>({x:p.x,y:p.y})),remaining,buildCost:remaining+missing.reduce((n,p)=>n+(terrain.get(p.x,p.y)===2?1500:300),0),maintenanceCost});
     }
-    const demand=estimateDemand(room.memory.traffic?.destinations?.[target.pos.x+':'+target.pos.y],Game.time);
-    const ranked=rankRoutes(choices,demand.trips);
-    results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices,demand,investment:investmentReview(choices,demand.trips),preferred:ranked[0]?.mode||null});
+    const ranked=rankRoutes(choices,demand.trips,tickValueEstimate);
+    results.push({kind:target.kind,x:target.pos.x,y:target.pos.y,choices,demand,investment:investmentReview(choices,demand.trips,tickValueEstimate),preferred:ranked[0]?.mode||null});
   }
   return results;
 }
@@ -140,9 +183,10 @@ function run(room,sites,fortify,preview) {
   const objects=all.map(s=>({type:s.structureType,x:s.pos.x,y:s.pos.y}));
   const plan=project(objects,level+1,clear);
   mem.core=plan;
+  mem.roadExclusions=anchors.map(([, ,x,y])=>key(x,y));
   mem.infrastructureTick=Game.time;
-  if(!mem.routeReview||Game.time-mem.routeReview.tick>=100){
-    if(typeof PathFinder!=='undefined'&&(!Game.cpu||Game.cpu.bucket>=5000&&Game.cpu.getUsed()<Game.cpu.limit*.5))mem.routeReview={tick:Game.time,routes:compareRoutes(room,structures,sites,plan,preview)};
+  if(!mem.routeReview?.version||Game.time-mem.routeReview.tick>=100){
+    if(typeof PathFinder!=='undefined'&&(!Game.cpu||Game.cpu.bucket>=5000&&Game.cpu.getUsed()<Game.cpu.limit*.5))mem.routeReview={version:2,tick:Game.time,routes:compareRoutes(room,structures,sites,plan,preview,true)};
   }
   const budget=room.memory.defensiveBudget;
   if(!budget?.enabled||budget.tick!==Game.time||room.memory.defensiveObjective?.tier==='emergency'||

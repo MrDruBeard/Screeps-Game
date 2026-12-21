@@ -303,3 +303,13 @@ test('defensive diagnostics export bounded counters without target identifiers',
  const d=telemetry.buildSummary({rooms:{W19N23:room}},'2026-12-20T00:00:00Z',Buffer.from('gzip')).rooms[0].defense;
  assert.deepEqual(d,{observedTicks:null,disabledTicks:null,cappedCredit:null,clearedCredit:null,tick:70,enabled:true,balance:4,spent:3,discretionaryTotal:42,emergencyTotal:10,tier:'routine',goal:100000,suspended:false});
 });
+
+test('road comparison exports adequate matched samples and excludes private keys',()=>{
+ const row={key:'private',last:50,count:3,ticks:12,roads:2,before:{count:4,mean:5,last:30,roads:1}};
+ const traffic={journeys:[row,{...row,count:1},{...row,roads:1}]};
+ const summary=telemetry.buildSummary({rooms:{W19N23:{traffic,economy:{samples:[{tick:50}]}}}},'2026-12-21T06:00:00Z',Buffer.from('gzip'));
+ const results=summary.rooms[0].traffic.journeyComparisons;
+ assert.equal(results.length,1);
+ assert.equal(results[0].savedTicks,1);
+ assert.equal(JSON.stringify(results).includes('private'),false);
+});

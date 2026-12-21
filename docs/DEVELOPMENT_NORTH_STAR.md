@@ -52,7 +52,9 @@ Historical milestone grouping for the dashboard; not implementation order. Detai
 - [x] Implement W19N23 surplus road care and adjacent builder supply. Verify the upload and resulting behavior separately in STATUS.
 - [x] Record B/B/C hybrid planning decisions and add offline ranking prototype (#192, main validation passed). Experimental route bonus is 50 points; no runtime integration.
 - [ ] Connect archived layouts and approved traffic candidates to the offline comparison; evaluate maintenance and budget effects before live preview.
-- [ ] Develop owner choice C: wider early planned road network, accounting for maintenance and economic capacity; preserve current live policy until approved activation.
+- [x] Implement guarded spawn access to source containers, controller, storage and rotating extension targets. Prioritize essential gaps, protect footprints and bound road worker time and energy independently.
+- [x] Separate pending progress from completed movement surfaces and collect matched travel legs before and after road completion.
+- [ ] Verify W19N23 route coverage, expenditure and matched travel results after deployment. Check RCL4 progression and reserves before changing rates.
 - [ ] Review completed-road and post-build traffic outcomes over time; direct travel-time and delivery-impact evidence is still needed.
 ### 1.4 Validate the benefit
 - [ ] Review live candidate quality and construction outcomes.

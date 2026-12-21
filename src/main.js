@@ -74,9 +74,9 @@ module.exports.loop = function () {
         catch (error) { if (Game.time % 100 === 0) console.log('Planning deferred: '+error.message); }
         // Confidence snapshots feed the guarded road approval rule before the builder runs.
         traffic.recordCandidateSnapshot(room);
-        // Only repeated, high-scoring traffic candidates may create road sites; legacy bulk
-        // spawn-to-source road placement stays disabled so it cannot bypass the pending cap.
-        traffic.planAdaptiveRoads(room);
+        // Optional road planning must never interrupt recovery or spawning.
+        try { traffic.planAdaptiveRoads(room); }
+        catch (error) { if (Game.time % 100 === 0) console.log('Road planning deferred: '+error.message); }
         traffic.reportCandidates(room);
         traffic.sampleRoadOutcomes(room);
         // A missing visual API must never interrupt spawning or creep actions.

@@ -351,6 +351,13 @@ function buildSummary(memory, capturedAt, compressed) {
         economicState: policy.state || null,
       } : null,
       traffic: {
+        // Only numeric samples leave the private journey ledger.
+        journeyComparisons: (Array.isArray(trafficMemory.journeys)?trafficMemory.journeys:[])
+          .filter(r=>r?.before && r.count>=3 && r.before.count>=3 && r.roads>r.before.roads &&
+            [r.last,r.before.last,r.count,r.before.count,r.ticks,r.before.mean,r.roads,r.before.roads].every(Number.isFinite))
+          .slice(-32).map(r=>({last:r.last,beforeLast:r.before.last,addedRoads:r.roads-r.before.roads,
+            beforeCount:r.before.count,afterCount:r.count,beforeTicks:r.before.mean,
+            afterTicks:r.ticks/r.count,savedTicks:r.before.mean-r.ticks/r.count})),
         totalMoves: Math.round(trafficMemory.totalMoves || 0),
         trackedTiles: Object.keys(trafficMemory.tiles || {}).length,
         tiles,

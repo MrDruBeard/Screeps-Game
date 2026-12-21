@@ -167,3 +167,29 @@ test('road investment must outperform the no-build alternative',()=>{
  assert.equal(result.recommendBuild,true);assert.equal(result.paybackTrips,16);assert.equal(result.netValue,95);
  assert.equal(infra.investmentReview([],20),null);
 });
+
+test('pending swamp road keeps terrain fatigue and remaining energy until completion',()=>{
+ const r=fixture(3),oldPF=global.PathFinder,oldRP=global.RoomPosition;
+ global.RoomPosition=class {};
+ global.PathFinder={CostMatrix:class {set(){}},search:()=>({path:[{x:20,y:20}]})};
+ r.getTerrain=()=>({get:()=>2});
+ const road={structureType:'road',pos:{x:20,y:20},progress:400,progressTotal:1500};
+ try{
+  const routes=infra.compareRoutes(r,r.structures,[road],[],preview,true);
+  assert.equal(routes.filter(q=>q.kind==='extension').length,2);
+  const q=routes[0].choices[0];
+  assert.equal(q.currentTicks,23);
+  assert.equal(q.buildCost,1100);
+  assert.equal(q.missing.length,0);
+  assert.equal(q.pending.length,1);
+  assert.equal(q.maintenanceCost,16);
+  const built=infra.compareRoutes(r,r.structures.concat(road),[],[],preview)[0].choices[0];
+  assert.equal(built.currentTicks,3);
+  assert.equal(built.buildCost,0);
+  assert.equal(built.maintenanceCost,0);
+ }finally{global.PathFinder=oldPF;global.RoomPosition=oldRP;}
+});
+test('unfatigued delay alone cannot justify investment',()=>{
+ const q={mode:'direct',currentTicks:20,travelTicks:20,delayTicks:50,buildCost:300};
+ assert.equal(infra.investmentReview([q],100).recommendBuild,false);
+});
