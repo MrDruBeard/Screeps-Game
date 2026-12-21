@@ -54,3 +54,11 @@ Use baseline and candidate configurations, a stated hypothesis, comparable obser
 
 ## Handoff checklist
 Read AGENTS and STATUS first; use this plan only for the active phase. Verify source and tests rather than trusting this document as a code inventory. Keep owner-approved decisions canonical; do not re-ask settled choices. Update STATUS with exact next action, PR/head, validation, deployment and actual blockers. Respect the current operating mode in STATUS.
+
+## Next rollout — owner-approved adaptive general workforce (2026-12-21)
+Supersedes fixed maintenance staffing and single surplus helper in earlier rollout tasks; earlier checked items describe historical implementation, not current target policy.
+- [ ] Centralize persistent general-worker assignments with urgent emergency overrides, invalid-target recovery and periodic net-benefit review.
+- [ ] Simulate adaptive staffing with one dedicated upgrader, no dedicated maintenance guarantee, and protected recovery/replacement reserves. Transition existing roles naturally.
+- [ ] Gate additional upgrading on every wall/rampart meeting its adaptive RCL/economy/threat target, essential construction complete, and measured surplus; fail closed on missing evidence.
+- [ ] Compare baseline and candidate under construction, wear, shortage, breach, replacement and surplus scenarios; measure output, idle/travel, reserve health and CPU.
+- [ ] Validate incremental PRs, exact active World readback and live outcomes; continue scoped scouting evidence collection independently.
