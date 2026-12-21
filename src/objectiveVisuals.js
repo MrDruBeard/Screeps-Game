@@ -89,7 +89,12 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
     if (fresh && settings.mode!=='simple' && overlay('objectives',1)>0) {
       const idleWorker=a.action==='idle'&&['worker','builder'].includes(m.role);
       const standby=a.action==='idle'&&m.role==='hauler';
-      if(idleWorker&&!c.spawning)v.text('×',p.x,p.y+0.17,{font:0.65,color:'#ffcf54',opacity:overlay('objectives',1)});
+      if(idleWorker&&!c.spawning){
+        v.text('×',p.x,p.y+0.17,{font:0.65,color:'#ffcf54',opacity:overlay('objectives',1)});
+        const stats=m.__idleStats;
+        if(detailed && stats?.last===game.time && cpu.getUsed()-start<budget*0.8)
+          v.text((stats.reason||'unspecified').slice(0,24)+' '+(game.time-stats.since+1)+'t / '+stats.episodes+'x',p.x,p.y+0.8,{font:0.35,color:'#ffcf54',backgroundColor:'#101827',opacity:overlay('objectives',1)});
+      }
       const symbol=idleWorker?'IDLE':standby?'STBY':symbols[a.action==='travel'?a.detail:a.action] || symbols[a.action] || '?';
       const labelColor=idleWorker?'#ffcf54':standby?'#a0aaa8':color;
       const cell=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/5);
