@@ -48,3 +48,11 @@ test('connected strategy keeps every extension reachable',()=>{
  assert.equal(c.extensions.length,12);
  assert.equal(evaluateLayout(c.extensions,origin,()=>1).feasible,true);
 });
+
+test('future service and building reservations exclude extension footprints',()=>{
+ const {compareCapturedRoom}=require('../src/layoutOptimizer');
+ const layout={terrainMap:'0'.repeat(2500),structures:[{type:'spawn',x:25,y:25}],sites:[],sources:[],controller:{x:40,y:40}};
+ const reservations=[{x:24,y:24},{x:24,y:25,blocking:true},{x:25,y:24}];
+ const result=compareCapturedRoom(layout,6,reservations);
+ for(const c of result.alternatives)for(const p of c.extensions)assert.ok(!reservations.some(q=>q.x===p.x&&q.y===p.y));
+});

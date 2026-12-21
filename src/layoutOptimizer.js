@@ -104,15 +104,17 @@ function evaluateLayout(extensions,origin,tileCost){
 }
 // Offline captured-room adapter. Existing extensions may be relocated in the model,
 // but all other buildings, roads and natural objects retain their footprints.
-function compareCapturedRoom(layout,count=60){
+function compareCapturedRoom(layout,count=60,reservations=[]){
  if(typeof layout.terrainMap!=='string'||layout.terrainMap.length!==2500||!Number.isInteger(count)||count<1||count>60)return null;
  const all=[...layout.structures,...(layout.sites||[])];
  const hub=all.find(s=>s.type==='storage')||all.find(s=>s.type==='spawn');
  if(!hub)return null;
  const roads=new Set(all.filter(s=>s.type==='road').map(p=>key(p.x,p.y)));
  const occupied=new Set(all.filter(s=>s.type!=='extension').map(p=>key(p.x,p.y)));
+ for(const p of reservations)occupied.add(key(p.x,p.y));
  const obstacles=new Set(all.filter(s=>!['extension','road','container','rampart'].includes(s.type)).map(p=>key(p.x,p.y)));
  for(const p of [...layout.sources,...(layout.minerals||[]),layout.controller].filter(Boolean)){occupied.add(key(p.x,p.y));obstacles.add(key(p.x,p.y));}
+ for(const p of reservations)if(p.blocking)obstacles.add(key(p.x,p.y));
  const cost=p=>{const k=key(p.x,p.y),t=Number(layout.terrainMap[k]);return obstacles.has(k)||(t&1)?Infinity:roads.has(k)?1:(t&2)?5:2;};
  const origin=adjacent(hub).filter(p=>Number.isFinite(cost(p))).sort((a,b)=>cost(a)-cost(b))[0];
  if(!origin)return null;
