@@ -91,7 +91,7 @@ function trim(mem) {
   for (let i = 0; i < keys.length - MAX_TILES; i++) delete mem.tiles[keys[i]];
 }
 
-function recordMove(room, x, y, role) {
+function recordMove(room, x, y, role, movement) {
   if (!ownedRoom(room)) return;
   const mem = getMemory(room);
   const key = x + ':' + y;
@@ -101,6 +101,11 @@ function recordMove(room, x, y, role) {
   const category = ['miner','hauler','worker','builder','upgrader','repairer','defender','scout'].includes(role) ? role : 'other';
   tile.roles = tile.roles || {};
   tile.roles[category] = (tile.roles[category] || 0) + 1;
+  if(movement){
+    tile.bodyCrossings=(tile.bodyCrossings||0)+movement.parts;
+    tile.loadedCrossings=(tile.loadedCrossings||0)+(movement.loaded?1:0);
+    tile.weightedCrossings=(tile.weightedCrossings||0)+movement.weight;
+  }
   mem.tiles[key].lastSeen = Game.time;
   mem.totalMoves += 1;
   trim(mem);
@@ -118,7 +123,10 @@ function run() {
     const previous = creep.memory.__trafficLastPos;
     if (previous && (previous.tick == null || previous.tick === Game.time - 1) && (previous.roomName !== pos.roomName || previous.x !== pos.x || previous.y !== pos.y)) {
       const destinationRoom = Game.rooms[pos.roomName];
-      recordMove(destinationRoom, pos.x, pos.y, creep.memory.role);
+      const body=Array.isArray(creep.body)?creep.body:[];
+      const loaded=creep.store?.getUsedCapacity?.()||0;
+      const weight=body.filter(p=>p.type!=='move'&&p.type!=='carry').length+Math.min(body.filter(p=>p.type==='carry').length,Math.ceil(loaded/50));
+      recordMove(destinationRoom, pos.x, pos.y, creep.memory.role,{parts:body.length,loaded:loaded>0,weight});
     }
     creep.memory.__trafficLastPos = { roomName: pos.roomName, x: pos.x, y: pos.y, tick: Game.time };
   }
