@@ -49,6 +49,7 @@ function assign(creep) {
     if (room.find(FIND_HOSTILE_CREEPS).length || room.find(FIND_CONSTRUCTION_SITES).length) return null;
     room.spareWork = {};
   }
+  if (room.controller.level === 3) return { job: 'upgrade' }; // temporary owner-approved rush; shared controller budget applies
   const cost = Math.max(1, creep.getActiveBodyparts(WORK));
   if (room.fortRepair && room.fortCanSpend(cost) && Array.isArray(room.fortDefenses)) {
     const eligible = room.fortDefenses.filter(s => s.hits > 0 && s.hits < s.hitsMax &&
