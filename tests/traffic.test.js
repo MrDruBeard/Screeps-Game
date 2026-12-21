@@ -814,3 +814,9 @@ test('travel destination arrivals count range entry once',()=>{
  creep.memory.__dashboardAction.tick=2;game.time++;traffic.run();
  assert.equal(room.memory.traffic.destinations['12:10'].arrivals,1);
 });
+
+test('pending essential roads do not consume optional road quota',()=>{
+ const traffic=loadTraffic({time:1});const sites=[{structureType:'road',pos:{x:10,y:10}},{structureType:'road',pos:{x:11,y:10}},{structureType:'extension',pos:{x:12,y:10}}];
+ assert.deepEqual({...traffic.classifyPendingRoads(sites,{'10:10':true})},{essential:1,optional:1});
+ assert.deepEqual({...traffic.classifyPendingRoads(sites)},{essential:0,optional:2});
+});

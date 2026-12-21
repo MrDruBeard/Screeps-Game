@@ -635,6 +635,13 @@ function pendingRoadLimits(room) {
   return {essential:24,optional:8};
 }
 
+function classifyPendingRoads(sites,essential={}) {
+  let core=0,optional=0;
+  for(const site of sites)if(site.structureType==='road'){
+    if(essential[site.pos.x+':'+site.pos.y])core++;else optional++;
+  }
+  return {essential:core,optional};
+}
 function hasConstructionCapacity(room, additionalSites) {
   const policy = roadPolicy(room);
   const counts = getConstructionSiteCounts(room);
@@ -644,7 +651,7 @@ function hasConstructionCapacity(room, additionalSites) {
   return counts.globalSites + pending < GLOBAL_SITE_LIMIT - GLOBAL_SITE_RESERVE &&
     counts.roomSites + pending < policy.roomLimit - policy.roomReserve &&
     counts.globalRoadSites + pending < (scoped ? pendingRoadLimits(room).essential+limit : limit) &&
-    counts.roomRoadSites + pending < limit;
+    (scoped?classifyPendingRoads(room.find(FIND_CONSTRUCTION_SITES),room.memory.planner?.essentialRoadSites).optional:counts.roomRoadSites) + pending < limit;
 }
 
 function recordRoadSite(room, candidate) {
@@ -853,3 +860,5 @@ module.exports = {
   planAdaptiveRoads, getApprovedRoadCandidates, hasRoadCandidates, getRoadMemory, sampleRoadOutcomes,
   recordCandidateSnapshot, roadPolicy, pendingRoadLimits,
 };
+
+module.exports.classifyPendingRoads=classifyPendingRoads;
