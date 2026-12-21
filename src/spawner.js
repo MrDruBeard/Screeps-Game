@@ -78,11 +78,18 @@ function builderCount(siteCount, sourceInfrastructureIncomplete) {
   if (sourceInfrastructureIncomplete) return 4;
   return siteCount >= 5 ? 3 : 2;
 }
+function measuredWorkforceHeadroom(room, tick) {
+  const p=room.memory.economicPolicy, f=p?.forecast;
+  return p?.state==='surplus' && !p.candidate && Number.isFinite(p.lastEvaluationTick) &&
+    tick>=p.lastEvaluationTick && tick-p.lastEvaluationTick<=10 &&
+    f?.reserve===0 && !f.emergency && !f.deliveryRisk && !f.miningRisk &&
+    !f.refillOverdue && f.rate>0 && f.accessible>=4000;
+}
 function workloadBuilderCount(sites, room) {
   const baseline = builderCount(sites.length, false);
   if (!baseline || !room.memory.economicPolicy ||
       room.memory.economicPolicy.state !== 'surplus' ||
-      room.energyAvailable < room.energyCapacityAvailable * 0.8 ||
+      (!measuredWorkforceHeadroom(room, Game.time) && room.energyAvailable < room.energyCapacityAvailable * 0.8) ||
       !room.controller || room.controller.ticksToDowngrade < 3000) return baseline;
   const remaining = sites.reduce((sum, site) => sum +
     Math.max(0, (site.progressTotal || 0) - (site.progress || 0)), 0);
@@ -95,7 +102,7 @@ function surplusWorkerTarget(room, tick) {
       p.candidate || !Number.isFinite(p.lastEvaluationTick) || tick-p.lastEvaluationTick > 10 ||
       tick-p.lastEvaluationTick < 0 || !f || f.reserve !== 0 || f.emergency ||
       f.deliveryRisk || f.miningRisk || f.refillOverdue || !(f.rate > 0) ||
-      room.energyAvailable !== room.energyCapacityAvailable ||
+      room.energyAvailable < UNIT_COST ||
       !(f.accessible >= 4000)) return 0;
   return f.accessible >= 8000 ? 8 : 6;
 }
