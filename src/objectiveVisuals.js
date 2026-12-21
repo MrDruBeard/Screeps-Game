@@ -76,6 +76,32 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
       v.text(String(n),10.1,y,{align:'right',font:0.48,color:'#ffffff',opacity:alpha});
     }
   }
+  if(settings.mode!=='simple') for(const room of Object.values(game.rooms||{})){
+    if(cpu.getUsed()-start>=budget||!room.controller?.my||!Number.isFinite(room.controller.level))continue;
+    const local=Object.values(game.creeps||{}).filter(c=>c.room?.name===room.name&&!c.spawning);
+    const m=room.memory||{},v=visuals.get(room.name)||new Visual(room.name);
+    const fresh=local.filter(c=>c.memory?.__dashboardAction?.tick===game.time);
+    const idle=fresh.filter(c=>['worker','builder'].includes(c.memory.role)&&c.memory.__dashboardAction.action==='idle').length;
+    const blocked=fresh.filter(c=>c.memory.__dashboardAction.action==='blocked').length;
+    const alerts=[];
+    if(idle)alerts.push(idle+' idle workers');
+    if(blocked)alerts.push(blocked+' blocked creeps');
+    if(local.length>fresh.length)alerts.push((local.length-fresh.length)+' unreported');
+    if(room.controller.ticksToDowngrade<3000)alerts.push('Controller downgrade risk');
+    if(cpu.bucket<5000)alerts.push('CPU bucket low');
+    if(overlay('alerts',1)&&cpu.getUsed()-start<budget){
+      const rows=['ALERTS',...(alerts.length?alerts:['No recorded alerts'])];
+      v.rect(34,49-rows.length*0.65,15.5,rows.length*0.65+0.5,{fill:'#101827',stroke:'#8194a8',opacity:overlay('alerts',1)});
+      for(let i=0;i<rows.length&&cpu.getUsed()-start<budget;i++)v.text(rows[i],34.4,49-(rows.length-1-i)*0.65,{align:'left',font:0.48,color:i===0||alerts.length?'#ffcf54':'#6aea99',opacity:overlay('alerts',1)});
+    }
+    if(overlay('energy',1)&&cpu.getUsed()-start<budget){
+      const u=m.controllerUpgradeBudget,d=m.defensiveBudget;
+      const harvest=fresh.map(c=>c.memory.__dashboardAction).filter(a=>a.action==='harvest'&&Number.isFinite(a.energyAmount));
+      const rows=['ENERGY / CURRENT TICK','Harvest est. '+(harvest.length?harvest.reduce((n,a)=>n+a.energyAmount,0):'--'),'Upgrade spent '+(u?.tick===game.time?u.spent??'--':'--'),'Upgrade budget '+(u?.tick===game.time?u.budget??'--':'--'),'Defense spent '+(d?.tick===game.time?d.spent??'--':'--'),'Spawn / build / repair: --'];
+      v.rect(0.2,49-rows.length*0.65,15,rows.length*0.65+0.5,{fill:'#101827',stroke:'#8194a8',opacity:overlay('energy',1)});
+      for(let i=0;i<rows.length&&cpu.getUsed()-start<budget;i++)v.text(rows[i],0.6,49-(rows.length-1-i)*0.65,{align:'left',font:0.48,color:i===0?'#fcdc64':'#ffffff',opacity:overlay('energy',1)});
+    }
+  }
   let count=0;
   for (const name in game.creeps) {
     if (count>=100 || cpu.getUsed()-start>=budget) break;
