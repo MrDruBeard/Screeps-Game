@@ -247,3 +247,6 @@ Owner approved option D: bounded accumulating upgrade credit plus adaptive repla
 
 ## RCL4 adaptive surplus rush — 2026-12-21 UTC
 Owner approved option C: target 12 E/t under healthy surplus, temporarily increase to 16 E/t when ground energy is at least 4000, prioritize recoverable dropped energy, retain existing essential reserves and fallback budgets. End rush at RCL4. Threshold and collection weighting are reversible engineering choices.
+
+## Hybrid road network — 2026-12-21 UTC
+Owner approved C+D: preplan essential logistics routes, complete missing segments before optional roads, relax adaptive shortcut evidence to four visits and score 150, retain construction and economic safeguards. Improve movement evidence and compare alternative paths for travel cost, congestion, work access and future footprints. Stage tracking, faster review and route placement separately; measure actual journey duration before claiming savings.
