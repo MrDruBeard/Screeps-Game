@@ -241,3 +241,6 @@ Owner approved B/C/C: curved colour-coded connections, compact action symbols an
 
 ## Native visualization roadmap — 2026-12-21 UTC
 Owner approved C/C/C/C/C: adaptive operational display with optional specialist overlays; individual task connections when uncrowded and shared connections when crowded; measured energy flow and alerts panels; idle reasons, duration and recurring-idle statistics; essential HUD priority and measured CPU-adaptive detail. Implement incrementally with regression validation and exact deployment readback. Preserve gameplay, Memory, existing controls and CPU ceiling. Do not infer missing telemetry.
+
+## Controller budget granularity — 2026-12-21 UTC
+Owner approved option D: bounded accumulating upgrade credit plus adaptive replacement upgrader bodies. Preserve RCL3 rush and RCL4 minimal progression targets, reset credit on policy changes or missing ticks, protect spawn reserves, transition existing creeps naturally. No forced recycling.
