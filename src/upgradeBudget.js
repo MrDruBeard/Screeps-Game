@@ -182,7 +182,7 @@ function run(creep) {
     }
     state.spent += energyCost;
   }
-  else if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, controller, 'upgrade'); creep.moveTo(controller); }
+  else if (result === ERR_NOT_IN_RANGE) { activity.travel(creep, controller, 'upgrade'); creep.moveTo(controller); if (creep.memory?.role === 'worker' || creep.memory?.role === 'builder') require('infrastructureMaintenance').travelRepair(creep); }
   return result === OK;
 }
 
