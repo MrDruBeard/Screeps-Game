@@ -4,6 +4,16 @@ function refillRate(rows) {
  .map(r=>Math.max(0,r.capacity-r.before+r.cost)/r.fullTicks).sort((a,b)=>a-b);
  return rates.length?rates[Math.floor((rates.length-1)/2)]:null;
 }
+// Match the spawner's current miner and hauler body limits without importing spawner.
+function replacementEstimate(capacity, role) {
+ const energy=Math.max(0,Number.isFinite(capacity)?capacity:0);
+ if(role==='miner') {
+   const work=Math.max(0,Math.min(5,Math.floor((energy-50)/100)));
+   return {cost:work?work*100+50:0,spawnTicks:work?(work+1)*3:0};
+ }
+ const pairs=Math.min(12,Math.floor(energy/100));
+ return {cost:pairs*100,spawnTicks:pairs*6};
+}
 function assess(room) {
  const creeps=Object.values(Game.creeps).filter(c=>c.memory.home===room.name);
  const spawns=room.find(FIND_MY_SPAWNS);
@@ -31,11 +41,15 @@ function assess(room) {
  const deliveryRisk=!haulers.some(c=>c.ticksToLive>horizon)&&!pending('hauler')&&!pending('harvester');
  const miningRisk=sources.some(s=>!miners.some(c=>c.ticksToLive>horizon+range(c,s)&&(c.memory.role==='harvester'||c.memory.sourceId===s.id))&&!creeps.some(c=>c.spawning&&c.memory.role==='miner'&&c.memory.sourceId===s.id)&&!pending('harvester'));
  const reserve=deliveryRisk||miningRisk?Math.min(room.energyCapacityAvailable,550):0;
+ const minerReplacement=replacementEstimate(room.energyCapacityAvailable,'miner');
+ const deliveryReplacement=replacementEstimate(room.energyCapacityAvailable,'hauler');
+ const replacementShadow={miner:minerReplacement,hauler:deliveryReplacement,
+   reserve:Math.max(miningRisk?minerReplacement.cost:0,deliveryRisk?deliveryReplacement.cost:0)};
  const emergency=!spawns.length||(!haulers.length&&!pending('hauler')&&!pending('harvester'));
  const bootstrapAffordable=room.energyAvailable>=200;
  const last=(room.memory.spawnRefills||[]).slice(-1)[0];
- return {accessible,cargo,rate,queue:Number.isFinite(queue)?queue:null,horizon:Number.isFinite(horizon)?horizon:null,deliveryRisk,miningRisk,reserve,emergency,bootstrapAffordable,
+ return {replacementShadow,accessible,cargo,rate,queue:Number.isFinite(queue)?queue:null,horizon:Number.isFinite(horizon)?horizon:null,deliveryRisk,miningRisk,reserve,emergency,bootstrapAffordable,
  refillOverdue:!!(last&&last.status==='tracking'&&rate&&Game.time-last.tick>Math.max(20,2*Math.max(0,last.capacity-last.before+last.cost)/rate)),
  miningWorkers:miners.length,deliveryWorkers:haulers.length};
 }
-module.exports={assess,refillRate};
+module.exports={assess,refillRate,replacementEstimate};
