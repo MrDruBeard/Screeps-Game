@@ -163,3 +163,13 @@ test('workforce legend uses role colours and local counts',()=>{
  f.calls.length=0;draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{legend:false,hud:false}});
  assert.ok(!f.calls.some(c=>c[0]==='text'&&c[1]==='WORKFORCE'));
 });
+
+test('idle workers are conspicuous and hauler standby is distinct from stale activity',()=>{
+ const f=fixture();f.creep.room.controller.level=3;f.game.rooms={W1N1:f.creep.room};
+ f.creep.memory.__dashboardAction={tick:42,action:'idle'};
+ f.game.creeps.h={...f.creep,pos:{...f.creep.pos,x:12},memory:{role:'hauler',__dashboardAction:{tick:42,action:'idle'}}};
+ f.game.creeps.stale={...f.creep,memory:{role:'worker',__dashboardAction:{tick:41,action:'idle'}}};
+ draw(f.game,f.Visual,{mode:'full',opacity:0.95,overlays:{hud:false}});
+ for(const label of ['IDLE','STBY','IDLE workers','Hauler standby','Unreported'])assert.ok(f.calls.some(c=>c[0]==='text'&&c[1]===label),label);
+ assert.equal(f.calls.find(c=>c[0]==='text'&&c[1]==='IDLE')[4].color,'#ffcf54');
+});
