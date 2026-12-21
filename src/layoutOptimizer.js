@@ -113,6 +113,9 @@ function compareCapturedRoom(layout,count=60){
  const buildable=p=>key(p.x,p.y)!==key(origin.x,origin.y)&&!occupied.has(key(p.x,p.y))&&Number.isFinite(cost(p));
  const alternatives=candidates(tiles,origin,count,buildable,p=>Number.isFinite(cost(p)),distance).map(c=>({...c,score:c.extensions.length===count?evaluateLayout(c.extensions,origin,cost):{feasible:false}}));
  const existing=all.filter(s=>s.type==='extension');
- return {origin,existing:{extensions:existing,score:evaluateLayout(existing,origin,cost)},alternatives};
+ const incumbent={strategy:'existing',extensions:existing,score:evaluateLayout(existing,origin,cost)};
+ const eligible=[...(existing.length===count?[incumbent]:[]),...alternatives].filter(c=>c.score.feasible);
+ eligible.sort((a,b)=>a.score.travel-b.score.travel||a.score.stops-b.score.stops);
+ return {origin,existing:incumbent,alternatives,best:eligible[0]||null};
 }
 module.exports={scoreExtensions,candidates,pathCosts,evaluateLayout,compareCapturedRoom};
