@@ -3,7 +3,7 @@ const path=require('node:path');
 const {compareCapturedRoom}=require('../src/layoutOptimizer');
 const {renderRoom,renderNetwork}=require('./layout-visual-export');
 function report(layout,count){
- const comparison=compareCapturedRoom(layout,count);
+ const comparison=compareCapturedRoom(layout,count,layout.reservations||[]);
  if(!comparison)throw Error('invalid layout or extension count');
  return [comparison.existing,...comparison.alternatives].map(candidate=>{
   const current=candidate.strategy==='existing';
