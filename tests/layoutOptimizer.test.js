@@ -18,3 +18,15 @@ test('candidate generation compares three strategies and respects reserved tiles
  assert.equal(result.length,3);
  for(const c of result){assert.equal(c.extensions.length,6);assert.ok(c.extensions.every(p=>p.x!==10));assert.equal(new Set(c.extensions.map(p=>p.x+':'+p.y)).size,6);}
 });
+
+test('weighted path avoids expensive swamp and rejects sealed destinations',()=>{
+ const {pathCosts,evaluateLayout}=require('../src/layoutOptimizer');
+ const cost=p=>p.x===11&&p.y===10?10:1;
+ assert.equal(pathCosts(cost)({x:10,y:10},{x:12,y:10}),2);
+ const sealed=p=>p.x===10&&p.y===10?1:Infinity;
+ assert.equal(evaluateLayout([{x:15,y:15}],{x:10,y:10},sealed).feasible,false);
+});
+test('candidate extensions obstruct travel',()=>{
+ const {evaluateLayout}=require('../src/layoutOptimizer');
+ assert.equal(evaluateLayout([{x:10,y:10}],{x:10,y:10},()=>1).feasible,false);
+});
