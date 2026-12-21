@@ -16,3 +16,11 @@ test('opacity clamps and invalid inputs preserve settings',()=>{
  v.opacity(NaN);assert.equal(read(memory).opacity,1);
  v.opacity(-1);assert.equal(read(memory).opacity,0);
 });
+
+test('specialist profiles persist, preserve opacity and reject unknown names',()=>{
+ const memory={},v=install(memory);v.opacity(.7);v.profile('infrastructure');
+ assert.equal(read(memory).overlays.arrows,false);assert.equal(read(memory).overlays.defense,true);assert.equal(read(memory).opacity,.7);
+ v.profile('invalid');assert.equal(read(memory).overlays.defense,true);
+ install(memory).profile('logistics');assert.equal(read(memory).overlays.logistics,true);assert.equal(read(memory).overlays.defense,false);
+ v.profile('operational');assert.equal(read(memory).overlays.hud,true);assert.equal(read(memory).overlays.logistics,false);
+});

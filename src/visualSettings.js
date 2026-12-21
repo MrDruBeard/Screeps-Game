@@ -7,7 +7,13 @@ function read(memory){
 function install(memory){
  const change=patch=>memory.visualSettings={...read(memory),...patch};
  const mode=value=>change({mode:value});
- return {full:()=>mode('full'),standard:()=>mode('standard'),simple:()=>mode('simple'),off:()=>mode('off'),on:()=>mode('full'),
+ const profiles={
+  operational:{hud:true,legend:true,alerts:true,energy:true,workers:true,objectives:true,arrows:true,defense:false,logistics:false,workforce:false},
+  logistics:{hud:true,legend:true,alerts:true,energy:true,workers:true,objectives:true,arrows:true,defense:false,logistics:true,workforce:true},
+  infrastructure:{hud:true,legend:false,alerts:true,energy:true,workers:true,objectives:true,arrows:false,defense:true,logistics:true,workforce:false}
+ };
+ const profile=name=>Object.hasOwn(profiles,name)?change({mode:'full',overlays:{...profiles[name]}}):read(memory);
+ return {profile,full:()=>mode('full'),standard:()=>mode('standard'),simple:()=>mode('simple'),off:()=>mode('off'),on:()=>mode('full'),
  opacity:value=>Number.isFinite(value)?change({opacity:Math.max(0,Math.min(1,value))}):read(memory),
  overlay:(name,value)=>typeof name==='string'&&/^[a-zA-Z][a-zA-Z0-9]{0,31}$/.test(name)&&(typeof value==='boolean'||Number.isFinite(value))?change({overlays:{...read(memory).overlays,[name]:typeof value==='boolean'?value:Math.max(0,Math.min(1,value))}}):read(memory),
  reset:()=>{delete memory.visualSettings;return read(memory);},status:()=>read(memory)};
