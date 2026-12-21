@@ -27,14 +27,17 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
     const fresh=a && a.tick===game.time;
     if(overlay('workers',1))v.circle(p.x,p.y,{radius:0.42,fill:'transparent',stroke:color,strokeWidth:0.11,opacity:overlay('workers',0.74)});
     if (fresh && settings.mode!=='simple' && overlay('objectives',1)>0) {
-      const symbol=symbols[a.action==='travel'?a.detail:a.action] || symbols[a.action] || '?';
+      const idleWorker=a.action==='idle'&&['worker','builder'].includes(m.role);
+      const standby=a.action==='idle'&&m.role==='hauler';
+      const symbol=idleWorker?'IDLE':standby?'STBY':symbols[a.action==='travel'?a.detail:a.action] || symbols[a.action] || '?';
+      const labelColor=idleWorker?'#ffcf54':standby?'#a0aaa8':color;
       const cell=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/5);
       const crowded=cells.has(cell);
       cells.set(cell,true);
       const taskKey=JSON.stringify([cell,color,activity(c,game.time),a.targetId||'']);
       const task=taskGroups.get(taskKey);
       if(task){task.count++;task.x+=p.x;task.y+=p.y;}
-      else taskGroups.set(taskKey,{v,color,symbol,count:1,x:p.x,y:p.y});
+      else taskGroups.set(taskKey,{v,color:labelColor,symbol,count:1,x:p.x,y:p.y});
       // Only resolve a target in the same room; unknown coordinates are not guessed.
       const target=a.targetId && typeof game.getObjectById==='function' && game.getObjectById(a.targetId);
       const q=target && target.pos;
@@ -181,8 +184,8 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
     const other=local.filter(c=>!groups.some(g=>g[1].includes(c.memory?.role))).length;
     if(other)rows.push({name:'Other',color:'#aaaaaa',count:other});
     const activities=new Map();
-    for(const c of local){const key=activity(c,game.time);activities.set(key,(activities.get(key)||0)+1);}
-    const activityRows=[...activities].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8);
+    for(const c of local){let key=activity(c,game.time);if(key==='idle'){if(['worker','builder'].includes(c.memory?.role))key='IDLE workers';else if(c.memory?.role==='hauler')key='Hauler standby';}activities.set(key,(activities.get(key)||0)+1);}
+    const activityRows=[...activities].sort((a,b)=>Number(b[0]==='IDLE workers')-Number(a[0]==='IDLE workers')||b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8);
     v.rect(0.2,0.2,10.5,1.85+(rows.length+activityRows.length)*0.65,{fill:'#101827',stroke:'#8194a8',opacity:alpha});
     v.text('WORKFORCE',0.6,0.85,{align:'left',font:0.5,color:'#fcdc64',opacity:alpha});
     for(let i=0;i<rows.length;i++){
@@ -196,7 +199,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
     for(let i=0;i<activityRows.length;i++){
       if(cpu.getUsed()-start>=budget)break;
       const [name,n]=activityRows[i],y=1.5+(rows.length+1+i)*0.65;
-      v.text(name.slice(0,22),0.6,y,{align:'left',font:0.46,color:'#ffffff',opacity:alpha});
+      v.text(name.slice(0,22),0.6,y,{align:'left',font:0.46,color:name==='IDLE workers'?'#ffcf54':name==='Hauler standby'?'#a0aaa8':'#ffffff',opacity:alpha});
       v.text(String(n),10.1,y,{align:'right',font:0.48,color:'#ffffff',opacity:alpha});
     }
   }
