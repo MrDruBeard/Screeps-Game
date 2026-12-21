@@ -291,3 +291,6 @@ Owner clarification: optimize the complete RCL8 layout first and progressively c
 
 ## Functional network and road co-optimization — 2026-12-21 UTC
 Owner endorses specialized functional areas rather than one oversized hub. Optimize roads jointly with buildings, prioritize roadside extension access, preserve multiple movement routes in busy areas, and evaluate congestion near spawn and service positions. Retain measured traffic evidence and compare planned corridors, refill throughput, construction and maintenance costs at RCL8 and staged RCLs.
+
+## Road hierarchy — 2026-12-21 UTC
+Owner approves main transport corridors, separate service corridors, local passing areas, selective double-width corridors and secondary access roads. Prefer underused accessible areas for stopping-intensive services. Compare mature and staged layouts using travel, congestion, road lifecycle costs and route redundancy. Lane-aware movement is recommended for evaluation; live routing changes require regression and CPU validation, preserving fallback movement.
