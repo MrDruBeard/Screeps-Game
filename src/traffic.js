@@ -78,7 +78,7 @@ function decay(mem) {
     // Tile evidence fades faster than the room-wide activity baseline. A route
     // that stops being used therefore loses relative priority to newly active routes.
     mem.tiles[key].hits *= tileFactor;
-    for(const field of ['bodyCrossings','loadedCrossings','weightedCrossings','fatigueTicks','stationaryTicks'])if(Number.isFinite(mem.tiles[key][field]))mem.tiles[key][field]*=tileFactor;
+    for(const field of ['bodyCrossings','loadedCrossings','weightedCrossings','fatigueTicks','stationaryTicks','travelDelayTicks','unfatiguedTravelDelayTicks'])if(Number.isFinite(mem.tiles[key][field]))mem.tiles[key][field]*=tileFactor;
     for (const role in mem.tiles[key].roles || {}) mem.tiles[key].roles[role] *= tileFactor;
     if (mem.tiles[key].hits < 1) delete mem.tiles[key];
   }
@@ -136,6 +136,11 @@ function run() {
         if(tile){
           tile.stationaryTicks=(tile.stationaryTicks||0)+1;
           if(previous.fatigue>0)tile.fatigueTicks=(tile.fatigueTicks||0)+1;
+          const intent=creep.memory.__dashboardAction;
+          if(intent?.tick===Game.time-1&&intent.action==='travel'){
+            tile.travelDelayTicks=(tile.travelDelayTicks||0)+1;
+            if(previous.fatigue===0)tile.unfatiguedTravelDelayTicks=(tile.unfatiguedTravelDelayTicks||0)+1;
+          }
         }
       }
     }
