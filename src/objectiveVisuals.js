@@ -3,6 +3,7 @@ const colors = { miner:'#fcdc64', harvester:'#fcdc64', hauler:'#6aea99',
   repairer:'#d6b45c', worker:'#ff985b', builder:'#ff985b', upgrader:'#50e2ff', defender:'#ff405e', expedition:'#bc91ff', scout:'#bc91ff' };
 const symbols = { build:'B', repair:'R', harvest:'H', transfer:'T', withdraw:'W',
   pickup:'P', upgrade:'U', upgradeController:'U', travel:'>', blocked:'!', idle:'-' };
+function activity(c,tick){const a=c.memory?.__dashboardAction;return c.spawning?'Spawning':a?.tick!==tick?'Unreported':a.action==='travel'?(a.detail||'travel'):a.action||'Unreported';}
 function valid(x,y) { return Number.isInteger(x) && Number.isInteger(y) && x>=0 && x<50 && y>=0 && y<50; }
 function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
   if(settings.mode==='off')return 0;
@@ -14,7 +15,7 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
   const budget=Math.min(0.5, Math.max(0,(cpu.limit || 0)*0.8-start));
   if (budget<=0 || cpu.bucket<1000) return 0;
   const detailed=cpu.bucket>=5000 && settings.mode==='full';
-  const visuals=new Map(), labels=new Set(), targets=new Map(), cells=new Map();
+  const visuals=new Map(), labels=new Set(), targets=new Map(), cells=new Map(), taskGroups=new Map();
   let count=0;
   for (const name in game.creeps) {
     if (count>=100 || cpu.getUsed()-start>=budget) break;
@@ -30,7 +31,10 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
       const cell=c.room.name+':'+Math.floor(p.x/5)+':'+Math.floor(p.y/5);
       const crowded=cells.has(cell);
       cells.set(cell,true);
-      v.text(symbol,p.x+0.32,p.y-0.23,{font:crowded?0.32:0.4,color,opacity:overlay('objectives',0.74)});
+      const taskKey=JSON.stringify([cell,color,activity(c,game.time),a.targetId||'']);
+      const task=taskGroups.get(taskKey);
+      if(task){task.count++;task.x+=p.x;task.y+=p.y;}
+      else taskGroups.set(taskKey,{v,color,symbol,count:1,x:p.x,y:p.y});
       // Only resolve a target in the same room; unknown coordinates are not guessed.
       const target=a.targetId && typeof game.getObjectById==='function' && game.getObjectById(a.targetId);
       const q=target && target.pos;
@@ -78,6 +82,10 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
       }
     }
     count++;
+  }
+  for(const g of taskGroups.values()){
+    if(cpu.getUsed()-start>=budget)break;
+    g.v.text(g.symbol+(g.count>1?' ×'+g.count:''),g.x/g.count+0.32,g.y/g.count-0.23,{font:0.4,color:g.color,opacity:overlay('objectives',0.74)});
   }
   for(const {v,q,color,count} of targets.values()){
     if(cpu.getUsed()-start>=budget)break;
@@ -172,7 +180,10 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
     const rows=groups.map(([name,roles])=>({name,color:colors[roles[0]],count:local.filter(c=>roles.includes(c.memory?.role)).length}));
     const other=local.filter(c=>!groups.some(g=>g[1].includes(c.memory?.role))).length;
     if(other)rows.push({name:'Other',color:'#aaaaaa',count:other});
-    v.rect(0.2,0.2,10.5,1.2+rows.length*0.65,{fill:'#101827',stroke:'#8194a8',opacity:alpha});
+    const activities=new Map();
+    for(const c of local){const key=activity(c,game.time);activities.set(key,(activities.get(key)||0)+1);}
+    const activityRows=[...activities].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8);
+    v.rect(0.2,0.2,10.5,1.85+(rows.length+activityRows.length)*0.65,{fill:'#101827',stroke:'#8194a8',opacity:alpha});
     v.text('WORKFORCE',0.6,0.85,{align:'left',font:0.5,color:'#fcdc64',opacity:alpha});
     for(let i=0;i<rows.length;i++){
       if(cpu.getUsed()-start>=budget)break;
@@ -180,6 +191,13 @@ function draw(game, Visual, settings={mode:'full',opacity:0.95,overlays:{}}) {
       v.circle(0.85,y-0.16,{radius:0.16,fill:row.color,opacity:alpha});
       v.text(row.name,1.25,y,{align:'left',font:0.48,color:row.color,opacity:alpha});
       v.text(String(row.count),10.1,y,{align:'right',font:0.48,color:'#ffffff',opacity:alpha});
+    }
+    if(cpu.getUsed()-start<budget)v.text('ACTIVITY',0.6,1.5+rows.length*0.65,{align:'left',font:0.48,color:'#fcdc64',opacity:alpha});
+    for(let i=0;i<activityRows.length;i++){
+      if(cpu.getUsed()-start>=budget)break;
+      const [name,n]=activityRows[i],y=1.5+(rows.length+1+i)*0.65;
+      v.text(name.slice(0,22),0.6,y,{align:'left',font:0.46,color:'#ffffff',opacity:alpha});
+      v.text(String(n),10.1,y,{align:'right',font:0.48,color:'#ffffff',opacity:alpha});
     }
   }
   if (settings.mode!=='simple' && overlay('hud',1)) for (const room of Object.values(game.rooms || {})) {
