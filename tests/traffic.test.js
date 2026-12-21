@@ -789,3 +789,11 @@ test('weighted movement observations decay with tile visits',()=>{
  game.time=251;traffic.run();
  assert.equal(tile.bodyCrossings,4.5);assert.equal(tile.loadedCrossings,1.5);assert.equal(tile.weightedCrossings,3);
 });
+
+test('stationary fatigue evidence does not inflate crossing counts',()=>{
+ const room=makeRoom();const creep={pos:{roomName:room.name,x:10,y:10},memory:{},fatigue:0};
+ const game={time:1,rooms:{W1N1:room},creeps:{c:creep}};const traffic=loadTraffic(game);traffic.run();
+ game.time++;creep.pos={roomName:room.name,x:11,y:10};creep.fatigue=4;traffic.run();
+ game.time++;creep.fatigue=0;traffic.run();game.time++;traffic.run();
+ const tile=room.memory.traffic.tiles['11:10'];assert.equal(tile.hits,1);assert.equal(tile.stationaryTicks,2);assert.equal(tile.fatigueTicks,1);
+});
