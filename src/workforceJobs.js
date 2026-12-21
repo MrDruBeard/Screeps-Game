@@ -29,6 +29,17 @@ function chooseReinforcement(creep, targets, tick) {
   return target;
 }
 
+// Conservative first-stage gate: use the existing normal defense band,
+// including capacity caps. Missing evidence never authorizes extra upgrading.
+function upgradeEligible(room) {
+  const goal = room.fortBands?.routine?.stop;
+  return Number.isFinite(goal) && goal > 0 && Array.isArray(room.fortDefenses) &&
+    room.fortDefenses.length > 0 && room.memory.defensiveBudget?.enabled === true &&
+    room.fortDefenses.every(s => Number.isFinite(s.hits) && Number.isFinite(s.hitsMax) &&
+      s.hitsMax > 0 && s.hits >= Math.min(goal, s.hitsMax)) &&
+    room.find(FIND_CONSTRUCTION_SITES).length === 0;
+}
+
 function assign(creep) {
   const room = creep.room;
   if (!surplus(room, Game.time) || !room.repairClaims || !Game.cpu ||
@@ -52,7 +63,7 @@ function assign(creep) {
     }
   }
   // A spare worker can use excess energy once essential coverage is secure.
-  if (!room.spareWork.upgrader && room.memory.defensiveBudget?.enabled &&
+  if (!room.spareWork.upgrader && upgradeEligible(room) &&
       (!room.fortRepair || room.repairClaims.has(room.fortRepair.id) || !room.fortCanSpend(cost))) {
     room.spareWork.upgrader = creep.name;
     return { job: 'upgrade' };
@@ -60,4 +71,4 @@ function assign(creep) {
   return null;
 }
 
-module.exports = { assign, surplus, chooseReinforcement };
+module.exports = { assign, surplus, chooseReinforcement, upgradeEligible };

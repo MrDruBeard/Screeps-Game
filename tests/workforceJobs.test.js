@@ -10,7 +10,7 @@ function fixture(){
  const room={name:'W19N23',controller:{my:true,ticksToDowngrade:20000},energyAvailable:800,energyCapacityAvailable:800,
    memory:{economicPolicy:{state:'surplus',lastEvaluationTick:100,forecast:{reserve:0,rate:20,accessible:4000}},
      defensiveBudget:{enabled:true}},repairClaims:new Map(),find:()=>[],fortDefenses:walls,
-     fortRepair:walls[1],fortCanSpend:()=>true,fortBands:{emergency:{start:10000}}};
+     fortRepair:walls[1],fortCanSpend:()=>true,fortBands:{emergency:{start:10000},routine:{stop:100000}}};
  const assign=name=>mod.exports.assign({room,name,memory:{},pos:{getRangeTo:()=>2},getActiveBodyparts:()=>3});
  return {room,assign,game,choose:mod.exports.chooseReinforcement};
 }
@@ -20,12 +20,14 @@ test('parallel workers use separate weak targets and respect tower claims',()=>{
  room.repairClaims.set('1','tower');
  assert.equal(assign('a').target.id,'0');
  assert.equal(room.repairClaims.get('0'),'a');
- assert.equal(assign('b').job,'upgrade');
+ assert.equal(assign('b'),null);
  assert.equal(room.repairClaims.has('2'),false);
 });
 test('one surplus helper when repair credits are spent, no upgrade in an emergency',()=>{
  const {room,assign}=fixture();
  room.fortCanSpend=()=>false;
+ assert.equal(assign('weak'),null);
+ room.fortDefenses.forEach(s=>s.hits=s.hitsMax);
  assert.equal(assign('a').job,'upgrade');
  assert.equal(assign('b'),null);
  room.memory.defensiveObjective={tier:'emergency'};
@@ -58,4 +60,20 @@ test('invalid reinforcement target overrides review immediately',()=>{
  assert.equal(choose(creep,[b],101),b);
  assert.equal(choose(creep,[],102),undefined);
  assert.equal(creep.memory.upkeepTarget,undefined);
+});
+
+test('surplus helper fails closed on missing defense evidence or unfinished construction',()=>{
+ for(const change of [
+  r=>delete r.fortBands.routine,
+  r=>r.fortDefenses=[],
+  r=>r.fortDefenses[0].hits=99999,
+  r=>r.find=t=>t===2?[{}]:[],
+  r=>r.memory.defensiveBudget.enabled=false
+ ]){
+  const {room,assign}=fixture();
+  room.fortCanSpend=()=>false;
+  room.fortDefenses.forEach(s=>s.hits=s.hitsMax);
+  change(room);
+  assert.equal(assign('helper'),null);
+ }
 });
