@@ -24,6 +24,9 @@ flowchart TD
 - Optimize bodies for workload, terrain, refill distance, spawn time and lifetime output. Scale staffing by measured demand rather than fixed counts alone.
 - Keep jobs persistent with invalid-target and higher-priority overrides. Expand useful infrastructure continuously within available income and placement constraints.
 
+## Energy reserve policy
+Forecast essential replacement deadlines, affordable bodies, expected income and recovery needs. Reserve energy for those obligations, not a permanently full spawn. Cost-free planning and site placement must not be blocked solely by spawn fill. Actual construction, spawning and upgrading remain subject to shared budgets and essential coverage. Audit existing fixed thresholds and validate changes incrementally.
+
 ## Feedback and validation
 Measure actual energy delivered, work completed, HP growth, idle/travel time, replacement cost, productive output per energy and spawn tick, CPU and reserve health. Separate estimates, accepted intents and observed outcomes. Use bounded state and telemetry. Validate regressions, deployment and live outcomes per RUNBOOK.
 

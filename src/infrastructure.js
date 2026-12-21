@@ -190,9 +190,14 @@ function run(room,sites,fortify,preview) {
   if(!mem.routeReview?.version||Game.time-mem.routeReview.tick>=100){
     if(typeof PathFinder!=='undefined'&&(!Game.cpu||Game.cpu.bucket>=5000&&Game.cpu.getUsed()<Game.cpu.limit*.5))mem.routeReview={version:2,tick:Game.time,routes:compareRoutes(room,structures,sites,plan,preview,true)};
   }
+  // RCL4 capacity sites consume no energy on placement. Allow a bounded
+  // infrastructure-only batch while preserving the existing emergency and tower gates.
+  const capacityJobs=plan.filter(p=>p.level<=level && ['storage','extension'].includes(p.type));
+  const full=room.energyAvailable>=room.energyCapacityAvailable;
+  const capacityWindow=level===4 && capacityJobs.length>0;
   const budget=room.memory.defensiveBudget;
   if(!budget?.enabled||budget.tick!==Game.time||room.memory.defensiveObjective?.tier==='emergency'||
-     room.energyAvailable<room.energyCapacityAvailable||sites.length>=50||
+     (!full&&!capacityWindow)||sites.length>=50||
      (Game.cpu && (Game.cpu.bucket<2000||Game.cpu.getUsed()>Game.cpu.limit*0.65)))return;
   if(structures.some(s=>s.my && s.structureType==='tower' && s.store &&
       s.store[RESOURCE_ENERGY]<s.store.getCapacity(RESOURCE_ENERGY)*0.8))return;
@@ -202,15 +207,15 @@ function run(room,sites,fortify,preview) {
     !shielded.has(key(s.pos.x,s.pos.y))&&!pending.has(key(s.pos.x,s.pos.y)))
     .sort((a,b)=>shieldOrder.indexOf(a.structureType)-shieldOrder.indexOf(b.structureType));
   const next=unprotected[0];
-  const jobs=plan.filter(p=>p.level<=level && !(p.type==='tower' && room.memory.buildTower===false));
+  const jobs=full?plan.filter(p=>p.level<=level && !(p.type==='tower' && room.memory.buildTower===false)):capacityJobs;
   const shieldPending=sites.some(s=>s.structureType==='rampart');
   const critical=next && next.structureType!=='extension';
-  if(next && !shieldPending && (critical||(!sites.length&&!jobs.length))) {
+  if(full && next && !shieldPending && (critical||(!sites.length&&!jobs.length))) {
     room.createConstructionSite(next.pos.x,next.pos.y,'rampart');
     return;
   }
   if(!jobs.length||shieldPending)return;
-  const batch=jobs.slice(0,Math.min(3,50-sites.length));
+  const batch=jobs.slice(0,Math.min(full?3:1,50-sites.length));
   const obstacles=all.concat(batch.map(p=>({pos:p,structureType:p.type})));
   if(!fortify.accessible(room,preview,obstacles,true))return;
   for(const p of batch) {

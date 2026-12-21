@@ -1,10 +1,10 @@
 # Current checkpoint
 
-Mode: Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized under the runbook. Hold further releases for the owner's eight-hour overnight observation.
-Next: Review post-release visualSample CPU and bytes, runtime warnings and native legibility; track RCL4 and matched journey observations. Resume development when owner returns.
+Mode: Gameplay development resumed by explicit owner request. Scoped live activation and uploads are authorized under the runbook.
+Next: Validate RCL4 capacity placement, then measure storage completion, extension capacity, worker assignments and dynamic spending before further changes.
 
-2026-12-21 UTC: #306 merged main 569bd3d213c295767ee98346bad16118b8b26964. PR and main validation passed; 497 tests reported by PR. Deploy run 50744866472 verified active World branch and uploaded modules at 06:41:24. Backup run 50744866547 succeeded; digest 06:41:05 predates upload by 19 seconds: complete heartbeat, zero telemetry errors, spawn energy 800/800, surplus, 118 roads, zero risky observed neighboring rooms. Post-release runtime and visual costs pending. Pages run 50744866470 cancelled overall despite successful deployment step; published site not independently verified.
+2026-12-21 UTC: Owner B/B/B approved infrastructure first, measured workforce adaptation and dynamic surplus allocation; recorded in DECISIONS. Backup 50806738034 at 13:04:06: RCL4 2526/405000, heartbeat complete, no runtime warnings, module match, CPU mean 7.82/20, bucket 10000, visual sample 0.754 CPU/24273 bytes. 10 extensions, no storage, 4265 drops, modeled miner/hauler gaps zero. Seven scheduled backups succeeded; cadence slower than intended.
 
-#306 consolidates HUD panels, adds map indicators and measures combined rendering. Steam lab unavailable; authorized synthetic fallback used. No demolition or road retirement authorized.
+#306 live readback 06:41:24 verified; #308 backup sequencing merged dc711e62969a819da051d87bf5e66c385c3f2653, validation and collector backup passed. Deployment-triggered path pending next release. RCL4 capacity placement experiment on feature/rcl4-economic-priorities: one capacity site per planner run below full energy without a spawn-fill minimum, existing emergency, tower, CPU, access and budget guards retained. Owner reserve choice B: forecast replacement and recovery reserves, not full spawn balances; audit other fixed fill gates. CI and deployment evidence pending.
 
 Preserve Memory, recovery, reserves and core coverage. Scouting W18N23/W20N23 only; no remote activation or spending. Screeps-Game is the sole active repository. Live operation and scheduled backups should continue.
