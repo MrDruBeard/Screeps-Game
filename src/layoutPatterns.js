@@ -24,4 +24,11 @@ function hubPatterns(centers,buildable,walkable){
  }
  return out;
 }
-module.exports={hubPatterns};
+// A link belongs to an energy endpoint, not necessarily the spawn cluster.
+function endpointLinks(endpoints,buildable,walkable){
+ return endpoints.map(endpoint=>{
+  const candidates=neighbors(endpoint.service).filter(p=>buildable(p)&&neighbors(p).some(q=>walkable(q)&&key(q)===key(endpoint.service)));
+  return {role:endpoint.role,service:endpoint.service,candidates:candidates.map(p=>({...p,type:'link'}))};
+ });
+}
+module.exports={hubPatterns,endpointLinks};
