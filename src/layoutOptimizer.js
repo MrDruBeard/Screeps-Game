@@ -38,4 +38,28 @@ function scoreExtensions(extensions, origin, walkable, distance) {
  if(!Number.isFinite(back)||back<0)return {feasible:false,travel:null,stops:null,transfers:extensions.length};
  return {feasible:true,travel:travel+back,stops,transfers:extensions.length};
 }
-module.exports={scoreExtensions};
+// Deterministic bounded candidate generation. Caller supplies terrain and reserved tiles.
+function candidates(tiles, origin, count, buildable, walkable, distance) {
+ const pool=tiles.filter(buildable).filter(p=>Number.isFinite(distance(origin,p)));
+ const strategies=['near','shared','distributed'];
+ return strategies.map(strategy=>{
+  const selected=[], used=new Set();
+  while(selected.length<count){
+   let best=null;
+   for(const p of pool){
+    if(used.has(key(p.x,p.y)))continue;
+    const access=adjacent(p).filter(q=>walkable(q)&&!used.has(key(q.x,q.y)));
+    if(!access.length)continue;
+    const shared=access.reduce((n,q)=>n+selected.filter(s=>Math.max(Math.abs(s.x-q.x),Math.abs(s.y-q.y))===1).length,0);
+    const d=distance(origin,p);
+    const spacing=selected.length?Math.min(...selected.map(s=>Math.max(Math.abs(s.x-p.x),Math.abs(s.y-p.y)))):0;
+    const cost=d+(strategy==='shared'?-2*shared:strategy==='distributed'?-2*spacing:0);
+    if(!best||cost<best.cost)best={p,cost};
+   }
+   if(!best)break;
+   selected.push(best.p);used.add(key(best.p.x,best.p.y));
+  }
+  return {strategy,extensions:selected,score:selected.length===count?scoreExtensions(selected,origin,walkable,distance):{feasible:false}};
+ });
+}
+module.exports={scoreExtensions,candidates};
